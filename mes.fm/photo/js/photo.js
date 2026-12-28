@@ -7759,7 +7759,29 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 
 	/* ---------- search: tools, menu commands, layers (Ctrl+K) ---------- */
 	(function () {
-		var inp = $("pe-search"), box = $("pe-sres"), items = [], sel = 0;
+		var inp = $("pe-search"), box = $("pe-sres"), items = [], sel = 0, list = el("div", "pe-sres-list"), grip = el("div", "pe-sres-grip"), BASE = 420, LEAST = 260;
+		box.appendChild(list); box.appendChild(grip); grip.tabIndex = 0; grip.title = "Drag to make the results wider or narrower (double-click: normal width)";
+		grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-label", "Width of the search results");
+		/* under the search box, as wide as the visitor made it (UI.srw), never past the editor's frame (which cuts off what hangs over it). Where the
+		   search box sits too far right for a wide list, the list keeps to the right edge and grows to the left: the handle is then on that side */
+		function fit() {
+			var at = $("pe-searchw").getBoundingClientRect(), r = root.getBoundingClientRect(), L = Math.max(8, r.left + 4), R = Math.min(document.documentElement.clientWidth - 8, r.right - 4), left = R - at.left < 560;
+			return { at: at, L: L, R: R, left: left, max: left ? R - L : R - at.left };
+		}
+		function place() {
+			if (box.hidden) return; var f = fit(), w = Math.min(f.max, Math.max(LEAST, UI.srw || BASE));
+			box.style.width = w + "px"; box.style.left = (f.left ? f.R - w : f.at.left) - f.at.left + "px"; box.classList.toggle("is-left", f.left); grip.hidden = f.max < LEAST + 100; grip.setAttribute("aria-valuenow", Math.round(w));
+		}
+		function setW(w) { UI.srw = Math.round(Math.min(fit().max, Math.max(LEAST, w))); place(); }
+		grip.addEventListener("dblclick", function () { UI.srw = 0; saveUI(); place(); });
+		grip.addEventListener("keydown", function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); setW(box.offsetWidth + d * (box.classList.contains("is-left") ? -1 : 1) * (e.shiftKey ? 60 : 20)); saveUI(); });
+		grip.addEventListener("pointerdown", function (e) {
+			if (e.button > 0) return; e.preventDefault(); try { grip.setPointerCapture(e.pointerId); } catch (x) {} grip.classList.add("is-drag"); var x0 = e.clientX, w0 = box.offsetWidth, dir = box.classList.contains("is-left") ? -1 : 1;
+			function mv(ev) { setW(w0 + (ev.clientX - x0) * dir); }
+			function up() { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); grip.classList.remove("is-drag"); saveUI(); }
+			grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+		});
+		window.addEventListener("resize", place);
 		function build() {
 			var list = [];
 			PE.toolOrder.forEach(function (id) { var t = PE.tools[id]; if (t) list.push({ k: "Tool", l: t.name, sub: t.key ? "key " + t.key.toUpperCase() : "", hay: (t.name + " " + (HELP[id] || t.hint || "")).toLowerCase(), run: function () { PE.setTool(id); } }); });
@@ -7773,8 +7795,9 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 			sel = 0; draw();
 		}
 		function draw() {
-			box.hidden = false; box.innerHTML = items.length ? "" : '<div class="pe-sres-none">Nothing matches. Try “crop”, “blur”, “export”, “white” or a layer name.</div>';
-			items.forEach(function (x, i) { var r = el("button", "pe-sres-i", "<span class=\"pe-sres-k\">" + esc(x.k) + "</span><span class=\"pe-sres-l\">" + esc(x.l) + "</span>" + (x.sub ? "<kbd>" + esc(x.sub) + "</kbd>" : "")); r.type = "button"; r.setAttribute("aria-selected", i === sel ? "true" : "false"); r.addEventListener("mousedown", function (e) { e.preventDefault(); pick(i); }); box.appendChild(r); });
+			box.hidden = false; list.innerHTML = items.length ? "" : '<div class="pe-sres-none">Nothing matches. Try “crop”, “blur”, “export”, “white” or a layer name.</div>';
+			items.forEach(function (x, i) { var r = el("button", "pe-sres-i", "<span class=\"pe-sres-k\">" + esc(x.k) + "</span><span class=\"pe-sres-l\">" + esc(x.l) + "</span>" + (x.sub ? "<kbd>" + esc(x.sub) + "</kbd>" : "")); r.type = "button"; r.setAttribute("aria-selected", i === sel ? "true" : "false"); r.addEventListener("mousedown", function (e) { e.preventDefault(); pick(i); }); list.appendChild(r); if (i === sel) r.scrollIntoView({ block: "nearest" }); });
+			place();
 		}
 		function pick(i) { var x = items[i]; if (!x) return; box.hidden = true; inp.value = ""; inp.blur(); x.run(); }
 		inp.addEventListener("input", run); inp.addEventListener("focus", run);

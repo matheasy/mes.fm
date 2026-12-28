@@ -140,7 +140,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Turn what the lasso picked; Recordin...
+- `notes.md`: A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Tu...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -149,8 +149,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `paste.md`: MES Paste
 - `pdf.md`: Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
-- `photo-draw-apps.md`: MES Photo Editor and MES Draw: the apps of /photo and /draw
-- `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
+- `photo-draw-apps.md`: Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
+- `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
 - `ping.md`: MES Ping Test
 - `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
 - `poker.md`: Poker; Fill window
@@ -164,7 +164,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
 - `random-generators.md`: MES Random Generators; Source; Add a generator; Links are the seed
-- `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
+- `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; 1.0.1; First and last second; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2
@@ -273,8 +273,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
 - `vatcalculator.md`: VAT Calculator 2.0
-- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; For the next version
-- `video.md`: Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cu...
+- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
+- `video.md`: The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1

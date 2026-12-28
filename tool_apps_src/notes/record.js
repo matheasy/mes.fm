@@ -228,7 +228,7 @@
 						/* "start again": same screen, microphone and sound, a fresh recorder; the old take is thrown away */
 						again = false; take.drop(); newTake();
 						try { var m2 = new MediaRecorder(stream, mopt); } catch (x) { api.toast("Could not start again: " + x.message); finish(); return; }
-						hook(m2); if (rec) rec.mr = m2; m2.start(1000); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
+						hook(m2); if (rec) rec.mr = m2; m2.start(1000); R.head(pic); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
 						return;
 					}
 					finish();
@@ -248,8 +248,8 @@
 					done(x.rec, x.blob);
 				}).catch(function (e) { api.toast("Could not finish the recording: " + (e && e.message || e) + ". What was saved comes back when you reload this page."); }).then(function () { saving--; });
 			}
-			rec = self = { mr: mr, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
-			mr.start(1000); timer.start(performance.now()); curStart();
+			rec = self = { mr: mr, pic: pic, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			mr.start(1000); R.head(pic); timer.start(performance.now()); curStart();
 			clearInterval(tick); tick = setInterval(paintBar, 250); roomAt = 0; roomNow = null;
 			paintBar(); mark();
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
@@ -347,7 +347,7 @@
 				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
 			};
 		}
-		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
+		function restart() { if (!rec || !rec.again || tailing) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
 		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */
 		function shot() {
 			if (!rec) return; var vt = rec.disp.getVideoTracks()[0]; if (!vt) return;
@@ -357,10 +357,14 @@
 				c.toBlob(function (b) { if (!b) return; var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; }; api.download(b, "Notes screenshot " + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "." + p(d.getMinutes()) + "." + p(d.getSeconds()) + ".png"); api.toast("Screenshot saved."); }, "image/png");
 			}).catch(function (e) { api.toast("Could not take the screenshot: " + (e.message || e)); });
 		}
-		function pause() {
-			if (!rec) return;
+		/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
+		var tailing = false, thenStop = false;
+		function ending(fn) { var r = rec; tailing = true; thenStop = false; R.tail(r.pic, function () { tailing = false; if (rec !== r) return; fn(); if (thenStop) { thenStop = false; stop(); } }); }
+		function pause(now) {
+			if (!rec || tailing) return;
+			if (rec.mr.state === "recording" && now !== true) return ending(function () { pause(true); });
 			if (rec.mr.state === "recording") { (rec.pz = rec.pz || []).push(Math.round(timer.elapsed(performance.now()))); rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
-			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
+			else if (rec.mr.state === "paused") { rec.mr.resume(); R.head(rec.pic); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
 			rec.take.note({ ms: Math.round(timer.elapsed(performance.now())), pz: rec.pz, sc: rec.sc });
 			mark(); paintBar();
 		}
@@ -371,6 +375,10 @@
 			mark();
 		}
 		function stop() {
+			if (!rec) return; if (tailing) { thenStop = true; return; }
+			if (rec.mr.state === "recording") ending(stopNow); else stopNow();
+		}
+		function stopNow() {
 			if (!rec) return; var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick); if (pip) pip.close(); roomNow = null; $("nt-recwarn").hidden = true;
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }

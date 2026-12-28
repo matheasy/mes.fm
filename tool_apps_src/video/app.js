@@ -486,7 +486,8 @@
 			it("Paste at the playhead", K + "V", function () { VE.paste(); }, !cb);
 			it("Duplicate", K + "D", VE.duplicate);
 			sep();
-			it("Split at the playhead", "S", VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			it("Split at the playhead", keyOf("split"), VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			it("Split all layers at the playhead", keyOf("splitAll"), VE.splitAll);
 			if (V.hasSource(c)) it("Start a section at the playhead", "M", function () { VE.sel = [c.id]; VE.emit("select"); VE.addSectionHere(); }, !V.active(c, VE.t));
 			if (VE.media(c.media) && VE.media(c.media).sc) it("Name or delete sections…", "", function () { VE.editSections(); });
 			var scn = VE.media(c.media) && VE.media(c.media).sc ? V.sectionTimes(c, VE.media(c.media).sc).length : 0;
@@ -676,6 +677,14 @@
 		if (!VE.sel.length) VE.sel = newSel.slice();
 		VE.commit("Split");
 	};
+	// every layer at the playhead, whatever is selected (Camtasia's "Split All"); locked layers stay whole
+	VE.splitAll = function () {
+		var t = VE.t, selTr = VE.selected().map(function (c) { return c.track; }), list = VE.P.clips.filter(function (c) { var tr = V.track(VE.P, c.track); return tr && !tr.lock && t > c.start && t < V.end(c); });
+		var made = V.splitAt(VE.P, list.map(function (c) { return c.id; }), t, function () { return V.uid("c"); }, 1 / VE.P.fps);
+		if (!made.length) { toast("Put the playhead inside a clip to split it."); return; }
+		VE.sel = made.filter(function (id) { var c = V.clip(VE.P, id); return c && selTr.indexOf(c.track) >= 0; });   // nothing selected before = nothing now, so Delete can't take every layer
+		VE.commit("Split all layers"); toast("Split " + made.length + (made.length === 1 ? " clip" : " clips") + " at the playhead.");
+	};
 	VE.del = function (ripple) {
 		if (VE.animSel) {   // an animation arrow is selected: Delete removes just that animation, not the clip
 			var ac = VE.selected().filter(function (c) { return (c.anims || []).some(function (a) { return a.id === VE.animSel; }); })[0];
@@ -788,7 +797,7 @@
 		VE.commit("Mark " + which);
 	}
 	function marksOk() { var m = VE.P.marks || {}; return m.in != null && m.out != null && m.out - m.in > 1e-3; }
-	$("vd-split").onclick = VE.split; $("vd-split2").onclick = VE.split; $("vd-del").onclick = function () { VE.del(false); }; $("vd-ripple").onclick = function () { VE.del(true); };
+	$("vd-split").onclick = VE.split; $("vd-split2").onclick = VE.split; $("vd-splitall").onclick = $("vd-splitall2").onclick = VE.splitAll; $("vd-del").onclick = function () { VE.del(false); }; $("vd-ripple").onclick = function () { VE.del(true); };
 	$("vd-in").onclick = function () { mark("in"); }; $("vd-out").onclick = function () { mark("out"); };
 	$("vd-clearmarks").onclick = function () { VE.P.marks = { in: null, out: null }; VE.commit("Clear marks"); };
 	/* "Play only a part": a highlight for looking at one part again and again. Not in the project, not in the undo steps, not in the export */
@@ -1062,7 +1071,7 @@
 		return [
 			["undo", "Undo" + (ul ? " " + ul.toLowerCase() : ""), MK + "Z", !VE.hist.canUndo()], ["redo", "Redo" + (rl ? " " + rl.toLowerCase() : ""), MK + (mac ? "⇧Z" : "Y"), !VE.hist.canRedo()], "-",
 			["cut", "Cut", MK + "X", !has], ["copy", "Copy", MK + "C", !has], ["paste", "Paste at the playhead", MK + "V", !cb], ["dup", "Duplicate", MK + "D", !has], "-",
-			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", "S", !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
+			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", keyOf("split"), !inClip], ["splitall", "Split all layers at the playhead", keyOf("splitAll"), !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
 			["all", "Select all", MK + "A", !VE.P.clips.length], ["track", "Select everything on " + (tr0 ? tr0.name : "this layer"), "", !tr0], ["after", "Select everything after the playhead", "", !VE.P.clips.length], ["none", "Select nothing", "Esc", !has], "-",
 			["up", "Move up a layer", "Alt+↑", !has], ["down", "Move down a layer", "Alt+↓", !has], ["addlayer", "Add a layer", "", false], ["noempty", "Delete empty layers", "", !V.emptyTracks(VE.P).length], ["sep", c0 && VE.canCombine(sel.length > 1 ? sel : [c0]) ? "Combine video and sound into one clip" : "Separate video and audio", MK + "⇧A", !(c0 && (VE.canCombine(sel.length > 1 ? sel : [c0]) || (c0.type === "video" && VE.hasSound(c0))))], ["link", "Link video and sound", "", !V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])], "-",
 			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["playonly", P.range ? "Play everything again" : "Play only a part", "Q", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
@@ -1079,7 +1088,7 @@
 		var a = b.getAttribute("data-ea"), sel = VE.selected(), c0 = sel[0];
 		({
 			undo: VE.undo, redo: VE.redo, cut: VE.cut, copy: function () { VE.copy(); }, paste: function () { VE.paste(); }, dup: VE.duplicate,
-			del: function () { VE.del(false); }, ripple: function () { VE.del(true); }, split: VE.split, cutrange: function () { $("vd-cutrange").click(); },
+			del: function () { VE.del(false); }, ripple: function () { VE.del(true); }, split: VE.split, splitall: VE.splitAll, cutrange: function () { $("vd-cutrange").click(); },
 			all: function () { VE.sel = VE.P.clips.map(function (c) { return c.id; }); VE.emit("select"); },
 			track: function () { VE.sel = V.onTrack(VE.P, c0.track).map(function (c) { return c.id; }); VE.emit("select"); },
 			after: function () { VE.sel = VE.P.clips.filter(function (c) { return V.end(c) > VE.t + 1e-6; }).map(function (c) { return c.id; }); VE.emit("select"); },
@@ -2515,7 +2524,7 @@
 		["secPrev", "Previous section", "Playback", ["{"]], ["secNext", "Next section", "Playback", ["}"]],
 		["prevSpeed", "Back to the previous speed", "Preview speed", []], ["captions", "Show / hide the captions (like YouTube)", "View", ["C"]], ["keys", "Show / hide this list of keys", "View", ["?"]],
 		["presetDown", "Previous speed in the list", "Preview speed", ["<"]], ["presetUp", "Next speed in the list", "Preview speed", [">"]],
-		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]], ["playOnly", "Play only a part (again: everything)", "Playback", ["Q"]],
+		["split", "Split the selected clips at the playhead (nothing selected: every layer)", "Editing", ["S", "Shift+T"]], ["splitAll", "Split all layers at the playhead", "Editing", ["Shift+S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]], ["playOnly", "Play only a part (again: everything)", "Playback", ["Q"]],
 		["title", "Add a title", "Editing", ["T"]], ["narrate", "Narration pane", "Editing", ["N"]], ["record", "Record narration (again: stop)", "Editing", ["R"]],
 		["fill", "Preview fills the window", "View", ["F"]], ["fullscreen", "Preview full screen", "View", ["Shift+F"]], ["win", "Whole editor fills the window", "View", ["W"]],
 		["guides", "Safe-area guides", "View", ["G"]], ["hand", "Hand tool (move the preview)", "View", ["H"]], ["bar", "Size of the bars", "View", ["B"]],
@@ -2531,7 +2540,7 @@
 		slower: function () { P.nudgeSpeed(-1); }, faster: function () { P.nudgeSpeed(1); },
 		speed1: function () { VE.speedKey(1); }, speed2: function () { VE.speedKey(2); }, prevSpeed: function () { VE.prevSpeed(); }, captions: function () { VE.toggleCaps(); }, keys: function () { VE.toggleKeys(); },
 		presetDown: function () { P.stepSpeed(-1); }, presetUp: function () { P.stepSpeed(1); },
-		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, playOnly: function (e) { if (!e.repeat) VE.playOnly(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
+		split: function (e) { if (!e.repeat) VE.split(); }, splitAll: function (e) { if (!e.repeat) VE.splitAll(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, playOnly: function (e) { if (!e.repeat) VE.playOnly(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
 		title: function () { VE.addTitle(); }, narrate: function () { openNarrate(); }, record: function () { VE.recToggle(); },
 		fill: function () { setPv(!app.classList.contains("vd-pvfill")); }, fullscreen: function () { $("vd-fs").click(); }, win: function () { setWin(!UI.win); },
 		guides: function () { $("vd-vzguide").click(); }, hand: function () { P.setHand(!P.hand); }, bar: function () { VE.cycleBar(); },
@@ -2544,7 +2553,18 @@
 	function kKeys(a) { return kCustom[a] ? kCustom[a].slice() : kDef(a)[3].slice(); }
 	function kChanged(a) { return !!kCustom[a] && kCustom[a].join("|") !== kDef(a)[3].join("|"); }
 	function kSet(a, list) { if (list.join("|") === kDef(a)[3].join("|")) delete kCustom[a]; else kCustom[a] = list; }
-	function kMap() { var m = {}; KACT.forEach(function (d) { kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); return m; }
+	// a key the visitor chose wins over the same key as a default (new defaults may come later)
+	function kMap() { var m = {}; [false, true].forEach(function (own) { KACT.forEach(function (d) { if (!!kCustom[d[0]] === own) kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); }); return m; }
+	function keyOf(a) { return kKeys(a).filter(function (k) { return kMap()[k] === a; }).map(function (k) { return k.replace("Shift+", "\u21e7"); })[0] || ""; }
+	// the Split buttons show the keys they really have (also after Change keys)
+	function kButtons() {
+		var app2 = !!window.MESDesk, T = { split: "Split the selected clips at the playhead; with nothing selected, every layer", splitAll: "Split all layers at the playhead" };
+		[["vd-split", "split"], ["vd-split2", "split"], ["vd-splitall", "splitAll"], ["vd-splitall2", "splitAll"]].forEach(function (x) {
+			var b = $(x[0]), ks = kKeys(x[1]).filter(function (k) { return kMap()[k] === x[1]; }).map(kLabel); if (!b) return;
+			if (app2) ks.push((mac ? "Cmd" : "Ctrl") + (x[1] === "split" ? " + T" : " + Shift + T"));
+			b.title = T[x[1]] + (ks.length ? " (" + ks.join(" or ") + ")" : ""); b.querySelector("kbd").textContent = keyOf(x[1]);
+		});
+	}
 	var kDefaults = {}; KACT.forEach(function (d) { d[3].forEach(function (k) { kDefaults[k] = 1; }); });
 	// a pressed key as a name: letters upper case with "Shift+" when Shift is held, "Space", other keys as the browser names them
 	function kName(e) { var k = e.key; if (k === " " || k === "Spacebar") return "Space"; if (/^[a-z]$/i.test(k)) return (e.shiftKey ? "Shift+" : "") + k.toUpperCase(); return k; }
@@ -2556,6 +2576,7 @@
 		return !!(kDefaults[n] || (plain && kDefaults[plain]));
 	};
 	function kHelpRows() {
+		kButtons();
 		var el = $("vd-keysdyn"); if (!el) return;
 		el.innerHTML = KACT.map(function (d) { var ks = kKeys(d[0]); return "<dt>" + (ks.length ? ks.map(function (k) { return esc(kLabel(k)); }).join(" or ") : "<i>none</i>") + "</dt><dd>" + esc(d[1]) + "</dd>"; }).join("");
 	}
@@ -2632,6 +2653,7 @@
 		if (mod && (k === "s" || k === "S")) { e.preventDefault(); saveProject(e.shiftKey); return; }
 		if (mod && (k === "e" || k === "E")) { e.preventDefault(); openExport(); return; }
 		if (mod && (k === "i" || k === "I")) { e.preventDefault(); $("vd-file").click(); return; }
+		if (mod && !e.altKey && (k === "t" || k === "T")) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) VE.splitAll(); else VE.split(); return; }   // Camtasia's own keys on a Mac; a browser keeps them for its tabs, the programs don't
 		if (mod && (k === "d" || k === "D")) { e.preventDefault(); VE.duplicate(); return; }
 		if (mod && (k === "g" || k === "G")) { e.preventDefault(); if (e.shiftKey) VE.ungroupSel(); else VE.groupSel(); return; }
 		if (mod && !e.shiftKey && !e.altKey && /^[cx]$/i.test(k) && !String(window.getSelection && window.getSelection() || "")) { if (VE.selected().length) { e.preventDefault(); if (/x/i.test(k)) VE.cut(); else VE.copy(); } return; }
@@ -3862,9 +3884,12 @@
 			} else go();
 		}).catch(function (e) { $("vd-nmicst").textContent = e.message; toast(e.message, 7000); });
 	}
+	var recTail = 0;
 	function stopRec() {
 		if (REC.counting) { REC.counting = 0; clearInterval(REC.cd); $("vd-nrt").textContent = ""; $("vd-nrec").textContent = "● Record my voice"; $("vd-nredo").hidden = !REC.last; return; }
-		if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop();
+		if (!REC.mr || REC.mr.state === "inactive" || recTail) return;
+		if (REC.redo) { REC.mr.stop(); return; }
+		var mr = REC.mr; recTail = setTimeout(function () { recTail = 0; if (mr.state !== "inactive") mr.stop(); }, 250);   // the last word is still on its way from the microphone (0.1 to 0.2 s)
 	}
 	function recDone() {
 		var mr = REC.mr, at = REC.at, dur = (performance.now() - REC.t0) / 1000; REC.mr = null; clearInterval(REC.timer); document.removeEventListener("keydown", recKey, true);

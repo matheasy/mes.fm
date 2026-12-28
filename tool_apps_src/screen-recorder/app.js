@@ -439,9 +439,16 @@
 	}
 	function secText() { return rec && recInfo && recInfo.video ? "Section " + ((recInfo.sc || []).length + 1) : ""; }
 	$("sr-sec").onclick = $("sr-fsec").onclick = newSec;
+	/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
+	var tailing = false, thenStop = false;
+	function ending(fn) { tailing = true; thenStop = false; R.tail(recInfo && recInfo.pic, function () { tailing = false; fn(); if (thenStop) { thenStop = false; stopRec(); } }); }
 	function pauseRec() {
-		if (!rec) return; var now = performance.now();
-		if (rec.state === "recording") { if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
+		if (!rec || tailing) return;
+		if (rec.state === "recording") return ending(function () {
+			if (!rec || rec.state !== "recording") return; var now = performance.now();
+			if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); tickRec(); state();
+		});
+		if (rec.state === "paused") { rec.resume(); R.head(recInfo && recInfo.pic); timer.resume(performance.now()); }
 		tickRec(); state();
 	}
 	var cdLeft = 0, bctx = null;
@@ -516,13 +523,18 @@
 			};
 			r.onstop = function () { finish(r, recInfo); };
 			r.onerror = function (e) { toast("Recording error: " + (e.error && e.error.message || "unknown")); };
-			rec = r; r.start(1000); timer.start(performance.now()); $("sr-time").textContent = "0:00"; state(); ensureTick();
+			rec = r; r.start(1000); R.head(pic); timer.start(performance.now()); $("sr-time").textContent = "0:00"; state(); ensureTick();
 		};
 		if (dir) dir.getFileHandle(name, { create: true }).then(function (fh) { recInfo.fh = fh; return fh.createWritable(); }).then(function (w) { recInfo.writer = w; recInfo.dir = dir.name; start(); }, function (e) { toast("Could not write into the folder (" + (e.message || e.name) + "): keeping it here."); start(); });
 		else start();
 	}
 	function stopRec() {
 		if (counting) { counting = false; cdLeft = 0; state(); if (pip) paintPip(); return; }
+		if (!rec) return;
+		if (tailing) { thenStop = true; return; }
+		if (rec.state === "recording") ending(stopNow); else stopNow();
+	}
+	function stopNow() {
 		if (!rec) return;
 		var r = rec; timer.stop(performance.now()); try { r.stop(); } catch (e) { finish(r, recInfo); }
 	}
@@ -548,7 +560,7 @@
 	}
 	// Chrome's MediaRecorder writes fragmented MP4 (no length in the header, frames in small pieces): many players and
 	// editors then show the wrong length or can't seek. Rewrite it as a normal MP4 (same frames, no re-encoding).
-	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=2"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 	function fixMp4(file, info, out) {
 		var last = 0;
 		return loadFix().then(function () { return MESMp4Fix.isFragmented(file); }).then(function (frag) {

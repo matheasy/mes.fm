@@ -258,7 +258,7 @@ var MESRec = (function () {
 	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
 	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
 	R.steady = function (track, bg) {
-		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, flush: function () { /* no copy to send */ }, stop: function () { /* the capture's own track */ } };
 		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
 		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
 		function fit(f, ts) {
@@ -286,9 +286,20 @@ var MESRec = (function () {
 		return {
 			track: out, hold: function () { W = lw; H = lh; },
 			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			/* the picture that is showing now, sent once more: without it the file's last picture can be a second older than its last sound */
+			flush: function () { if (last && !over) put(last.clone(), sent + (performance.now() - at) * 1000).catch(function () { /* ending */ }); },
 			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
 		};
 	};
+
+	/* Right after MediaRecorder.start(): the browser counts the first picture as time 0, and on a still screen the next one came up to a second
+	 * later, so the picture ran that much ahead of the voice in the whole file. Twice, in case the first is too early for the recorder. */
+	R.head = function (pic) { if (!pic || !pic.flush) return; pic.flush(); setTimeout(pic.flush, 33); };
+
+	/* Before a pause or a stop: sound reaches the recorder about 0.1 to 0.2 s after it was made, so what was said up to the click is still on
+	 * its way, and on a still screen the last picture can be up to a second old. Wait for the sound, send the picture of now, then call fn. */
+	R.TAIL = 250;
+	R.tail = function (pic, fn) { setTimeout(function () { if (pic && pic.flush) pic.flush(); setTimeout(fn, 50); }, R.TAIL); };
 
 	/* ---------- what can this browser do ---------- */
 	R.caps = function (nav, win) {

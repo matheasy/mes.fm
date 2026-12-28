@@ -376,7 +376,7 @@ var MESRec = (function () {
 	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
 	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
 	R.steady = function (track, bg) {
-		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, flush: function () { /* no copy to send */ }, stop: function () { /* the capture's own track */ } };
 		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
 		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
 		function fit(f, ts) {
@@ -404,9 +404,20 @@ var MESRec = (function () {
 		return {
 			track: out, hold: function () { W = lw; H = lh; },
 			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			/* the picture that is showing now, sent once more: without it the file's last picture can be a second older than its last sound */
+			flush: function () { if (last && !over) put(last.clone(), sent + (performance.now() - at) * 1000).catch(function () { /* ending */ }); },
 			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
 		};
 	};
+
+	/* Right after MediaRecorder.start(): the browser counts the first picture as time 0, and on a still screen the next one came up to a second
+	 * later, so the picture ran that much ahead of the voice in the whole file. Twice, in case the first is too early for the recorder. */
+	R.head = function (pic) { if (!pic || !pic.flush) return; pic.flush(); setTimeout(pic.flush, 33); };
+
+	/* Before a pause or a stop: sound reaches the recorder about 0.1 to 0.2 s after it was made, so what was said up to the click is still on
+	 * its way, and on a still screen the last picture can be up to a second old. Wait for the sound, send the picture of now, then call fn. */
+	R.TAIL = 250;
+	R.tail = function (pic, fn) { setTimeout(function () { if (pic && pic.flush) pic.flush(); setTimeout(fn, 50); }, R.TAIL); };
 
 	/* ---------- what can this browser do ---------- */
 	R.caps = function (nav, win) {
@@ -1210,9 +1221,16 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	function secText() { return rec && recInfo && recInfo.video ? "Section " + ((recInfo.sc || []).length + 1) : ""; }
 	$("sr-sec").onclick = $("sr-fsec").onclick = newSec;
+	/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
+	var tailing = false, thenStop = false;
+	function ending(fn) { tailing = true; thenStop = false; R.tail(recInfo && recInfo.pic, function () { tailing = false; fn(); if (thenStop) { thenStop = false; stopRec(); } }); }
 	function pauseRec() {
-		if (!rec) return; var now = performance.now();
-		if (rec.state === "recording") { if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
+		if (!rec || tailing) return;
+		if (rec.state === "recording") return ending(function () {
+			if (!rec || rec.state !== "recording") return; var now = performance.now();
+			if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); tickRec(); state();
+		});
+		if (rec.state === "paused") { rec.resume(); R.head(recInfo && recInfo.pic); timer.resume(performance.now()); }
 		tickRec(); state();
 	}
 	var cdLeft = 0, bctx = null;
@@ -1287,13 +1305,18 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			};
 			r.onstop = function () { finish(r, recInfo); };
 			r.onerror = function (e) { toast("Recording error: " + (e.error && e.error.message || "unknown")); };
-			rec = r; r.start(1000); timer.start(performance.now()); $("sr-time").textContent = "0:00"; state(); ensureTick();
+			rec = r; r.start(1000); R.head(pic); timer.start(performance.now()); $("sr-time").textContent = "0:00"; state(); ensureTick();
 		};
 		if (dir) dir.getFileHandle(name, { create: true }).then(function (fh) { recInfo.fh = fh; return fh.createWritable(); }).then(function (w) { recInfo.writer = w; recInfo.dir = dir.name; start(); }, function (e) { toast("Could not write into the folder (" + (e.message || e.name) + "): keeping it here."); start(); });
 		else start();
 	}
 	function stopRec() {
 		if (counting) { counting = false; cdLeft = 0; state(); if (pip) paintPip(); return; }
+		if (!rec) return;
+		if (tailing) { thenStop = true; return; }
+		if (rec.state === "recording") ending(stopNow); else stopNow();
+	}
+	function stopNow() {
 		if (!rec) return;
 		var r = rec; timer.stop(performance.now()); try { r.stop(); } catch (e) { finish(r, recInfo); }
 	}
@@ -1319,7 +1342,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	// Chrome's MediaRecorder writes fragmented MP4 (no length in the header, frames in small pieces): many players and
 	// editors then show the wrong length or can't seek. Rewrite it as a normal MP4 (same frames, no re-encoding).
-	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=2"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 	function fixMp4(file, info, out) {
 		var last = 0;
 		return loadFix().then(function () { return MESMp4Fix.isFragmented(file); }).then(function (frag) {

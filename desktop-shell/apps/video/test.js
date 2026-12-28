@@ -1,5 +1,5 @@
 /* node apps/video/test.js : the real MES Video Editor in a hidden window (needs ffmpeg for the test videos and to look into the exports).
-   Parts that can run side by side: node apps/video/test.js edit | formats | marks | twice | range | project  (no part = all, one after another) */
+   Parts that can run side by side: node apps/video/test.js edit | formats | marks | twice | range | ending | project  (no part = all, one after another) */
 "use strict";
 const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path"), { execFileSync, spawnSync } = require("child_process");
 const FF = (args, f) => { execFileSync("ffmpeg", ["-v", "error", "-y", ...args, f]); return f; };
@@ -45,6 +45,15 @@ const PARTS = {
 		const big = end => D.ev(`const h=await showSaveFilePicker({suggestedName:'big.mp4'}), w=await h.createWritable(), u=new Uint8Array(3e6); for(let i=0;i<9;i++){u.fill(i+1); await w.write({type:'write',data:u,position:i*3e6});} await w.write({type:'write',data:new Uint8Array([9,9]),position:5}); await w.${end}(); return 1`), bp = path.join(out, "big.mp4");
 		await big("abort"); ok(!fs.readdirSync(out).some(x => /big/.test(x)), "a big file that is stopped half way leaves nothing", fs.readdirSync(out)); await big("close"); const B = fs.readFileSync(bp); ok(B.length === 27e6 && B[0] === 1 && B[5] === 9 && B[7] === 1 && B[3e6] === 2 && B[27e6 - 1] === 9, "a big file is written piece by piece, with a correction near its start"); fs.rmSync(bp);
 		await D.ev(`${E}.t=.5; ${E}.preview.seek(.5); return 1`); await sleep(300); await run(D, "frame"); await sleep(900); const png = fs.readdirSync(out).find(x => /\.png$/.test(x)); ok(png && near(colour(path.join(out, png), 0, box), [254, 0, 0]), "Save This Frame", fs.readdirSync(out));
+	},
+	/* a MES recording of a still screen: written in pieces, a picture now and then, the voice goes on after the last one; and the two Split commands */
+	async ending(f, go) {
+		FF(["-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=6", "-f", "lavfi", "-i", "sine=frequency=440:duration=7.2:sample_rate=48000", "-vf", "select='not(mod(n,45))'", "-fps_mode", "vfr", "-c:v", "libx264", "-g", "2", "-bf", "0", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+frag_keyframe+empty_moov+default_base_moof"], f("still.mp4"));
+		const D = await go([f("still.mp4")]); await D.until(ready(1) + ` && ${E}.root.clips.length===1`, "the recording"); const r = await D.ev(`const m=${E}.bin[0];return{d:m.dur,out:${E}.root.clips[0].out,cts:[...m.vt.cts].map(x=>Math.round(x*100)/100),fps:m.fps}`);
+		ok(Math.abs(r.d - 7.2) < 0.06 && Math.abs(r.out - 7.2) < 0.06, "the clip ends with the voice, not with the last picture", r); ok(r.cts.length === 4 && r.cts.every((x, i) => Math.abs(x - i * 1.5) < 0.04), "every picture is where the file says", r); ok(r.fps === 30, "a normal frame rate", r);
+		await D.ev(`const p=${E}.preview;p.seek(0);${E}.sel=[];${E}.addTitle();${E}.sel=[${E}.P.clips[0].id];p.seek(2);${E}.t=2;return 1`); const n = () => D.ev(`return ${E}.P.clips.length`), n0 = await n();
+		await run(D, "split"); ok(await n() === n0 + 1, "Split cuts the selected clip only", [n0, await n()]); await D.ev(`${E}.undo();return 1`); await run(D, "splitall"); ok(await n() === n0 + 2, "Split All Layers cuts every layer", [n0, await n()]);
+		ok(await D.ev("const b=document.getElementById('vd-split'),r=b.getBoundingClientRect();return r.width>70&&/Shift \\+ T/.test(b.title)&&/\\+ T\\)/.test(b.title)"), "the Split button is large and names its keys", await D.ev("return document.getElementById('vd-split').title"));
 	},
 	/* every kind of file it says it opens, without the internet */
 	async formats(f, go) {

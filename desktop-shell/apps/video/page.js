@@ -46,7 +46,7 @@
 		cmd: {
 			"new": function () { A.menu("new"); }, save: function () { return A.saveProject(); }, "save-as": function () { return A.saveProject(true); }, "export": function () { A.openExport(); }, frame: click("vd-snap"), "import": click("vd-import"), music: function () { E.freeMedia("music"); },
 			undo: either("undo", E.undo), redo: either("redo", E.redo), "select-all": either("selectAll", ed("all")), find: function () { E.search.open(""); },
-			dup: ed("dup"), del: ed("del"), ripple: ed("ripple"), split: ed("split"), cutrange: ed("cutrange"), markin: ed("markin"), markout: ed("markout"), "goto": ed("goto"), addlayer: ed("addlayer"), sep: ed("sep"), up: ed("up"), down: ed("down"), title: ed("title"),
+			dup: ed("dup"), del: ed("del"), ripple: ed("ripple"), split: ed("split"), splitall: ed("splitall"), cutrange: ed("cutrange"), markin: ed("markin"), markout: ed("markout"), "goto": ed("goto"), addlayer: ed("addlayer"), sep: ed("sep"), up: ed("up"), down: ed("down"), title: ed("title"),
 			left: click("vd-tgl-left"), right: click("vd-tgl-right"), preview: click("vd-pvwin"), keys: function () { E.toggleKeys(); }, narrate: cat("narr"), caps: cat("caps"), shapes: cat("shapes"), bg: cat("bg"), trans: cat("trans"), anim: cat("anim"), vfx: cat("vfx"), afx: cat("afx"),
 			"zoom-in": click("vd-zin"), "zoom-out": click("vd-zout"), "zoom-reset": click("vd-zfit")
 		}

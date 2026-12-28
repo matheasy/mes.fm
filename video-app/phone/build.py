@@ -23,7 +23,7 @@ WORDS = W.words
 BURGER = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 HTML = W.HTML + [
     ('<div class="vd-top" role="toolbar" aria-label="Project">', '<div class="vd-top" role="toolbar" aria-label="Project"><button type="button" class="vd-btn vd-ico" id="menu-btn" aria-label="App menu" aria-expanded="false">' + BURGER + "</button>"),
-    ('<button type="button" class="vd-btn vd-sm" id="vd-split"', '<button type="button" class="vd-btn vd-sm" id="ph-edit" aria-pressed="false" title="Size, sound, speed, effects of the picked clip">&#9881; Adjust</button><button type="button" class="vd-btn vd-sm" id="vd-split"'),
+    ('<button type="button" class="vd-btn vd-sm vd-split" id="vd-split"', '<button type="button" class="vd-btn vd-sm" id="ph-edit" aria-pressed="false" title="Size, sound, speed, effects of the picked clip">&#9881; Adjust</button><button type="button" class="vd-btn vd-sm vd-split" id="vd-split"'),
     ("Drop files here or anywhere in the editor. Drag them onto the timeline, or double-click to put one at the playhead.", "Tap + to put one on the timeline at the playhead."),
     (" Drop a .mesvideo project file to open it.", ""),
 ]

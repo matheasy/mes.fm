@@ -317,7 +317,15 @@
 	#vd .vd.vd-bar1 .vd-time {font-size:0.82em;} #vd .vd.vd-bar1 #vd-tin {padding:0.05em 0.25em;min-height:0;}
 	#vd .vd.vd-bar1 .vd-tools .vd-xt {display:none;} #vd .vd.vd-bar1 .vd-div {height:16px;} #vd .vd.vd-bar1 .vd-chk {font-size:0.82em;}
 	#vd .vd.vd-bar1 #vd-zoom {width:6em;}
-	#vd #vd-split2 {display:none;} #vd .vd.vd-bar2 #vd-split2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
+	/* Split is the button used most: solid colour, scissors and its key; "all layers" beside it in outline */
+	#vd .vd-split {display:inline-flex;align-items:center;gap:0.35em;font-weight:700;white-space:nowrap;background:var(--vd-acc);border-color:var(--vd-acc);color:#fff;padding-left:0.7em;padding-right:0.6em;}
+	#vd .vd-split:hover:not(:disabled) {background:#be123c;border-color:#be123c;color:#fff;}
+	#vd .vd-split.vd-splitall {background:transparent;color:var(--vd-fg);} #vd .vd-split.vd-splitall:hover:not(:disabled) {background:var(--vd-acc);color:#fff;}
+	#vd .vd-scis {width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+	#vd .vd-split kbd {font:inherit;font-size:0.82em;line-height:1.35;padding:0 0.4em;border-radius:0.3em;background:rgba(0,0,0,0.28);color:inherit;border:0;} #vd .vd-split kbd:empty {display:none;}
+	#vd .vd.vd-bar1 .vd-tools .vd-split {padding:0.1em 0.65em;font-size:0.86em;}
+	@media (pointer:coarse) {#vd .vd-split kbd {display:none;}}
+	#vd #vd-split2, #vd #vd-splitall2 {display:none;} #vd .vd.vd-bar2 #vd-split2, #vd .vd.vd-bar2 #vd-splitall2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
 	#vd .vd.vd-bar2 .vd-tools {height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden;} /* kept in the grid so the rows below don't shift */
 	#vd .vd.vd-pvfill .vd-seek {order:-1;flex:1 0 100%;} #vd .vd.vd-pvfill .vd-transport {flex-wrap:wrap;}
 	/* Compact with room to spare: words back, still one row (fitBars in app.js decides) */

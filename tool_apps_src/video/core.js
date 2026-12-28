@@ -222,6 +222,22 @@
 			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("c").objectStore("c").get(String(size)); g.onsuccess = function () { db.close(); res(V.cursorClean(g.result)); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
 		});
 	};
+	/* mp4box adds up the lengths of the pictures and reads only the first piece's own start time. Chrome gives the last picture of each piece a
+	   length of 1/30 s, however long it stayed on the screen, so on a still screen the picture ran ahead of the sound, more with every piece. Put
+	   every piece where the file says it starts (tfdt). */
+	VE.pieceTimes = function (mp4, trak) {
+		var ss = trak.samples || [], ts = (ss[0] && ss[0].timescale) || 1, id = trak.tkhd && trak.tkhd.track_id, off = 0;
+		var at = [], all = 0;   // [first sample, start time] of every piece (mp4box's own first_sample_index is really the last one)
+		(mp4.moofs || []).forEach(function (m) { (m.trafs || []).forEach(function (t) { if (!t.tfhd || t.tfhd.track_id !== id || !t.sample_number) return; if (t.tfdt) at.push([all, t.tfdt.baseMediaDecodeTime]); all += t.sample_number; }); });
+		at.forEach(function (x) { x[0] += ss.length - all; });
+		at.forEach(function (x, n) {
+			var i = x[0], s0 = ss[i]; if (!s0) return;
+			var add = x[1] - s0.dts; if (Math.abs(add - off) > ts / 200) off = add;   // less than 5 ms = rounding: leave it
+			var end = n + 1 < at.length ? at[n + 1][0] : ss.length;
+			if (off) for (var k = i; k < end; k++) { ss[k].dts += off; ss[k].cts += off; }
+			if (i > 0 && ss[i].dts > ss[i - 1].dts) ss[i - 1].duration = ss[i].dts - ss[i - 1].dts;
+		});
+	};
 	// mp4box: sample tables of the first video and audio tracks -> { ok, dur, w, h, fps, rot, vt, at } (vt / at hold codec, description, and per-sample arrays in decode order)
 	VE.analyzeMp4 = function (file) {
 		return new Promise(function (resolve, reject) {
@@ -245,15 +261,16 @@
 					try { sup = await VideoDecoder.isConfigSupported({ codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description: desc }); } catch (e) { /* ignore */ }
 					if (!sup || !sup.supported) return resolve({ ok: false, why: "the picture format cannot be decoded here" });
 					var dur = (i.duration || vt.movie_duration) / (i.timescale || vt.movie_timescale || 1);
+					if (frag) VE.pieceTimes(mp4, vtr);
 					var V1 = tableOf(vtr.samples || []);
-					var send = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
-					if (frag || !(dur > 0) || send > dur + 0.5) dur = send || dur;   // the samples are the truth when the header has no (or a wrong) length
+					var send = 0, aend = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
 					V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
 					var ds = Array.prototype.slice.call(V1.dur, 0, Math.min(V1.n, 600)).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }), md = ds.length ? ds[ds.length >> 1] : 1 / 30;
+					if (md > 0.15) md = 1 / 30;   // a still screen, a picture now and then: not a film of 1 picture a second
 					var fps = Math.round(1000 / md) / 1000; if (Math.abs(fps - Math.round(fps)) < 0.02) fps = Math.round(fps);
 					var A = null;
 					if (at && window.AudioDecoder) {
-						var atr = mp4.getTrackById(at.id), ad = audioDescOf(atr), as = null;
+						var atr = mp4.getTrackById(at.id); if (frag) VE.pieceTimes(mp4, atr); var ad = audioDescOf(atr), as = null;
 						if (!ad && /^mp4a/.test(at.codec)) { // .mov: the AAC settings hide in a QuickTime "wave" box mp4box skips
 							var ent = atr.mdia.minf.stbl.stsd.entries[0], qa = null;
 							try { if (ent && ent.start >= 0 && ent.size > 0 && ent.size < 65536) qa = V.esdsAac(new Uint8Array(await file.slice(ent.start, ent.start + ent.size).arrayBuffer())); } catch (e) { /* ignore */ }
@@ -264,6 +281,10 @@
 						if (as && as.supported) { A = tableOf(atr.samples || []); A.codec = at.codec; A.desc = ad; A.rate = at.audio.sample_rate; A.chs = at.audio.channel_count; }
 					}
 					if (at && !A) return resolve({ ok: false, why: "the sound format cannot be decoded here" });
+					// the samples are the truth when the header has no (or a wrong) length. The sound counts too: a recording of a still screen has a
+					// picture only about once a second, and its last words come after the last one (they were cut off before 2026-12-28)
+					if (A) for (var q2 = Math.max(0, A.n - 3); q2 < A.n; q2++) aend = Math.max(aend, A.cts[q2] + A.dur[q2]);
+					if (frag || !(dur > 0) || send > dur + 0.5) dur = Math.max(send, aend) || dur;
 					var rot = rotOf(vt.matrix), w = vt.video.width, h = vt.video.height;
 					if (rot === 90 || rot === 270) { var tmp = w; w = h; h = tmp; }
 					resolve({ ok: true, dur: dur, w: Math.round(w), h: Math.round(h), fps: Math.min(120, Math.max(1, fps)), rot: rot, vt: V1, at: A });
