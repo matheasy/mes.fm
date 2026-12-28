@@ -44,7 +44,7 @@ JS = [
     ('addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })', 'saving--; addResult(out); toast("Saved “" + info.name + "” (" + fmtB(file.size) + ")."); window.dispatchEvent(new CustomEvent("mes-rec-done", { detail: out })); })'),
     ('.catch(function (e) { toast("Could not finish the file: " + (e.message || e.name)); if', '.catch(function (e) { saving--; toast("Could not finish the file: " + (e.message || e), 9000); window.dispatchEvent(new CustomEvent("mes-rec-done", { detail: null })); if'),
     ("var dirHandle = null, pip = null;", "var dirHandle = null, pip = null, saving = 0;"),
-    ('s.src = "/main_js/mp4-fix.js?v=1"', 's.src = "/js/mp4-fix.js"'),
+    ('s.src = "/main_js/mp4-fix.js?v=2"', 's.src = "/js/mp4-fix.js"'),
     ("window.addEventListener(\"beforeunload\", function (e) { if (rec || results.some(function (x) { return !x.dir && !x.saved; })) { e.preventDefault(); e.returnValue = \"\"; } });", ""),
     # sections are read by the editor on the website only
     ('{ rec: "r", pause: "p", shot: "s", sec: "F3" }; }', '{ rec: "r", pause: "p", shot: "s" }; }'),

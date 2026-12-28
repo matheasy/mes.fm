@@ -11,6 +11,8 @@
   Default `Movies/MES Screen Recorder`; the Mac App Store version has none and asks at the first recording. While it records the file is `.name.mp4.part`
   beside its empty final file. After a stop `mp4-fix.js` writes an ordinary MP4 through a second `.part` (the shell must not write straight into the target
   here, not even in the App Store version, because the same file is being read). After a crash `rescue` (next start) or `dropOut` turns the part into the recording.
+- **First and last second** (2026-12-28, `MESRec.head` / `tail` / `steady().flush` in `tool_apps_src/screen-recorder/lib.js`, used by /record and MES Notes): the browser counts the first picture as time 0, and on a still screen it came up to 1 s late (picture ahead of the voice in the whole file); the last one was up to 1 s old; sound reaches the recorder 0.1 to 0.2 s late. So a picture is sent right after start and resume, and a pause or stop waits 0.3 s (`R.TAIL`), sends one more, then acts (a Stop pressed meanwhile follows). Tests must wait about 0.7 s after a pause.
+  Measured with a voice whose pitch is a clock: before, the voice in the file ended 115 to 262 ms BEFORE the click and the picture was 0.8 to 1.2 s early; now it ends up to 0.2 s after the click, and the picture is within 0.1 s in Notes and the program (0.2 to 0.3 s on /record in a test under load).
 - **Traps:** a recording that starts before the first picture of a new source is known gets a wrong size and a changed encoder in the middle
   (`MESRecHost.before` waits). Electron limits a captured screen to 1920 when only `frameRate` is asked with a maximum: ask for `width: {max: 7680}`.
   `desktopCapturer` lists no screen while the display sleeps. In hidden tests the first source is taken without asking.

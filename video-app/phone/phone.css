@@ -51,7 +51,7 @@ html.ph-l #vd .vd-dlg{width:min(34em,100%);margin:0 auto;max-height:100%} html.p
 #as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;background:#343944;color:#e9ecf1} #as-box button.p{background:#e11d48;color:#fff}
 @media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#menu a,#menu button.r{padding:.5em 1.1em}}
 /* one row of playback buttons: the time, five steps, full screen */
-html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
+html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,#vd-splitall2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
 html.ph #vd .vd-time{flex:0 0 auto;font-size:.74em;display:flex;align-items:center;gap:.3em} html.ph #vd #vd-tin{width:5.6em;min-width:0;padding:.2em;text-align:center;font-size:1em!important;min-height:32px} html.ph #vd .vd-time{order:-1}
 html.ph #vd .vd-tbtns button{min-width:25px} html.ph #vd .vd-tbtns{flex-wrap:nowrap}
 html.ph #vd .vd-toast{bottom:calc(var(--sb) + 64px);width:max-content} html.ph-l #vd .vd-toast{bottom:10px}
