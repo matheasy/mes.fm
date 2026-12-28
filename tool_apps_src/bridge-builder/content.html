@@ -123,6 +123,11 @@
 			<div class="bz-levels" id="bz-levels"></div>
 		</section>
 
+		<details class="tu-card bz-mine" id="bz-mine"><summary>My bridges <span id="bz-minen"></span></summary>
+			<form id="bz-mineform" class="bz-mineform"><input type="text" id="bz-minename" class="tu-input" maxlength="60" placeholder="Name of this bridge" aria-label="Name of this bridge"><button class="tu-btn tu-btn--primary">Save</button></form>
+			<div id="bz-minelist" class="bz-minelist"></div>
+			<p class="tu-note">Saved in this browser on this device. For another device use the link or the file below.</p>
+		</details>
 		<div class="bz-row bz-share"><button type="button" class="tu-btn tu-btn--ghost" id="bz-link">🔗 Copy a link to this bridge</button><button type="button" class="tu-btn tu-btn--ghost" id="bz-json">💾 Save file</button><label class="tu-btn tu-btn--ghost bz-file">📂 Open file<input type="file" id="bz-open" accept=".json,.mesbridge,application/json" hidden></label></div>
 
 		<div class="tu-seo">{{SEO}}</div>

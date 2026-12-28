@@ -489,7 +489,15 @@ var G3 = (function () {
 		return { pos: pos, idx: idx };
 	}
 
-	return { makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	/** z and the two slopes of a surface z = f(x, y) at a point (central differences); null when it has no value there */
+	function probe(d, x, y) {
+		if (!d || d.kind !== 'surface' || d.axis !== 'z') return null;
+		var at = function (a, b) { var v; try { v = d.f(a, b, 0, 0, 0, 0); } catch (e) { return NaN; } return d.cond && !d.cond(a, b, v) ? NaN : v; };
+		var z = at(x, y), h = 1e-4 * Math.max(1, Math.abs(x), Math.abs(y)); if (!isFinite(z)) return null;
+		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
+		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
+	}
+	return { probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

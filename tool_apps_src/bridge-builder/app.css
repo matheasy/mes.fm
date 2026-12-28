@@ -117,3 +117,12 @@
 	html body.dark-mode #bz .bz-bad {color:#ff8a80;} html body.dark-mode #bz .bz-info .bz-del {color:#ff8a80;}
 	html body.dark-mode #bz .bz-stars {color:#fbbf24;}
 	html body.dark-mode #bz .bz-tg {fill:#6b5f52;}
+	/* my bridges */
+	#bz .bz-mine {margin-top:0.9em;} #bz .bz-mine summary {cursor:pointer;font-weight:700;font-size:1.05em;padding:0.3em 0;}
+	#bz .bz-mineform {display:flex;gap:0.5em;margin:0.6em 0;max-width:32em;} #bz .bz-mineform input {flex:1 1 auto;min-width:0;}
+	#bz .bz-minelist {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0.6em;} #bz .bz-minelist > p {grid-column:1 / -1;margin:0.2em 0;}
+	#bz .bz-my {display:flex;align-items:center;border:1px solid var(--bz-line);border-radius:0.6em;background:var(--bz-panel);overflow:hidden;}
+	#bz .bz-my button {border:0;background:none;color:var(--bz-text);font:inherit;cursor:pointer;} #bz .bz-myopen {flex:1 1 auto;min-width:0;display:flex;gap:0.7em;align-items:center;text-align:left;padding:0.4em;} #bz .bz-my button:hover {background:var(--bz-btn);}
+	#bz .bz-myopen img {width:6em;border-radius:0.35em;flex:0 0 auto;} #bz .bz-myopen span {min-width:0;overflow-wrap:anywhere;color:var(--bz-text);} #bz .bz-myopen b {color:var(--bz-text);} #bz .bz-myopen small {display:block;color:var(--bz-dim);} #bz .bz-mydel {min-width:44px;min-height:44px;}
+	#bz .bz-undel {border:0;background:none;color:var(--bz-on);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#bz .bz-bar button {min-height:40px;min-width:40px;}}

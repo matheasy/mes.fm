@@ -45,8 +45,9 @@
     'body.dark .mes-vc,body.dark-mode .mes-vc,body.dark .mes-vc-side,body.dark-mode .mes-vc-side{--vc-a:#6cb6f5;--vc-t:#e5e7eb;--vc-m:#a5adba;--vc-bg:#1d232b;--vc-bd:rgba(255,255,255,.14);--vc-seg:rgba(255,255,255,.2);--vc-pop:#232a33}',
     '.mes-vc.th{border-radius:0;border-left:0;border-right:0}',
     '.mes-vc *{box-sizing:border-box}',
+    '.mes-vc-bar:has(.mes-vc-seg:nth-child(45)){gap:1px}',   // many chapters: the strip still fits a phone
     '.mes-vc-bar{display:flex;gap:3px;align-items:center;height:16px;cursor:pointer;touch-action:manipulation}',
-    '.mes-vc-seg{position:relative;flex:1 1 0;min-width:3px;height:6px;padding:0;margin:0;border:0;border-radius:2px;background:var(--vc-seg);cursor:pointer;overflow:hidden;transition:height .12s}',
+    '.mes-vc-seg{position:relative;flex:1 1 0;min-width:0;height:6px;padding:0;margin:0;border:0;border-radius:2px;background:var(--vc-seg);cursor:pointer;overflow:hidden;transition:height .12s}',
     '.mes-vc-bar:hover .mes-vc-seg{height:8px}.mes-vc-seg:hover,.mes-vc-seg:focus-visible{height:12px!important}',
     '.mes-vc-seg:focus-visible{outline:2px solid var(--vc-a);outline-offset:2px}',
     '.mes-vc-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--vc-a);pointer-events:none}',

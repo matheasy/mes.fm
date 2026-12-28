@@ -314,7 +314,8 @@
 		});
 		inp.addEventListener("blur", function () {
 			if (done) return; done = true;
-			var v = inp.value.trim(); if (v) addItem(spec, W.parseItemText(v), false); else render();
+			var v = inp.value.trim();   // a moment later: a redraw that takes the box away fires blur in the middle of itself
+			setTimeout(function () { if (v) addItem(spec, W.parseItemText(v), false); else render(); }, 0);
 		});
 	}
 	function addItem(spec, o, again) {

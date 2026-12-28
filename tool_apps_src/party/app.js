@@ -512,10 +512,11 @@
 	}
 	function setSel(boxId, attr, val) { Array.prototype.forEach.call($(boxId).children, function (b) { var on = b.getAttribute(attr) === val; b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("is-on", on); }); }
 	function draftBody() {
-		var z = $("pa-z").value.trim() || ZONE, date = $("pa-date").value, t1 = $("pa-time").value, t2 = $("pa-etime").value;
-		var s = P.fromLocal(date, t1, z), e = 0;
-		if (t2 && isFinite(s)) { e = P.fromLocal(date, t2, z); if (e <= s) e += 864e5; }      // an end time earlier than the start = after midnight
-		var dl = $("pa-dl").value ? P.fromLocal($("pa-dl").value, "23:59", z) : 0;
+		var z = $("pa-z").value.trim() || ZONE, cz = P.validZone(z) ? z : ZONE, date = $("pa-date").value, t1 = $("pa-time").value, t2 = $("pa-etime").value;
+		// a time zone that is still being typed counts as this device's own (Save asks for a real one)
+		var s = P.fromLocal(date, t1, cz), e = 0;
+		if (t2 && isFinite(s)) { e = P.fromLocal(date, t2, cz); if (e <= s) e += 864e5; }      // an end time earlier than the start = after midnight
+		var dl = $("pa-dl").value ? P.fromLocal($("pa-dl").value, "23:59", cz) : 0;
 		return {
 			t: $("pa-t").value, d: $("pa-d").value, hn: $("pa-hn").value, s: isFinite(s) ? Math.round(s) : NaN, e: isFinite(e) ? Math.round(e) : 0, z: z,
 			l: $("pa-l").value, lh: $("pa-lh").checked, o: $("pa-o").value, th: M.th, f: M.f, em: $("pa-em").value.trim(),
@@ -527,13 +528,13 @@
 	function saveDraft() { if (M.editId) return; try { var b = draftBody(); b.date = $("pa-date").value; b.time = $("pa-time").value; b.etime = $("pa-etime").value; b.dld = $("pa-dl").value; localStorage.setItem(DKEY, JSON.stringify(b)); } catch (e) {} }
 	function preview() {
 		var b = draftBody(), w = $("pa-prev"); w.textContent = "";
-		var ev = Object.assign({}, b); if (!isFinite(ev.s)) ev.s = 0;
+		var ev = Object.assign({}, b); if (!isFinite(ev.s)) ev.s = 0; if (!P.validZone(ev.z)) ev.z = ZONE;
 		w.appendChild(cover(ev, "preview", {}));
 		var po = el("div", "pa-prevfoot");
 		po.textContent = [b.po ? "+" + b.po + " each" : "", b.cap ? "limit " + b.cap : "", b.q.length ? b.q.length + (b.q.length === 1 ? " question" : " questions") : "", b.br.length ? b.br.length + " things to bring" : "", b.lh ? "place private" : ""].filter(Boolean).join(" · ");
 		if (po.textContent) w.appendChild(po);
 		var nt = $("pa-whennote");
-		if (isFinite(b.s)) { var ev2 = { s: b.s, e: b.e, z: b.z }; nt.textContent = whenText(ev2, b.z) + (b.z !== ZONE ? " (" + whenText(ev2, ZONE) + " for you)" : ""); } else nt.textContent = "";
+		if (isFinite(b.s)) { var ev2 = { s: b.s, e: b.e, z: ev.z }; nt.textContent = whenText(ev2, ev.z) + (ev.z !== ZONE ? " (" + whenText(ev2, ZONE) + " for you)" : ""); } else nt.textContent = "";
 	}
 	function fillMaker(src) {
 		src = src || {};

@@ -26,6 +26,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`
 - `brick-builder.md`: MES Brick Builder
+- `bridge-builder.md`: My bridges, phone buttons
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
@@ -37,7 +38,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `circuit-simulator.md`: Circuit Simulator
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
-- `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
+- `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake; Wide by default
 - `compress.md`: MES Compressor
 - `connect-four.md`: MES Connect Four; Share my score on Hive; The first click was lost
 - `contact.md`: Contact page rebuilt
@@ -76,7 +77,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `file-check.md`: MES File Safety Check
 - `files.md`: MES Files
 - `flights.md`: MES Flight Tracker
-- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator
+- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
 - `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26
@@ -89,7 +90,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
-- `graphing-calculators.md`: Hide / Move right sit on the equations list; 2D: Format, labels, picture preview, short links, My graphs; 2D Graphing Calculator; 3D Graphing Calculator; Graphing equation inputs; 3D grapher spherical harmonics
+- `graphing-calculators.md`: Table of values (2D), value at a point (3D), phone sizes; Hide / Move right sit on the equations list; 2D: Format, labels, picture preview, short links, My graphs; 2D Graphing Calculator; 3D Graphing Calculator; Graphing equation inputs; 3D grapher spherical harmonics
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters; Search titles + answers for real queries
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator
@@ -99,7 +100,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `health-calculators.md`: BMR Calculator; Body Fat Calculator; Macro Calculator; Ideal Weight / Water Intake / TDEE; Heart Rate Zones / Waist-to-Hip / Running Pace / Protein Intake; Calories Burned / Sleep; Protein Intake: eating style; One-Rep Max / Body Surface Area / Pregnancy Calories; Health & everyday tools, 2026-10-14
 - `heart-simulator.md`: MES Heart Simulator
 - `hologram.md`: Hologram Simulator
-- `home-wiring.md`: Home Wiring Simulator
+- `home-wiring.md`: Home Wiring Simulator; Link to a setup, phone tabs
 - `hookes-law-simulator.md`: Hooke's Law & Springs Simulator
 - `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
@@ -145,6 +146,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
+- `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste
 - `pdf.md`: Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
@@ -158,7 +160,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `practice-tests.md`: MES Practice Tests
 - `primes.md`: MES Prime Numbers
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
-- `pronounce.md`: MES Pronounce
+- `pronounce.md`: MES Pronounce; Room and reach
 - `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
@@ -239,7 +241,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
-- `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu
+- `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
 - `shared-mobile-apps.md`: Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / T...
@@ -250,12 +252,12 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
-- `solar-system-today.md`: Solar System Today
+- `solar-system-today.md`: Solar System Today; Names never overlap
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `sp500.md`: MES S&P 500 Tracker
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
-- `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
+- `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak; Wide by default
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
@@ -267,7 +269,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar
-- `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
+- `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3; Wide by default
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
@@ -278,8 +280,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
-- `workout-planner.md`: Workout Planner
+- `workout-planner.md`: Workout Planner; Inline add box
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
 - `youtube-audio.md`: MES YouTube Audio Analyzer; MES Loudness for Mac and Windows
-- `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?
+- `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?; Drag the charts, sliders, picture

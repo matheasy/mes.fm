@@ -173,3 +173,5 @@
 		#fx .fx-q {flex:0 1 11em;}
 		#fx .fx-head {flex-wrap:nowrap;}
 	}
+	body:not(.dark-mode) #fx.fx .tu-btn--primary {color:#fff;}
+	html body.dark-mode #fx.fx .tu-btn--primary, html body.dark-mode #fx.fx .tu-btn--primary:hover {color:#0b1416;}

@@ -57,7 +57,7 @@
 	.gy-v small {color:var(--gy-mut);}
 	.gy-v--warn {border-color:#d97706;}
 	.gy-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24em);gap:1em;align-items:start;}
-	@media (max-width: 720px) {.gy-two {grid-template-columns:1fr;}}
+	@media (max-width: 720px) {.gy-two {grid-template-columns:minmax(0,1fr);}}
 	.gy-fig {margin:0;text-align:center;}
 	.gy-fig svg {width:100%;height:auto;max-width:26em;background:var(--gy-card);border:1px solid var(--gy-cardb);border-radius:0.5em;}
 	#gy .gy-fig figcaption {font-size:0.84em;color:var(--gy-capt);margin-top:0.35em;}
@@ -293,3 +293,4 @@
 	.gy-knote {padding:0.4em 0.6em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}
 	.gy-kfoot {display:flex;gap:0.5em;justify-content:flex-end;margin-top:0.8em;}
 	@media (max-width: 560px) {.gy-krow {grid-template-columns:1fr auto;} .gy-kamt {grid-column:1;}}
+	@media (max-width:720px) {#gy .gy-two mjx-container {max-width:100%;overflow-x:auto;overflow-y:hidden;}}

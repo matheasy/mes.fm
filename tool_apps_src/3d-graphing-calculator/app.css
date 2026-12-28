@@ -158,3 +158,21 @@
 	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {#g3 .g3-layout.g3-right:not(.g3-one) .g3-side {order:3;}}
 	@media (max-width:859px) {#g3 #g3-swap {display:none;}}
 	@media (orientation:landscape) and (max-height:560px) {#g3 #g3-swapt {display:none;}}
+
+	/* phones: things to press and drag are 40px or more */
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {
+		#g3 .g3-toolbar button {min-height:40px;min-width:40px;}
+		#g3 .g3-param {grid-template-columns:1.6em 1fr 5em auto;padding:0.55em 0;}
+		#g3 .g3-param input[type=range] {height:40px;margin:0;}
+		#g3 .g3-param .g3-num {min-height:40px;font-size:16px;}
+		#g3 .g3-param .g3-lim {font-size:0.9em;} #g3 .g3-param .g3-lim input {min-height:36px;font-size:16px;width:4.4em;}
+		#g3 .g3-play {min-width:44px;min-height:44px;order:0;margin:0;}
+		#g3 .g3-side-top .tu-btn, #g3 .g3-side-top .tu-select {min-height:42px;font-size:16px;}
+	}
+
+	/* value at a point */
+	#g3 .g3-probe {margin:0.8em 0;border-top:1px solid #dfe4ea;padding-top:0.5em;} #g3 .g3-probe summary {cursor:pointer;font-weight:700;padding:0.3em 0;color:#1f2733;}
+	#g3 .g3-pr {display:grid;grid-template-columns:1.6em 1fr 5em;gap:0.4em;align-items:center;margin:0.3em 0;font-weight:400;} #g3 .g3-pr input[type=range] {width:100%;min-width:0;accent-color:var(--accent);} #g3 .g3-pr .g3-num {width:100%;box-sizing:border-box;padding:0.25em 0.3em;border:1px solid #b9c1cc;border-radius:0.3em;background:#fff;color:#222;}
+	#g3 .g3-pout p {margin:0.45em 0;line-height:1.45;color:#1f2733;} #g3 .g3-pout i {display:inline-block;width:0.75em;height:0.75em;border-radius:50%;margin-right:0.45em;} #g3 .g3-pout span {font-size:0.9em;color:#5b6472;margin-left:1.35em;}
+	html body.dark-mode #g3.tu .g3-probe {border-color:#454c58;} html body.dark-mode #g3.tu .g3-probe summary, html body.dark-mode #g3.tu .g3-pout p, html body.dark-mode #g3.tu .g3-pout b, html body.dark-mode #g3.tu .g3-pr b {color:#eceff4;} html body.dark-mode #g3.tu .g3-pout span {color:#aeb6c2;} html body.dark-mode #g3.tu .g3-pr .g3-num {background:#22252b;color:#eceff4;border-color:#4a5363;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-pr input[type=range] {height:40px;margin:0;} #g3 .g3-pr .g3-num {min-height:40px;font-size:16px;} #g3 .g3-probe summary {padding:0.7em 0;}}

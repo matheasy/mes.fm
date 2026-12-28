@@ -426,6 +426,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #bz .bz-bad {color:#ff8a80;} html body.dark-mode #bz .bz-info .bz-del {color:#ff8a80;}
 	html body.dark-mode #bz .bz-stars {color:#fbbf24;}
 	html body.dark-mode #bz .bz-tg {fill:#6b5f52;}
+	/* my bridges */
+	#bz .bz-mine {margin-top:0.9em;} #bz .bz-mine summary {cursor:pointer;font-weight:700;font-size:1.05em;padding:0.3em 0;}
+	#bz .bz-mineform {display:flex;gap:0.5em;margin:0.6em 0;max-width:32em;} #bz .bz-mineform input {flex:1 1 auto;min-width:0;}
+	#bz .bz-minelist {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0.6em;} #bz .bz-minelist > p {grid-column:1 / -1;margin:0.2em 0;}
+	#bz .bz-my {display:flex;align-items:center;border:1px solid var(--bz-line);border-radius:0.6em;background:var(--bz-panel);overflow:hidden;}
+	#bz .bz-my button {border:0;background:none;color:var(--bz-text);font:inherit;cursor:pointer;} #bz .bz-myopen {flex:1 1 auto;min-width:0;display:flex;gap:0.7em;align-items:center;text-align:left;padding:0.4em;} #bz .bz-my button:hover {background:var(--bz-btn);}
+	#bz .bz-myopen img {width:6em;border-radius:0.35em;flex:0 0 auto;} #bz .bz-myopen span {min-width:0;overflow-wrap:anywhere;color:var(--bz-text);} #bz .bz-myopen b {color:var(--bz-text);} #bz .bz-myopen small {display:block;color:var(--bz-dim);} #bz .bz-mydel {min-width:44px;min-height:44px;}
+	#bz .bz-undel {border:0;background:none;color:var(--bz-on);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#bz .bz-bar button {min-height:40px;min-width:40px;}}
 
 
 	@media print {
@@ -888,6 +897,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="bz-levels" id="bz-levels"></div>
 		</section>
 
+		<details class="tu-card bz-mine" id="bz-mine"><summary>My bridges <span id="bz-minen"></span></summary>
+			<form id="bz-mineform" class="bz-mineform"><input type="text" id="bz-minename" class="tu-input" maxlength="60" placeholder="Name of this bridge" aria-label="Name of this bridge"><button class="tu-btn tu-btn--primary">Save</button></form>
+			<div id="bz-minelist" class="bz-minelist"></div>
+			<p class="tu-note">Saved in this browser on this device. For another device use the link or the file below.</p>
+		</details>
 		<div class="bz-row bz-share"><button type="button" class="tu-btn tu-btn--ghost" id="bz-link">🔗 Copy a link to this bridge</button><button type="button" class="tu-btn tu-btn--ghost" id="bz-json">💾 Save file</button><label class="tu-btn tu-btn--ghost bz-file">📂 Open file<input type="file" id="bz-open" accept=".json,.mesbridge,application/json" hidden></label></div>
 
 		<div class="tu-seo"><h2>How bridges hold up: trusses, tension and compression</h2>
@@ -946,7 +960,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/car-sandbox"><img class="mes-aside__img mes-aside__img--logo" src="/car-sandbox/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/typing-test-voice"><img class="mes-aside__img mes-aside__img--logo" src="/typing-test-voice/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Voice Typing Speed Test</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/car-sandbox"><img class="mes-aside__img mes-aside__img--logo" src="/car-sandbox/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/iq-test"><img class="mes-aside__img mes-aside__img--logo" src="/iq-test/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free IQ Test: 36 Fresh Puzzles, Instant Score, Every Answer Explained</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1004,7 +1018,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/bridge-builder/js/bridge-builder.js?v=1" defer></script>
+	<script src="/bridge-builder/js/bridge-builder.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

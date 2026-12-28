@@ -19,3 +19,4 @@
     - The editor is pinned to the visual viewport (`M.visibleBox`).
     - Crop is fitted with a finger margin (`M.fitView` / `M.viewPad`), so all 8 handles are on screen. The zoom label reads "1×" (`M.zoomLabel`).
   - **Tests:** translate-tests.js 159, photo-prep-tests.js 208.
+- **Wide by default** (2026-12-27, /edits 22b49f37c154): first line of content.html sets `page-wide` unless the reader chose a width.

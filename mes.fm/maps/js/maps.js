@@ -2125,7 +2125,7 @@ window.MESMapCity = function (api) {
     veh.forEach(function (f) { var foot = /^(path|pedestrian)$/.test(f.c); g.strokeStyle = foot ? "#ddd4c2" : f.c === "track" ? "#c4b597" : f.c === "service" ? "#a3a29f" : "#84878c"; g.lineWidth = w(f) * u; g.stroke(path(f)); });
     if (mPer < 0.8) { g.lineCap = "butt"; veh.forEach(function (f) { if (/^(motorway|trunk|primary|secondary|tertiary)$/.test(f.c)) { g.strokeStyle = "rgba(245,243,232,.85)"; g.lineWidth = 0.18 * u; g.setLineDash([3 * u, 4.5 * u]); g.stroke(path(f)); } }); g.setLineDash([]); }
     roads.forEach(function (f) { if (!f.poly && /^(rail|transit)$/.test(f.c)) { g.strokeStyle = "#9b9184"; g.lineWidth = 3 * u; g.stroke(path(f)); g.strokeStyle = "#5e5a55"; g.lineWidth = 0.3 * u; [-0.75, 0.75].forEach(function (o) { g.save(); g.translate(o * u * 0.7, o * u * 0.7); g.stroke(path(f)); g.restore(); }); } });
-    if (O.names && mPer < 1.3) names(g, t, x0, y0, e, u);
+    if (O.names && t.names && mPer < 1.3) names(g, t, x0, y0, e, u);
     return c;
   }
   // street names written along the longest straight bit inside this piece

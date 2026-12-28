@@ -135,7 +135,7 @@ html body.dark-mode #w3.w3 .w3-card.mes-pfill .w3-menus { background: #1a1a1a; }
 .w3-lbc { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: #ddd; font-size: .9em; }
 html.w3-lbon, html.w3-lbon body { overflow: hidden; }
 @media (max-width: 600px) {
-	#w3 .w3-f { width: 100%; } #w3 .w3-f select { flex: 1; max-width: none; }
+	#w3 .w3-f { width: 100%; } #w3 .w3-f select { flex: 1 1 0; min-width: 0; max-width: none; }
 	#w3 .w3-vbtns { margin-left: 0; }
 	#w3 .w3-photos { grid-template-columns: repeat(auto-fill, minmax(7em, 1fr)); }
 	#w3 .w3-stage { height: var(--mes-gh, min(62vh, 520px)); }

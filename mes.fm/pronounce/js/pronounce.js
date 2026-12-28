@@ -333,7 +333,8 @@ var SRLib = (function () {
 		if (/natural|neural|premium|enhanced|online/i.test(v.name)) s += 12;
 		if (v["default"]) s += 3;
 		if (v.localService) s += 4;      // local voices report word boundaries; many online ones do not
-		if (/novelty|whisper|bubbles|bells|boing|cellos|jester|organ|trinoids|zarvox|bad news|good news|albert|fred|junior|ralph|superstar/i.test(v.name)) s -= 40;
+		if (/novelty|whisper|bubbles|bells|boing|cellos|jester|organ|trinoids|zarvox|bad news|good news|albert|fred|junior|ralph|superstar|bahh|wobble/i.test(v.name)) s -= 40;
+		else if (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name)) s -= 15;   // macOS Eloquence voices: robotic, keep them off the automatic choice
 		return s;
 	}
 	// the key a voice is remembered by (same as the speed reader's <option> values)
@@ -1423,6 +1424,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = MESPron;
 	/* ---------- fill window / full screen ---------- */
 	var stage = $("pr-stage");
 	function setFill(on) {
+		askMove(on);
 		stage.classList.toggle("pr-fill", on); document.documentElement.classList.toggle("pr-fill-open", on);
 		$("pr-fill").setAttribute("aria-pressed", String(on)); $("pr-fill").innerHTML = on ? "&#10005; Close" : "&#10530; Fill window";
 	}
@@ -1430,7 +1432,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = MESPron;
 		if (document.fullscreenElement) { document.exitFullscreen(); return; }
 		if (stage.requestFullscreen) stage.requestFullscreen().catch(function () { setFill(true); }); else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen(); else setFill(true);
 	}
-	document.addEventListener("fullscreenchange", function () { stage.classList.toggle("pr-fsmode", document.fullscreenElement === stage); });
+	document.addEventListener("fullscreenchange", function () { var on = document.fullscreenElement === stage; stage.classList.toggle("pr-fsmode", on); askMove(on || stage.classList.contains("pr-fill")); });
+	/* the word box comes along into Fill window / full screen, so the next word can be typed there */
+	function askMove(on) { var f = $("pr-form"); if (on && f.parentNode !== stage) stage.insertBefore(f, stage.firstChild); else if (!on && f.parentNode === stage) stage.parentNode.insertBefore(f, stage); }
 
 	/* ---------- wiring ---------- */
 	function go(text, speak) {

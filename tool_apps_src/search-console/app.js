@@ -763,6 +763,7 @@
     set(open);
   }
   function renderTable(resetPage) {
+    if (!DATA) return;
     var s = TSRC === 'bing' ? DATA.bing : DATA.google;
     var label = { queries: 'Query', pages: 'Page', countries: 'Country', devices: 'Device' }[TAB];
     var note = '', tip = '', rows = [], noPrev = !!(s && s.prevPartial);

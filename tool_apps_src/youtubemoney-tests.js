@@ -1,0 +1,13 @@
+const L = require("./youtubemoney/lib.js"), assert = require("assert"); let n = 0; const ok = (c, m) => { assert(c, m); n++; };
+ok(L.nice2(123456) === 120000); ok(L.nice2(99) === 99); ok(L.nice2(0) === 0); ok(L.nice2(1000) === 1000);
+ok(L.fromSlider(0) === 100 && L.fromSlider(1000) === 1e9);
+[100, 5000, 100000, 1200000, 1e9].forEach(v => ok(Math.abs(L.fromSlider(L.toSlider(v)) / v - 1) < 0.03, "slider round trip " + v));
+ok(L.toSlider(5) === 0 && L.toSlider(1e12) === 1000 && L.toSlider(NaN) === 0);
+let p = L.project(1e6, 0, 12, 2); ok(p.length === 13 && Math.abs(p[12] - 24000) < 1e-6);
+p = L.project(1e6, 10, 3, 1); ok(Math.abs(p[3] - (1000 + 1100 + 1210)) < 1e-6);
+for (const g of [0, 3.5, 20]) for (const m of [12, 36]) ok(L.growthFor(5e5, m, 3, L.project(5e5, g, m, 3)[m], 20) === g, "growth back " + g);
+ok(L.growthFor(5e5, 12, 3, 0, 20) === 0 && L.growthFor(5e5, 12, 3, 1e15, 20) === 20);
+ok(L.monthsTo(100, 10, 121) === 3); ok(L.monthsTo(100, 10, 100) === 1); ok(L.monthsTo(100, 0, 200) === 0); ok(L.monthsTo(0, 5, 10) === 0);
+for (const v of [130, 999, 1000, 4800, 6000, 950000]) ok(L.nextGoal(v) > v && L.nextGoal(v) <= v * 5.1, "goal after " + v);
+ok(L.nextGoal(3) === 100);
+console.log("youtubemoney: " + n + " checks passed");

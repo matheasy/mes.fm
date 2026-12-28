@@ -355,6 +355,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.fl-views {max-width:calc(100% - 1.2em);top:0.4em;left:0.4em;} .fl-tools {top:auto;bottom:3.1em;right:0.4em;} .fl-brushes {left:0.4em;bottom:0.4em;}
 		.fl-hint {display:none;} .fl-ro--chart {grid-column:1 / -1;}
 	}
+	/* phones: the picture is small, so its buttons are rows under it instead of on it (not in Fill window / full screen) */
+	@media (max-width: 640px) and (orientation: portrait) {
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-stage {margin-bottom:98px;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools {top:calc(100% + 6px);bottom:auto;left:6px;right:6px;max-width:none;flex-wrap:nowrap;gap:4px;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes {top:calc(100% + 52px);right:auto;} #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools {top:calc(100% + 52px);left:auto;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views button {flex:1 1 auto;} #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views button, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes button, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools button {min-height:40px;min-width:40px;padding:0 0.45em;}
+	}
 
 
 	@media print {
@@ -862,7 +869,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/fluid-simulator/js/fluid-simulator.js?v=4" defer></script>
+	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/fluid-simulator/js/fluid-simulator.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

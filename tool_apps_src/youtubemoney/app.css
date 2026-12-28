@@ -32,6 +32,20 @@
 	body.dark-mode #ym svg .ymc-mine {stroke:#7db4ff;} body.dark-mode #ym svg .ymc-minet {fill:#7db4ff;}
 	body.dark-mode #ym svg .ymc-row[data-n]:hover .ymc-bar {fill:#8a4a4a;}
 	body.dark-mode #ym .ym-sw--band {background:#6a2a2a;} body.dark-mode #ym .ym-sw--line {background:#ff7a7a;}
+	/* sliders and things to drag (2026-12-27) */
+	#ym .ym-slide {width:100%;height:1.9em;margin:0.25em 0 0;accent-color:#cc1f1f;cursor:pointer;display:block;}
+	#ym .ym-drag {touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+	#ym #ymc-rpm {cursor:ew-resize;touch-action:pan-y;border-radius:8px;} #ym #ymc-rpm:focus {outline:none;} #ym #ymc-rpm:focus-visible {outline:2px solid #1a5fb4;outline-offset:2px;}
+	#ym .ymc-knob {fill:#cc1f1f;stroke:#fff;stroke-width:3;cursor:grab;} #ym #ymc-proj .ymc-knob {cursor:ns-resize;touch-action:none;}
+	#ym .ymc-cross {stroke:#1a5fb4;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none;}
+	#ym .ym-rpmnote {min-height:2.4em;} #ym .ym-rpmnote .tu-chip {margin:0 0 0 0.3em;}
+	#ym .ym-projhead {display:flex;flex-wrap:wrap;gap:0.4em 1em;align-items:center;justify-content:space-between;}
+	#ym .ym-read {margin:0.2em 0 0.4em;font-size:0.95em;min-height:2.8em;line-height:1.4;}
+	#ym .ym-mile {margin:0.7em 0 0;line-height:1.45;}
+	#ym .ymc-row[data-g] {cursor:pointer;} #ym .ymc-row[data-g]:hover .ymc-bar {fill:#e58b8b;}
+	html body.dark-mode #ym.tu .ym-slide {accent-color:#ff7a7a;}
+	body.dark-mode #ym svg .ymc-knob {fill:#ff7a7a;stroke:#1a1a1a;} body.dark-mode #ym svg .ymc-cross {stroke:#7db4ff;}
+	body.dark-mode #ym svg .ymc-row[data-g]:hover .ymc-bar {fill:#8a4a4a;}
 	@media (prefers-reduced-motion: no-preference) {
 		#ym .ym-anim .ymc-grow {transform-box:fill-box;transform-origin:left center;animation:ymc-grow .6s ease-out both;}
 		@keyframes ymc-grow {from {transform:scaleX(0);} to {transform:scaleX(1);}}

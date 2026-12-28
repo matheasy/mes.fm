@@ -248,13 +248,13 @@ APPS = {
     "2d-graphing-calculator": dict(title="MES 2D Graphing Calculator", page_title="2D Graphing Calculator",
                                    tag="Plot functions, equations and inequalities.", accent="#2160d0", dark="#1646a0", tint="#e3ecfb",
                                    desc="Free online 2D graphing calculator: plot functions, equations, inequalities, parametric and polar curves, use sliders, and find zeros, maximums, minimums and intersections. Zoom, pan, share a link or save a PNG.",
-                                   js_v="5", pre_js=["/main_js/mes-ask.js?v=1"]),
+                                   js_v="6", pre_js=["/main_js/mes-ask.js?v=1"]),
     # 3D graphing calculator: lib.js = the 2D page's whitelist compiler extended to x,y,z,u,v,t + meshing (grid surfaces with jump detection,
     # surface nets for implicit F(x,y,z)=G, curve pieces; node-testable), app.js = UI + three.js renderer (core module imported lazily from jsDelivr).
     "3d-graphing-calculator": dict(title="MES 3D Graphing Calculator", page_title="3D Graphing Calculator",
                                    tag="Plot surfaces in 3D and rotate them", accent="#6a3fc4", dark="#4c2a94", tint="#ece6fa",
                                    desc="Free online 3D graphing calculator: plot surfaces z = f(x, y), equations in x, y and z like spheres and tori, parametric curves and surfaces, with sliders. Rotate, zoom, colour by height, share a link or save a PNG.",
-                                   js_v="4", pre_js=["/main_js/mes-ask.js?v=1"]),
+                                   js_v="5", pre_js=["/main_js/mes-ask.js?v=1"]),
     # days between two dates: own lib.js (DC, date maths) + the calendar's holiday engine (MESCal) via lib_from. Real page at the keyword URL; /days etc. redirect (mes.fm/vercel.json).
     # Ovulation / period / due date: one source (tool_apps_src/ovulation-calculator: lib.js = MESCycle, app.js, app.css, content.html with {{VIEWS}} / {{SEO}}),
     # three pages; tests: node tool_apps_src/ovulation-calculator-tests.js. Dates live only in localStorage mes-cycle:v1 (shared by the three pages).
@@ -354,7 +354,7 @@ APPS = {
                   tag="Make an invite, send one link, see who's coming.", accent="#d6246e", dark="#a8164f", tint="#fde7f0",
                   desc="Free online party invitations with RSVP: pick a theme, add the date, place and details, send one short link by text, WhatsApp or email, and guests reply Going, Maybe or Can't go with no app or account. Plus-ones, guest limit with a waitlist, reply-by date, questions, a what-to-bring list, updates to guests, calendar buttons and a guest list download.",
                   meta_desc="Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.",
-                  js_v="3", pre_js=["/main_js/zone-fix.js?v=1"]),
+                  js_v="4", pre_js=["/main_js/zone-fix.js?v=1"]),
     # MES Narration (2026-11-12, mes.fm/narration): text -> voice-over in the browser. Engine = /main_js/narrate.js + narrate-worker.js (shared with
     # the Video Editor's Narration button): Kokoro-82M stock voices (Apache-2.0, kokoro-js 1.2.1) or Chatterbox (Resemble AI, MIT, Transformers.js 4.3.2)
     # copying the visitor's own voice from a 10-20 s sample (IndexedDB "mes-narrate"; ~1.5 GB model, WebGPU). Tests tool_apps_src/narration-tests.js.
@@ -627,7 +627,7 @@ APPS = {
                   tag="Every company in the index: price, history, and how it did against the S&amp;P 500.", accent="#1b4f8f", dark="#123763", tint="#e1ecf9",
                   desc="Free S&amp;P 500 tracker: every company of the index with price, price history, market cap, P/E, dividend, risk and changes from 1 day to 10 years, each compared with the index. Sortable table with your own columns, heat map, tiles, sectors, comparison chart, favourites and lists you can share, export or save encrypted to Hive. Information only, not advice.",
                   meta_desc="All S&amp;P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.",
-                  js_v="1", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
+                  js_v="2", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
@@ -747,7 +747,7 @@ APPS = {
                   title="YouTube Money Calculator", page_title="YouTube Money Calculator",
                          tag="How much do YouTubers make?", accent="#cc1f1f", dark="#9a1515", tint="#fbe9e9",
                          desc="Free YouTube money calculator: estimate how much a video or channel earns from views, by topic, Shorts or long-form and viewer location, or work out how many views you need to hit an income goal. Uses your own RPM if you know it.",
-                         js_v="3",
+                         js_v="4",
                          nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/how-much-do-youtubers-make'>Channels</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/youtubemoney/youtubers'>YouTubers</a></li>",
                          menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/how-much-do-youtubers-make\">How much do YouTubers make? (channels)</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/youtubemoney/youtubers\">YouTuber earnings archive</a></li>"),
     "calendar": dict(title="MES Calendar", page_title="Calendar",
@@ -767,7 +767,7 @@ APPS = {
                   title="Speed Reader and Read Aloud", page_title="Speed Reader",
                         tag="Read faster, or have any text read aloud.", accent="#e52503", dark="#bf190d", tint="#fdeceb",
                         desc="Free online speed reader and read-aloud tool: flash text one word at a time with a red focus letter at 60 to 1500 words per minute, or listen with the spoken word highlighted. Paste text or drop a file; nothing leaves your browser.",
-                        js_v="6", pre_js=["/main_js/voice-picker.js?v=1"]),
+                        js_v="7", pre_js=["/main_js/voice-picker.js?v=1"]),
     # Copy Text: a clipboard shelf (notes on boards, click to copy, localStorage only). Normal-width tool with the "More like this" sidebar.
     # MES CRM (2026-12-07): contacts, companies, deals pipeline board (drag), activity log + follow-ups, CSV (Google / Outlook) + vCard import / export.
     # localStorage "mes-crm:v1"; cloud file (MESCloud, MES Apps/CRM), Hive backup (MESHiveStore app "mes-crm", passphrase lock = quantum-safe), JSON backup. lib.js = MESCRM (tests: node tool_apps_src/crm-tests.js).
@@ -813,7 +813,7 @@ APPS = {
     "solar-system-today": dict(no_sidebar=True, title="MES Solar System Today", page_title="Solar System Today",
                                tag="Where Earth, the Moon and planets are today.", accent="#3730a3", dark="#292477", tint="#e6e5f8",
                                desc="See where Earth, the Moon, the Sun and the planets are in the solar system today, or on any date: an interactive 3D-style map you can rotate and play forward or backward in time, with distances, light travel times, retrograde planets, eclipses and oppositions.",
-                               js_v="6", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
+                               js_v="7", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
                                extra_js={"orrery-embed.js": ["lib.js", "view.js", "embed.js"]}),
     # Solstice & Seasons (2026-12-12, /edits 13a21ab01a1e): 3D Sun + Earth with the tilt fixed in space (three.js 0.170.0 via import map, Earth texture from the
     # Space Shuttle simulator's map.js = SXMap), exact solstices / equinoxes / perihelion from Astronomy Engine, "stand here" day length, sun path, tilt what-if.
@@ -828,7 +828,7 @@ APPS = {
     "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",
                             tag="Stir, heat and block a live fluid.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                             desc="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.",
-                            js_v="4"),
+                            js_v="5"),
     # Light in a Medium: 2D wave simulator with a painted refractive index (c = 1/n), mirror walls, point / beam sources and a Snell's-law ray overlay (lib.js node-tested:
     # tool_apps_src/light-in-a-medium-tests.js). Normal-width page in the tools sidebar collection, Wide by default (inline snippet), own fullscreen button.
     "light-in-a-medium": dict(title="MES Light in a Medium Simulator", page_title="Light in a Medium: Refraction and Slow Light Simulator",
@@ -848,7 +848,7 @@ APPS = {
     "maps": dict(title="MES Maps", page_title="World Map Projections, Globe, Countries and Capitals: Interactive Maps",
                  tag="Every way to flatten the Earth.", accent="#1c7ed6", dark="#1864ab", tint="#d0ebff",
                  desc="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city.",
-                 js_parts=["buildings.js", "stories.js", "story.js", "city-lib.js", "city.js"], js_v="33", pre_js=["/main_js/select-search.js?v=2"]),
+                 js_parts=["buildings.js", "stories.js", "story.js", "city-lib.js", "city.js"], js_v="34", pre_js=["/main_js/select-search.js?v=2"]),
     "hologram": dict(title="MES Hologram Simulator", page_title="Hologram Simulator: How Holograms Are Recorded and Played Back",
                      tag="Record light. Play it back in 3D.", accent="#0d9488", dark="#0f766e", tint="#ccfbf1",
                      desc="A free hologram simulator: record the interference fringes of a reference beam and object points live, play the hologram back with real wave optics to see the virtual image, the twin and parallax, explore coherence, compare transmission, reflection, rainbow and embossed holograms and Pepper's ghost, and compute a phase hologram of your own drawing.",
@@ -1002,7 +1002,7 @@ APPS = {
                             tag="Design it, price it, drive over it, shake it.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                             desc="Free bridge simulator and truss calculator: draw a bridge from steel, timber, cables and concrete or start from Warren, Pratt, Howe, K, arch, cable-stayed and suspension designs, see every member's force and buckling check, auto-size it to the cheapest safe design, then drive cars, buses and trucks over it, blow wind across it and shake it with an earthquake.",
                             meta_desc="Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.",
-                            js_v="1", vars={"SEO": "@seo.html"}),
+                            js_v="2", vars={"SEO": "@seo.html"}),
     # MES Car Sandbox (2026-11-12): free-roam 3D driving with Rapier rigid-body physics (raycast-vehicle cars, grip limited by wheel load, heightfield terrain, ramps, loop,
     # half pipe, loose objects, computer cars, dents) on Earth / Moon / Mars / Ceres / Jupiter-g worlds with a gravity slider. lib.js = MESCar (tests tool_apps_src/car-sandbox-tests.js).
     "car-sandbox": dict(title="MES Car Sandbox", page_title="3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics",
@@ -1238,7 +1238,7 @@ APPS = {
                         tag="Switch it, overload it, break it, and see what happens.", accent="#0b5ea8", dark="#084a85", tint="#e3eefa",
                         desc="Free interactive home wiring simulator: see current flow through a light and switch, wire stairway (3-way / two-way) switches, overload a kitchen circuit until the breaker trips, cause a short circuit and a ground fault, see how a GFCI or RCD saves you from a shock, and watch solar panels, a battery and the grid share a day. North American and European wiring.",
                         meta_desc="Interactive home wiring simulator: light switches, stairway switches, overloads and breakers, short circuits, GFCI / RCD shock protection and solar panels.",
-                        js_v="2"),
+                        js_v="3"),
     "reynolds-number-calculator": dict(title="MES Reynolds Number Calculator", page_title="Reynolds Number Calculator",
                             tag="Laminar or turbulent? Find out.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
                             desc="Free Reynolds number calculator: enter the fluid, speed and size in any units to get Re, whether the flow is laminar or turbulent, pipe friction and pressure drop, drag and vortex-shedding frequency. Or solve for the speed or size that gives a target Re.",
@@ -1324,7 +1324,7 @@ APPS = {
     "3d-fluid-simulator": dict(title="MES 3D Fluid Simulator", page_title="3D Fluid Simulator: Smoke in a Box",
                             tag="Rotate real 3D smoke, rings and wakes.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
                             desc="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.",
-                            js_v="4"),
+                            js_v="5"),
     # Search Engines: type one search and open it in many engines (tabs, tiled windows or same tab); sets for censorship / SEO / privacy comparisons; own engines.
     # lib.js = engine table + URL builder (node-testable: tool_apps_src/search-engines-tests.js), app.js = UI. Wide page, no sidebar.
     # Reverse Image Search (2026-10-14): companion of search-engines. lib.js = engine table + URL builder (node tests: tool_apps_src/reverse-image-search-tests.js), app.js = UI.
@@ -1418,7 +1418,7 @@ APPS = {
                   title="BMI Calculator", page_title="BMI Calculator",
                           tag="Body mass index, healthy weight range and progress.", accent="#b3529d", dark="#8a3d79", tint="#f8e2ed",
                           desc="Free BMI calculator: enter your weight and height in kg/cm or lb/ft/in to get your body mass index, your category, your healthy weight range and how much to gain or lose. WHO or Asian cut-offs, a gauge, and saved measurements with a BMI-over-time chart.",
-                          js_v="16", js_parts=["i18n.js"],
+                          js_v="17", js_parts=["i18n.js"],
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmi-calculator-kids'>Kids &amp; Teens</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/health-tips'>Health Tips</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/memes'>Memes</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/body-mass-index'>What is BMI?</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/bmi-chart'>BMI Chart</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmi-calculator-kids\">BMI for Kids &amp; Teens</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/health-tips\">Health Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/body-mass-index\">What is BMI?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-chart\">BMI Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-formula\">BMI Formula</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/sports\">Sports Articles</a></li>"),
     # BMI Calculator for Kids and Teens (2026-10-27): BMI-for-age percentiles from the CDC 2000 growth charts (LMS, data.js from build_cdc_bmi_data.py) + the CDC 2022 extended
@@ -1634,7 +1634,7 @@ APPS = {
                       tag="Translate text, photos and PDFs, on your device when it can.", accent="#0b7285", dark="#085563", tint="#e0f3f6",
                       desc="Free translator for text, photos, screenshots and PDFs in about 85 languages. Chrome and Edge translate on your own device, so nothing is sent anywhere; other browsers use a free online service. Reads the text in pictures right in your browser.",
                       meta_desc="Free translator for text, photos and PDFs in 85 languages. Chrome and Edge translate on your device; pictures are read in your browser, never uploaded.",
-                      js_v="33", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
+                      js_v="34", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
                       nav_extra=TR_NAV_INFO, menu_extra=TR_NAV_MENU),
     "image-to-text": dict(title="Image to Text (OCR)", page_title="Image to Text: Free OCR in Your Browser",
                           tag="Copy the text out of photos, screenshots and PDFs.", accent="#0b7285", dark="#085563", tint="#e0f3f6", src="translate", js_path="translate/js/translate.js",
@@ -1649,7 +1649,7 @@ APPS = {
                       tag="Hear any word in different accents, with syllables, stress and IPA.", accent="#9d174d", dark="#6f1037", tint="#fbe7f0",
                       desc="Free pronunciation tool: type a word or sentence and hear it in US, UK, Australian, Indian, Irish and other accents. See its syllables with the stressed one bigger, IPA, an easy respelling, US and UK forms, real recordings, slow syllable-by-syllable playback and practice with your microphone.",
                       meta_desc="Hear how to pronounce any word in US, UK, Australian and other accents, with syllables, stress, IPA, an easy respelling and slow playback.",
-                      js_v="1", lib_from=["speedreader"], pre_js=["/main_js/voice-picker.js?v=1"]),
+                      js_v="2", lib_from=["speedreader"], pre_js=["/main_js/voice-picker.js?v=1"]),
     # MES Dictionary (2026-10-27, mes.fm/define; /define?w=word, also /define/<word> when vercel.json rewrites it): Wiktionary REST definitions + the page wikitext
     # (labels, synonyms / antonyms, etymology, forms, related terms, translations; CC BY-SA, credited), dictionaryapi.dev fallback, MES Pronounce's CMU data (lib_from),
     # read aloud, translate (MES Translate link), saved words + flashcards + quiz (localStorage mes-define:v1), word of the day (our list in lib.js), "On MES" cards
@@ -1689,7 +1689,7 @@ APPS = {
                             tag="Plan your week, rotate your workouts, track your streak.", accent="#1d7a46", dark="#155c34", tint="#e2f3e8",
                             desc="Free workout routine planner: plan each day of your week with times and activities in your own categories, keep a Currently-at marker that moves to the next workout when you finish one, run training lists and rotations, drag and drop everything, log workouts and see your streak and calendar. Import from Excel, print, share as a link. No sign-up.",
                             meta_desc="Free workout routine planner: plan your week, rotate workouts with a Currently-at marker, drag and drop, track your streak, and import or export Excel.",
-                            js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"]),
+                            js_v="5", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"]),
     # Famous Birthdays (new 2026-10-21, mes.fm/birthday; aliases /birthdays /celebrity-birthdays /famous-birthdays /born-today ...): who shares your birthday, born today,
     # name search, filters (field / country / era / living), same date + same year + nearest. Data = mes.fm/birthday/data/MM.json + index.json from Wikidata (CC0),
     # written by build_birthdays.py (+ birthday_extras.json). lib.js = BD (helpers + loader; tests tool_apps_src/birthday-tests.js); Sun sign / Chinese animal from the
@@ -1780,7 +1780,7 @@ APPS = {
     "search-console": dict(title="MES Search Console", page_title="Search Console: Google and Bing Search Performance",
                 tag="Google and Bing search clicks, impressions and positions.", accent="#1a73e8", dark="#1557b0", tint="#e8f0fe",
                 desc="Private dashboard: Google Search Console and Bing Webmaster clicks, impressions, CTR and average position for mes.fm, by day, query, page, country and device.",
-                js_v="12", no_ads=True,
+                js_v="13", no_ads=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Dashboard (private, mes.fm/dashboard, behind the middleware.js password like /ads): stats, comments and notifications of @mes and
     # @mestruth on YouTube, Rumble, Odysee, BitChute, 3Speak and Hive, read by api/dashboard.js (one adapter per platform; optional env
@@ -2019,7 +2019,7 @@ APPS = {
     "compress-video": dict(title="MES Video Compressor", page_title="Video Compressor: Make Videos Smaller Online, No Upload",
                        tag="Make videos smaller, privately.", accent="#0f766e", dark="#115e59", tint="#dcf5f1",
                        desc="Free online video compressor: shrink MP4 and MOV videos to a file size you choose (say 25 MB for email or chat) or a quality, lower the resolution and frame rate, and save as MP4 or WebM. Fast with your computer's own video encoder, a queue for several files, and nothing is uploaded.",
-                       js_v="6", pre_js=["/main_js/tab-progress.js?v=1"]),
+                       js_v="7", pre_js=["/main_js/tab-progress.js?v=1"]),
     # MES Video Converter (2026-10-28): any video -> MP4 (H.264 + AAC) for Camtasia etc. AVI + H.264 is remuxed by our own AVI reader (lib.js = MESConv, node tests
     # tool_apps_src/convert-video-tests.js; engine.js = MESConvEngine, shared with the MES Video Editor), everything else goes through ffmpeg.wasm (self-hosted
     # /main_js/ffmpeg/0.12.15/ + @ffmpeg/core 0.12.10 from jsDelivr, loaded on first use). lib_from image-converter for the ZIP writer.

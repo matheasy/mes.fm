@@ -211,3 +211,4 @@
 	@media (max-width:480px) {#np .np-lb .tu-seg button {padding-left:0.6em;padding-right:0.6em;}}
 	#np .np-st th:nth-child(2), #np .np-st td:nth-child(2) {text-align:left;}
 	#np .np-st th:first-child, #np .np-st td:first-child {text-align:left;}
+	@media (max-width:480px) {#np .np-kpick .tu-seg {display:flex;width:100%;} #np .np-kpick .tu-seg button {flex:1 1 auto;min-width:0;padding-left:0.3em;padding-right:0.3em;}}

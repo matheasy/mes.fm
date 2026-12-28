@@ -112,3 +112,4 @@
 body.dark-mode #gc .gc-ex {background:#262a45;color:#d6daf5;}
 .tu .gc-qm {display:inline-block;width:1.2em;height:1.2em;line-height:1.2em;text-align:center;border-radius:50%;background:#575fab;color:#fff;font-size:0.75em;font-weight:700;cursor:help;vertical-align:1px;}
 .tu .gc-fwhelp {margin:0.5em 0 0;}
+	#gc-targets .tu-chip small {margin-left:0.35em;}

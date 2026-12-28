@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -339,6 +341,20 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #ym svg .ymc-mine {stroke:#7db4ff;} body.dark-mode #ym svg .ymc-minet {fill:#7db4ff;}
 	body.dark-mode #ym svg .ymc-row[data-n]:hover .ymc-bar {fill:#8a4a4a;}
 	body.dark-mode #ym .ym-sw--band {background:#6a2a2a;} body.dark-mode #ym .ym-sw--line {background:#ff7a7a;}
+	/* sliders and things to drag (2026-12-27) */
+	#ym .ym-slide {width:100%;height:1.9em;margin:0.25em 0 0;accent-color:#cc1f1f;cursor:pointer;display:block;}
+	#ym .ym-drag {touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+	#ym #ymc-rpm {cursor:ew-resize;touch-action:pan-y;border-radius:8px;} #ym #ymc-rpm:focus {outline:none;} #ym #ymc-rpm:focus-visible {outline:2px solid #1a5fb4;outline-offset:2px;}
+	#ym .ymc-knob {fill:#cc1f1f;stroke:#fff;stroke-width:3;cursor:grab;} #ym #ymc-proj .ymc-knob {cursor:ns-resize;touch-action:none;}
+	#ym .ymc-cross {stroke:#1a5fb4;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none;}
+	#ym .ym-rpmnote {min-height:2.4em;} #ym .ym-rpmnote .tu-chip {margin:0 0 0 0.3em;}
+	#ym .ym-projhead {display:flex;flex-wrap:wrap;gap:0.4em 1em;align-items:center;justify-content:space-between;}
+	#ym .ym-read {margin:0.2em 0 0.4em;font-size:0.95em;min-height:2.8em;line-height:1.4;}
+	#ym .ym-mile {margin:0.7em 0 0;line-height:1.45;}
+	#ym .ymc-row[data-g] {cursor:pointer;} #ym .ymc-row[data-g]:hover .ymc-bar {fill:#e58b8b;}
+	html body.dark-mode #ym.tu .ym-slide {accent-color:#ff7a7a;}
+	body.dark-mode #ym svg .ymc-knob {fill:#ff7a7a;stroke:#1a1a1a;} body.dark-mode #ym svg .ymc-cross {stroke:#7db4ff;}
+	body.dark-mode #ym svg .ymc-row[data-g]:hover .ymc-bar {fill:#8a4a4a;}
 	@media (prefers-reduced-motion: no-preference) {
 		#ym .ym-anim .ymc-grow {transform-box:fill-box;transform-origin:left center;animation:ymc-grow .6s ease-out both;}
 		@keyframes ymc-grow {from {transform:scaleX(0);} to {transform:scaleX(1);}}
@@ -499,6 +515,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ym .ymc-mine{stroke:#2076df}
 	body.dark-mode #ym .ymc-minet{fill:#70a7ea}
 	body.dark-mode #ym .ymc-row:focus-visible .ymc-hit{stroke:#2076df}
+	body.dark-mode #ym #ymc-rpm:focus-visible{outline:2px solid #2076df}
+	body.dark-mode #ym .ymc-knob{fill:#e97171;stroke:#333333}
+	body.dark-mode #ym .ymc-cross{stroke:#2076df}
 	body.dark-mode #ym #ym-rpm-table th:hover{color:#e97171}
 	/* TOOL-DARK:END */
 </style>
@@ -719,6 +738,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-field">
 					<label for="ym-views">Views</label>
 					<input id="ym-views" class="tu-input tu-input--big" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 100,000">
+					<input id="ym-vslide" class="ym-slide" type="range" min="0" max="1000" step="1" value="429" aria-label="Views, drag from 100 to 1 billion">
 				</div>
 				<div class="tu-field tu-field--sm" style="flex-basis:10em;">
 					<label for="ym-per">Views are</label>
@@ -739,6 +759,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-field">
 					<label for="ym-goal">I want to earn</label>
 					<div class="tu-suffix"><input id="ym-goal" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,000"><span>USD</span></div>
+					<input id="ym-gslide" class="ym-slide" type="range" min="0" max="1000" step="1" value="333" aria-label="Goal in dollars, drag from 10 to 10 million">
 				</div>
 				<div class="tu-field tu-field--sm" style="flex-basis:10em;">
 					<label for="ym-goalper">&hellip; each</label>
@@ -752,7 +773,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 			<div class="tu-row" style="margin-top:1em;">
 				<div class="tu-field" id="ym-niche-wrap">
-					<label for="ym-niche">Channel topic (sets the typical RPM)</label>
+					<label for="ym-niche">Channel topic</label>
 					<select id="ym-niche" class="tu-select"></select>
 				</div>
 				<div class="tu-field">
@@ -768,7 +789,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="tu-suffix"><input id="ym-rpm" class="tu-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="auto"><span>$</span></div>
 				</div>
 			</div>
-			<p class="tu-note" style="margin-bottom:0;">RPM = what <em>you</em> earn per 1,000 views, after YouTube&rsquo;s cut. Find yours in YouTube Studio &rarr; Analytics &rarr; Revenue. Leave it blank to use the topic&rsquo;s typical range.</p>
+			<p class="tu-note" style="margin-bottom:0;">RPM = what <em>you</em> earn per 1,000 views, after YouTube&rsquo;s cut. Find yours in YouTube Studio &rarr; Analytics &rarr; Revenue. Leave it blank to use the topic&rsquo;s typical range, or drag the dot in the chart.</p>
 		</div>
 
 		<div id="ym-empty" class="tu-card tu-card--tint" style="margin-top:1em;">Enter a number of views above to see an estimate &mdash; or try an example: <span class="tu-chips" id="ym-examples" style="display:inline-flex;margin:0 0 0 0.3em;"></span></div>
@@ -784,6 +805,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div style="display:flex;gap:0.5em;flex-wrap:wrap;margin-top:0.8em;">
 				<button type="button" class="tu-btn tu-btn--primary" id="ym-link">Copy link to these results</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ym-copy">Copy summary</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="ym-pic">Save as picture</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ym-reset">Reset</button>
 			</div>
 		</div>
@@ -793,24 +815,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 			<div class="ym-chart-block" id="ymc-range-wrap">
 				<div class="tu-label">Low, typical and high estimate</div>
-				<p class="tu-note">The bar runs from zero to the high estimate; the shaded part is the low-to-high range and the tick is the typical figure. RPM varies a lot from channel to channel and month to month, so treat the range as the honest answer, not the middle.</p>
+				<div class="ym-chart ym-drag" id="ymc-rpm" role="slider" tabindex="0" aria-label="RPM, dollars per 1,000 views" aria-valuemin="0"></div>
+				<p class="tu-note ym-rpmnote" id="ym-rpmnote"></p>
 				<div class="ym-chart" id="ymc-range"></div>
+				<p class="tu-note">The shaded part is the low-to-high range, the tick the typical figure. RPM varies a lot from channel to channel and month to month, so treat the range as the honest answer, not the middle.</p>
 			</div>
 
 			<div class="ym-chart-block" id="ymc-proj-wrap">
-				<div class="tu-label">Earnings over the next 12 months</div>
-				<p class="tu-note">Running total of what the entered views would earn, with the low-to-high band. Growth is <strong>your own assumption</strong>, not a prediction: it compounds each month on the monthly views above.</p>
+				<div class="ym-projhead"><div class="tu-label" id="ym-projtitle">Earnings over the next 12 months</div>
+				<div class="tu-seg" id="ym-months" role="group" aria-label="How far ahead"><button type="button" data-mo="12" aria-pressed="true">1 year</button><button type="button" data-mo="24" aria-pressed="false">2 years</button><button type="button" data-mo="36" aria-pressed="false">3 years</button></div></div>
+				<p class="tu-note">Running total of what the entered views would earn. Drag the dot at the end of the line (or the slider) to set how fast the views grow; point at the chart for any month. Growth is <strong>your own assumption</strong>, not a prediction.</p>
 				<div class="tu-field tu-field--sm" style="flex-basis:auto;max-width:22em;margin-bottom:0.6em;">
 					<label for="ym-growth">Assumed monthly growth in views: <strong id="ym-growth-val">0%</strong></label>
-					<input id="ym-growth" type="range" min="0" max="20" step="1" value="0" style="width:100%;">
+					<input id="ym-growth" class="ym-slide" type="range" min="0" max="20" step="0.5" value="0">
 				</div>
-				<div class="ym-chart" id="ymc-proj"></div>
+				<p class="ym-read" id="ym-read" aria-live="off"></p>
+				<div class="ym-chart ym-drag" id="ymc-proj"></div>
 				<div class="ym-legend"><span><i class="ym-sw ym-sw--band"></i>Low to high</span><span><i class="ym-sw ym-sw--line"></i>Typical</span></div>
+				<p class="ym-mile" id="ym-mile"></p>
 			</div>
 
 			<div class="ym-chart-block" id="ymc-goal-wrap" hidden>
 				<div class="tu-label">Views needed for different income goals</div>
-				<p class="tu-note">Views needed at this topic&rsquo;s typical RPM; your goal is highlighted. The figures in brackets are the fewest (high RPM) and most (low RPM) views that might be needed. Estimates, not guarantees.</p>
+				<p class="tu-note">Views needed at this topic&rsquo;s typical RPM; your goal is highlighted, click another bar to make it your goal. The figures in brackets are the fewest (high RPM) and most (low RPM) views that might be needed. Estimates, not guarantees.</p>
 				<div class="ym-chart" id="ymc-goal"></div>
 			</div>
 
@@ -853,7 +880,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Ads aren&rsquo;t the only income</h3>
 			<p>Many creators earn more from <strong>sponsorships</strong>, <strong>affiliate links</strong>, <strong>channel memberships</strong>, <strong>Super Chat and Super Thanks</strong>, <strong>merchandise</strong> and their own products or courses. None of those are included in the estimate above.</p>
 			<h3>How is this different from other YouTube money calculators?</h3>
-			<p>Most calculators multiply views by one fixed CPM. This one uses a <strong>typical RPM range for each channel topic</strong> (finance pays far more than gaming), adjusts it for <strong>where your viewers live</strong>, treats <strong>Shorts</strong> separately, shows low / typical / high instead of a single number, draws <strong>charts</strong> (a 12-month projection with your own growth, RPM by topic) and can work <strong>backwards from an income goal</strong> to the views you need. If you know your own RPM, it uses that instead.</p>
+			<p>Most calculators multiply views by one fixed CPM. This one uses a <strong>typical RPM range for each channel topic</strong> (finance pays far more than gaming), adjusts it for <strong>where your viewers live</strong>, treats <strong>Shorts</strong> separately, shows low / typical / high instead of a single number, draws <strong>charts</strong> you can drag (a 1 to 3 year projection with your own growth, RPM by topic) and can work <strong>backwards from an income goal</strong> to the views you need. If you know your own RPM, it uses that instead.</p>
 			<h3>How accurate is this estimate?</h3>
 			<p>It is a ballpark. The low and high figures come from typical creator-reported RPM ranges for the topic you choose, adjusted for where your viewers live, and the real number can fall outside them. If you run the channel, the true figure is in YouTube Studio&rsquo;s Revenue tab &mdash; type your RPM in the box above to project it forward. Nothing you type leaves your browser.</p>
 			<p><a href="/youtube-thumbnail">YouTube Thumbnail Downloader</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/calculators">More MES calculators</a></p>
@@ -927,7 +954,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/youtubemoney/js/youtubemoney.js?v=3" defer></script>
+	<script src="/youtubemoney/js/youtubemoney.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

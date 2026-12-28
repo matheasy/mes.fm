@@ -59,7 +59,7 @@ export const SECTIONS = [
 
 export const IMPORTANT_LINKS_HTML = `<h3>Links to Video Notes and Playlists</h3>
 <ul>
-<li><a href="https://peakd.com/pg/@mes/videos">Hive post: links and notes</a> &middot; <a href="https://mes.fm/pizzagate-drive">MES OneDrive files</a></li>
+<li><a href="https://peakd.com/pg/@mes/videos">Hive post: links and notes</a></li>
 <li>Video playlists: <a href="https://mes.fm/links">MES Links</a> &middot; <a href="https://mes.fm/pg-bitchute">BitChute</a> &middot; <a href="https://odysee.com/$/playlist/d93456222ba64e13c31ec872f15a1e43da4d6bee">Odysee</a> &middot; <a href="https://mes.fm/pizzagate-playlist">YouTube</a> (deleted)</li>
 </ul>
 <h3>Links to YouTube Censorship</h3>

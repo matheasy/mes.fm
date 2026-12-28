@@ -418,6 +418,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#fl .fl-hint b {font-weight:700;}
 	#fl.fl-pick .fl-map canvas {cursor:crosshair;}
 	@media (max-width:760px) {#fl .fl-hint {max-width:calc(100% - 20px);bottom:auto;top:52px;}}
+	@media (max-width:640px) {#fl .fl-tools:has(.fl-dd[open]) {z-index:60;} #fl .fl-dd {position:static;} #fl .fl-ddbox {left:0;right:0;width:auto;}}   /* phones: the box spans the toolbar, wherever its button is */
 
 
 	@media print {

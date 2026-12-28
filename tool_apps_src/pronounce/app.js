@@ -519,6 +519,7 @@
 	/* ---------- fill window / full screen ---------- */
 	var stage = $("pr-stage");
 	function setFill(on) {
+		askMove(on);
 		stage.classList.toggle("pr-fill", on); document.documentElement.classList.toggle("pr-fill-open", on);
 		$("pr-fill").setAttribute("aria-pressed", String(on)); $("pr-fill").innerHTML = on ? "&#10005; Close" : "&#10530; Fill window";
 	}
@@ -526,7 +527,9 @@
 		if (document.fullscreenElement) { document.exitFullscreen(); return; }
 		if (stage.requestFullscreen) stage.requestFullscreen().catch(function () { setFill(true); }); else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen(); else setFill(true);
 	}
-	document.addEventListener("fullscreenchange", function () { stage.classList.toggle("pr-fsmode", document.fullscreenElement === stage); });
+	document.addEventListener("fullscreenchange", function () { var on = document.fullscreenElement === stage; stage.classList.toggle("pr-fsmode", on); askMove(on || stage.classList.contains("pr-fill")); });
+	/* the word box comes along into Fill window / full screen, so the next word can be typed there */
+	function askMove(on) { var f = $("pr-form"); if (on && f.parentNode !== stage) stage.insertBefore(f, stage.firstChild); else if (!on && f.parentNode === stage) stage.parentNode.insertBefore(f, stage); }
 
 	/* ---------- wiring ---------- */
 	function go(text, speak) {

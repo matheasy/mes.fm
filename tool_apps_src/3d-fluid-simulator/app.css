@@ -58,3 +58,10 @@
 	body.f3-win #f3 .f3-wrap ~ * {display:none !important;}
 	body.dark-mode.f3-win #f3 {background:#1a1a1a;}
 	body.f3-win #f3-win {background:var(--accent);border-color:var(--accent);color:#fff;}
+	/* phones: the picture is small, so its buttons are rows under it instead of on it (not in Fill window / full screen) */
+	@media (max-width: 640px) and (orientation: portrait) {
+		body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-stage {margin-bottom:98px;}
+		body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-views, body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-brushes, body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-tools {top:calc(100% + 6px);bottom:auto;left:6px;right:6px;max-width:none;flex-wrap:nowrap;gap:4px;}
+		body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-brushes {top:calc(100% + 52px);right:auto;} body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-tools {top:calc(100% + 52px);left:auto;}
+		body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-views button {flex:1 1 auto;} body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-views button, body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-brushes button, body:not(.f3-win) #f3 .f3-wrap:not(:fullscreen) .f3-tools button {min-height:40px;min-width:40px;padding:0 0.45em;}
+	}

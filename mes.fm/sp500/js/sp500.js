@@ -129,6 +129,7 @@
 	return { IDX: IDX, ok: ok, r: r, parseList: parseList, parseSpark: parseSpark, parseFund: parseFund, shift: shift, at: at, starts: starts, chg: chg, metrics: metrics, longs: longs, closeDates: closeDates, cut: cut, CHART: CHART, weeks: weeks, build: build, align: align, RANGES: RANGES, SYM: SYM, PER: PER, RET: RET, COLS: COLS, SETS: SETS, val: val, sortRows: sortRows, group: group, capAvg: capAvg, find: find, norm: norm, grow: grow, against: against, squarify: squarify, syms: syms, cleanLists: cleanLists, mergeLists: mergeLists, encList: encList, decList: decList, typed: typed, csv: csv };
 }));
 
+(function () {   // kept to itself: the page's own $ must not replace the site's jQuery $
 	/* MES S&P 500 Tracker: the page. The maths is in lib.js (MESSP, tested by tool_apps_src/sp500-tests.js), the numbers come from /api/sp500. */
 	var L = window.MESSP, KEY = "mes-sp500", SNAP = "/sp500/data/sample.json";
 	var $ = function (id) { return document.getElementById(id); }, root = $("sp");
@@ -405,3 +406,4 @@
 	if (window.MESPanel) window.MESPanel.add($("sp-view"), { bar: $("sp-top"), stage: $("sp-stage"), title: "S&P 500", onChange: function () { setTimeout(redraw, 60); } });
 	window.__sp = { V: V, open: open, close: close, draw: draw, get D() { return D; }, get lists() { return lists; } };
 	load();
+})();

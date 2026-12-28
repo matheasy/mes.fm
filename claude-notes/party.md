@@ -1,0 +1,1 @@
+- **Half-typed time zone** (2026-12-28, /edits af92a214f792, js_v 4): while the zone box holds no real zone the draft and preview use the device zone (they used to throw on each key, so the draft was not kept); Save still asks for a real one.

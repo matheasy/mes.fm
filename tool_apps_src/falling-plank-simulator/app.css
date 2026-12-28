@@ -2,3 +2,4 @@
 	#fp .ph-tbl .tu-table {max-width:34em;}
 	#fp .ph-tbl :is(th, td) {text-align:left;}
 	#fp .ph-eq :is(.ph-eq__f, mjx-container) {overflow-y:hidden;}
+	@media (max-width:640px) {#fp #fp-hint {left:3.6em !important;}}   /* beside the full screen button, which wraps to its own row on phones */

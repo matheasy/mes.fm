@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -451,6 +453,27 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#pr .pr-viewbtns {margin-left:0;}
 		#pr .pr-line {gap:0.6em;}
 		#pr .pr-k {flex-basis:5.2em;}
+	}
+
+	/* the word box inside Fill window / full screen; the play buttons stay in view while the word card is on the screen */
+	#pr .pr-stage .pr-ask {flex:0 0 auto;width:min(100%, 46em);margin:0 auto 0.6em;padding:0;border:0;background:none;box-shadow:none;font-size:16px;}
+	#pr .pr-stage .pr-ask :is(.pr-hint, .pr-asklab, .pr-chiprow) {display:none;}
+	#pr .pr-askrow {flex-wrap:nowrap;} #pr .pr-askrow .pr-say {white-space:nowrap;flex:0 0 auto;} #pr .pr-askrow .tu-input {flex:1 1 0;}
+	@media (max-width: 960px) {
+		#pr .pr-play {position:sticky;bottom:0;z-index:3;background:var(--pr-bg);padding:0.5em 0;border-top:1px solid var(--pr-line);}
+		#pr .pr-chiprow {flex-wrap:nowrap;} #pr .pr-chiprow .tu-chips {flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;-webkit-mask-image:linear-gradient(90deg, #000 88%, transparent);mask-image:linear-gradient(90deg, #000 88%, transparent);} #pr .pr-chiprow .tu-chips > * {flex:0 0 auto;min-height:40px;}
+	}
+	@media (max-width: 640px) {#pr .pr-hint, #pr .pr-play #pr-stop:disabled {display:none;}}
+	@media (orientation: landscape) and (max-height: 560px) {
+		#pr .pr-stage.pr-fill, #pr .pr-stage.pr-fsmode {padding:0.4em 0.8em 0;font-size:16px;}
+		#pr .pr-stage.pr-fill .pr-word, #pr .pr-stage.pr-fsmode .pr-word {font-size:2em;margin:0;}
+		#pr .pr-stage.pr-fill .pr-big, #pr .pr-stage.pr-fsmode .pr-big {justify-content:flex-start;}
+	}
+	/* Wide / Theatre: the voice settings beside the word */
+	@media (min-width: 1360px) {
+		html.page-wide #pr.pr, html.page-theatre #pr.pr {display:grid;grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr);column-gap:1em;align-items:start;}
+		html.page-wide #pr.pr > *, html.page-theatre #pr.pr > * {grid-column:1 / -1;min-width:0;}
+		html.page-wide #pr.pr > .pr-stage, html.page-theatre #pr.pr > .pr-stage {grid-column:1;} html.page-wide #pr.pr > .pr-voicecard, html.page-theatre #pr.pr > .pr-voicecard {grid-column:2;margin-top:0;}
 	}
 
 
@@ -777,6 +800,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">How to Pronounce: Hear Words, Syllables and IPA</h1>                                        <p class="page-description">Free pronunciation tool: type a word or sentence and hear it in US, UK, Australian, Indian, Irish and other accents. See its syllables with the stressed one bigger, IPA, an easy respelling, US and UK forms, real recordings, slow syllable-by-syllable playback and practice with your microphone.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu pr" id="pr">
 		<form class="tu-card pr-ask" id="pr-form" autocomplete="off" role="search">
 			<label class="pr-asklab" for="pr-q">Type a word or a sentence</label>
@@ -987,7 +1011,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/pronounce/js/pronounce.js?v=1" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/pronounce/js/pronounce.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

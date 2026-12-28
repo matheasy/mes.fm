@@ -914,10 +914,10 @@
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COL.sky1); g.addColorStop(1, COL.sky2); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // far hills (parallax)
     c.fillStyle = COL.hill2; c.beginPath(); c.moveTo(0, H);
-    for (var x = 0; x <= W; x += 20) { var wx = (x - W / 2) / (cam.s * 0.5) + cam.cx * 0.5; c.lineTo(x, H / 2 - (8 + 6 * Math.sin(wx * 0.05) + 4 * Math.sin(wx * 0.13 + 1) - cam.cy) * cam.s * 0.5 - 30); }
+    for (var x = 0; x <= W + 20; x += 20) { var wx = (x - W / 2) / (cam.s * 0.5) + cam.cx * 0.5; c.lineTo(x, H / 2 - (8 + 6 * Math.sin(wx * 0.05) + 4 * Math.sin(wx * 0.13 + 1) - cam.cy) * cam.s * 0.5 - 30); }
     c.lineTo(W, H); c.fill();
     c.fillStyle = COL.hill; c.beginPath(); c.moveTo(0, H);
-    for (x = 0; x <= W; x += 16) { var wx2 = (x - W / 2) / (cam.s * 0.75) + cam.cx * 0.75; c.lineTo(x, H / 2 - (3 + 4 * Math.sin(wx2 * 0.07 + 2) + 2 * Math.sin(wx2 * 0.21) - cam.cy) * cam.s * 0.75); }
+    for (x = 0; x <= W + 16; x += 16) { var wx2 = (x - W / 2) / (cam.s * 0.75) + cam.cx * 0.75; c.lineTo(x, H / 2 - (3 + 4 * Math.sin(wx2 * 0.07 + 2) + 2 * Math.sin(wx2 * 0.21) - cam.cy) * cam.s * 0.75); }
     c.lineTo(W, H); c.fill();
     // water
     var wy = B.waterY(model), p1 = w2s(gu, wy), p2 = w2s(Sp + gu, -Gp);
@@ -1706,6 +1706,36 @@
     }).catch(function () { toast('That file is not a saved bridge.'); });
     this.value = '';
   };
+
+  // ---------- my bridges (saved in this browser) ----------
+  var MINE = KEY + ':mine', gone = null;
+  function mine() { try { var l = JSON.parse(localStorage.getItem(MINE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function setMine(l) { try { localStorage.setItem(MINE, JSON.stringify(l)); return true; } catch (e) { toast('This browser has no room left for saved bridges.'); return false; } }
+  function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function drawMine() {
+    var l = mine(); $('#bz-minen').textContent = l.length ? '(' + l.length + ')' : '';
+    $('#bz-minelist').innerHTML = (gone ? '<p>Deleted "' + escH(gone[1].n) + '". <button type="button" class="bz-undel">Undo</button></p>' : '') + (l.map(function (g, i) {
+      return '<div class="bz-my"><button type="button" class="bz-myopen" data-i="' + i + '">' + (/^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(g.t || '') ? '<img alt="" src="' + g.t + '">' : '') + '<span><b>' + escH(g.n) + '</b><small>' + escH(g.c || '') + '</small></span></button><button type="button" class="bz-mydel" data-rm="' + i + '" aria-label="Delete ' + escH(g.n) + '" title="Delete">&#10005;</button></div>';
+    }).join('') || '<p class="tu-note">Nothing saved yet. Build something, give it a name and press Save.</p>');
+  }
+  $('#bz-mineform').onsubmit = function (e) {
+    e.preventDefault(); var inp = $('#bz-minename'), n = inp.value.trim() || 'My bridge', l = mine().filter(function (g) { return g.n !== n; }), th = document.createElement('canvas'), src = $('#bz-c');
+    th.width = 200; th.height = Math.round(200 * src.height / src.width); try { th.getContext('2d').drawImage(src, 0, 0, th.width, th.height); } catch (x) {}
+    var set = {}; ['veh', 'nveh', 'vgap', 'speed', 'wind', 'gust', 'pga', 'qtype', 'qdur', 'sf'].forEach(function (k) { set[k] = S[k]; });
+    var stat = [].map.call(document.querySelectorAll('#bz-ro > *'), function (x) { return x.innerText.split('\n').filter(Boolean); })[0] || [];
+    l.unshift({n: n, c: (stat[1] || '') + ' · ' + model.span + ' m', t: th.toDataURL('image/jpeg', 0.7), code: B.encode(model), s: set, d: Date.now()});
+    gone = null; if (setMine(l)) { toast('Saved: ' + n); drawMine(); inp.value = ''; }
+  };
+  $('#bz-minelist').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; var l = mine();
+    if (b.className === 'bz-undel') { l.splice(gone[0], 0, gone[1]); gone = null; setMine(l); drawMine(); return; }
+    if (b.dataset.rm) { gone = [+b.dataset.rm, l.splice(+b.dataset.rm, 1)[0]]; setMine(l); drawMine(); return; }
+    var g = l[+b.dataset.i], m = g && B.decode(g.code); if (!m) { toast('That bridge cannot be read.'); return; }
+    if (sim) stopTest();
+    var prev = snapshot(); model = m; S.span = m.span; S.gap = m.gap; S.level = null; Object.keys(g.s || {}).forEach(function (k) { if (k in DEF) S[k] = g.s[k]; });
+    syncInputs(); commit(prev); fit(); toast('Opened: ' + g.n); $('#bz-view').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  };
+  drawMine();
 
   // ---------- start ----------
   setTool(S.tool); setMat(S.mat); sizeLabel(); syncDesign(false); setTab(curTab);

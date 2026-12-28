@@ -99,6 +99,17 @@
 		[75, "breath", "Breathing becomes hard; dangerous after a second or two."], [Infinity, "heart", "The heart can go into fibrillation: deadly without help."]
 	];
 	function effect(mA) { for (var i = 0; i < EFFECTS.length; i++) if (mA < EFFECTS[i][0]) return { id: EFFECTS[i][1], text: EFFECTS[i][2], level: i }; return { id: "heart", text: EFFECTS[6][2], level: 6 }; }
+	/** settings from a shared link into `to`: only names it already has, only the same kind of value (a null place takes a number or a short word) */
+	function takeLink(to, from) {
+		if (!from || typeof from !== "object") return to;
+		var word = function (v) { return typeof v === "string" && /^[\w .\/+-]{1,24}$/.test(v); }, num = function (v) { return typeof v === "number" && isFinite(v); };
+		Object.keys(to).forEach(function (k) {
+			if (!Object.prototype.hasOwnProperty.call(from, k)) return; var v = from[k], o = to[k];
+			if (Array.isArray(o)) { if (Array.isArray(v)) to[k] = v.filter(function (x) { return word(x) || num(x); }).slice(0, 24); }
+			else if (o === null ? word(v) || num(v) : typeof o === "string" ? word(v) || num(v) : typeof o === "number" ? num(v) || word(v) : typeof o === typeof v) to[k] = v;
+		});
+		return to;
+	}
 	function rcd(leakMA, ratingMA) { return { trips: leakMA >= ratingMA * 0.8, ms: leakMA >= ratingMA * 5 ? 15 : 25 }; }   // trips somewhere 50-100% of rating; we use 80%
 
 	// solar. hour 0-24, returns 0..1 clear-sky output
@@ -142,7 +153,7 @@
 		region: region, wireOf: wireOf, appWatts: appWatts, loadAmps: loadAmps, loopR: loopR, drop: drop, wireTempSteady: wireTempSteady, wireTempStep: wireTempStep, wireVerdict: wireVerdict,
 		breakerStep: breakerStep, tripTime: tripTime, stairLight: stairLight, travellerPath: travellerPath, oneSwitch: oneSwitch, shortCircuit: shortCircuit,
 		bodyCurrent: bodyCurrent, effect: effect, rcd: rcd, sunShape: sunShape, solarKw: solarKw, houseKw: houseKw, flows: flows, day: day,
-		fmtA: fmtA, fmtW: fmtW, fmtMA: fmtMA, fmtT: fmtT };
+		fmtA: fmtA, fmtW: fmtW, fmtMA: fmtMA, fmtT: fmtT, takeLink: takeLink };
 	if (typeof module !== "undefined" && module.exports) module.exports = M; else root.MESWire = M;
 })(this);
 
@@ -189,6 +200,9 @@
 		if (TABS.indexOf(Q.get("tab")) >= 0) S.tab = Q.get("tab");
 		if (TABS.indexOf(S.tab) < 0) S.tab = "light";
 		if (!Array.isArray(S.outlets.plug)) S.outlets.plug = [];
+		// a shared link: ?tab=outlets&s=<base64 of that tab's settings>; only known settings of the right kind are taken over
+		var code = Q.get("s"); if (!code) return;
+		try { W.takeLink(S[S.tab], JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")))); } catch (e) {}
 	})();
 	function R() { return W.region(S.r); }
 	function fixRegion() {
@@ -646,6 +660,12 @@
 	function centre() { if (zwrap.scrollWidth > zwrap.clientWidth + 2) zwrap.scrollLeft = (zwrap.scrollWidth - zwrap.clientWidth) * ({ light: 0.75, stairs: 0.5, outlets: 0.3, faults: 0.75, shock: 0.45, solar: 0.35 }[S.tab] || 0.5); }
 	zbtn.addEventListener("click", function () { S.big = S.big === false; applyZoom(); save(); setTimeout(centre, 0); });
 	applyZoom();
+	$("hw-link").addEventListener("click", function () {
+		var o = {}; for (var k in S[S.tab]) if (k !== "touch") o[k] = S[S.tab][k];
+		var url = location.origin + "/home-wiring?r=" + S.r + "&tab=" + S.tab + "&s=" + btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), b = this;
+		function done(ok) { b.textContent = ok ? "\u2713 Link copied" : "Copy failed"; clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = "\uD83D\uDD17 Link"; }, 1800); }
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { prompt("Copy this link:", url); }); else prompt("Copy this link:", url);
+	});
 	// Fill window / Full screen on the simulator card
 	var simCard = $("hw-sim");
 	(function panel() { if (window.MESPanel) window.MESPanel.add(simCard, { bar: simCard.querySelector(".hw-chead") }); else setTimeout(panel, 80); })();
