@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-27",
+"generated":"2026-12-28",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -1181,6 +1181,11 @@
 "updated":"2026-12-23",
 "type":"Tool"
 },
+"/shared-dna-calculator":{
+"added":"2026-12-28",
+"updated":"2026-12-28",
+"type":"Calculator"
+},
 "/shear-stress-calculator":{
 "added":"2026-10-20",
 "updated":"2026-12-24",
@@ -1295,6 +1300,11 @@
 "added":"2026-09-15",
 "updated":"2026-12-23",
 "type":"Tool"
+},
+"/taxi-fare-calculator":{
+"added":"2026-12-28",
+"updated":"2026-12-28",
+"type":"Calculator"
 },
 "/tdee-calculator":{
 "added":"2026-10-14",

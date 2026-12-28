@@ -1,0 +1,36 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu sd" id="sd">
+		<div class="sd-tabs tu-seg" id="sd-tabs" role="tablist"><button type="button" role="tab" data-v="tree" aria-pressed="true">🌳 How much do we share?</button><button type="button" role="tab" data-v="back" aria-pressed="false">🧬 I have a number in cM</button></div>
+		<section class="sd-card" id="sd-tree">
+			<div class="sd-h" id="sd-th"><h2>Click a person on the tree</h2></div>
+			<div class="sd-pick">
+				<label class="sd-f"><span>Or choose the relationship</span><select class="tu-select" id="sd-sel" aria-label="Relationship"></select></label>
+				<div class="sd-f"><span>Shared grandparents and so on</span><div class="tu-seg" id="sd-half" role="group" aria-label="Full or half"><button type="button" data-n="2">Both (full)</button><button type="button" data-n="1">Only one (half)</button></div></div>
+			</div>
+			<div class="sd-cols">
+				<div class="sd-scroll" id="sd-scroll" data-scroll tabindex="0" aria-label="Family tree, scroll sideways for more"><svg id="sd-svg" viewBox="0 0 960 726" role="group" aria-label="Family tree"></svg></div>
+				<div class="sd-out" id="sd-out" aria-live="polite"></div>
+			</div>
+			<div class="tu-chips" id="sd-sp" aria-label="Special cases"></div>
+			<details class="sd-steps"><summary>Set the steps yourself (for relatives further away)</summary><div class="sd-pick">
+				<label class="sd-f"><span>From you up to the shared ancestors: <b id="sd-av"></b></span><input type="range" id="sd-a" min="0" max="6"></label>
+				<label class="sd-f"><span>From them down to the other person: <b id="sd-bv"></b></span><input type="range" id="sd-b" min="0" max="7"></label></div></details>
+		</section>
+		<section class="sd-card" id="sd-deal">
+			<div class="sd-h"><h2>What that can look like on the chromosomes</h2></div>
+			<p id="sd-dt"></p>
+			<div class="sd-dcols"><svg id="sd-chr" viewBox="0 0 600 330" role="img" aria-label="22 chromosomes with the shared pieces in colour"></svg><div><button type="button" class="tu-btn tu-btn--primary" id="sd-again">🎲 Another family</button><p class="tu-note" id="sd-dn"></p><svg id="sd-hist" viewBox="0 0 420 190" role="img" aria-label="How often each amount happens"></svg></div></div>
+		</section>
+		<section class="sd-card" id="sd-back" hidden>
+			<div class="sd-h" id="sd-bh"><h2>From a DNA test number to the relationship</h2></div>
+			<div class="sd-pick"><label class="sd-f sd-f--n"><span>Shared DNA on your test</span><span class="tu-suffix"><input class="tu-input tu-input--big" id="sd-cm" inputmode="decimal" autocomplete="off"><span id="sd-u">cM</span></span></label>
+				<div class="sd-f sd-f--n"><span>Unit</span><div class="tu-seg" id="sd-unit" role="group" aria-label="Unit"><button type="button" data-u="cm">cM</button><button type="button" data-u="pct">percent</button></div></div>
+				<div class="sd-f"><span>The other person is about</span><div class="tu-seg" id="sd-gen" role="group" aria-label="Age"><button type="button" data-g="">Any age</button><button type="button" data-g="same">My age</button><button type="button" data-g="older">Older</button><button type="button" data-g="younger">Younger</button></div></div></div>
+			<input type="range" id="sd-cmr" min="0" max="1000" aria-label="Shared centimorgans"><div class="sd-ticks" id="sd-ticks"></div>
+			<div id="sd-list" aria-live="polite"></div>
+		</section>
+		<p class="sd-warn"><b>For curiosity and family history only.</b> This page is not a paternity test and not a medical test, and an average proves nothing about a real person. For a legal or medical question, use an accredited laboratory and a genetic counsellor.</p>
+		<div class="sd-btns"><button type="button" class="tu-btn" id="sd-link">🔗 Copy link</button><button type="button" class="tu-btn tu-btn--ghost" id="sd-copy">Copy the answer</button></div>
+{{SEO}}
+		<div class="tu-toast" id="sd-toast" role="status"></div>
+	</div>

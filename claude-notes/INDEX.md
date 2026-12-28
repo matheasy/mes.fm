@@ -240,6 +240,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
+- `shared-dna-calculator.md`: MES Shared DNA Calculator; `SEEN`
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
@@ -263,6 +264,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `storage.md`: MES Storage for Mac and Windows; MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
+- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; `both: 1`
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab

@@ -152,6 +152,8 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("compound-interest-explained", "Compound Interest Calculator", "/compound-interest-calculator"),   # 2026-10-24 tutorial sub-page (brand option)
     ("loan-calculator", "Loan Calculator"),   # 2026-10-23
     ("time-calculator", "Time Calculator"),   # 2026-10-23
+    ("shared-dna-calculator", "Shared DNA Calculator"),
+    ("taxi-fare-calculator", "Taxi Fare Calculator"),
     ("fuel-cost-calculator", "Fuel Cost Calculator"),   # 2026-10-23
     ("tip-calculator", "Tip Calculator"),   # 2026-10-23
     ("age-calculator", "Age Calculator"),   # 2026-10-23
