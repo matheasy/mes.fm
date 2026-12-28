@@ -595,7 +595,7 @@ html body.dark-mode #wt .wt-hwarn.is-open {color:#fdba74;}
 #wt .wt-spd button, #wt .wt-spd .wt-spdv {font:inherit;font-size:15px;line-height:1;width:40px;min-height:34px;padding:0;box-sizing:border-box;border:1px solid #b9c2cc;border-right:0;border-radius:9px 0 0 9px;background:rgba(255,255,255,.92);color:#1f2430;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 #wt .wt-spd.wt-spdL button {border-radius:0 9px 9px 0;border-right:1px solid #b9c2cc;border-left:0;}
 html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e7ec;border-color:#555;}
-#wt .wt-spd .wt-spdv, html body.dark-mode #wt .wt-spd .wt-spdv {font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default;min-height:24px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px 0 0 6px;}
+#wt .wt-spd .wt-spdv, html body.dark-mode #wt .wt-spd .wt-spdv {font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;cursor:move;min-height:24px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px 0 0 6px;}
 #wt .wt-spd.wt-spdL .wt-spdv {border-radius:0 6px 6px 0;}
 #wt .wt-spd .wt-spdx, #wt .wt-spd .wt-spdf {font-size:13px;min-height:26px;}
 /* the normal page's box is short (a phone held upright: ~210 px), so the tab is smaller there */
@@ -633,6 +633,20 @@ html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e
 #wt .wt-left {touch-action:none;-webkit-touch-callout:none;}
 #wt .wt-player .wt-left.is-placed {right:auto;}
 #wt .wt-player .wt-left.is-under {top:52px;}
+/* YouTube on a touch screen (.wt-ytt, set by applyZoom): its own buttons sit top right and on the right edge, so the tap layer is cut
+   out there, and our own boxes start below its top row and step aside while its buttons are in use (ytPeek / ytHand in app.js) */
+.wt-ytt .wt-zov {-webkit-clip-path:polygon(0 0, calc(100% - min(176px, 46%)) 0, calc(100% - min(176px, 46%)) 52px, calc(100% - min(76px, 19%)) 52px, calc(100% - min(76px, 19%)) 100%, 0 100%);clip-path:polygon(0 0, calc(100% - min(176px, 46%)) 0, calc(100% - min(176px, 46%)) 52px, calc(100% - min(76px, 19%)) 52px, calc(100% - min(76px, 19%)) 100%, 0 100%);}
+#wt .wt-ytt .wt-spd:not(.is-placed) {top:50px;transform:none;}
+#wt .wt-spd.is-placed {transform:none;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt .wt-spd button {min-height:19px;height:21px;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt .wt-spd .wt-spdf {display:none;}   /* short picture: drag the readout to the other side instead */
+#wt .wt-ytt.wt-spdR .wt-left.is-under {right:46px;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt.wt-spdR .wt-left.is-under {right:40px;}
+#wt .wt-ytt .wt-spd, #wt .wt-ytt .wt-left {transition:opacity .2s;}
+#wt .wt-ytt.wt-ytpeek .wt-spd, #wt .wt-ytt.wt-ythand .wt-spd, #wt .wt-ytt.wt-ythand .wt-left {opacity:0;pointer-events:none;}
+.wt-ytt.wt-ythand .wt-zov {pointer-events:none;}
+#wt .wt-spd .wt-spdv {touch-action:none;cursor:move;}
+#wt .wt-spd.is-grip {opacity:1;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;border-radius:8px;}
 #wt .wt-left.is-grip {opacity:1;cursor:move;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;}
 #wt .wt-left.is-grip::before {content:"\2725\FE0E  drag to move";font-size:11px;font-weight:600;padding-bottom:2px;}
 html body.dark-mode #wt .wt-ytcover {background:rgba(10,10,12,.55);}
@@ -676,6 +690,9 @@ html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#f
 	@keyframes wtQf {0% {transform:scale(1.35);} 100% {transform:scale(1);}}
 	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;max-width:90vw;text-align:center;}
 
+/* the site's reset paints p / label / b #333: keep these readable in the dark */
+html body.dark-mode #wt .wt-local {color:var(--wt-muted);}
+html body.dark-mode #wt .wt-check, html body.dark-mode #wt .wt-opts b, html body.dark-mode #wt #wt-opts b, html body.dark-mode #wt #wt-opts label {color:var(--wt-fg);}
 
 
 	@media print {
@@ -842,6 +859,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #wt .wt-left{background:rgba(82,82,82,0.60)}
 	body.dark-mode .wt-ytcover{background:rgba(74,74,89,0.55)}
 	body.dark-mode #wt .wt-ytcover .wt-ytcx{background:rgba(82,82,82,0.55)}
+	body.dark-mode #wt .wt-spd.is-grip{outline:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #wt .wt-left.is-grip{outline:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #wt .wt-drop span{background:#1a1a1a;color:#d3d6dc;border:3px dashed #d62966}
 	body.dark-mode #wt .wt-cap.wt-capdrag{outline:2px dashed rgba(51,51,51,0.70)}
@@ -1214,7 +1232,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Zoom and full screen</h3>
 			<p>Pinch the video with two fingers (or Ctrl + scroll on a computer), and drag to move around, up to 400%. Double-tap goes to <em>Fill</em> and back; one tap plays or pauses. The player's own control bar at the bottom still works. With a mouse, the player is left alone at 100% (click, double-click and dragging the captions work as on YouTube): zoom with the small + / − / Fill strip on the right of the video, or the + and − keys, then drag to move around. The <em>Zoom</em> button (or Z) adds − / + buttons. <em>Fill</em> crops the black bars so the picture fills a wide phone screen. For zoom in full screen, use the page's own <em>Full screen</em> or <em>Fill window</em> button above the video rather than the player's own full-screen button.</p>
 			<h3>Captions and 2× on a phone</h3>
-			<p>The <em>CC</em> button under the video (and on the play bar while zoomed in) turns YouTube's captions on and off, in your language when the video has it. Use it when the picture is zoomed: the player's own CC button moves with the zoom and can't be pressed. 3Speak videos get the captions 3Speak made for them (often in several languages: pick one under <em>Options</em>). On 3Speak, Odysee and file videos the page draws the captions itself: drag them anywhere on the picture, or choose Top / Middle / Bottom and a size under <em>Options</em>. YouTube draws its own captions inside its player, where this page can't reach them; with a mouse you can drag them inside the picture. Press and hold the picture to play at 2× while you hold, like the YouTube app, without YouTube's bar popping up.</p>
+			<p>The <em>CC</em> button under the video (and on the play bar while zoomed in) turns YouTube's captions on and off, in your language when the video has it. On a phone you can also press YouTube's own buttons (sound, CC, settings, full screen): our speed buttons and the time left move out of the way while you do. To put the speed buttons somewhere else, drag the number on top of them. 3Speak videos get the captions 3Speak made for them (often in several languages: pick one under <em>Options</em>). On 3Speak, Odysee and file videos the page draws the captions itself: drag them anywhere on the picture, or choose Top / Middle / Bottom and a size under <em>Options</em>. YouTube draws its own captions inside its player, where this page can't reach them; with a mouse you can drag them inside the picture. Press and hold the picture to play at 2× while you hold, like the YouTube app, without YouTube's bar popping up.</p>
 			<h3>Keyboard shortcuts</h3>
 			<dl>
 				<dt>Space or K</dt><dd>Play / pause</dd>
@@ -1317,7 +1335,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/watch/js/watch.js?v=48" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/watch/js/watch.js?v=49" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

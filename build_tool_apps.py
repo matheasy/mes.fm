@@ -403,7 +403,7 @@ APPS = {
                   tag="Just the video. No feed, no comments.", accent="#be185d", dark="#9d174d", tint="#fce7f1",
                   desc="Free distraction-free video player: paste YouTube, 3Speak, Odysee, Rumble, BitChute or X links and watch them on a plain page with no recommendations or comments. Up next list, save for later, resume where you stopped, speed up to 16x. Nothing is uploaded.",
                   meta_desc="Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations, no comments. Up next list, save for later, resume, speed control.",
-                  js_v="48", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/desktop-card.js?v=1"]),
+                  js_v="49", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/desktop-card.js?v=1"]),
     # MES Mic Test (2026-10-28, mes.fm/mic-test): live dBFS meter (OBS style), verdict, noise floor, 10 s recording, spectrogram, speaker test; OBS / macOS / Yeti help.
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
@@ -2278,7 +2278,7 @@ APPS = {
                 tag="Make a person, dress them up, give them a home.", accent="#7c4dea", dark="#4f2ba8", tint="#efe7ff",
                 desc="Free avatar maker for kids and grown-ups: choose girl or boy and any age from baby to grandparent, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, decorate houses in your own village, and play swipe-through mini-games with the person you made.",
                 meta_desc="Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.",
-                js_v="4", js_parts=["scene.js", "games.js"], pre_js=["/main_js/avatar-kit.js?v=3", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
+                js_v="5", js_parts=["scene.js", "games.js", "games-more.js"], pre_js=["/main_js/avatar-kit.js?v=3", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
     # MES Bubble Burst (2026-12-21, mes.fm/dyeburst; "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
     "dyeburst": dict(title="MES Bubble Burst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",

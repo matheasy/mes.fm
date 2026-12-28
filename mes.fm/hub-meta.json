@@ -73,7 +73,7 @@
 },
 "/avatar":{
 "added":"2026-12-23",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Game"
 },
 "/baby-feeding-log":{
@@ -1413,7 +1413,7 @@
 },
 "/watch":{
 "added":"2026-11-07",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/water-intake-calculator":{
