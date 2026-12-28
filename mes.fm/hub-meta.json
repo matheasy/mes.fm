@@ -138,7 +138,7 @@
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-28",
+"updated":"2026-12-27",
 "type":"Calculator"
 },
 "/bmr-calculator":{
@@ -553,7 +553,7 @@
 },
 "/gradecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-28",
+"updated":"2026-12-27",
 "type":"Calculator"
 },
 "/gradecalculator/br":{
@@ -763,7 +763,7 @@
 },
 "/maps":{
 "added":"2026-11-07",
-"updated":"2026-12-28",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/march-madness":{
@@ -918,7 +918,7 @@
 },
 "/party":{
 "added":"2026-11-07",
-"updated":"2026-12-23",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/password-check":{
@@ -943,7 +943,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-28",
+"updated":"2026-12-27",
 "type":"Calculator"
 },
 "/period-calculator":{
@@ -1443,7 +1443,7 @@
 },
 "/workout-planner":{
 "added":"2026-10-29",
-"updated":"2026-11-19",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/world-war-odds":{

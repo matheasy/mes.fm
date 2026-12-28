@@ -354,7 +354,7 @@ APPS = {
                   tag="Make an invite, send one link, see who's coming.", accent="#d6246e", dark="#a8164f", tint="#fde7f0",
                   desc="Free online party invitations with RSVP: pick a theme, add the date, place and details, send one short link by text, WhatsApp or email, and guests reply Going, Maybe or Can't go with no app or account. Plus-ones, guest limit with a waitlist, reply-by date, questions, a what-to-bring list, updates to guests, calendar buttons and a guest list download.",
                   meta_desc="Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.",
-                  js_v="3", pre_js=["/main_js/zone-fix.js?v=1"]),
+                  js_v="4", pre_js=["/main_js/zone-fix.js?v=1"]),
     # MES Narration (2026-11-12, mes.fm/narration): text -> voice-over in the browser. Engine = /main_js/narrate.js + narrate-worker.js (shared with
     # the Video Editor's Narration button): Kokoro-82M stock voices (Apache-2.0, kokoro-js 1.2.1) or Chatterbox (Resemble AI, MIT, Transformers.js 4.3.2)
     # copying the visitor's own voice from a 10-20 s sample (IndexedDB "mes-narrate"; ~1.5 GB model, WebGPU). Tests tool_apps_src/narration-tests.js.
@@ -1689,7 +1689,7 @@ APPS = {
                             tag="Plan your week, rotate your workouts, track your streak.", accent="#1d7a46", dark="#155c34", tint="#e2f3e8",
                             desc="Free workout routine planner: plan each day of your week with times and activities in your own categories, keep a Currently-at marker that moves to the next workout when you finish one, run training lists and rotations, drag and drop everything, log workouts and see your streak and calendar. Import from Excel, print, share as a link. No sign-up.",
                             meta_desc="Free workout routine planner: plan your week, rotate workouts with a Currently-at marker, drag and drop, track your streak, and import or export Excel.",
-                            js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"]),
+                            js_v="5", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"]),
     # Famous Birthdays (new 2026-10-21, mes.fm/birthday; aliases /birthdays /celebrity-birthdays /famous-birthdays /born-today ...): who shares your birthday, born today,
     # name search, filters (field / country / era / living), same date + same year + nearest. Data = mes.fm/birthday/data/MM.json + index.json from Wikidata (CC0),
     # written by build_birthdays.py (+ birthday_extras.json). lib.js = BD (helpers + loader; tests tool_apps_src/birthday-tests.js); Sun sign / Chinese animal from the

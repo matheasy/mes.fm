@@ -145,6 +145,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
+- `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste
 - `pdf.md`: Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
@@ -277,7 +278,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
-- `workout-planner.md`: Workout Planner
+- `workout-planner.md`: Workout Planner; Inline add box
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
 - `youtube-audio.md`: MES YouTube Audio Analyzer; MES Loudness for Mac and Windows
