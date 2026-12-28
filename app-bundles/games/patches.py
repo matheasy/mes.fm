@@ -44,10 +44,6 @@ PATCH = {
         "css": off("ms") + "[data-a=hive]{display:none!important}",
         "js": [("if (!changed) return;\n\t\tchanged.forEach(paint);", 'if (!changed) return;\n\t\tif (!G.over) window.MGS("open");\n\t\tchanged.forEach(paint);'), ("G.flag(i, ms()); paint(i); updateLeft();", 'G.flag(i, ms()); paint(i); updateLeft(); window.MGS("flag");'),
                ("\tfunction end() {\n\t\tstopTimer();", '\tfunction end() {\n\t\twindow.MGS(G.won ? "win" : "boom");\n\t\tstopTimer();')]},
-    "poker": {
-        "css": "#pk-oc-copy{display:none!important}",
-        "js": [("\t\ttry { if (!a) throw 0; P.act(S, a); }", '\t\twindow.MGS(!a || a.type === "fold" ? "card" : a.type === "check" ? "tap" : "chip");\n\t\ttry { if (!a) throw 0; P.act(S, a); }'),
-               ("\t\tG.handNo++;\n", '\t\tG.handNo++; window.MGS("deal");\n'), ("var S = G.hand; S._ended = true;", 'var S = G.hand; S._ended = true; if (S.result.payouts[0] > 0) window.MGS("win");')]},
     "hover-racer": {"css": "#hr-hlb,#hr-md [data-v=attack]{display:none!important}"},
     "droplet": {},
     "flight-simulator": {"css": "#cs-netbtn,#cs-nopen,#cs-link,label:has([data-show=chat]),.cs-gcard:has(#cs-nopen),.cs-row:has(#cs-nopen),.cs-row:has(#cs-nopen)+.tu-note,.cs-ch:has(#cs-nlabel){display:none!important}"},
@@ -64,3 +60,11 @@ def EXTRA(b):
     """the ground pictures of the flight simulator lie in the folder of its sister page"""
     for n in ("grass", "moon", "mars", "ceres"):
         b.add("/car-sandbox/img/tex-%s.jpg" % n)
+
+
+# no gambling in the app, real or simulated (Apple takes that only from organizations): no links to /poker, and backgammon counts points, not "money"
+NO_POKER = (' &middot; <a href="/poker">Poker</a>', "")
+for _s in ("solitaire", "spider-solitaire", "tic-tac-toe", "billiards", "minesweeper", "connect-four"):
+    PATCH[_s] = dict(PATCH[_s], html=PATCH[_s].get("html", []) + [NO_POKER])
+PATCH["backgammon"] = dict(PATCH["backgammon"], html=[("Money game (keep", "Points game (keep"), ("(money games:", "(points games:"), ("money games or", "points games or")],
+                           js=PATCH["backgammon"]["js"] + [('"Money game ', '"Points game '), ("(money game, no gammons)", "(points game, no gammons)")])

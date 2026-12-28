@@ -249,6 +249,15 @@ on("api", async (r, p) => {
 	p = String(p); const name = (/^[a-z-]+(?=\?|$)/.exec(p) || [""])[0]; if (!(CFG.api || []).includes(name)) throw new Error("This program does not use that service.");
 	const x = await net.fetch("https://mes.fm/api/" + p, { credentials: "omit", signal: AbortSignal.timeout(30000) }), b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That is too big."); return { status: x.status, type: x.headers.get("content-type") || "", bytes: new Uint8Array(b) };
 });
+/* "report" in app.json: the app name api/bug-report.js knows. "Report this result" sends the reason and the note, never the picture; only this one address.
+   The server tells our programs from other websites by the origin the phone apps use. */
+on("report", async (r, o) => {
+	if (!CFG.report) throw new Error("This program has no reports."); o = o || {};
+	if (HIDDEN && process.env.MES_DESK_REPORT) { fs.writeFileSync(process.env.MES_DESK_REPORT, JSON.stringify(o)); return true; }   /* the tests send nothing */
+	const x = await net.fetch("https://mes.fm/api/bug-report", { method: "POST", credentials: "omit", signal: AbortSignal.timeout(30000), headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+		body: JSON.stringify({ kind: "content", app: CFG.report, reason: String(o.reason || "other"), what: String(o.what || "").slice(0, 1000), t: +o.t || 0, hp: String(o.hp || "") }) });
+	const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || "error " + x.status); return true;
+});
 /* ---------- big files ("bigFiles" in app.json): the page gets real files that stay on the disk, and writes long ones piece by piece ---------- */
 const fsp = fs.promises, files1 = new Map();
 /* puts files of the disk into an <input type=file> of the page: the only way to give a page a File that is not read into memory */

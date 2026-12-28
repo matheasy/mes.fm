@@ -4,7 +4,7 @@
                                                      (--no-answers: without age rating and content rights, until the owner has said yes)
      node app-bundles/asc-phone.mjs <key> --submit   fills, then sends it to review (released by itself after approval)
    Texts: <key>/store.json + desktop-shell/apps/<key>/store/listing.json (description, keywords, Apple id). Pictures: <key>-app/store/ios. App Privacy can only be answered on the website. */
-import { api } from "../desktop-shell/asc.mjs"; import { video } from "../desktop-shell/review-video.mjs"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
+import { api } from "../desktop-shell/asc.mjs"; import { video } from "../desktop-shell/review-video.mjs"; import { resend } from "../desktop-shell/asc-resend.mjs"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), key = process.argv[2], SUBMIT = process.argv.includes("--submit"), FILL = SUBMIT || process.argv.includes("--fill"), ANSWERS = SUBMIT || !process.argv.includes("--no-answers") /* age rating and content rights need the owner's yes for each new app */;
 const J = f => JSON.parse(fs.readFileSync(path.join(root, f))), cfg = J(`app-bundles/${key}/bundle.json`), T = J(`app-bundles/${key}/store.json`), L = J(`desktop-shell/apps/${key}/store/listing.json`), APP = L.asc, VER = cfg.version, LIKE = "6851542766" /* MES Text: same answers for age, countries and price */;
 const rel = (type, id) => ({ data: { type, id } }), st = v => v.attributes.appStoreState;
@@ -14,7 +14,7 @@ let v = all.find(x => ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED
 const build = (await api("GET", `builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VER}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=1`))[0]; console.log("build:", build ? build.attributes.version + " " + build.attributes.processingState : "not there yet");
 if (!FILL) process.exit(0);
 /* shared by iPhone and Mac: only while the record is still open */
-const info = (await api("GET", `apps/${APP}/appInfos`)).find(x => x.attributes.state === "PREPARE_FOR_SUBMISSION");
+const info = (await api("GET", `apps/${APP}/appInfos`)).find(x => ["PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED"].includes(x.attributes.state));
 if (info) {
 	await api("PATCH", "appInfos/" + info.id, { type: "appInfos", id: info.id, relationships: { primaryCategory: rel("appCategories", T.categories[0]), secondaryCategory: rel("appCategories", T.categories[1]) } });
 	const il = (await api("GET", `appInfos/${info.id}/appInfoLocalizations`))[0]; await api("PATCH", "appInfoLocalizations/" + il.id, { type: "appInfoLocalizations", id: il.id, attributes: { subtitle: T.subtitle, privacyPolicyUrl: "https://mes.fm/privacy-policy" } });
@@ -59,6 +59,8 @@ await api("PATCH", `appStoreVersions/${v.id}/relationships/build`, { type: "buil
 if (!SUBMIT) process.exit(0);
 if (!film && !all.some(x => st(x) === "READY_FOR_SALE")) { console.log("a first version is not submitted without its recording: make it, or run again when Apple has it"); process.exit(0); }
 for (const id of sets) for (let i = 0; i < 20; i++) { if ((await api("GET", `appScreenshotSets/${id}/appScreenshots`)).every(s => s.attributes.assetDeliveryState.state === "COMPLETE")) break; await new Promise(r => setTimeout(r, 3000)); }
+/* Apple refused it before: the same submission goes back */
+const back = (await api("GET", `reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES`))[0]; if (back) await resend(back);
 let s = (await api("GET", `reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`))[0]; if (!s) s = await api("POST", "reviewSubmissions", { type: "reviewSubmissions", attributes: { platform: "IOS" }, relationships: { app: rel("apps", APP) } });
 if (!(await api("GET", `reviewSubmissions/${s.id}/items`)).length) await api("POST", "reviewSubmissionItems", { type: "reviewSubmissionItems", relationships: { reviewSubmission: rel("reviewSubmissions", s.id), appStoreVersion: rel("appStoreVersions", v.id) } });
 console.log("SUBMITTED:", VER, (await api("PATCH", "reviewSubmissions/" + s.id, { type: "reviewSubmissions", id: s.id, attributes: { submitted: true } })).attributes.state);

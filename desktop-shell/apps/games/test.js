@@ -1,5 +1,5 @@
 /* node apps/games/test.js : the real MES Games app in a hidden window. More: a game that is left goes on after the page was closed, pool and snooker keep their own */
-require("../../test/bundle-test.js")("games", ["billiards", "chess", "poker", "solitaire"], async (D, { go, ok, sleep }) => {
+require("../../test/bundle-test.js")("games", ["billiards", "chess", "solitaire"], async (D, { go, ok, sleep }) => {
 	await go("minesweeper"); await sleep(600); await D.ev("MESMinesDebug.reveal(0);return 1"); await sleep(1500);
 	const state = () => D.ev("const g=MESMinesDebug.game();return g?[g.moves.length,g.opened,g.b.seed,document.querySelectorAll('.ms-c.o').length].join():''"), a = await state();
 	await go("chess"); await go("minesweeper"); await sleep(600); ok(a && a === await state(), "minesweeper: the field is as it was left", [a, await state()]);

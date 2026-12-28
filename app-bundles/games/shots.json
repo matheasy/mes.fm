@@ -3,7 +3,7 @@
  "shots": [
   {
    "slug": "",
-   "head": "15 games in one app",
+   "head": "14 games in one app",
    "sub": "All of them play offline",
    "js": "localStorage.setItem('mes-billiards:v1',JSON.stringify({helpSeen:1}));scrollTo(0,0)"
   },
