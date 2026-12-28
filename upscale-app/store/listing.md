@@ -32,6 +32,9 @@ Made by Math Easy Solutions (mes.fm). The same upscaler runs in any browser at m
 ## What's new (1.0)
 First release: AI upscaling 2× to 8× on your phone, offline, with before / after compare and save to Photos.
 
+## What's new (Android 1.0.2)
+The app has its proper look again, in light and dark mode. The letter reader is now built in, so everything works offline.
+
 ## Play data safety
 No data collected, no data shared. Pictures are processed only on the device; files leave only when the user saves or shares them.
 

@@ -22,6 +22,8 @@ import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 WWW = APP / "www"
 EXT = "https://mes.fm"
@@ -72,13 +74,12 @@ def scope_accent(css: str, rid: str) -> str:
 def extract(slug: str):
     html = (SITE / slug / "index.html").read_text(encoding="utf-8")
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)  # web-only tester note (main_js/android-testers.js)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
     start = html.index('<div class="tu"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = balanced(html[start:end].rstrip())
     rid = re.search(r'id="(\w+)"', tool[:200]).group(1)
-    return styles[0], scope_accent(styles[1], rid), tool, rid
+    reset, own = app_styles.own_css(html, rid)
+    return reset, scope_accent(own, rid), tool, rid
 
 
 def rewrite_links(tool: str) -> str:

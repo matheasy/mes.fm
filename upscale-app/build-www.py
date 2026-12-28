@@ -7,7 +7,7 @@ and the script, and writes a small app header / menu / footer around them. Web-o
 comments, main.js, track.js, the FAQ text) are left out.
 
 Offline: both Real-ESRGAN ONNX models (BSD-3-Clause, from mes.fm/upscale/models/) and the onnxruntime-web 1.22.0 files are copied
-into www/, so upscaling works without a connection. The engine tries WebGPU first (iOS 26 WKWebView, Android WebView where Chrome
+into www/, and so is the letter reader (Tesseract.js), so everything works without a connection. The engine tries WebGPU first (iOS 26 WKWebView, Android WebView where Chrome
 has it) and falls back to the processor (wasm, one thread: a WebView is not cross-origin isolated) by itself.
 
 App-only patches to upscale.js (string replacements, asserted so a web change can't silently break them):
@@ -19,24 +19,33 @@ App-only patches to upscale.js (string replacements, asserted so a web change ca
 Idempotent: wipes and regenerates www/ each run. Re-run after build_tool_apps.py --only=upscale, then `npx cap sync`.
 """
 
+import gzip
 import re
 import shutil
+import sys
 import urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 SRC = SITE / "upscale"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
 VERSION = "1.0"
+NPM = "https://cdn.jsdelivr.net/npm/"
 ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/"
 VENDOR = {
     "ort.all.min.js": ORT + "ort.all.min.js",
     "ort-wasm-simd-threaded.jsep.mjs": ORT + "ort-wasm-simd-threaded.jsep.mjs",
     "ort-wasm-simd-threaded.jsep.wasm": ORT + "ort-wasm-simd-threaded.jsep.wasm",
+    "tesseract.min.js": NPM + "tesseract.js@6.0.1/dist/tesseract.min.js",   # the letter reader ("Type them again, sharp")
+    "worker.min.js": NPM + "tesseract.js@6.0.1/dist/worker.min.js",
+    "tesseract-core-simd-lstm.wasm.js": NPM + "tesseract.js-core@6.0.0/tesseract-core-simd-lstm.wasm.js",
+    "eng.traineddata.gz": NPM + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz",
 }
 IOS_ID = "6838918132"   # App Store Connect app id (MES Upscale: AI Photo Enhancer)
 
@@ -54,9 +63,7 @@ def balanced(fragment: str) -> str:
 
 def extract(html: str):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    css = "\n".join(styles[:2])
+    css = app_styles.page_css(html)
     start = html.index('<div class="tu up" id="up"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = html[start:end].rstrip()
@@ -111,6 +118,7 @@ body.dark-mode #app-foot{color:#a5a0b8;}
 #app-foot a{color:#6d28d9;font-weight:600;margin-right:1.1em;}
 body.dark-mode #app-foot a{color:#c4b5fd;}
 #app-foot strong{color:inherit;}
+#app-main .page-content{padding:0;}
 .up-drop-s .pc-only{display:none;}
 .up-cmp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
@@ -171,10 +179,12 @@ def page(css: str, tool: str) -> str:
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
+<div class="page-content"><div class="up-all" id="up-all">
 %(tool)s
+</div></div>
 </main>
 <div id="app-foot">
-  <p><strong>Your pictures stay on this phone.</strong> The AI (Real-ESRGAN, BSD-3-Clause) runs on your device, on the graphics chip when the phone allows it, otherwise on the processor. Nothing is uploaded. No accounts, no ads, no tracking.</p>
+  <p><strong>Your pictures stay on this phone.</strong> The AI (Real-ESRGAN, BSD-3-Clause; letter reader Tesseract, Apache-2.0) runs on your device, on the graphics chip when the phone allows it, otherwise on the processor. Nothing is uploaded. No accounts, no ads, no tracking.</p>
   <p><a href="%(ext)s/privacy-policy#upscale-app" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a><a href="%(ext)s/upscale" target="_blank" rel="noopener">Website</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
@@ -217,6 +227,10 @@ def main() -> None:
     js = patch(js, [
         ('"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.js"', '"vendor/ort.all.min.js"'),
         ("window.ort.env.wasm.numThreads = 1;", 'window.ort.env.wasm.numThreads = 1; window.ort.env.wasm.wasmPaths = new URL("vendor/", location.href).href;'),
+        ('"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"', '"vendor/tesseract.min.js"'),
+        ('window.Tesseract.createWorker("eng", 1, {', 'window.Tesseract.createWorker("eng", 1, { workerPath: new URL("vendor/worker.min.js", location.href).href, corePath: new URL("vendor/tesseract-core-simd-lstm.wasm.js", location.href).href, langPath: new URL("vendor", location.href).href, gzip: false, workerBlobURL: false,'),
+        ("Getting the letter reader ready (first time only)…", "Getting the letter reader ready…"),
+        ("Could not load the letter reader (no connection?)", "Could not start the letter reader"),
         ('"/upscale/models/" + m.file', '"models/" + m.file'),
         ('fetch("/upscale/img/sample.jpg")', 'fetch("img/sample.jpg")'),
         ("function download(blob, name) {", "function download(blob, name) { if (window.MESAppSave) return window.MESAppSave(blob, name);"),
@@ -233,13 +247,16 @@ def main() -> None:
         shutil.copy(f, WWW / "models" / f.name)
     shutil.copy(SRC / "img" / "sample.jpg", WWW / "img" / "sample.jpg")
     for n in VENDOR:
-        shutil.copy(vendor(n), WWW / "vendor" / n)
+        if n.endswith(".gz"):   # unpacked here: Android's packaging tools rename .gz files
+            (WWW / "vendor" / n[:-3]).write_bytes(gzip.decompress(vendor(n).read_bytes()))
+        else:
+            shutil.copy(vendor(n), WWW / "vendor" / n)
 
     from PIL import Image
     Image.open(APP / "assets" / "icon.png").convert("RGB").resize((144, 144), Image.LANCZOS).save(WWW / "img" / "logo.png", optimize=True)
 
-    out = (WWW / "index.html").read_text(encoding="utf-8")
-    bad = [p for p in ("googletagmanager", "adsbygoogle", "fastcomments", 'src="/main_js/', "googlesyndication", 'href="/', "data-src=") if p in out]
+    out = re.sub(r"<style>.*?</style>", "", (WWW / "index.html").read_text(encoding="utf-8"), flags=re.S)
+    bad = [p for p in ("cdn.jsdelivr.net", "googletagmanager", "adsbygoogle", "fastcomments", 'src="/main_js/', "googlesyndication", 'href="/', "data-src=") if p in out or (p == "cdn.jsdelivr.net" and p in js)]
     print("  index.html  %d bytes, upscale.js %d bytes%s" % (len(out), len(js), ("  <-- CHECK: " + ", ".join(bad)) if bad else ""))
     print("done -> %s" % WWW)
 

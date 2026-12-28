@@ -18,4 +18,7 @@ android/.gradle/
 vendor-cache/
 www/vendor/ort-wasm-*
 www/vendor/ort.all.min.js
+www/vendor/tesseract*
+www/vendor/worker.min.js
+www/vendor/eng.traineddata
 www/models/

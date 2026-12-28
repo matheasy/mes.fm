@@ -12,11 +12,14 @@ need a connection; everything else works offline.
 
 import re
 import shutil
+import sys
 import urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 SRC = SITE / "car-sandbox"
 WWW = APP / "www"
@@ -43,9 +46,7 @@ def balanced(fragment: str) -> str:
 
 def extract(html: str):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    css = "\n".join(styles[:2])
+    css = app_styles.page_css(html)
     start = html.index('<div class="tu cs" id="cs"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = html[start:end].rstrip()

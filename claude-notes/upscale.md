@@ -15,4 +15,9 @@
   - Both app builds patch this page by exact strings: after a change check them (`upscale-app/build-www.py`, `desktop-shell/apps/upscale/build.py`). They were checked against js_v 5, not rebuilt.
   - Store state looked up that day: not on the App Store, Google Play or Microsoft Store for the public yet, so the page links only the downloads and the Android test.
   - `img/logo.png` went from 339 KB to 48 KB (256 colours).
-
+- **Phone app without its page's CSS, fixed** (2026-12-28; iPhone 1.0 (3), Android 1.0.2 (3)): a comment in `app.css` said "<body>", and `upscale-app/build-www.py` cut the page at the first "<body", in the middle of the second `<style>` block. Builds now use `app_styles.py` (see `shared-mobile-apps.md`).
+  - The app's tool block needs the page's wrappers `.page-content` (the dark text rules hang on it) and `.up-all` (the phone layout of the buttons).
+  - The letter reader (Tesseract, 9 MB) is packed in; `eng.traineddata` is unpacked at build time because Android's packaging renames `.gz` files.
+  - `js_v 6`: progress ran to 300% on the processor (its tiles are smaller, and the count was made before the engine was known). `planProv` + `recount()` in `runQueue`. `desktop-shell/apps/upscale/build.py` patches the text `done += n; var f = done / total,`: keep it.
+  - Stores: iPhone submission of Dec 11 cancelled and sent again with build 3 (automatic release); its review notes answer guideline 1.2. Play closed testing: 3 (1.0.2) sent for review. `apps/latest.json` still says 2: raise it to 3 / 1.0.2 when Play has released it.
+- **Mac 1.0.0 rejected** (2026-12-28, guideline 1.2 "User Generated Content"): Apple takes it for an AI picture generator and wants written answers, a PDF and a recording. Draft, not sent: `desktop-shell/apps/upscale/store/apple-reply-1.2.md`.
