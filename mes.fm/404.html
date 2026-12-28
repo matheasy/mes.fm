@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | MES.fm</title>
+<link rel="icon" href="/search/img/logo.png?v=2" type="image/png">
+<!-- Served by Vercel for every address that does not exist (status 404). Stands alone on purpose: root-relative paths only,
+     because it is shown at any address. The suggestions come from the site's own search index. -->
+<style>
+:root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#22313a;--soft:#5a6b74;--line:#d5dee2;--ac:#0f766e;--chip:#e2f3f1}
+@media (prefers-color-scheme:dark){:root:not(.is-light){color-scheme:dark;--bg:#12181b;--card:#1b2428;--ink:#e8eff1;--soft:#a9b8be;--line:#33424a;--ac:#5eead4;--chip:#21373a}}
+:root.is-dark{color-scheme:dark;--bg:#12181b;--card:#1b2428;--ink:#e8eff1;--soft:#a9b8be;--line:#33424a;--ac:#5eead4;--chip:#21373a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Helvetica,Arial,sans-serif;padding:max(16px,4vh) 16px}
+main{max-width:44rem;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px)}
+h1{margin:0 0 .3em;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.2}
+p{margin:0 0 1em;color:var(--soft)}
+code{overflow-wrap:anywhere;color:var(--ink)}
+form{display:flex;gap:8px;margin:0 0 1.2em}
+input{flex:1;min-width:0;font:inherit;padding:.6em .8em;border:1px solid var(--soft);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:700;padding:.6em 1.1em;border:0;border-radius:10px;background:#0f766e;color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+h2{font-size:1.05rem;margin:0 0 .5em}
+ul{list-style:none;margin:0 0 1.3em;padding:0}
+#hits a{display:flex;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+#hits a:hover b{text-decoration:underline}
+#hits img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:8px}
+#hits b{color:var(--ac)}
+#hits span{display:block;font-size:.86rem;color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{background:var(--chip);color:var(--ac);font-weight:700;text-decoration:none;padding:.55em .9em;border-radius:99px}
+</style>
+<script>try{var d=localStorage.getItem("theme");if(d)document.documentElement.className=d==="dark"?"is-dark":"is-light"}catch(e){}</script>
+</head>
+<body>
+<main>
+	<h1>This page doesn't exist</h1>
+	<p>There is nothing at <code id="where">this address</code>. It may have a typo, or the page moved.</p>
+	<form action="/search" role="search"><input type="search" name="q" id="q" aria-label="Search mes.fm" placeholder="Search mes.fm"><button>Search</button></form>
+	<section id="near" hidden><h2>Did you mean</h2><ul id="hits"></ul></section>
+	<nav aria-label="Main sections"><a href="/">MES.fm home</a><a href="/calculators">Calculators</a><a href="/tools">Tools</a><a href="/games">Games</a><a href="/math">Math</a><a href="/all">Everything</a></nav>
+</main>
+<script>
+(function () {
+	var path = location.pathname, words;
+	try { path = decodeURIComponent(path); } catch (e) { }
+	document.getElementById("where").textContent = "mes.fm" + path.slice(0, 120);
+	words = path.replace(/\.html?$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[^A-Za-z0-9]+/g, " ").trim().toLowerCase().slice(0, 80);
+	if (!words) return;
+	document.getElementById("q").value = words;
+	/* how many letters differ, for typos such as /calcualtor */
+	function far(a, b) {
+		var p = [], i, j, q;
+		for (j = 0; j <= b.length; j++) p[j] = j;
+		for (i = 1; i <= a.length; i++) { q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+		return p[b.length];
+	}
+	fetch("/search/index.json").then(function (r) { return r.json(); }).then(function (d) {
+		var key = words.replace(/ /g, ""), parts = words.split(" ").filter(function (w) { return w.length > 2; });
+		var hits = d.p.map(function (r) {
+			var slug = r[0].toLowerCase().replace(/[^a-z0-9]/g, ""), text = " " + (r[1] + " " + r[0]).toLowerCase().replace(/[^a-z0-9]+/g, " "), s = 0;
+			if (!slug) return { s: 0 };
+			var f = Math.abs(slug.length - key.length) > 3 ? 9 : far(slug, key);
+			if (f <= Math.max(1, Math.floor(key.length / 4))) s += 100 - f * 12;
+			parts.forEach(function (w) { if (text.indexOf(" " + w) >= 0) s += 10; });
+			if (s && parts.length && s < 10 * Math.ceil(parts.length / 2)) s = 0;
+			return { s: s, r: r };
+		}).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s || a.r[0].length - b.r[0].length; }).slice(0, 5);
+		var ul = document.getElementById("hits");
+		hits.forEach(function (x) {
+			var li = document.createElement("li"), a = document.createElement("a"), t = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+			a.href = x.r[0]; b.textContent = x.r[1]; s.textContent = "mes.fm" + x.r[0];
+			if (x.r[5]) { var im = document.createElement("img"); im.alt = ""; im.src = x.r[5]; im.onerror = function () { this.remove(); }; a.appendChild(im); }
+			t.appendChild(b); t.appendChild(s); a.appendChild(t); li.appendChild(a); ul.appendChild(li);
+		});
+		document.getElementById("near").hidden = !hits.length;
+	}).catch(function () { });
+})();
+</script>
+</body>
+</html>

@@ -637,6 +637,7 @@
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/:slug/contact", "destination": "/contact", "permanent": true },
     { "source": "/:slug/contact.html", "destination": "/contact", "permanent": true },
+    { "source": "/privacy", "destination": "/privacy-policy", "permanent": true },
     { "source": "/:slug/privacy-policy", "destination": "/privacy-policy", "permanent": true },
     { "source": "/:slug/privacy-policy.html", "destination": "/privacy-policy", "permanent": true },
     { "source": "/log1/tesla-coil", "destination": "/tesla-coil", "permanent": true },
