@@ -1,0 +1,28 @@
+/* node tool_apps_src/vancouver-train-ride-tests.js : route data, ground, motion, stops of MES Vancouver Train Ride */
+var R = require("./vancouver-train-ride/lib.js"), d = JSON.parse(require("fs").readFileSync(__dirname + "/../mes.fm/vancouver-train-ride/data/route.json", "utf8")), ok = 0, bad = 0;
+function t(c, m) { if (c) ok++; else { bad++; if (bad < 25) console.log("FAIL", m); } }
+var W = R.route(d), o = {}, s, i, p = W.at(0), names = Object.keys(R.TIMES);
+t(W.st.length === 16, "16 stations"); t(W.st.map(function (q) { return q.name; }).join() === names.join(), "station names and order"); t(W.len > 26000 && W.len < 26800, "length " + W.len);
+for (s = 5; s < W.len; s += 5) { var q = W.at(s, {}), l = Math.hypot(q.x - p.x, q.z - p.z); if (s > 20 && s < W.len - 20) t(l > 4.6 && l < 5.4, "even steps at " + s + " " + l); t(Math.abs(q.psi - p.psi) < 0.09, "no kink at " + s); t(Math.abs(q.y - p.y) < 0.4, "grade at " + s + " " + (q.y - p.y) / 5); t(q.opp <= -2.9 && q.opp >= -16.1, "other track at " + s); p = q; }
+W.st.forEach(function (q) { t(q.b - q.a >= R.TRAIN.len, q.name + " platform long enough"); t(q.stop <= q.b + 0.1 && q.stop - R.TRAIN.len >= q.a - 0.1, q.name + " train fits"); t(Math.abs(W.at(q.a).y - W.at(q.b).y) < 1.7, q.name + " is level " + (W.at(q.a).y - W.at(q.b).y)); t(R.NOTES[q.name], "note"); q.plat.forEach(function (v) { t(v.r - v.l > 1.8, q.name + " platform width " + (v.r - v.l)); t(v.l >= 1.3 || v.r <= -1.3, q.name + " platform clear of the train"); var op = W.at(q.s).opp; t(v.r <= op - 1.3 || v.l >= op + 1.3, q.name + " clear of the other track"); }); });
+t(W.st[3].under && !W.st[2].under, "Columbia is the underground one");
+// ground: under a bridge, over a tunnel, on the bed
+for (s = 20; s < W.len - 20; s += 20) { W.at(s, o); var h = W.H(o.x, o.z); if (o.kind === 1) t(h < o.y - 1.5, "ground under the track at " + s + " " + (o.y - h)); if (o.kind === 0) t(Math.abs(h - o.y + 0.75) < 0.7, "bed at " + s + " " + (h - o.y)); if (o.kind === 2) t(h > o.y + 5, "roof at " + s + " " + (h - o.y)); }
+W.at(W.sky.c, o); t(W.H(o.x, o.z) < 0 && o.y > 44 && o.y < 56, "river under the bridge, rail " + o.y); t(W.water(o.x, o.z) > 0.9, "water"); W.at(W.sky.t[0], o); var y0 = o.y; W.at(W.sky.t[1], o); t(y0 > 30 && o.y > 30, "towers " + y0 + " " + o.y);
+t(W.cls(W.at(16700).x + 300, W.at(16700).z + 250) >= 0, "classes"); t(W.farLand(0, -20000) > 300, "mountains to the north"); t(W.dist(W.x[500], W.z[500]) < 30, "dist");
+// motion
+var T = R.trip(W, 0); T.state = "run"; T.s = 21000; T.door = 0; for (i = 0; i < 4000; i++) { var a0 = T.a, v0 = T.v; R.step(T, W, 1, 0.02); t(Math.abs(T.a - a0) <= 0.95 * 0.02 + 1e-9, "jerk limit"); t(T.v - v0 < 0.03, "acceleration"); if (T.v > 24) break; } t(T.v > 15, "gets fast " + T.v);
+T.v = 20; T.a = 0; var s0 = T.s; while (T.v > 0) R.step(T, W, -1, 0.02); t(T.s - s0 > 130 && T.s - s0 < 260, "service brake " + (T.s - s0)); T.v = 20; T.a = 0; s0 = T.s; while (T.v > 0) R.step(T, W, -1, 0.02, true); t(T.s - s0 < 150, "emergency brake " + (T.s - s0)); for (i = 0; i < 100; i++) R.step(T, W, 0, 0.02); t(T.v === 0, "stays put");
+// the whole line by computer, against the timetable
+[1 / 60, 1 / 30].forEach(function (dt) {
+	T = R.trip(W, 0); var most = 0, amax = 0, over = 0, ev = {}, n = 0; while (!T.end && n++ < 4e5) { R.tick(T, W, dt); T.ev.splice(0).forEach(function (e) { ev[e.k] = (ev[e.k] || 0) + 1; }); most = Math.max(most, T.v); amax = Math.max(amax, Math.abs(T.a)); over = Math.max(over, T.v - W.limit(T.s)); }
+	t(T.end && T.at === 15, "arrives"); t(ev.arrive === 15 && ev.depart === 15 && ev.near === 15 && !ev.missed, JSON.stringify(ev)); T.log.forEach(function (l) { t(Math.abs(l.err) < 0.3, W.st[l.i].name + " stop off by " + l.err); }); t(over < 0.6, "keeps the limit " + over); t(amax <= 1.16, "comfortable " + amax); t(most > 20 && most < 25.5, "top speed " + most);
+	var tt = T.log[14].t; t(tt > 1700 && tt < 2280, "whole ride " + R.fmt(tt) + ", timetable 35:00"); if (dt > 0.02) console.log("ride", R.fmt(tt), "timetable 35:00;", T.log.map(function (l) { return R.fmt(l.t) + "/" + R.fmt(W.st[l.i].t); }).join(" "), "top", (most * 3.6).toFixed(0), "km/h, worst stop", Math.max.apply(0, T.log.map(function (l) { return Math.abs(l.err); })).toFixed(2), "m");
+});
+// driving yourself: good stop, stop too early, going past, the guard
+T = R.trip(W, 0, "drive"); R.tick(T, W, 0.1, {}); t(T.state === "doors", "waits for you"); R.tick(T, W, 0.1, { go: true }); while (T.state !== "run") R.tick(T, W, 0.1); i = 0; while (T.state === "run" && i++ < 1e5) R.tick(T, W, 0.02, { lever: R.autopilot(T, W, W.st[1].stop - 0.5) }); t(T.at === 1 && Math.abs(T.err + 0.5) < 0.6 && T.err < 0, "own stop " + T.err);
+T.ev = []; T.state = "run"; T.door = 0; i = 0; while (i++ < 2e4 && !T.ev.some(function (e) { return e.k === "short"; })) R.tick(T, W, 0.05, { lever: R.autopilot(T, W, W.st[2].stop - 25) }); t(T.ev.some(function (e) { return e.k === "short" && e.d > 20; }), "too early"); T.ev = []; i = 0; while (i++ < 9000 && !T.ev.some(function (e) { return e.k === "missed"; })) R.tick(T, W, 0.05, { lever: 0.6 }); t(T.next === 3 && T.log[T.log.length - 1].miss, "past the platform");
+T.ev = []; T.guard = false; i = 0; var top = 0; while (i++ < 9000 && T.next === 3) { R.tick(T, W, 0.05, { lever: 1 }); top = Math.max(top, T.v - W.limit(T.s)); } t(T.ev.some(function (e) { return e.k === "guard"; }) || top < 2.3, "guard"); 
+t(R.grade(0.05) === "Perfect" && R.grade(-0.2) === "Excellent" && R.grade(2) === "Doors stay shut", "words"); t(R.fmt(125) === "2:05", "fmt");
+T = R.trip(W, 7); T.state = "run"; t(Math.abs(R.eta(T, W) - 105) < 45, "eta " + R.eta(T, W));
+console.log(ok + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

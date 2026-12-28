@@ -1,0 +1,55 @@
+	/* MES Bike Ride: colours (restated for dark mode); buttons and stage come from _sport.css */
+	#br {--ink:#1d2a24;--sub:#4d5d55;--card:#ffffff;--line:#d3ded8;--cell:#edf4f0;--cellh:#dfeae4;--acc:#1f7a5c;--acct:#1a6b50;--gold:#f2b705;}
+	html body.dark-mode #br.br {--ink:#ececec;--sub:#b3c2ba;--card:#1e2523;--line:#394641;--cell:#28312e;--cellh:#32403b;--acc:#1f7a5c;--acct:#7fd8b4;--gold:#fcc419;}
+	html body.dark-mode #br.br .sp-vb--main{color:#fff;}
+	#br .sp-stage {height:min(78vh, 780px);background:#9fb8c4;cursor:grab;}
+	#br .sp-stage.is-drag {cursor:grabbing;}
+	#br .br-fade {position:absolute;inset:0;background:#f4f1ea;opacity:0;pointer-events:none;transition:opacity 1.6s;z-index:2;}
+	#br .br-fade.is-on {opacity:1;}
+	#br .br-top {position:absolute;left:10px;top:10px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px);transition:opacity 0.9s;}
+	#br .is-calm .br-top:not(:focus-within) {opacity:0;}
+	#br .is-calm.sp-stage {cursor:none;}
+	#br .is-calm .br-pad {opacity:0.28;}
+	#br .br-pad {position:absolute;bottom:16px;z-index:4;width:84px;height:84px;border-radius:50%;touch-action:none;transition:opacity 0.9s;}
+	#br .br-pad--l {left:14px;} #br .br-pad--r {right:14px;}
+	#br .br-pad.is-on {background:var(--obon);color:var(--obt);}
+	#br .sp-hint {top:auto;bottom:16px;max-width:min(60%, 30em);transition:opacity 0.6s;}
+	#br .br-hud {position:absolute;right:12px;top:12px;z-index:3;background:rgba(10,15,24,0.5);color:#fff;border-radius:12px;padding:6px 12px;text-align:right;line-height:1.25;pointer-events:none;font-variant-numeric:tabular-nums;}
+	#br .br-hud b {font-size:26px;color:#fff;} #br .br-hud small {color:#e6ece9;margin-left:4px;} #br .br-hud span {display:block;font-size:12.5px;color:#e6ece9;}
+	#br .br-breath {position:absolute;left:50%;top:34%;width:190px;height:190px;transform:translate(-50%,-50%);z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;}
+	#br .br-breath i {position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,0.85);background:radial-gradient(circle, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.28) 100%);box-shadow:0 0 34px rgba(255,255,255,0.35);transform:scale(0.35);}
+	#br .br-breath b {display:block;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,0.65);} #br .br-breath small {color:#fff;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,0.65);} #br .br-breath span {position:relative;}
+	#br .br-opt {position:absolute;right:10px;top:10px;bottom:10px;z-index:7;width:min(370px, calc(100% - 20px));overflow:auto;overscroll-behavior:contain;background:rgba(13,20,24,0.88);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:10px 14px 14px;color:#fff;touch-action:pan-y;cursor:default;scrollbar-color:rgba(255,255,255,0.45) transparent;}
+	#br .br-opt :is(label, span, b, small, div) {color:#fff;}
+	#br .br-oh {display:flex;justify-content:space-between;align-items:center;font-size:1.1em;}
+	#br .br-f {padding:9px 0;border-top:1px solid rgba(255,255,255,0.16);font-size:14px;}
+	#br .br-f > span, #br .br-f > label {display:block;font-weight:700;margin-bottom:4px;}
+	#br .br-f label b {color:#a7ecd0;font-weight:700;margin-left:6px;}
+	#br .br-f input[type="range"] {--trk:rgba(255,255,255,0.35);height:32px;}
+	#br .br-sw {display:flex;flex-wrap:wrap;gap:5px;} #br .br-sw .sp-ob {font-size:13px;min-height:38px;}
+	#br .br-places {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+	#br .br-places button {cursor:pointer;min-height:58px;border-radius:10px;border:2px solid rgba(255,255,255,0.3);color:#fff;font-weight:700;font-size:13.5px;text-align:left;padding:6px 10px;text-shadow:0 1px 4px rgba(0,0,0,0.8);}
+	#br .br-places button[aria-pressed="true"] {border-color:#ffffff;box-shadow:0 0 0 2px #1f7a5c;}
+	#br .br-places button:focus-visible {outline:3px solid var(--gold);outline-offset:2px;}
+	#br .br-f > label.br-c {display:flex;gap:8px;align-items:center;min-height:34px;font-weight:500;cursor:pointer;margin:0;} #br .br-c input {width:18px;height:18px;flex:none;}
+	#br .br-2 {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;} #br .br-2 > label {flex:1 1 140px;margin:0;} #br .br-2 select {display:block;width:100%;margin-top:4px;background:#24302f;color:#fff;border-color:rgba(255,255,255,0.35);}
+	#br .br-2 small {flex:1 1 100%;color:#c9d6d0;}
+	#br .sp-banner {background:rgba(8,14,18,0.18);align-items:flex-end;padding-bottom:9%;}
+	#br .sp-banner.is-plain {align-items:flex-start;padding-top:10%;}
+	#br .sp-bin {background:rgba(13,20,24,0.74);}
+	#br .br-calc {background:var(--cell);border-radius:10px;padding:0.7em 0.9em;margin:0.6em 0 1em;}
+	#br .br-calc canvas {display:block;width:100%;max-width:640px;height:auto;margin:0 auto;}
+	#br .br-calc p {text-align:center;font-weight:700;margin:0.3em 0 0;}
+	#br dt {font-weight:700;margin-top:0.7em;}
+	/* Fill window / full screen: the picture is everything, the buttons lie on it */
+	#br .sp-view.mes-pfill {padding:0 !important;border:0;overflow:hidden !important;}
+	#br .sp-view.mes-pfill .sp-stage {position:absolute;inset:0;height:auto;min-height:0;border-radius:0;}
+	#br .sp-view.mes-pfill .sp-vbar {position:absolute;right:10px;top:10px;z-index:6;margin:0;transition:opacity 0.9s;}
+	#br .sp-view.mes-pfill.is-calm .sp-vbar:not(:focus-within) {opacity:0;}
+	#br .sp-view.mes-pfill .sp-status {display:none;}
+	#br .sp-view.mes-pfill .br-hud {top:auto;bottom:14px;right:auto;left:14px;}
+	#br .sp-view.mes-pfill .br-opt {z-index:9;top:62px;}
+	#br .sp-view.mes-pfill .sp-stage:has(.br-opt:not([hidden])) {z-index:7;}
+	@media (max-width: 900px) { #br .sp-view.mes-pfill .sp-vbar {top:60px;left:10px;right:10px;justify-content:flex-start;} #br .sp-view.mes-pfill .br-opt {top:10px;} #br .sp-view.mes-pfill .br-hud {bottom:112px;} }
+	@media (max-width: 600px) { #br .br-breath {width:150px;height:150px;top:30%;} #br .sp-hint {bottom:112px;max-width:86%;} #br .br-top .sp-ob {font-size:13px;padding:0 8px;} #br .sp-stage {height:min(76vh, 640px);} }
+	@media (max-height: 460px) { #br .br-pad {width:68px;height:68px;} #br .sp-hint {bottom:10px;} #br .sp-bin small {display:none;} #br .sp-banner {padding-bottom:4%;} }

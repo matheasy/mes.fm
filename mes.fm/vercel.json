@@ -897,6 +897,8 @@
     { "source": "/:k(penalty|penalties|penalty-shootout|penalty-kick|shootout|free-kicks|freekick|free-kick-game|set-pieces|set-piece|soccer-game|football-game|soccer|football)", "destination": "/free-kick", "permanent": true },
     { "source": "/:k(audiobooks|audio-book|audio-books|audiobook-maker|audiobook-player|book-reader|read-my-book)", "destination": "/audiobook", "permanent": true },
     { "source": "/:k(mini-golf|minigolf|golf-game|play-golf|golf-simulator|putt-putt|golf-terms|golf-scoring)", "destination": "/golf", "permanent": true },
+    { "source": "/:k(bike|bike-game|bike-simulator|bicycle|bicycle-simulator|mountain-bike|calm-ride|relaxing-bike-ride|meditation-ride)", "destination": "/bike-ride", "permanent": true },
+    { "source": "/:k(train|train-ride|train-simulator|train-game|vancouver-train|vancouver-train-simulator|metro-simulator|expo-line-ride)", "destination": "/vancouver-train-ride", "permanent": true },
     { "source": "/:k(bball|hoops|basketball-game|basketball-arcade|arcade-basketball|shoot-hoops|basketball-mini-game)", "destination": "/basketball", "permanent": true },
     { "source": "/:k(bowling-simulator|bowling-game|bowling-calculator|bowling-score|bowling-score-calculator|bowling-scoring|10-pin-bowling|5-pin-bowling|ten-pin-bowling|five-pin-bowling|candlepin|candlepin-bowling|duckpin-bowling|bowling-score-sheet)", "destination": "/bowling", "permanent": true },
     { "source": "/:k(curling-simulator|curling-game|curl-game|curling-rules|curling-scoring|3d-curling|play-curling)", "destination": "/curling", "permanent": true },
