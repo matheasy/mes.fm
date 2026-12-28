@@ -9,9 +9,24 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-27T00:38:32-07:00",
-   "newest": "MES Audiobook",
+   "updated": "2026-12-28T00:11:28-07:00",
+   "newest": "Shared DNA Calculator",
    "latest": [
+    {
+     "t": "Shared DNA Calculator",
+     "l": "https://mes.fm/shared-dna-calculator",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "New Year Countdown",
+     "l": "https://mes.fm/new-year-countdown",
+     "d": "2026-12-27"
+    },
+    {
+     "t": "New Year's Resolutions",
+     "l": "https://mes.fm/new-years-resolutions",
+     "d": "2026-12-27"
+    },
     {
      "t": "MES Audiobook",
      "l": "https://mes.fm/audiobook",
@@ -20,21 +35,6 @@
     {
      "t": "Files",
      "l": "https://mes.fm/files",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Golf",
-     "l": "https://mes.fm/golf",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Falling Plank Simulator",
-     "l": "https://mes.fm/falling-plank-simulator",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "S&P 500 Tracker",
-     "l": "https://mes.fm/sp500",
      "d": "2026-12-27"
     }
    ]
@@ -48,9 +48,24 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-27T00:38:32-07:00",
-   "newest": "MES Audiobook",
+   "updated": "2026-12-28T00:11:28-07:00",
+   "newest": "Shared DNA Calculator",
    "latest": [
+    {
+     "t": "Shared DNA Calculator",
+     "l": "https://mes.fm/shared-dna-calculator",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "New Year Countdown",
+     "l": "https://mes.fm/new-year-countdown",
+     "d": "2026-12-27"
+    },
+    {
+     "t": "New Year's Resolutions",
+     "l": "https://mes.fm/new-years-resolutions",
+     "d": "2026-12-27"
+    },
     {
      "t": "MES Audiobook",
      "l": "https://mes.fm/audiobook",
@@ -59,21 +74,6 @@
     {
      "t": "Files",
      "l": "https://mes.fm/files",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Golf",
-     "l": "https://mes.fm/golf",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Falling Plank Simulator",
-     "l": "https://mes.fm/falling-plank-simulator",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "S&P 500 Tracker",
-     "l": "https://mes.fm/sp500",
      "d": "2026-12-27"
     }
    ]

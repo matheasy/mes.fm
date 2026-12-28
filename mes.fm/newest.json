@@ -1,6 +1,22 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "calculators": [
+  {
+   "href": "/taxi-fare-calculator",
+   "title": "Taxi Fare Calculator",
+   "icon": "/img/taxi-fare-calculator-logo.png",
+   "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/shared-dna-calculator",
+   "title": "Shared DNA Calculator",
+   "icon": "/img/shared-dna-calculator-logo.png",
+   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
   {
    "href": "/ideal-gas-simulator",
    "title": "Ideal Gas Simulator",
@@ -80,25 +96,25 @@
    "desc": "Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.",
    "added": "2026-11-19",
    "kind": "calculator"
-  },
-  {
-   "href": "/ductile-fracture-simulator",
-   "title": "Voids & Ductile Fracture Simulator",
-   "icon": "/img/ductile-fracture-simulator-logo.png",
-   "desc": "Watch microscopic voids grow and link inside a necking bar until it cracks from the middle: cup and cone, dimples, triaxiality.",
-   "added": "2026-11-18",
-   "kind": "calculator"
-  },
-  {
-   "href": "/luders-bands",
-   "title": "Lüders Band Simulator",
-   "icon": "/img/luders-bands-logo.png",
-   "desc": "Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.",
-   "added": "2026-11-10",
-   "kind": "calculator"
   }
  ],
  "tools": [
+  {
+   "href": "/new-year-countdown",
+   "title": "New Year Countdown",
+   "icon": "/img/new-year-countdown-logo.png",
+   "desc": "Days, hours and seconds to midnight in any city, with fireworks, a world map and full screen for the party.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/new-years-resolutions",
+   "title": "New Year's Resolutions",
+   "icon": "/img/new-years-resolutions-logo.png",
+   "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/audiobook",
    "title": "MES Audiobook",
@@ -178,25 +194,41 @@
    "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/bowling",
-   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
-   "icon": "/img/bowling-logo.png",
-   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/iq-test",
-   "title": "IQ Test",
-   "icon": "/img/iq-test-logo.png",
-   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/taxi-fare-calculator",
+   "title": "Taxi Fare Calculator",
+   "icon": "/img/taxi-fare-calculator-logo.png",
+   "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/shared-dna-calculator",
+   "title": "Shared DNA Calculator",
+   "icon": "/img/shared-dna-calculator-logo.png",
+   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/new-year-countdown",
+   "title": "New Year Countdown",
+   "icon": "/img/new-year-countdown-logo.png",
+   "desc": "Days, hours and seconds to midnight in any city, with fireworks, a world map and full screen for the party.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/new-years-resolutions",
+   "title": "New Year's Resolutions",
+   "icon": "/img/new-years-resolutions-logo.png",
+   "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/audiobook",
    "title": "MES Audiobook",
@@ -227,38 +259,6 @@
    "icon": "/img/falling-plank-simulator-logo.png",
    "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
    "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/sp500",
-   "title": "S&P 500 Tracker",
-   "icon": "/img/sp500-logo.png",
-   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/protractor",
-   "title": "Protractor",
-   "icon": "/img/protractor-logo.png",
-   "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/eye-test",
-   "title": "Eye Test",
-   "icon": "/img/eye-test-logo.png",
-   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
-   "added": "2026-12-26",
    "kind": "tool"
   }
  ]

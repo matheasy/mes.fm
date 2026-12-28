@@ -1,0 +1,51 @@
+	/* MES New Year Countdown: the stage is a night sky in both themes (custom properties, because TOOL-DARK rewrites literal colours) */
+	#ny {--ny-ink:#ffffff;--ny-gold:#ffd873;--ny-soft:#cdd6ff;--ny-glass:rgba(10,12,40,.55);--ny-line:rgba(255,255,255,.28);}
+	#ny [hidden] {display:none !important;}
+	#ny .ny-view {display:flex;flex-direction:column;gap:.6em;}
+	#ny .ny-bar, #ny .ny-share {display:flex;flex-wrap:wrap;gap:.6em .9em;align-items:flex-end;}
+	#ny .ny-share {margin:.8em 0 1.6em;}
+	#ny .ny-f {display:flex;flex-direction:column;gap:.25em;min-width:0;flex:0 1 15em;}
+	#ny .ny-f > span {font-size:.78em;font-weight:700;color:#5f6773;}
+	#ny .ny-f--msg {flex:1 1 18em;}
+	#ny .ny-f .ss {width:100%;min-width:0;}
+	#ny .ny-btns {display:flex;flex-wrap:wrap;gap:.45em;}
+	#ny .tu-btn {min-height:42px;display:inline-flex;align-items:center;text-decoration:none !important;}
+	#ny #ny-snd[aria-pressed="true"] {border-color:var(--accent);font-weight:700;}
+	#ny .ny-stage {position:relative;overflow:hidden;border-radius:.7em;height:min(66vh,40em);min-height:21em;background:#090b2a;cursor:pointer;container-type:size;touch-action:manipulation;}
+	#ny .ny-stage canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
+	#ny .ny-over {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqh;padding:1em 1em 20cqh;text-align:center;pointer-events:none;}
+	#ny .ny-over div, #ny .ny-over span {color:var(--ny-ink);}
+	#ny .ny-over .ny-top {font-size:clamp(1.05rem,min(4.6cqw,6cqh),3rem);font-weight:700;color:var(--ny-gold);text-shadow:0 2px 12px rgba(0,0,0,.6);line-height:1.2;}
+	#ny .ny-num {display:flex;gap:min(3.6cqw,2rem);justify-content:center;}
+	#ny .ny-num > div {display:flex;flex-direction:column;align-items:center;min-width:1.3em;}
+	#ny .ny-num b {font-size:min(15.5cqw,34cqh);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ny-ink);text-shadow:0 .04em .3em rgba(0,0,0,.55);}
+	#ny .ny-num span {font-size:clamp(.72rem,min(2.4cqw,4cqh),1.4rem);color:var(--ny-soft);margin-top:.2em;}
+	#ny .ny-num.is-last b {font-size:min(60cqw,58cqh);color:var(--ny-gold);animation:nyPop 1s ease-out;}
+	#ny .ny-num.is-done b {font-size:min(12cqw,24cqh);letter-spacing:-.01em;color:var(--ny-gold);}
+	@keyframes nyPop {0% {transform:scale(1.35);opacity:.2} 25% {transform:scale(1);opacity:1} 100% {transform:scale(.96)}}
+	#ny .ny-over .ny-when {font-size:clamp(.85rem,min(2.6cqw,4.2cqh),1.5rem);color:var(--ny-soft);text-shadow:0 1px 6px rgba(0,0,0,.8);}
+	#ny .ny-over .ny-msg {font-size:clamp(1rem,min(3.4cqw,5.2cqh),2rem);font-style:italic;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.8);}
+	#ny .ny-over .ny-next {position:absolute;left:50%;transform:translateX(-50%);bottom:.6em;width:max-content;max-width:96%;background:var(--ny-glass);border-radius:1.2em;padding:.25em .9em;font-size:clamp(.8rem,min(2.2cqw,3.8cqh),1.25rem);text-shadow:0 1px 6px #000;}
+	#ny .ny-sim {position:absolute;top:.6em;left:50%;transform:translateX(-50%);background:var(--ny-glass);border:1px solid var(--ny-line);border-radius:2em;padding:.3em .4em .3em 1em;white-space:nowrap;font-size:.9rem;}
+	#ny .ny-sim span {color:var(--ny-ink);} #ny .ny-sim button {cursor:pointer;border:0;border-radius:2em;padding:.45em .9em;background:var(--ny-gold);color:#23190a;font-weight:700;}
+	#ny .ny-view.mes-pfill .ny-stage {flex:1 1 auto;height:auto;max-height:none;min-height:0;}
+	#ny .ny-view.mes-pside .ny-stage {height:calc(100vh - .8em) !important;height:calc(100dvh - .8em) !important;position:sticky;top:.4em;}
+	#ny .ny-wh {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em;} #ny .ny-wh h2 {margin:0;border:0;flex:1 1 auto;font-size:1.35em;}
+	#ny .ny-wp {font-size:1.05em;min-height:3em;}
+	#ny .ny-map {position:relative;border-radius:.6em;overflow:hidden;background:#0c1230;} #ny .ny-map canvas {display:block;width:100%;}
+	#ny .ny-world.mes-pfill .ny-map canvas {max-width:calc((100vh - 15em) * 2.3);margin:0 auto;}
+	#ny .ny-tip {position:absolute;pointer-events:none;background:var(--ny-glass);color:var(--ny-ink);border:1px solid var(--ny-line);border-radius:.4em;padding:.3em .6em;font-size:.85rem;white-space:nowrap;transform:translate(-50%,-130%);}
+	#ny .ny-slide {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.2em .6em;align-items:center;margin:.7em 0 1.2em;}
+	#ny .ny-slide input {width:100%;height:2.4em;accent-color:var(--accent);grid-column:1;}
+	#ny .ny-ticks {grid-column:1;grid-row:2;position:relative;height:1.3em;font-size:.75em;} #ny .ny-ticks span {position:absolute;transform:translateX(-50%);white-space:nowrap;color:#5f6773;}
+	#ny .ny-lh {display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center;} #ny .ny-lh h3 {margin:0;flex:1 1 auto;} #ny .ny-lh .tu-input {flex:0 1 18em;}
+	#ny .ny-list {list-style:none;margin:.6em 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:.4em;}
+	#ny .ny-list li {border:1px solid #dfe4ea;border-radius:.5em;padding:.5em .7em;background:#fff;line-height:1.35;margin:0;}
+	#ny .ny-list li.is-in {border-left:5px solid #c98a00;} #ny .ny-list li.is-next {border-left:5px solid var(--accent);}
+	#ny .ny-list b {display:block;font-variant-numeric:tabular-nums;color:#1e2733;} #ny .ny-list small {display:block;color:#5f6773;font-size:.85em;}
+	#ny .ny-list button {border:0;background:none;padding:.25em .05em;color:var(--accent);cursor:pointer;text-decoration:underline;text-align:left;font-size:.95em;}
+	body.dark-mode #ny .ny-list li {background:#232323;border-color:#444;} body.dark-mode #ny .ny-list b {color:#f0f0f0;} body.dark-mode #ny .ny-list small, body.dark-mode #ny .ny-f > span, body.dark-mode #ny .ny-ticks span {color:#b6bdc8;}
+	body.dark-mode #ny .ny-list li.is-in {border-left-color:#ffd873;} body.dark-mode #ny .ny-list li.is-next {border-left-color:var(--accent);}
+	@media (max-width:600px) {#ny .ny-stage {height:min(62vh,27em);} #ny .ny-f {flex:1 1 9em;} #ny .ny-btns {width:100%;} #ny .ny-btns .tu-btn {flex:1 1 auto;justify-content:center;padding:.5em .6em;} #ny .ny-slide {grid-template-columns:1fr 1fr;} #ny .ny-slide input, #ny .ny-ticks {grid-column:1/-1;} #ny .ny-ticks {grid-row:auto;} #ny .ny-list {grid-template-columns:1fr;} #ny .ny-sim {font-size:.8rem;}}
+	@media (prefers-reduced-motion:reduce) {#ny .ny-num.is-last b {animation:none;}}
+	@media print {#ny .ny-bar, #ny .ny-share, #ny .ny-slide {display:none !important;}}

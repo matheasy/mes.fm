@@ -1,0 +1,34 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ny" id="ny">
+		<section class="ny-view" id="ny-view" aria-label="New Year countdown">
+			<div class="ny-bar" id="ny-bar">
+				<label class="ny-f"><span>Counting down to</span><select id="ny-event" class="tu-select" data-native aria-label="Which New Year"></select></label>
+				<label class="ny-f"><span>Midnight in</span><select id="ny-place" class="tu-select" aria-label="Place"></select></label>
+				<div class="ny-btns"><button type="button" class="tu-btn tu-btn--ghost" id="ny-fire" title="Set off fireworks (you can also click the sky)">🎆 Fireworks</button><button type="button" class="tu-btn tu-btn--ghost" id="ny-snd" aria-pressed="false">🔇 Sound off</button><button type="button" class="tu-btn tu-btn--ghost" id="ny-try">▶ See midnight now</button></div>
+			</div>
+			<div class="ny-stage" id="ny-stage"><canvas id="ny-c" aria-hidden="true"></canvas>
+				<div class="ny-over">
+					<div class="ny-top" id="ny-top"></div>
+					<div class="ny-num" id="ny-num" role="timer" aria-live="off"></div>
+					<div class="ny-when" id="ny-when"></div>
+					<div class="ny-msg" id="ny-msg" hidden></div>
+					<div class="ny-next" id="ny-next"></div>
+				</div>
+				<div class="ny-sim" id="ny-sim" hidden><span>This is a rehearsal.</span> <button type="button" id="ny-simx">Back to the real time</button></div>
+			</div>
+		</section>
+		<div class="ny-share" id="ny-share">
+			<label class="ny-f ny-f--msg"><span>Your message under the countdown (optional)</span><input id="ny-text" class="tu-input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. See you in 2027! Love, Sam"></label>
+			<div class="ny-btns"><button type="button" class="tu-btn tu-btn--primary" id="ny-link">🔗 Share link</button><button type="button" class="tu-btn" id="ny-pic">🖼 Picture</button><button type="button" class="tu-btn" id="ny-ics">📅 Add to calendar</button><a class="tu-btn" id="ny-rem" href="/reminder">⏰ Make a reminder link</a></div>
+		</div>
+		<section class="ny-world" id="ny-world" aria-label="New Year around the world">
+			<div class="ny-wh"><h2 id="ny-wt">New Year around the world</h2></div>
+			<p class="ny-wp" id="ny-ws" aria-live="polite"></p>
+			<div class="ny-map" id="ny-mapbox"><canvas id="ny-map" role="img" aria-label="World map: places that already have the new year are gold, the others are blue"></canvas><div class="ny-tip" id="ny-tip" hidden></div></div>
+			<div class="ny-slide"><input type="range" id="ny-t" min="-60" max="1560" step="5" aria-label="Moment"><div class="ny-ticks" id="ny-ticks"></div><button type="button" class="tu-btn tu-btn--ghost" id="ny-now">Now</button><button type="button" class="tu-btn tu-btn--ghost" id="ny-play">▶ Play the night</button></div>
+			<div class="ny-lh"><h3>Who gets midnight when</h3><input type="search" id="ny-q" class="tu-input" placeholder="Search a city or country…" aria-label="Search a city or country"></div>
+			<ol class="ny-list" id="ny-list"></ol>
+		</section>
+{{SEO}}
+		<div class="tu-toast" id="ny-toast" role="status"></div>
+	</div>

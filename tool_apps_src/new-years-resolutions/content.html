@@ -1,0 +1,38 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu nr" id="nr">
+		<section class="nr-main" id="nr-main" aria-label="My resolutions">
+			<div class="nr-head" id="nr-head"><h2 id="nr-title">My resolutions</h2><div class="nr-years" id="nr-years" role="group" aria-label="Year"></div></div>
+			<div class="nr-sum" id="nr-sum"></div>
+			<div class="nr-goals" id="nr-goals" data-masonry></div>
+			<p class="nr-empty" id="nr-empty">Nothing here yet. Tap an idea below, or write your own. Three goals you keep are worth more than ten you forget.</p>
+		</section>
+		<section class="nr-add tu-card" aria-label="Add a goal">
+			<h2 id="nr-ft">Add a goal</h2>
+			<form id="nr-form" autocomplete="off">
+				<label class="nr-f nr-f--big"><span>What do you want to do?</span><input class="tu-input tu-input--big" id="nr-t" maxlength="120" placeholder="e.g. Walk for 30 minutes"></label>
+				<div class="nr-more" id="nr-more">
+					<div class="nr-f"><span id="nr-kl">How do you count it?</span><div class="tu-seg" id="nr-k" role="group" aria-labelledby="nr-kl"><button type="button" data-k="week" aria-pressed="true">A habit</button><button type="button" data-k="total" aria-pressed="false">A number to reach</button><button type="button" data-k="once" aria-pressed="false">Do it once</button></div></div>
+					<label class="nr-f nr-w"><span>How often: <b id="nr-nv">3 times a week</b></span><input type="range" id="nr-n" min="1" max="7" value="3"></label>
+					<div class="nr-row nr-tt"><label class="nr-f"><span>Number for the year</span><input class="tu-input" id="nr-total" inputmode="decimal" placeholder="12"></label><label class="nr-f"><span>Of what</span><input class="tu-input" id="nr-u" maxlength="20" placeholder="books"></label><label class="nr-f"><span>One tap adds</span><input class="tu-input" id="nr-step" inputmode="decimal" placeholder="1"></label></div>
+					<label class="nr-f"><span>When and where? (a fixed moment helps a habit to stick)</span><input class="tu-input" id="nr-cue" maxlength="140" placeholder="e.g. After breakfast, around the park"></label>
+					<div class="nr-row"><label class="nr-f"><span>Kind</span><select class="tu-select" id="nr-c"></select></label><label class="nr-f"><span>Start on</span><input type="date" class="tu-input" id="nr-s"></label></div>
+				</div>
+				<div class="nr-btns"><button class="tu-btn tu-btn--primary" id="nr-go">Add goal</button><button type="button" class="tu-btn tu-btn--ghost" id="nr-cancel" hidden>Cancel</button></div>
+			</form>
+			<div class="nr-ih"><h3>Ideas</h3><input type="search" class="tu-input" id="nr-q" placeholder="Search ideas…" aria-label="Search ideas"><button type="button" class="tu-btn tu-btn--ghost" id="nr-luck">🎲 Surprise me</button></div>
+			<div class="tu-chips" id="nr-cats" role="group" aria-label="Kind of idea"></div>
+			<div class="nr-ideas" id="nr-ideas"></div>
+		</section>
+		<section class="nr-card" id="nr-cardbox" aria-label="Printable card">
+			<div class="nr-ch"><h2>Your card for the wall</h2></div>
+			<div class="nr-cg"><canvas id="nr-card" width="1240" height="1754" role="img" aria-label="Your resolutions as a card"></canvas>
+				<div class="nr-cs"><label class="nr-f"><span>Name on the card</span><input class="tu-input" id="nr-name" maxlength="40" placeholder="Sam"></label>
+					<div class="nr-f"><span>Look</span><div class="tu-chips" id="nr-th"></div></div>
+					<div class="nr-btns"><button type="button" class="tu-btn tu-btn--primary" id="nr-print">🖨 Print</button><button type="button" class="tu-btn" id="nr-save">🖼 Save or share picture</button></div>
+					<p class="tu-note">The empty circles are for a pen: one for each month.</p>
+					<h3>Keep it safe</h3><p class="tu-note">Your goals stay in this browser on this device. Nobody else sees them. Save a copy to move them to another device.</p>
+					<div class="nr-btns"><button type="button" class="tu-btn tu-btn--ghost" id="nr-exp">Save a copy</button><button type="button" class="tu-btn tu-btn--ghost" id="nr-imp">Open a copy</button><input type="file" id="nr-file" accept=".json,application/json" hidden></div></div></div>
+		</section>
+{{SEO}}
+		<div class="tu-toast" id="nr-toast" role="status"></div>
+	</div>

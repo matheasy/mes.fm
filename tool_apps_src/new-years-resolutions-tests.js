@@ -1,0 +1,22 @@
+/* node tool_apps_src/new-years-resolutions-tests.js */
+const R = require("./new-years-resolutions/lib.js"); let n = 0, f = 0;
+function is(a, b, m) { n++; if (JSON.stringify(a) !== JSON.stringify(b)) { f++; console.log("FAIL", m, "got", a, "expected", b); } }
+const mk = (o, days, t = "2027-03-10") => R.goal(Object.assign({ t: "x", y: 2027, s: "2027-01-01", log: Object.fromEntries((days || []).map(d => [d, 1])) }, o), t);
+is(R.add("2027-12-31", 1), "2028-01-01", "add"); is(R.add("2028-02-28", 1), "2028-02-29", "leap"); is(R.diff("2027-01-01", "2028-01-01"), 365, "diff"); is(R.monday("2027-01-01"), "2026-12-28", "monday of a Friday"); is(R.monday("2027-01-03"), "2026-12-28", "Sunday belongs to the week before"); is(R.monday("2027-01-04"), "2027-01-04", "Monday");
+is(R.planYear("2026-12-27"), 2027, "plan next year"); is(R.planYear("2027-01-05"), 2027, "plan this year"); is(R.parse("2027-02-30"), null, "no such day");
+// day streaks
+let g = mk({ n: 7 }, ["2027-03-07", "2027-03-08", "2027-03-09"]); is(R.streak(g, "2027-03-10"), { n: 3, u: "day" }, "today open keeps it"); g.log["2027-03-10"] = 1; is(R.streak(g, "2027-03-10").n, 4, "today ticked"); is(R.streak(g, "2027-03-12").n, 0, "a missed day ends it"); is(R.best(g), 4, "best");
+g = mk({ n: 7 }, ["2026-12-31", "2027-01-01", "2027-01-02"]); is(R.streak(g, "2027-01-02").n, 3, "over new year");
+// week streaks: 3 a week; Mon 2027-03-08 is the running week
+g = mk({ n: 3 }, ["2027-02-22", "2027-02-24", "2027-02-26", "2027-03-01", "2027-03-02", "2027-03-07", "2027-03-08"]); is(R.streak(g, "2027-03-10"), { n: 2, u: "week" }, "two full weeks"); g.log["2027-03-09"] = 1; g.log["2027-03-10"] = 1; is(R.streak(g, "2027-03-10").n, 3, "running week counts when reached"); is(R.weekDone(g, "2027-03-10"), 3, "week"); is(R.best(g), 3, "best weeks"); is(R.streak(mk({ n: 1 }), "2027-03-10").n, 0, "none");
+// progress and pace
+g = mk({ k: "total", n: 365, u: "km" }); is(R.progress(g, "2027-01-01").pace, null, "first day: no verdict"); is(R.progress(g, "2027-07-01").expect, 181, "181 days behind us"); is(R.progress(g, "2027-07-01").pace, -1, "behind"); g.log["2027-02-01"] = 181; is(R.progress(g, "2027-07-01").pace, 0, "on track"); g.log["2027-02-02"] = 60.5; is(R.progress(g, "2027-07-01").pace, 1, "ahead"); is(R.progress(g, "2027-07-01").done, 241.5, "sum"); g.log["2027-02-03"] = 999; is(R.progress(g, "2027-07-01").f, 1, "not over 1");
+is(R.progress(mk({ n: 7 }), "2027-01-05").target, 365, "daily target"); is(R.progress(mk({ n: 7 }, ["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"]), "2027-01-05").pace, 0, "daily on track"); is(R.progress(mk({ k: "once", done: "2027-01-05" }), "2027-02-01").f, 1, "once");
+is(R.progress(mk({ n: 7 }), "2028-05-01").expect, 365, "after the year"); is(mk({ s: "" }).s, "2027-03-10", "started in March"); is(mk({ s: "" }, [], "2026-12-27").s, "2027-01-01", "planned ahead");
+// cleaning
+{ const a = R.goal({ t: 'a' }, '2027-01-01').id, b = R.goal({ t: 'b' }, '2027-01-01').id; is(typeof a === 'string' && a !== b && a !== 'undefined', true, 'own id'); is(R.goal({ t: 'a', id: a }, '2027-01-01').id, a, 'id kept'); }
+is(R.goal({ t: "  " }, "2027-01-01"), null, "no text"); is(R.goal({ t: "a", k: "zzz", n: 99, c: "q" }, "2027-01-01").n, 7, "at most 7"); is(R.goal({ t: "a", log: { "2027-13-01": 1, "2027-01-02": -4, "2027-01-03": "2" } }, "2027-01-01").log, { "2027-01-03": 2 }, "log cleaned"); is(R.state(null, "2027-01-01").goals, [], "empty"); is(R.state({ goals: [1, null, { t: "ok" }] }, "2027-01-01").goals.length, 1, "import");
+is(R.num("1,200"), 1200, "thousands"); is(R.num("2,5"), 2.5, "comma"); is(R.num("$ 1,200.50"), 1200.5, "money"); is(R.rhythm(mk({ k: "total", n: 1200, u: "dollars" })), "1,200 dollars this year", "rhythm"); is(R.rhythm(mk({ n: 7 })), "every day", "daily");
+{ const c = R.ics(mk({ n: 3, s: "2027-01-01" }), "07:30", "2026-12-27"); is(/DTSTART:20270101T073000/.test(c) && /BYDAY=MO,WE,FR;UNTIL=20271231T235959/.test(c), true, "ics Friday"); is(/DTSTART:20270104/.test(R.ics(mk({ n: 2 }), "07:30", "2026-12-27")), true, "first Monday"); is(/FREQ=DAILY/.test(R.ics(mk({ n: 7 }), "07:30", "2026-12-27")), true, "daily"); }
+R.IDEAS.forEach(i => { is(R.CATS.some(c => c.id === i.c), true, i.t); is(!!R.goal(i, "2027-01-01"), true, i.t); }); is(new Set(R.IDEAS.map(i => i.t)).size, R.IDEAS.length, "no idea twice");
+console.log(f ? f + " FAILED of " + n : n + " checks pass"); process.exit(f ? 1 : 0);
