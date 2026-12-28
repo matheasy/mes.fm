@@ -352,6 +352,10 @@
 		if (!p || typeof p !== 'object' || !isFinite(p.x) || !isFinite(p.y) || p.x === null || p.y === null) return null;
 		return { x: Math.max(0, Math.min(100, +p.x)), y: Math.max(0, Math.min(100, +p.y)) };
 	};
+	/* may our buttons on the picture go away now? on = there is a picture a tap can wake them on, still = ms since the last touch,
+	   busy = dragging, zooming, or the mouse on the bar. A menu that is open counts as a touch */
+	W.CALM = 3000;
+	W.calm = function (o) { return !!(o.on && o.playing && !o.busy && o.still >= W.CALM); };
 	W.pillPct = function (left, top, roomW, roomH) {
 		var f = function (v, r) { return r > 0 ? Math.round(Math.max(0, Math.min(100, v / r * 100)) * 10) / 10 : 0; };
 		return { x: f(left, roomW), y: f(top, roomH) };

@@ -177,4 +177,6 @@ W.keepTrack = true; eq(W.item('https://x.com/mes/status/123?s=20').u, 'https://x
   eq(W.addNext(q, [mk('x')], null).map(x => x.key), ['x', 'a', 'b', 'c', 'd'], 'play next with nothing playing = front');
   eq(W.rangeKeys(['a', 'b', 'c', 'd'], 'd', 'b'), ['b', 'c', 'd'], 'range backwards');
   eq(W.rangeKeys(['a', 'b'], 'z', 'b'), ['b'], 'range with lost anchor'); }
+{ const c = (o) => W.calm(Object.assign({ on: true, playing: true, still: 3100, busy: false }, o));
+  eq([c({}), c({ still: 2900 }), c({ playing: false }), c({ busy: true }), c({ on: false })], [true, false, false, false, false], 'buttons go away after 3 s of playing, stay while paused, dragging or in a menu'); }
 console.log('watch tests ok:', n);
