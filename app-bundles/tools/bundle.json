@@ -147,7 +147,8 @@
   "parallax": [
    "https://huggingface.co",
    "https://*.huggingface.co",
-   "https://*.hf.co"
+   "https://*.hf.co",
+   "https://cdn.jsdelivr.net"
   ],
   "password-check": [
    "https://api.pwnedpasswords.com"

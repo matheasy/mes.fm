@@ -39,3 +39,9 @@ Ideas for features? mes.fm/contact
 **Play Accessibility declaration (Permissions declaration form, "AccessibilityService API"):** core feature = digital wellbeing: counting app opens and blocking an app after its daily limit. Prominent disclosure shown in-app before sending the user to Accessibility settings ("How Open Limits uses Accessibility" dialog). Video of the disclosure + feature needed for the form.
 
 **iOS:** needs Apple's Family Controls (Distribution) entitlement for the app + 3 extensions before any TestFlight / App Store upload: request at https://developer.apple.com/contact/request/family-controls-distribution
+
+## What's new in 1.2 (iPhone; send with submit_app_update.mjs --news-only, the App Store has its own description)
+The app now tells you when a new version is ready, with a button that opens its App Store page. You can put it off with Later.
+
+## Google Play release notes 1.3.2 (code 8)
+The app now tells you when a new version is ready, with a button that opens its Play Store page. You can put it off with Later.
