@@ -47,7 +47,7 @@
 					<button type="button" data-view="iso" title="Isometric view">Iso</button>
 					<button type="button" id="g3-spin" title="Rotate automatically" aria-pressed="false">⟳ Spin</button>
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
-					<button type="button" id="g3-grid" title="Show the grid" aria-pressed="true">Grid</button>
+					<button type="button" id="g3-grid" title="Show the grid on the xy plane" aria-pressed="true">Grid</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
@@ -70,6 +70,7 @@
 				<div class="g3-panel" id="g3-panel" role="dialog" hidden></div>
 				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; point at a surface (on a phone: tap it) to read its (x, y, z).</p>
 			</div>
+			<div class="g3-vgrip" id="g3-vgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag up or down to resize (double-click: normal size)" aria-label="Height of the graph"></div>
 		</div>
 
 		<h2>What you can type</h2>

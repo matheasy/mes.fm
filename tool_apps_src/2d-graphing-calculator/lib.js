@@ -373,14 +373,14 @@ var GC = (function () {
 	function rowOf(r) {   // a row from a link or from storage, only sane values
 		var c = String(r.color || '');
 		return { text: String(r.text == null ? '' : r.text).slice(0, 600), color: /^#[0-9a-f]{6}$/i.test(c) ? c : '', show: r.show !== false, w: r.w ? Math.min(12, Math.max(0.5, num(r.w, 0))) : 0, d: r.d === 1 || r.d === 2 ? r.d : 0, f: r.f == null ? null : Math.min(100, Math.max(0, num(r.f, 27))),
-			lab: !!r.lab, lt: String(r.lt || '').slice(0, 120), lx: r.lx == null ? null : num(r.lx, null), ly: r.ly == null ? null : num(r.ly, null) };
+			lab: !!r.lab, lt: String(r.lt || '').slice(0, 120), lz: r.lz ? Math.min(96, Math.max(8, num(r.lz, 0))) : 0, lx: r.lx == null ? null : num(r.lx, null), ly: r.ly == null ? null : num(r.ly, null) };
 	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
 			var o = [], pc = PALETTE.indexOf(r.color);
 			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
 			if (r.w) o.push('w' + n3(r.w)); if (r.d) o.push('d' + r.d); if (r.f != null) o.push('f' + Math.round(r.f)); if (!r.show) o.push('h');
-			if (r.lab) o.push('l' + (r.lx != null && r.ly != null ? n3(r.lx) + ',' + n3(r.ly) : '')); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
+			if (r.lab) o.push('l' + (r.lx != null && r.ly != null ? n3(r.lx) + ',' + n3(r.ly) : '')); if (r.lz) o.push('s' + n3(r.lz)); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
 			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
 		}).join('~');
 		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + n3(a[1]) + (a[2] === -10 && a[3] === 10 ? '' : ',' + n3(a[2]) + ',' + n3(a[3])); }).join('~');
@@ -401,7 +401,7 @@ var GC = (function () {
 				if (rest[0] === 't') { r.lt = dec(rest.slice(1)); break; }
 				var e = rest.indexOf(';'), o = e < 0 ? rest : rest.slice(0, e); rest = e < 0 ? '' : rest.slice(e + 1);
 				if (o[0] === 'c') r.color = /^c\d$/.test(o) ? PALETTE[+o[1]] : '#' + o.slice(1); else if (o[0] === 'w') r.w = +o.slice(1); else if (o[0] === 'd') r.d = +o.slice(1); else if (o[0] === 'f') r.f = +o.slice(1);
-				else if (o === 'h') r.show = false; else if (o[0] === 'l') { r.lab = true; m = o.slice(1).split(','); if (m.length === 2) { r.lx = m[0]; r.ly = m[1]; } }
+				else if (o === 'h') r.show = false; else if (/^s[\d.]+$/.test(o)) r.lz = o.slice(1); else if (o[0] === 'l') { r.lab = true; m = o.slice(1).split(','); if (m.length === 2) { r.lx = m[0]; r.ly = m[1]; } }
 			}
 			r = rowOf(r); if (!r.color) r.color = PALETTE[i % PALETTE.length]; out.rows.push(r);
 		});

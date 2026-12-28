@@ -542,7 +542,7 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
@@ -553,7 +553,7 @@ var G3 = (function () {
 			var o = [], pc = PALETTE.indexOf(r.color);
 			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
 			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op != null) o.push('o' + Math.round(r.op * 100));
-			if (r.lab === 0) o.push('l0'); else if (r.lab === 1) o.push('l' + (r.lx != null && r.ly != null ? nn(r.lx, 4) + ',' + nn(r.ly, 4) : '')); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
+			if (r.lab === 0) o.push('l0'); else if (r.lab === 1) o.push('l' + (r.lx != null && r.ly != null ? nn(r.lx, 4) + ',' + nn(r.ly, 4) : '')); if (r.lz) o.push('s' + nn(r.lz, 4)); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
 			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
 		}).join('~');
 		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + nn(a[1]) + (a[2] === -10 && a[3] === 10 && !a[4] ? '' : ',' + nn(a[2]) + ',' + nn(a[3]) + (a[4] ? ',' + nn(a[4]) : '')); }).join('~');
@@ -570,11 +570,11 @@ var G3 = (function () {
 		if (q.g == null) return null;
 		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || ''), st: null }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
 		q.g.split('~').slice(0, 60).forEach(function (t, i) {
-			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: null, lab: -1, lt: '', lx: null, ly: null };
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: null, lab: -1, lt: '', lx: null, ly: null, lz: 0 };
 			(k < 0 ? '' : t.slice(k + 1)).split(';').forEach(function (o) {
 				if (/^c\d$/.test(o)) r.color = PALETTE[+o[1]] || r.color; else if (/^c[0-9a-f]{6}$/i.test(o)) r.color = '#' + o.slice(1).toLowerCase(); else if (o === 'h') r.show = false; else if (o === 'z') r.style = 'h';
 				else if (/^g[01]$/.test(o)) r.wire = +o[1]; else if (/^o\d+$/.test(o)) r.op = Math.min(100, Math.max(10, +o.slice(1))) / 100;
-				else if (o === 'l0') r.lab = 0; else if (/^l(-?[\d.]+,-?[\d.]+)?$/.test(o)) { r.lab = 1; var a = nums(o.slice(1)); if (a.length === 2 && isFinite(a[0]) && isFinite(a[1])) { r.lx = a[0]; r.ly = a[1]; } } else if (o[0] === 't') r.lt = dec(o.slice(1)).slice(0, 120);
+				else if (o === 'l0') r.lab = 0; else if (/^s\d+(\.\d+)?$/.test(o)) r.lz = Math.min(96, Math.max(8, +o.slice(1))); else if (/^l(-?[\d.]+,-?[\d.]+)?$/.test(o)) { r.lab = 1; var a = nums(o.slice(1)); if (a.length === 2 && isFinite(a[0]) && isFinite(a[1])) { r.lx = a[0]; r.ly = a[1]; } } else if (o[0] === 't') r.lt = dec(o.slice(1)).slice(0, 120);
 			});
 			out.rows.push(r);
 		});

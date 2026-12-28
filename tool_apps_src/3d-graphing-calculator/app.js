@@ -48,19 +48,19 @@
 
 	/* ---------- state: rows, URL, localStorage ---------- */
 	function pickColor() { var used = rows.map(function (r) { return r.color; }); for (var i = 0; i < PALETTE.length; i++) if (used.indexOf(PALETTE[i]) < 0) return PALETTE[i]; return PALETTE[rows.length % PALETTE.length]; }
-	function addRow(text, color, show, style, wire, op, lab, lt, lx, ly) {   // op null = as transparent as the slider says; lab -1 = only points have a label
-		var r = { id: nextId++, text: text || '', color: color || pickColor(), show: show !== false, style: style === 'h' ? 'h' : 's', wire: wire === 0 || wire === 1 ? wire : -1, op: op != null && isFinite(op) && op > 0 ? Math.max(0.1, Math.min(1, op)) : null, lab: lab === 0 || lab === 1 ? lab : -1, lt: String(lt || '').slice(0, 120), lx: lx != null && isFinite(lx) ? +lx : null, ly: ly != null && isFinite(ly) ? +ly : null, desc: null, err: '', open: false };
+	function addRow(text, color, show, style, wire, op, lab, lt, lx, ly, lz) {   // op null = as transparent as the slider says; lab -1 = only points have a label
+		var r = { id: nextId++, text: text || '', color: color || pickColor(), show: show !== false, style: style === 'h' ? 'h' : 's', wire: wire === 0 || wire === 1 ? wire : -1, op: op != null && isFinite(op) && op > 0 ? Math.max(0.1, Math.min(1, op)) : null, lab: lab === 0 || lab === 1 ? lab : -1, lt: String(lt || '').slice(0, 120), lz: lz > 0 ? Math.min(96, Math.max(8, +lz)) : 0, lx: lx != null && isFinite(lx) ? +lx : null, ly: ly != null && isFinite(ly) ? +ly : null, desc: null, err: '', open: false };
 		rows.push(r); return r;
 	}
 	function snapshot() {
 		var pm = {}; Object.keys(pmeta).forEach(function (k) { pm[k] = pmeta[k].step ? [P[k], pmeta[k].min, pmeta[k].max, pmeta[k].step] : [P[k], pmeta[k].min, pmeta[k].max]; });
-		return { r: rows.map(function (r) { return [r.text, r.color, r.show ? 1 : 0, r.style, r.wire, r.op, r.lab, r.lt, r.lx, r.ly]; }), st: St, d: deg ? 1 : 0, p: pm,
+		return { r: rows.map(function (r) { return [r.text, r.color, r.show ? 1 : 0, r.style, r.wire, r.op, r.lab, r.lt, r.lx, r.ly, r.lz]; }), st: St, d: deg ? 1 : 0, p: pm,
 			b: [dom.x[0], dom.x[1], dom.y[0], dom.y[1], dom.z[0], dom.z[1]], c: [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz].map(function (v) { return +(+v).toFixed(4); }),
 			o: [opts.box ? 1 : 0, opts.grid ? 1 : 0] };
 	}
 	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
 	function restore(s) {
-		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], !s.st && a[5] === 1 ? null : a[5], a[6], a[7], a[8], a[9]); }); St = G3.styleOf(s.st);   // before the look was kept, 1 only meant nobody had touched it
+		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], !s.st && a[5] === 1 ? null : a[5], a[6], a[7], a[8], a[9], a[10]); }); St = G3.styleOf(s.st);   // before the look was kept, 1 only meant nobody had touched it
 		deg = !!s.d; M.deg = deg; Object.keys(P).forEach(function (k) { delete P[k]; }); pmeta = {};
 		Object.keys(s.p || {}).forEach(function (k) { if (/^[A-Za-z]$/.test(k) && Array.isArray(s.p[k]) && s.p[k].every(isFinite)) { P[k] = s.p[k][0]; pmeta[k] = { min: s.p[k][1], max: s.p[k][2], step: s.p[k][3] > 0 ? s.p[k][3] : undefined, play: false }; } });
 		setDomArr(s.b);
@@ -76,7 +76,7 @@
 	}
 	var farOf = 0;   // the camera's distance in a link counts in "all in view", which is known when the graph has its size
 	function openLink(q) {
-		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op, a.lab, a.lt, a.lx, a.ly); }); St = G3.styleOf(q.st); deg = q.deg; M.deg = deg;
+		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op, a.lab, a.lt, a.lx, a.ly, a.lz); }); St = G3.styleOf(q.st); deg = q.deg; M.deg = deg;
 		q.p.forEach(function (a) { P[a[0]] = a[1]; pmeta[a[0]] = { min: a[2], max: a[3], step: a[4] || undefined, play: false }; });
 		if (q.b) setDomArr(q.b); opts.box = q.o.indexOf('a') < 0; opts.grid = q.o.indexOf('n') < 0;
 		if (q.v) { cam = { theta: q.v[0], phi: q.v[1], dist: 0, tx: q.v[3], ty: q.v[4], tz: q.v[5] }; if (Math.abs(q.v[2] - 1) > 0.001) farOf = q.v[2]; }
@@ -198,7 +198,7 @@
 	boxRows.addEventListener('change', function (e) {
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), c = e.target.classList;
 		if (c.contains('g3-style')) { r.style = e.target.value; restyle(r); saveSoon(); }
-		else if (c.contains('g3-lab')) { r.lab = e.target.checked ? 1 : 0; r.lx = r.ly = null; fmtPaint(); syncLabels(); requestRender(); saveSoon(); }
+		else if (c.contains('g3-lab')) { r.lab = e.target.checked ? 1 : 0; r.lx = r.ly = null; r.lz = 0; fmtPaint(); syncLabels(); requestRender(); saveSoon(); }
 		else if (c.contains('g3-wire')) { r.wire = e.target.checked ? 1 : 0; restyle(r); saveSoon(); }
 	});
 	boxRows.addEventListener('focusin', function (e) { var el = e.target.closest('.g3-row'); if (!el) return; if (e.target.classList.contains('g3-in')) lastInput = e.target; setActive(+el.dataset.id); });
@@ -585,7 +585,11 @@
 		var c = colors(), hx = L.hx, hy = L.hy, hz = L.hz, tx = G3.ticks(dom.x[0], dom.x[1], 6), ty = G3.ticks(dom.y[0], dom.y[1], 6), tz = G3.ticks(dom.z[0], dom.z[1], 6);
 		renderer.setClearColor(new T.Color(c.bg), clear ? 0 : 1);
 		var floor = Math.max(-hz, Math.min(hz, sz(0)));
-		var ca = St.ac ? c.xyz : null;
+		var ca = St.ac ? c.xyz : null, tips = [];   // tips = the ends of the axis lines in the box, for their names
+		function arrows(ends, cols) {
+			if (!St.ar) return; var fat = 0.8 + St.ax * 0.12, cone = new T.ConeGeometry(0.12 * fat, 0.42 * fat, 14), turn = [[0, 0, -Math.PI / 2], [0, 0, 0], [Math.PI / 2, 0, 0]];
+			ends.forEach(function (a, i) { if (!a) return; var m = new T.Mesh(cone.clone(), new T.MeshBasicMaterial({ color: new T.Color(cols[i]) })); m.position.set(a[0], a[1], a[2]); m.rotation.set(turn[i][0], turn[i][1], turn[i][2]); helperGroup.add(m); });
+		}
 		if (St.fl) { var fm = new T.Mesh(new T.PlaneGeometry(2 * hx, 2 * hy), new T.MeshBasicMaterial({ color: new T.Color(c.floor), transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false })); fm.position.z = floor; helperGroup.add(fm); }
 		if (opts.grid) {
 			var gp = [], gm = [];
@@ -609,22 +613,22 @@
 				e.push(p[0] * hx, p[1] * hy, -hz, q[0] * hx, q[1] * hy, -hz, p[0] * hx, p[1] * hy, hz, q[0] * hx, q[1] * hy, hz, p[0] * hx, p[1] * hy, -hz, p[0] * hx, p[1] * hy, hz);
 			});
 			helperGroup.add(lineSeg(e, c.box, 1));
-			if (opts.grid) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, cb = ca || [c.box, c.box, c.box]; if (iny) axis([-hx, ay0, floor], [hx, ay0, floor], cb[0], 1); if (inx) axis([ax0, -hy, floor], [ax0, hy, floor], cb[1], 1); if (inx && iny) axis([ax0, ay0, -hz], [ax0, ay0, hz], cb[2], 1); }
+			if (St.al) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, cb = ca || [c.box, c.box, c.box]; if (iny) axis([-hx, ay0, floor], [hx, ay0, floor], cb[0], 1); if (inx) axis([ax0, -hy, floor], [ax0, hy, floor], cb[1], 1); if (inx && iny) axis([ax0, ay0, -hz], [ax0, ay0, hz], cb[2], 1); tips = [iny ? [hx, ay0, floor] : null, inx ? [ax0, hy, floor] : null, inx && iny ? [ax0, ay0, hz] : null]; arrows(tips, cb); }
 		} else {
 			var ox = Math.max(-hx, Math.min(hx, sx(0))), oy = Math.max(-hy, Math.min(hy, sy(0))), oz = Math.max(-hz, Math.min(hz, sz(0)));
-			var cx = ca || [c.axis, c.axis, c.axis], fat = 0.8 + St.ax * 0.12, cone = new T.ConeGeometry(0.12 * fat, 0.42 * fat, 14);
-			axis([-hx, oy, oz], [hx, oy, oz], cx[0], 1); axis([ox, -hy, oz], [ox, hy, oz], cx[1], 1); axis([ox, oy, -hz], [ox, oy, hz], cx[2], 1);
-			if (St.ar) [[hx, oy, oz, 0, 0, -Math.PI / 2], [ox, hy, oz, 0, 0, 0], [ox, oy, hz, Math.PI / 2, 0, 0]].forEach(function (a, i) {
-				var m = new T.Mesh(cone.clone(), new T.MeshBasicMaterial({ color: new T.Color(cx[i]) })); m.position.set(a[0], a[1], a[2]); m.rotation.set(a[3], a[4], a[5]); helperGroup.add(m);
-			});
+			var cx = ca || [c.axis, c.axis, c.axis];
+			if (St.al) { axis([-hx, oy, oz], [hx, oy, oz], cx[0], 1); axis([ox, -hy, oz], [ox, hy, oz], cx[1], 1); axis([ox, oy, -hz], [ox, oy, hz], cx[2], 1);
+			arrows([[hx, oy, oz], [ox, hy, oz], [ox, oy, hz]], cx); }
 		}
 		helperGroup.children.forEach(function (o) { o.renderOrder = o.geometry.type === 'PlaneGeometry' ? -3 : -2; });   // before the see-through surfaces, so these cover them
 		// labels
 		labels.forEach(function (l) { l.el.remove(); }); labels = [];
-		function addLabel(text, cls, fn, k) {
-			if (!cls && !St.nu) return; var el = document.createElement('span'), col = ca ? ca[k] : cls ? c.ink : c.num; el.className = 'g3-label' + (cls ? ' ' + cls : ''); el.textContent = text;
-			var l = { el: el, fn: fn, color: col, font: cls ? 'italic 700 ' + Math.max(14, St.fs + 3) + 'px ' + SANS : (St.b ? '700 ' : '') + St.fs + 'px ' + SANS }; dress(l); labelBox.appendChild(el); labels.push(l);
+		function addLabel(text, cls, fn, k, tip) {
+			if (cls ? !St.nm : !St.nu) return; var el = document.createElement('span'), col = ca ? ca[k] : cls ? c.ink : c.num; el.className = 'g3-label' + (cls ? ' ' + cls : ''); el.textContent = text;
+			var l = { el: el, fn: fn, color: col, font: cls ? 'italic 700 ' + Math.max(14, St.fs + 3) + 'px ' + SANS : (St.b ? '700 ' : '') + St.fs + 'px ' + SANS }; dress(l); labelBox.appendChild(el); labels.push(l); if (tip) { l.tip = k; l.w = el.offsetWidth; l.h = Math.max(14, St.fs + 3) * 0.8; }
 		}
+		var fatT = 0.8 + St.ax * 0.12, endT = St.ar ? 0.21 * fatT : 0;   // the point of an arrow
+		function tipName(i, a, name) { var q = a.slice(); q[i] += endT; addLabel(name, 'g3-label--axis', function () { return q; }, i, true); }
 		var off = 0.55 * (1 + (St.fs - 11) * 0.03);
 		if (opts.box) {
 			// x ticks along the bottom edge on the camera's side of y, y ticks along the camera's side of x, z ticks up the leftmost vertical edge
@@ -634,20 +638,20 @@
 			addLabel(St.xn || 'x', 'g3-label--axis', function (s) { return [0, s.ys * (hy + off * 2.6), -hz]; }, 0);
 			addLabel(St.yn || 'y', 'g3-label--axis', function (s) { return [s.xs * (hx + off * 2.6), 0, -hz]; }, 1);
 			addLabel(St.zn || 'z', 'g3-label--axis', function (s) { return [s.zc[0] * (hx + off * 1.6), s.zc[1] * (hy + off * 1.6), 0]; }, 2);
-		} else {
+			// and on the lines themselves: the edges are out of the picture when you zoom in. A long name stays at the edge only
+			tips.forEach(function (p, i) { if (!p) return; var n = St[['xn', 'yn', 'zn'][i]]; tipName(i, p, n && n.length < 4 ? n : 'xyz'[i]); });
+		} else if (St.al) {   // no lines: no numbers and names in the air either
 			var ox2 = Math.max(-hx, Math.min(hx, sx(0))), oy2 = Math.max(-hy, Math.min(hy, sy(0))), oz2 = Math.max(-hz, Math.min(hz, sz(0)));
 			tx.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [sx(v), oy2 - off * 0.8, oz2]; }, 0); });
 			ty.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.8, sy(v), oz2]; }, 1); });
 			tz.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.6, oy2 - off * 0.6, sz(v)]; }, 2); });
-			addLabel(St.xn || 'x', 'g3-label--axis', function () { return [hx + off * 1.4, oy2, oz2]; }, 0);
-			addLabel(St.yn || 'y', 'g3-label--axis', function () { return [ox2, hy + off * 1.4, oz2]; }, 1);
-			addLabel(St.zn || 'z', 'g3-label--axis', function () { return [ox2, oy2, hz + off * 1.4]; }, 2);
+			tipName(0, [hx, oy2, oz2], St.xn || 'x'); tipName(1, [ox2, hy, oz2], St.yn || 'y'); tipName(2, [ox2, oy2, hz], St.zn || 'z');
 		}
 		if (St.ti) { var tl = document.createElement('span'), tf = Math.max(17, St.fs + 7); tl.className = 'g3-label'; tl.textContent = St.ti; var t0 = { el: tl, at: function () { return [W / 2, tf * 0.95]; }, color: c.ink, font: '700 ' + tf + 'px ' + SANS }; dress(t0); labelBox.appendChild(tl); labels.push(t0); }
 		syncLabels(); requestRender();
 	}
 	var pointLabels = [];
-	var SANS = 'system-ui, -apple-system, sans-serif', asked = {};
+	var onLabel = null, SANS = 'system-ui, -apple-system, sans-serif', asked = {};
 	function dress(l) { l.el.style.setProperty('color', l.color, 'important'); l.el.style.font = l.font; }   // the look decides, not the page's dark mode
 	/* the words of a label: the equation without its {limits}, or your own; both typeset when they are math */
 	function labText(r) { if (!r.lt && r.desc.kind === 'point') return { t: '(' + G3.fmtn(r.desc.x) + ', ' + G3.fmtn(r.desc.y) + ', ' + G3.fmtn(r.desc.z) + ')', m: false }; var t = r.lt || r.text.replace(/\{[^{}]*\}\s*$/, '').trim(); return { t: t, m: !!window.MESEq && (!r.lt || /[\^=√]/.test(t) && !/[A-Za-z]{3,}/.test(t.replace(/\b(sqrt|sin|cos|tan|exp|abs|log|sec|csc|cot|sinh|cosh|tanh|asin|acos|atan|floor|ceil)\b/g, ''))) }; }
@@ -657,8 +661,9 @@
 		if (!T) return; var c = colors();
 		labRows().forEach(function (r) {
 			var el = document.createElement('span'), col = inkColor(r.color), w = labText(r), o = { fns: env.userFns, color: col }, im = w.m ? MESEq.imageOf(w.t, o) : null, key = w.t + col; el.className = 'g3-label g3-label--eq'; el.dataset.id = r.id;
-			var l = { el: el, r: r, eq: true, color: col, text: w.t, im: im, font: '700 ' + St.ls + 'px ' + SANS };
-			if (im) { var g = new Image(); g.alt = ''; g.src = im.img.src; g.width = im.w * St.ls * 1.12; g.height = im.h * St.ls * 1.12; g.style.width = im.w * St.ls * 1.12 + 'px'; g.style.height = im.h * St.ls * 1.12 + 'px'; el.appendChild(g); } else el.textContent = w.t;
+			var l = { el: el, r: r, eq: true, color: col, text: w.t, im: im, size: r.lz || St.ls, font: '700 ' + (r.lz || St.ls) + 'px ' + SANS };
+			if (im) { var g = new Image(); g.alt = ''; g.src = im.img.src; g.width = im.w * l.size * 1.12; g.height = im.h * l.size * 1.12; g.style.width = im.w * l.size * 1.12 + 'px'; g.style.height = im.h * l.size * 1.12 + 'px'; el.appendChild(g); } else el.textContent = w.t;
+			var hd = document.createElement('i'); hd.className = 'g3-lh'; hd.title = 'Drag to resize this label (double-click: normal size)'; el.appendChild(hd); if (r === onLabel) el.classList.add('is-on');
 			if (w.m && !im && !asked[key]) { asked[key] = 1; Promise.resolve(MESEq.image(w.t, o)).then(function (q) { if (q) { syncLabels(); requestRender(); } }, function () {}); }
 			dress(l); el.style.background = clear ? 'none' : c.bg + 'd9'; labelBox.appendChild(el); l.w = el.offsetWidth; l.h = el.offsetHeight; pointLabels.push(l);
 		});
@@ -684,6 +689,13 @@
 			var p = l.fn(side); tmpV.set(p[0], p[1], p[2]).project(camera);
 			if (tmpV.z > 1 || tmpV.z < -1) { l.el.style.visibility = 'hidden'; return; }
 			var x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
+			if (l.tip != null) {   // the name of an axis: a few pixels past the arrow on the screen, at any zoom
+				var b = p.slice(), fat = St.ar ? 0.8 + St.ax * 0.12 : 0, per = H / 2 / Math.tan(camera.fov * Math.PI / 360) / Math.max(0.1, camera.position.distanceTo(tmpV.set(p[0], p[1], p[2])));
+				b[l.tip] -= 0.42; tmpV.set(b[0], b[1], b[2]).project(camera); var dx = x - (tmpV.x + 1) / 2 * W, dy = y - (1 - tmpV.y) / 2 * H, len = Math.hypot(dx, dy), back = len * fat;
+				if (len < 1.5) { dx = 0; dy = -1; } else { dx /= len; dy /= len; }   // an axis that points at you: above it
+				var reach = Math.min(l.w / 2 / Math.max(0.001, Math.abs(dx)), l.h / 2 / Math.max(0.001, Math.abs(dy))) + 5 + Math.max(0, 0.12 * fat * per - back);
+				x += dx * reach; y += dy * reach;
+			}
 			l.el.style.visibility = '';
 			l.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
 			l.sx = x; l.sy = y;
@@ -817,7 +829,7 @@
 	function paintToggles() {
 		$('g3-spin').setAttribute('aria-pressed', String(opts.spin));
 		$('g3-grid').setAttribute('aria-pressed', String(opts.grid));
-		$('g3-box').textContent = opts.box ? 'Box' : 'Axes';
+		fmtPaint(); $('g3-box').textContent = opts.box ? 'Box' : 'Axes';
 		$('g3-box').title = opts.box ? 'Showing a box: click for axes through the origin' : 'Showing axes: click for a box';
 	}
 	$('g3-spin').addEventListener('click', function () { opts.spin = !opts.spin; paintToggles(); requestRender(); });
@@ -850,16 +862,23 @@
 	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Slider hidden. Format shows it again.'); });
 
 	/* labels on the graph: drag to move, click to change the words */
+	function mark(r) { if (r === onLabel) return; onLabel = r; pointLabels.forEach(function (l) { l.el.classList.toggle('is-on', l.r === r); }); }   // the one whose corner dot stays (a finger cannot hover)
+	/* the size after pulling the corner by (x, y): how far it went along the label's diagonal */
+	function grown(q, x, y) { return Math.round(Math.max(8, Math.min(96, q.size * (1 + (x * q.w + y * q.h) / (q.w * q.w + q.h * q.h)))) * 2) / 2; }
+	canvas.addEventListener('pointerdown', function () { mark(null); });
+	labelBox.addEventListener('dblclick', function (e) { var h = e.target.closest('.g3-lh'); if (!h) return; var r = rowById(h.parentNode.dataset.id); r.lz = 0; syncLabels(); requestRender(); saveSoon(); });
 	var typing = null, labDrag = null;
 	labelBox.addEventListener('pointerdown', function (e) {
 		var el = e.target.closest('.g3-label--eq'), l = el && pointLabels.filter(function (q) { return q.el === el; })[0]; if (!l || e.button > 0) return; e.preventDefault(); try { labelBox.setPointerCapture(e.pointerId); } catch (x) {}
-		labDrag = { r: l.r, x: e.clientX, y: e.clientY, dx: l.sx - l.ax, dy: l.sy - l.ay, moved: false }; hideHover();
+		if (l.sx == null) draw(); if (l.sx == null) return;   // touched before it was drawn
+		labDrag = { r: l.r, x: e.clientX, y: e.clientY, dx: l.sx - l.ax, dy: l.sy - l.ay, moved: false, size: e.target.closest('.g3-lh') ? l.size : 0, w: l.w, h: l.h }; mark(l.r); hideHover();
 	});
 	labelBox.addEventListener('pointermove', function (e) {
 		var d = labDrag; if (!d) return; var mx = e.clientX - d.x, my = e.clientY - d.y, u = Math.min(W, H) / 100; if (!d.moved && Math.hypot(mx, my) < 4) return; d.moved = true;
+		if (d.size) { var z = d.r.lz = grown(d, mx, my); z = z / d.size - 1; mx = d.w * z / 2; my = d.h * z / 2; syncLabels(); }   // its top left corner stays where it is
 		d.r.lab = 1; d.r.lx = +((d.dx + mx) / u).toFixed(2); d.r.ly = +((d.dy + my) / u).toFixed(2); requestRender();
 	});
-	function labUp(e) { var d = labDrag; if (!d) return; labDrag = null; if (d.moved) saveSoon(); else if (e.type === 'pointerup') typeLabel(d.r); }
+	function labUp(e) { var d = labDrag; if (!d) return; labDrag = null; if (d.moved) saveSoon(); else if (e.type === 'pointerup' && !d.size) typeLabel(d.r); }
 	labelBox.addEventListener('pointerup', labUp); labelBox.addEventListener('pointercancel', labUp);
 	function placeType() { var l = pointLabels.filter(function (q) { return q.r === typing; })[0], t = $('g3-type'); if (!l) return; var w = Math.min(W - 8, 260); t.style.width = w + 'px'; t.style.left = Math.max(4, Math.min(W - w - 4, l.sx - w / 2)) + 'px'; t.style.top = Math.max(4, Math.min(H - 44, l.sy - 20)) + 'px'; }
 	function typeLabel(r) { typing = r; var t = $('g3-type'); t.value = r.lt || labText(r).t; t.hidden = false; placeType(); setTimeout(function () { t.focus({ preventScroll: true }); t.select(); }, 0); }
@@ -872,18 +891,20 @@
 	$('g3-type').addEventListener('blur', function () { typeEnd(true); });
 
 	/* Format: how the whole graph looks */
-	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa'];
+	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu'];   // WORDS: what a look leaves as it is
 	function sl(k, name, st) { var d = G3.STYLE[k]; return '<label class="g3-sl">' + name + '<input type="range" data-k="' + k + '" min="' + d[1] + '" max="' + d[2] + '" step="' + st + '"><output></output></label>'; }
 	function ck(k, name) { return '<label class="g3-ck"><input type="checkbox" data-k="' + k + '"> ' + name + '</label>'; }
 	function tx(k, name, ph) { return '<label class="g3-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
+	function sw(k, name) { return '<label class="g3-ck"><input type="checkbox" data-opt="' + k + '"> ' + name + '</label>'; }
 	$('g3-fmt').onclick = function () {
 		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
 			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep this slider on the graph</label>' + sl('gl', 'Grid lines', 5) + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
-			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, click it to change the words.</p>' +
-			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends (Axes view)') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
-			'<h4>Numbers</h4>' + ck('nu', 'Show') + sl('fs', 'Size', 1) + ck('b', 'Bold') +
+			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
+			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') +
+			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
+			'<h4>Numbers</h4>' + sl('fs', 'Size', 1) + ck('b', 'Bold') +
 			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
-			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph'))) return;
+			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
 		fmtPaint();
 	};
 	function labelable() { return rows.filter(function (r) { return r.text.trim() && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind); }); }
@@ -891,20 +912,22 @@
 		trPaint(); if (openP !== 'fmt') return;
 		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
-		panel.querySelector('[data-bar]').checked = trShown; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
+		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
 		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = G3.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return WORDS.indexOf(k) >= 0 || s[k] === St[k]; }))); });
 	}
 	function styled(o) { var cw = St.cw; St = G3.styleOf(o); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
 	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
 	panel.addEventListener('input', function (e) {
 		var i = e.target; if (openP !== 'fmt') return;
+		if (i.dataset.opt) { opts[i.dataset.opt] = i.checked; paintToggles(); buildHelpers(); saveSoon(); return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
-		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) r.lx = r.ly = null; }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
+		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
 		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
-		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); WORDS.forEach(function (k) { if (St[k]) o[k] = St[k]; }); styled(o); }
+		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.style = 's'; r.wire = -1; r.op = null; r.lz = 0; }); opts.box = opts.grid = true; paintToggles(); if (!trShown) setTrBar(true); styled({}); toast('Back to the default look. Undo brings yours back.'); return; }
+		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); WORDS.forEach(function (k) { o[k] = St[k]; }); styled(o); }
 		else if (b.dataset.v) styled(withK(b.parentNode.dataset.k, +b.dataset.v));
 	});
 
@@ -933,7 +956,7 @@
 			labels.concat(pointLabels).forEach(function (l) {
 				if (l.el.style.visibility === 'hidden' || l.sx == null) return;
 				if (l.eq && !clear) { ctx.globalAlpha = 0.85; ctx.fillStyle = colors().bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(l.sx - l.w / 2, l.sy - l.h / 2, l.w, l.h, 6); else ctx.rect(l.sx - l.w / 2, l.sy - l.h / 2, l.w, l.h); ctx.fill(); ctx.globalAlpha = 1; }
-				if (l.im) { var iw = l.im.w * St.ls * 1.12, ih = l.im.h * St.ls * 1.12; ctx.drawImage(l.im.img, l.sx - iw / 2, l.sy - ih / 2, iw, ih); return; }
+				if (l.im) { var iw = l.im.w * l.size * 1.12, ih = l.im.h * l.size * 1.12; ctx.drawImage(l.im.img, l.sx - iw / 2, l.sy - ih / 2, iw, ih); return; }
 				ctx.font = l.font; ctx.fillStyle = l.color; ctx.fillText(l.el.textContent, l.sx, l.sy);
 			});
 			if (o.eq) list(dk);
@@ -1025,7 +1048,8 @@
 		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
 	}
 	/* Hide sits on top of the list, Show at the same side of the bar over the graph */
-	$('g3-sidebtn').addEventListener('click', function () { setSide(false, !document.body.classList.contains('g3-win')); $('g3-hide').focus({ preventScroll: true }); });
+	$('g3-sidebtn').addEventListener('click', function () { setSide(false, !document.body.classList.contains('g3-win')); if (!document.body.classList.contains('g3-win') && $('g3-side').getBoundingClientRect().top > window.innerHeight - 160) $('g3-side').scrollIntoView({ behavior: 'smooth', block: 'center' });   // it is under the graph on a narrow page
+		$('g3-hide').focus({ preventScroll: true }); });
 	$('g3-hide').addEventListener('click', function () { setSide(true, !document.body.classList.contains('g3-win')); $('g3-sidebtn').focus({ preventScroll: true }); });
 	function setRight(on, keep) {
 		if (keep) { try { localStorage.setItem('mes-graph3d:right', on ? '1' : '0'); } catch (e) {} }
@@ -1071,6 +1095,25 @@
 		function narrow() { layoutEl.classList.toggle('g3-one', layoutEl.clientWidth < 820 && !document.body.classList.contains('g3-win')); }
 		narrow();
 		if (window.ResizeObserver) new ResizeObserver(narrow).observe(layoutEl); else window.addEventListener('resize', narrow);
+	})();
+	/* the bar under the graph. Filled window: the part of the height the equations get (--g3-sh, kept as :sh). On the page: the height of the graph (--g3-uh, kept as :uh). */
+	(function () {
+		var g = $('g3-vgrip'), side = $('g3-side'), stg = $('g3-stage'), KEY = 'mes-graph3d:', d = null;
+		function win() { return document.body.classList.contains('g3-win'); }
+		function set(w, v, save) {
+			if (w) { if (v != null) v = Math.max(15, Math.min(80, v)); layoutEl.classList.toggle('g3-sized', v != null); if (v == null) layoutEl.style.removeProperty('--g3-sh'); else layoutEl.style.setProperty('--g3-sh', v.toFixed(1) + '%'); }
+			else { if (v != null) v = Math.max(200, Math.min(2000, v)); if (v == null) layoutEl.style.removeProperty('--g3-uh'); else layoutEl.style.setProperty('--g3-uh', 'min(' + Math.round(v) + 'px,94vh)'); }   // never the whole screen: the page has to stay scrollable
+			if (save) { try { if (v == null) localStorage.removeItem(KEY + (w ? 'sh' : 'uh')); else localStorage.setItem(KEY + (w ? 'sh' : 'uh'), v.toFixed(1)); } catch (e) {} }
+		}
+		function cur(w) { return w ? side.offsetHeight / layoutEl.clientHeight * 100 : stg.offsetHeight; }
+		function by(w, from, dy, save) { set(w, w ? from - dy / layoutEl.clientHeight * 100 : from + dy, save); }
+		[true, false].forEach(function (w) { try { var v = parseFloat(localStorage.getItem(KEY + (w ? 'sh' : 'uh'))); if (v > 0) set(w, v); } catch (e) {} });
+		g.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (x) {} d = { y: e.clientY + (win() ? 0 : window.scrollY), w: win(), from: cur(win()), moved: false }; g.classList.add('is-drag'); document.body.classList.add('g3-vdrag'); });
+		g.addEventListener('pointermove', function (e) { if (!d) return; var dy = e.clientY + (d.w ? 0 : window.scrollY) - d.y; if (!d.moved && Math.abs(dy) < 3) return; d.moved = true; by(d.w, d.from, dy); });
+		function end() { if (!d) return; var o = d; d = null; g.classList.remove('is-drag'); document.body.classList.remove('g3-vdrag'); if (o.moved) set(o.w, cur(o.w), true); }
+		g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+		g.addEventListener('dblclick', function () { set(win(), null, true); });
+		g.addEventListener('keydown', function (e) { var st = e.shiftKey ? 80 : 24; if (e.key === 'ArrowUp') by(win(), cur(win()), -st, true); else if (e.key === 'ArrowDown') by(win(), cur(win()), st, true); else if (e.key === 'Enter') set(win(), null, true); else return; e.preventDefault(); });
 	})();
 	function setWin(on) {
 		document.body.classList.toggle('g3-win', on); $('g3-win').setAttribute('aria-pressed', String(on));

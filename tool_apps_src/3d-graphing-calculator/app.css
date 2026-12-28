@@ -2,7 +2,7 @@
 	@media (min-width:860px) {.g3-layout {grid-template-columns:var(--g3-sw,27em) minmax(0,1fr);--g3-h:min(74vh,680px);}}
 	.g3-side {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.7em;min-width:0;order:2;}
 	.g3-main {min-width:0;order:1;}
-	@media (min-width:860px) {.g3-side {order:1;max-height:calc(var(--g3-h) + 3.2em);overflow-y:auto;} .g3-main {order:2;}}
+	@media (min-width:860px) {.g3-side {order:1;max-height:calc(var(--g3-uh,var(--g3-h)) + 3.2em);overflow-y:auto;} .g3-main {order:2;}}
 	.g3-side-top {display:flex;gap:0.4em;align-items:center;margin-bottom:0.6em;}
 	.g3-side-top .tu-select {flex:1 1 auto;min-width:0;padding:0.4em 0.5em;font-size:0.9em;}
 	.g3-side-top .tu-btn {padding:0.45em 0.7em;white-space:nowrap;}
@@ -48,7 +48,7 @@
 	.g3-toolbar button:hover {background:var(--tint);border-color:var(--accent);}
 	.g3-toolbar button[aria-pressed="true"] {background:var(--accent);color:#fff;border-color:var(--accent);}
 	.g3-sp {flex:1 1 auto;}
-	.g3-stage {position:relative;height:var(--g3-h);min-height:340px;border:1px solid #cfd5dd;border-radius:0.5em;overflow:hidden;background:#fff;}
+	.g3-stage {position:relative;height:var(--g3-uh,var(--g3-h));min-height:min(340px,var(--g3-uh,340px));border:1px solid #cfd5dd;border-radius:0.5em;overflow:hidden;background:#fff;}
 	.g3-stage:fullscreen {height:100vh;border-radius:0;border:0;}
 	#g3-canvas {position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;}
 	#g3-canvas:active {cursor:grabbing;}
@@ -96,11 +96,20 @@
 
 	/* Fill window: the whole tool (equations + graph) covers the browser window; Esc or the button leaves it */
 	body.g3-win {overflow:hidden !important;}
-	body.g3-win .g3-layout {position:fixed;inset:0;z-index:100000;box-sizing:border-box;margin:0;padding:0.6em;gap:0.6em;overflow:auto;background:#f5f6f9;--g3-h:calc(100vh - 6em);}
-	body.g3-win .g3-side {max-height:none;overflow-y:auto;}
-	body.g3-win .g3-stage {min-height:0;height:var(--g3-h);}
+	body.g3-win .g3-layout {position:fixed;inset:0;z-index:100000;box-sizing:border-box;margin:0;padding:0.5em;gap:0.5em;background:#f5f6f9;display:flex;flex-direction:column;}
+	body.g3-win .g3-main {flex:1 1 60%;min-height:0;display:flex;flex-direction:column;}
+	body.g3-win .g3-side {flex:0 1 auto;max-height:42%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+	body.g3-win .g3-stage {flex:1 1 auto;min-height:0;height:auto;}
 	body.g3-win .g3-hint {display:none;}
-	@media (min-width:860px) {body.g3-win .g3-layout {grid-template-columns:var(--g3-sw,27em) minmax(0,1fr);overflow:hidden;--g3-h:calc(100vh - 5.2em);} body.g3-win .g3-side {max-height:calc(100vh - 1.2em);}}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {
+		body.g3-win .g3-layout {flex-direction:row;}
+		body.g3-win .g3-side {order:1;flex:0 0 var(--g3-sw,27em);max-height:none;}
+		body.g3-win .g3-main {order:2;flex:1 1 0;min-width:0;}
+	}
+	@media (orientation:landscape) and (max-height:560px) {
+		body.g3-win .g3-side {flex-basis:min(17em,38vw);padding:0.4em;--sp:0.4em;} body.g3-win .g3-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.g3-win .g3-toolbar button {flex:0 0 auto;} body.g3-win .g3-sp {flex:0 0 0;}
+	}
+	@media (max-width:640px) {body.g3-win .g3-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.g3-win .g3-toolbar button {flex:0 0 auto;min-height:40px;} body.g3-win .g3-sp {display:none;} body.g3-win #g3-win {order:-1;}}
 	body.dark-mode.g3-win #g3 .g3-layout {background:#1a1a1a;}
 	body.g3-win .g3-win {background:var(--accent);color:#fff;border-color:var(--accent);}
 
@@ -156,7 +165,6 @@
 		#g3 .g3-layout.g3-right .g3-sidebtn {order:9;}
 	}
 	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {#g3 .g3-layout.g3-right:not(.g3-one) .g3-side {order:3;}}
-	@media (max-width:859px) {#g3 #g3-swap {display:none;}}
 	@media (orientation:landscape) and (max-height:560px) {#g3 #g3-swapt {display:none;}}
 
 	/* phones: things to press and drag are 40px or more */
@@ -203,6 +211,7 @@
 	#g3 .g3-panel input[type=text], #g3 .g3-panel input[type=search], #g3 .g3-url, #g3 .g3-ltext, #g3 .g3-type {box-sizing:border-box;width:100%;min-width:0;margin:0;font:inherit;font-size:max(16px,1em);padding:0.4em 0.55em;border:1px solid var(--pl);border-radius:0.4em;background:var(--pb);color:var(--pi);}
 	#g3 .g3-seg {display:flex;flex-wrap:wrap;gap:0.3em;margin:0.35em 0;}
 	#g3 .g3-seg button, #g3 .g3-looks button {font:inherit;font-size:0.92em;padding:0.4em 0.7em;border:1px solid var(--pl);border-radius:0.45em;background:var(--ps);color:var(--pi);cursor:pointer;}
+	#g3 .g3-reset {width:100%;margin-top:1em;}
 	#g3 .g3-looks {display:grid;grid-template-columns:1fr 1fr;gap:0.4em;} #g3 .g3-looks button {font-weight:700;padding:0.6em;}
 	#g3 .g3-seg button:hover, #g3 .g3-looks button:hover {border-color:var(--accent);}
 	#g3 .g3-seg button[aria-pressed="true"], #g3 .g3-looks button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -221,7 +230,7 @@
 	@media (max-width:640px) {
 		#g3 .g3-panel {left:0.3em;right:0.3em;width:auto;max-width:none;top:auto;bottom:0.3em;max-height:56%;} #g3 .g3-p-link, #g3 .g3-p-mine {max-height:92%;}
 		#g3 .g3-p-png {inset:0.4em;margin:auto;max-height:calc(100dvh - 0.8em);}
-		body:not(.g3-win) #g3 .g3-panel:not(.g3-p-png) {position:fixed;z-index:2147483100;max-height:58vh;}
+		#g3 .g3-panel:not(.g3-p-png) {position:fixed;z-index:2147483100;max-height:58vh;}
 		#g3 .g3-seg button, #g3 .g3-looks button {min-height:40px;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {#g3 .g3-panel:not(.g3-p-png) {top:3em;max-height:calc(100% - 3.4em);} #g3 .g3-p-png {width:min(46em,96vw);} #g3 .g3-prev img {max-height:60vh;}}
@@ -242,3 +251,20 @@
 	#g3 .g3-lx {color:inherit;} #g3 .g3-lx[hidden] {display:none;} #g3 .g3-lxc {font:inherit;padding:0.15em 0.6em;border:1px solid var(--pl);border-radius:0.35em;background:var(--ps);color:var(--pi);cursor:pointer;}
 	html body.dark-mode #g3.tu .g3-opts, html body.dark-mode #g3.tu .g3-opts label, html body.dark-mode #g3.tu .g3-lx {color:#d5dae2;}
 	@media (max-width:640px) {#g3 .g3-lxc, #g3 .g3-lx a {min-height:40px;display:inline-flex;align-items:center;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-toolbar #g3-sidebtn {order:-2;flex:0 0 auto;}}
+	/* the bar under the graph: drag it to share the height out between the graph and the equations (or to make the graph taller) */
+	#g3 .g3-vgrip {order:1;position:relative;height:16px;margin:-0.6em 0;cursor:row-resize;touch-action:none;border-radius:8px;z-index:3;}
+	#g3 .g3-vgrip::before {content:"";position:absolute;left:50%;top:50%;width:56px;height:5px;margin:-2.5px 0 0 -28px;border-radius:3px;background:#b9c2ce;}
+	#g3 .g3-vgrip:hover, #g3 .g3-vgrip.is-drag {background:rgba(120,130,150,0.14);} #g3 .g3-vgrip:hover::before, #g3 .g3-vgrip:focus-visible::before, #g3 .g3-vgrip.is-drag::before {background:var(--accent);}
+	#g3 .g3-vgrip:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}
+	html body.dark-mode #g3 .g3-vgrip::before {background:#6a7486;} html body.dark-mode #g3 .g3-vgrip:hover::before, html body.dark-mode #g3 .g3-vgrip.is-drag::before {background:var(--accent);}
+	@media (min-width:860px) {#g3 .g3-layout:not(.g3-one) .g3-vgrip {order:4;grid-column:1 / -1;}}
+	body.g3-win #g3 .g3-vgrip {flex:0 0 16px;margin:-0.45em 0;} body.g3-win #g3 .g3-noside .g3-vgrip {display:none;}
+	body.g3-win #g3 .g3-layout.g3-sized .g3-side {flex:0 0 var(--g3-sh);max-height:none;}
+	@media (pointer:coarse) {#g3 .g3-vgrip, body.g3-win #g3 .g3-vgrip {height:26px;flex-basis:26px;}}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-vgrip {display:none;} body.g3-win #g3 .g3-layout.g3-sized .g3-side {flex:0 0 var(--g3-sw,27em);}}
+	@media (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-layout.g3-sized .g3-side {flex-basis:min(17em,38vw);}}
+	body.g3-vdrag, body.g3-vdrag * {cursor:row-resize !important;user-select:none !important;-webkit-user-select:none !important;}
+	@media print {#g3 .g3-vgrip {display:none;}}
+	#g3 .g3-lh {display:none;position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;color:inherit !important;background:currentColor;border:1.5px solid #fff;cursor:nwse-resize;touch-action:none;} #g3 .g3-lh::after {content:"";position:absolute;inset:-5px;}
+	@media (hover:hover) {#g3 .g3-lh {display:block;opacity:0;}} #g3 .g3-label--eq:hover .g3-lh, #g3 .g3-label--eq.is-on .g3-lh {display:block;opacity:1;} #g3 .g3-label--eq.is-on {box-shadow:0 0 0 1.5px currentColor;} @media (pointer:coarse) {#g3 .g3-lh::after {inset:-14px;}}
