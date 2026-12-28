@@ -643,9 +643,19 @@
 		if (!page) return;
 		bctx.setTransform(dpr * z, 0, 0, dpr * z, -bx * dpr, -by * dpr);
 		var x0 = bx / z, y0 = by / z, x1 = (bx + bw) / z, y1 = (by + bh) / z;
+		inkIn(x0, y0, x1, y1);
+	}
+	function inkIn(x0, y0, x1, y1) {
 		page.ink.forEach(function (s) { if (s.k === "hl") draw(s); });
 		page.ink.forEach(function (s) { if (s.k !== "hl") draw(s); });
 		function draw(s) { var b = s._b || (s._b = N.strokeBox(s)); if (b.x > x1 || b.y > y1 || b.x + b.w < x0 || b.y + b.h < y0) return; strokeOn(bctx, s); }
+	}
+	/* one part of the band again, on whole pixels */
+	function bandPart(b, pad) {
+		var k = dpr * ui.z, ox = band.x * dpr, oy = band.y * dpr, l = Math.max(0, Math.floor((b.x - pad) * k - ox)), t = Math.max(0, Math.floor((b.y - pad) * k - oy)), rt = Math.min(band.cv.width, Math.ceil((b.x + b.w + pad) * k - ox)), bt = Math.min(band.cv.height, Math.ceil((b.y + b.h + pad) * k - oy));
+		if (rt <= l || bt <= t) return;
+		bctx.save(); bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.beginPath(); bctx.rect(l, t, rt - l, bt - t); bctx.clip(); bctx.clearRect(l, t, rt - l, bt - t);
+		bctx.setTransform(k, 0, 0, k, -ox, -oy); inkIn((l + ox) / k, (t + oy) / k, (rt + ox) / k, (bt + oy) / k); bctx.restore();
 	}
 	function blitInk() {
 		sizeCanvases();
@@ -711,7 +721,7 @@
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = null; if (t === "lasso" && ui.tool !== "lasso") lassoPrev = { tool: /^(hand|eraser)$/.test(ui.tool) ? "pen" : ui.tool, pen: ui.pen }; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = lassoOnce = null; if (t === "lasso" && ui.tool !== "lasso") lassoPrev = { tool: /^(hand|eraser)$/.test(ui.tool) ? "pen" : ui.tool, pen: ui.pen }; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool === "eraser" && ui.tool === "eraser") { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); } /* again = show / hide its size */
@@ -821,9 +831,17 @@
 	   browser decides between "scroll" and "draw" when the pen comes down, using the page's touch-action at that moment, so
 	   in Type mode the first stroke used to scroll the page or be cut off after a few millimetres (pointercancel).
 	   Moving the mouse or touchpad again after the pen switched itself on goes back to Type, so clicks reach the text. */
-	/* the tool before the lasso, however the lasso was picked. Once a selection was moved, resized, turned, duplicated or pasted, the next touch
-	   beside it goes back to that tool (the same way as after the pen's button, barrelPrev) */
-	var lassoPrev = null;
+	/* the tool before the lasso, however the lasso was picked. Once it has picked something, the next touch beside that goes back to that tool
+	   (the same way as after the pen's button, barrelPrev). A toolbar lasso that picked nothing stays on for another try.
+	   lassoOnce = the L key as a pen button sends it (down and up at once): good for one lasso, or a few seconds */
+	var lassoPrev = null, lassoOnce = null;
+	function once(back) { var o = lassoOnce = { tool: back.tool, pen: back.pen }; (function wait() { setTimeout(function () { if (lassoOnce !== o || barrelPrev) return; if (live) { wait(); return; } if (sel) { barrelPrev = o; return; } setTool(o.tool, o.pen); }, 4000); })(); }
+	/* the tool to go back to: not an eraser or a lasso that is only on for as long as its button is held */
+	function plainTool() {
+		if (ui.tool === "eraser" && tapErase) return tapErase.back;
+		if (ui.tool === "eraser" && holdKey && holdKey.back.tool !== "eraser") return holdKey.back;
+		return ui.tool === "lasso" && (barrelPrev || lassoOnce) || { tool: ui.tool, pen: ui.pen };
+	}
 	function lassoUsed() { if (ui.tool === "lasso" && !barrelPrev) barrelPrev = lassoPrev || { tool: "pen", pen: ui.pen }; }
 	var autoPen = false, penHoverT = 0;
 	stage.addEventListener("pointermove", function (e) {
@@ -848,7 +866,12 @@
 		if (!page) return;
 		if (e.pointerType === "touch" && palm(e)) { e.preventDefault(); return; }
 		if (e.target.closest(".nt-dt")) return;   /* the page's date / time editor */
-		if (live && live.rb && live.id !== e.pointerId) endPointer({ pointerId: live.id, type: "pointercancel", pointerType: "mouse", clientX: 0, clientY: 0 });   // the pen button was let go over another window: that never arrived here
+		/* something is still going on whose end never arrived (the pen button was let go over another window, the pen's button came in the middle of
+		   a line): it ends here. A line that had only just begun is the pen landing with its button pressed, no writing */
+		if (live && e.pointerType !== "touch") {
+			if (live.s && e.button === 2 && Math.max(N.strokeBox(live.s).w, N.strokeBox(live.s).h) * ui.z < 8 + live.s.s * ui.z) { live = null; drawLive(); }
+			else endPointer({ pointerId: live.id, type: "pointercancel", pointerType: live.pen ? "pen" : "mouse", clientX: 1e6, clientY: 1e6 });
+		}
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") { penSeen = penDown = now(); if (panning && panning.touch) panning = null; }
 		if ((e.pointerType === "pen" || e.pointerType === "mouse") && e.pointerType !== lastDev) setDev(e.pointerType);
@@ -857,7 +880,7 @@
 		   the tool it had. A right-drag with the mouse on the page does the same. */
 		var offSel = false;   // this touch only lets go of what the lasso picked, unless a line follows: a tap leaves no dot and no text box
 		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
-		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } else lassoUsed(); tool = "lasso"; }
+		if (barrel) { if (ui.tool !== "lasso") { var bp = plainTool(); if (bp.tool === "hand") bp = { tool: "type", pen: bp.pen }; setTool("lasso"); barrelPrev = bp; } else lassoUsed(); tool = "lasso"; }
 		else if (barrelPrev && ui.tool === "lasso" && (e.pointerType === "pen" || e.pointerType === "mouse") && e.button === 0) {
 			var p0 = toPage(e);
 			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; offSel = !!sel; setTool(back.tool, back.pen); tool = devTool(e.pointerType);
@@ -902,12 +925,14 @@
 		if (panning && e.pointerId === panning.id) { scroll.scrollLeft = panning.sl - (e.clientX - panning.x); scroll.scrollTop = panning.st - (e.clientY - panning.y); return; }
 		/* a Huion on a Mac sends the pen's side button as a mouse right-click, but the path drawn while it is held comes as pen moves
 		   (another pointer, buttons = 2): those moves belong to the lasso the right-click started */
+		/* ... and pen moves without the button after that: it was let go, though the right-click's own end did not come */
+		if (live && live.rb && e.pointerId !== live.id && e.pointerType === "pen") { if (e.buttons & 2) live.rbOn = 1; else if (live.rbOn && ++live.rbOn > 3) { endPointer({ pointerId: live.id, type: "pointerup", pointerType: "mouse", clientX: 1e6, clientY: 1e6 }); return; } }
 		if (!live || (e.pointerId !== live.id && !(live.rb && (e.buttons & 2)))) return;
 		if (isEraserEnd(e) && (live.tool === "pen" || live.tool === "laser")) toErase();   /* the pen reports its eraser button only once it moves */
 		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
 		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
-		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
+		if (live.tool === "eraser") { eraseAlong(evs.map(function (ev) { return toPage(ev, r); })); showCursor(e, true); return; }
 		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
 		if (live.tool === "turn") { turnDrag(live, toPage(e, r), e.shiftKey); return; }
 		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
@@ -946,13 +971,13 @@
 		if (e.pointerType === "pen") penDown = now();
 		if (panning && e.pointerId === panning.id) { var pn = panning; panning = null; if (pn.tap && e.type === "pointerup" && Math.hypot(e.clientX - pn.x, e.clientY - pn.y) < 8 && ui.tool === "type") newTextAt(pn.tap); return; }
 		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && devTool(e.pointerType) === "type") newTextAt(td.p); return; }
-		if (!live || e.pointerId !== live.id) return;
+		if (!live || e.pointerId !== live.id && !(live.rb && e.pointerType === "pen")) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (tapErase) tapErase.arm(); if (!l.hit) dropSnap(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) dropSnap(); else { lassoUsed(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { lassoUsed(); layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
-		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
+		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; if (!barrelPrev && lassoOnce) barrelPrev = lassoOnce; if (sel) lassoUsed(); paintSel(); return; }
 		if (l.off && Math.hypot(e.clientX - l.x0, e.clientY - l.y0) < 5 && N.strokeBox(l.s).w * ui.z < 14 + l.s.s * ui.z && N.strokeBox(l.s).h * ui.z < 14 + l.s.s * ui.z) { drawLive(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
@@ -963,7 +988,7 @@
 		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
 		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
 		inkAt = now(); page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
-		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live) drawLive(); }); });
+		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live || !live.s) drawLive(); }); });   /* also when erasing has begun: the line stayed visible until the next one was written */
 		touchPage(true);
 	}
 	var typeDown = null;
@@ -1002,11 +1027,24 @@
 		laser.forEach(function (s) { var a = s.t ? N.laserAlpha(t - s.t, laserSecs() * 1000) : 1; if (a <= 0) return; lctx.save(); lctx.globalAlpha = Math.min(1, a); strokeOn(lctx, s); lctx.restore(); });
 	}
 	function fadeLaser() { if (fadeLaser.on) return; fadeLaser.on = 1; (function tick() { var t = now(); laser = laser.filter(function (s) { return t - s.t < laserSecs() * 1000; }); drawLive(); if (laser.length) { if (laser.some(function (s) { return N.laserAlpha(t - s.t, laserSecs() * 1000) < 1; })) requestAnimationFrame(tick); else setTimeout(tick, 60); } else fadeLaser.on = 0; })(); }
-	function eraseAt(p) {
-		var hits = N.eraseHits(page.ink, p.x, p.y, ui.es / 2 / ui.z);
-		if (!hits.length) return;
-		page.ink = page.ink.filter(function (s) { return hits.indexOf(s.id) < 0; }); live.hit += hits.length; drawInkNow();
+	function eraseAt(p) { eraseAlong([p]); }
+	/* the strokes near the way of the eraser are looked for once per move, and only the part of the page where one went is drawn again: on a full
+	   page every step used to look at each stroke and draw them all, so what was erased could be seen seconds later */
+	function eraseAlong(pts) {
+		var rad = ui.es / 2 / ui.z, from = live.lp || pts[0], x0 = from.x, y0 = from.y, x1 = x0, y1 = y0;
+		pts.forEach(function (q) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
+		var near = page.ink.filter(function (s) { var b = s._b || (s._b = N.strokeBox(s)); return b.x <= x1 + rad && b.y <= y1 + rad && b.x + b.w >= x0 - rad && b.y + b.h >= y0 - rad; }), gone = [];
+		function at(x, y) { if (!near.length) return; var hits = N.eraseHits(near, x, y, rad); if (hits.length) near = near.filter(function (s) { if (hits.indexOf(s.id) < 0) return true; gone.push(s); return false; }); }
+		pts.forEach(function (q) {
+			var lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st));
+			for (var k = 1; k <= n; k++) at(lp.x + (q.x - lp.x) * k / n, lp.y + (q.y - lp.y) * k / n); if (!n) at(q.x, q.y); live.lp = q;
+		});
+		if (!gone.length) return;
+		page.ink = page.ink.filter(function (s) { return gone.indexOf(s) < 0; }); live.hit += gone.length;
+		if (!band.ok || band.z !== ui.z || band.d !== dpr) { drawInkNow(); return; }
+		gone.forEach(function (s) { bandPart(s._b, 2 + s.s); }); blitInk();
 	}
+
 
 	/* ---------- lasso selection ---------- */
 	var sel = null;
@@ -2420,7 +2458,7 @@
 		}
 		if (keyWait) return;
 		var k = e.key.toLowerCase(), act = keyAction(k);
-		var before = { tool: ui.tool, pen: ui.pen };
+		var before = plainTool();
 		if (act) { e.preventDefault(); if (e.repeat && !(act === "eraser" && ui.tool !== "eraser" && penNear())) return; if (tapErase) { tapErase.keep(act); if (act === "eraser") { holdKey = { code: e.code || k, at: now(), back: tapErase.back, used: false }; if (live && (live.tool === "pen" || live.tool === "laser")) toErase(); return; } } KEY_RUN[act](); }
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) { if (e.repeat) return; setTool("pen", +k - 1); }
 		/* a tool key held down is only for as long as it is held (like a pen's side button, which drivers such as Huion's
@@ -2443,13 +2481,19 @@
 	document.addEventListener("keyup", function (e) {
 		if (e.key === " ") spaceHand = false;
 		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
+		letGo();
+	});
+	/* the key goes up in another program when this one is left meanwhile: that never arrives here, and the eraser or lasso stayed on */
+	window.addEventListener("blur", function () { spaceHand = false; if (holdKey) { holdKey.used = true; letGo(); } });
+	function letGo() {
 		var h = holdKey; holdKey = null;
-		if (ui.tool === "lasso" && sel) { barrelPrev = h.back; return; }   // what was picked while the key was held stays picked; the next touch beside it goes back
+		if (ui.tool === "lasso" && !h.used && now() - h.at < 45 && penNear() && h.back.tool !== "lasso") { once(h.back); return; }
+		if (ui.tool === "lasso" && (sel || live && live.tool === "lasso")) { barrelPrev = h.back; return; }   // what was picked while the key was held stays picked; the next touch beside it goes back
 		if (ui.tool === "eraser" && now() - h.at < 45 && penNear() && h.back.tool !== "eraser") { eraseTap(h.back); return; }
 		/* the eraser key works only while held: a quick press of a pen button mapped to it (Huion) used to leave the eraser
 		   on. To keep the eraser on, click its button on the toolbar. */
 		if (h.used || now() - h.at > 350 || ui.tool === "eraser") { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
-	});
+	}
 
 	/* ---------- save menu ---------- */
 	/* The toolbar button says where the notes are: "Open / Save" (highlighted) until a notes file in OneDrive, Dropbox,
