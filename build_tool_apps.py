@@ -1995,7 +1995,7 @@ APPS = {
                  tag="Open text, RTF, Markdown and code files in your browser.", accent="#0f766e", dark="#0b5a54", tint="#dff3f0",
                  desc="Free online text file viewer: open .txt, .md, .rtf, .csv, .json, .html, .log and code files in your browser. Read them laid out nicely (Markdown and RTF formatted, CSV as a table) or as code with line numbers and colours, read them aloud, change the font and size, edit and download. Private: nothing is uploaded.",
                  meta_desc="Free text file viewer: open TXT, RTF, Markdown, CSV, JSON and code files in a formatted reading view or a code view with line numbers. Read aloud, edit. No upload.",
-                 js_v="36", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/split-view.js"]),
+                 js_v="37", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/split-view.js", "/main_js/symbol-picker.js?v=1"]),
     # MES Notes (2026-12-07, mes.fm/notes): OneNote-style notebooks > sections > pages; text boxes anywhere, pen ink with pressure + hover dot,
     # pictures, embedded videos (YouTube / Vimeo / Odysee / Rumble), video files, LaTeX equations, PDF pages to write on; lasso, laser, undo.
     # Record the page (Region Capture) or any screen with mic + sound + camera circle. Import OneNote (Graph, Notes.Read), Word, PDF, files.
@@ -2004,8 +2004,8 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
-                  js_v="55", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
-                  pre_js=["/main_js/desktop-card.js?v=1", "/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js", "/main_js/math-keys.js?v=1", "/main_js/cmd-search.js?v=1"]),
+                  js_v="56", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
+                  pre_js=["/main_js/desktop-card.js?v=1", "/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js", "/main_js/math-keys.js?v=1", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
     # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =
     # tool_apps_src/notes/recs.js (MESNotesRecs, shared with /notes, /video, /record; tests: node tool_apps_src/notes-recs-tests.js).
@@ -2020,7 +2020,7 @@ APPS = {
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
                  desc="Free online DOCX viewer and editor: open Word documents in your browser with the real page layout, zoom, outline, search, word count, comments and tracked changes. Print or save as PDF, edit the text and download a new .docx, or save as HTML, Markdown or text. Private: nothing is uploaded.",
                  meta_desc="Free DOCX viewer and editor: open Word files with the real page layout, search, word count and comments, edit, then save as .docx, PDF, HTML or text. No upload.",
-                 js_v="37", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1"]),
+                 js_v="38", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     # MES Spreadsheet Viewer & Editor (2026-10-30, mes.fm/excel): .xlsx / .xlsm / .xls / .ods / .csv / .tsv read and written by SheetJS CE 0.20.3 (Apache-2.0,
     # self-hosted in /main_js/sheetjs/0.20.3/, loaded on first open), virtualised grid, own formula engine + dependency recalc in lib.js (MESXL, node tests
     # tool_apps_src/excel-tests.js), sort / filter view, rows / columns / sheets, undo, print, recent files + autosave in IndexedDB "mes-excel". Nothing is uploaded.
@@ -2029,7 +2029,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="59", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1"]),
+                  js_v="60", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",

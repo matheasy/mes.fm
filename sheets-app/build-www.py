@@ -60,7 +60,8 @@ def main():
     before = ('window.MESAPP={name:"MES Sheets",folder:"MES Sheets",input:"xl-input",back:function(){var m=[].filter.call(document.querySelectorAll("#xl .xl-menu"),function(x){return !x.hidden&&x.offsetParent!==null});'
               'if(m.length){document.body.click();document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));return true}'
               'var o=document.querySelector("#xl .xl-pwbg,#xl [role=dialog]:not([hidden]):not(.xl-menu)");if(o&&o.offsetParent!==null){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));return true}return false}};')
-    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "excel.js"], AFTER))
+    O.main_js(www, "symbol-picker.js")
+    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "symbol-picker.js", "excel.js"], AFTER))
 
 
 if __name__ == "__main__":

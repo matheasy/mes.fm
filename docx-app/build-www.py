@@ -75,13 +75,13 @@ def main():
         ('LK.sendTo(k, f, { busy: !!cur }); return false;', 'note(esc(f.name) + " is a " + (k === "pdf" ? "PDF" : "text file") + ". MES Docx opens Word documents (.docx).", true); return false;'),
     ], "docx.js")
     (www / "js" / "docx.js").write_text(O.words(js), encoding="utf-8")
-    O.main_js(www, "link-open.js", "find-bar.js", "omml.js", "text-size.js", "site-read-aloud.js")
+    O.main_js(www, "link-open.js", "find-bar.js", "omml.js", "text-size.js", "symbol-picker.js", "site-read-aloud.js")
     O.vendor(www, "mathjax.js", "mammoth.js", "jszip.js", "docx-preview.js")
     before = ('window.MESAPP={name:"MES Docx",folder:"MES Docx",input:"dx-input",back:function(){var $=function(i){return document.getElementById(i)};'
               'if(!$("dx-menu").hidden){$("dx-dl").click();return true}var q=document.querySelector(".dx-eqdlg");if(q){q.remove();return true}'
               'if(innerWidth<=760&&$("dx-side").getAttribute("aria-pressed")==="true"){$("dx-side").click();return true}'
               'var c=MESDocxApp.current();if(c&&c.mode==="edit"){MESDocxApp.setMode(c,"view");return true}return false}};')
-    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "link-open.js", "find-bar.js", "omml.js", "text-size.js", "docx.js"], AFTER))
+    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "link-open.js", "find-bar.js", "omml.js", "text-size.js", "symbol-picker.js", "docx.js"], AFTER))
 
 
 if __name__ == "__main__":

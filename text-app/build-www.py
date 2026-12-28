@@ -61,12 +61,12 @@ def main():
         ('Open it in Word or Google Docs and save it as .docx (then open it in the Word Viewer).', 'It is not a text file.'),
     ], "text.js")
     (www / "js" / "text.js").write_text(O.words(js), encoding="utf-8")
-    O.main_js(www, "link-open.js", "find-bar.js", "split-view.js", "text-size.js", "site-read-aloud.js")
+    O.main_js(www, "link-open.js", "find-bar.js", "split-view.js", "text-size.js", "symbol-picker.js", "site-read-aloud.js")
     O.shutil.copy(APP / "app.js", www / "js" / "app.js")
     O.vendor(www, "marked.js", "purify.js", "highlight.js", "mathjax.js")
     before = 'window.MESAPP={name:"MES Text",folder:"MES Text",input:"tx-file",title:function(){var d=window.MESTextDebug&&MESTextDebug.doc;return d?d.name:"";}};'
     after = 'new MutationObserver(function(){document.getElementById("tx").classList.toggle("has-doc",document.getElementById("tx-empty").hidden);}).observe(document.getElementById("tx-empty"),{attributes:true});'
-    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "link-open.js", "find-bar.js", "split-view.js", "text-size.js", "text.js", "app.js"], after))
+    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "link-open.js", "find-bar.js", "split-view.js", "text-size.js", "symbol-picker.js", "text.js", "app.js"], after))
 
 
 if __name__ == "__main__":

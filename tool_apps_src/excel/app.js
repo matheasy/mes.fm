@@ -4681,6 +4681,9 @@
 		return add;
 	}
 
+	/* symbols (main_js/symbol-picker.js): where the cursor is in a cell or the formula bar, else at the end of the selected cell */
+	var SY = window.MESSymbols ? MESSymbols.attach({ root: app, area: scroll, fallback: function (c) {
+		if (!wb) return; if (!editing) { var cell = getCell(actualRow(sel.ar), sel.ac); startEdit((cell && cell.sp ? "" : editText(cell)) + c); } else { edEl().focus({ preventScroll: true }); document.execCommand("insertText", false, c); } } }) : null;
 	/* ---------- Insert menu ---------- */
 	if ($("xl-pvbtn")) $("xl-pvbtn").addEventListener("click", function () { var p = wb && pivotAt(actualRow(sel.ar), sel.ac); if (!p) return; if (pvPanelEl && !pvPanelEl.hidden && pvPanelP === p) pvClose(); else pvOpen(p); });
 	if ($("xl-insmenu")) $("xl-insmenu").addEventListener("click", function (e) {
@@ -4688,6 +4691,7 @@
 		var w = b.getAttribute("data-ins");
 		if (w === "table") insertTable(); else if (w === "total") totalHere(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
 		else if (w === "fill-down") fillDown(); else if (w === "fill-right") fillRight();
+		else if (w === "symbol" && SY) SY.open($("xl-insbtn"));
 	});
 
 	/* ---------- Tab / Enter like Excel: Tab at a table's last column goes to the start of the next row (a new row from its last

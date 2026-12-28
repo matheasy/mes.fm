@@ -892,6 +892,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="dx-eb" data-cmd="image" title="Insert a picture" aria-label="Insert a picture">&#128444;</button>
 				<button type="button" class="dx-eb" data-cmd="table" title="Insert a table" aria-label="Insert a table">&#9638;</button>
 				<button type="button" class="dx-eb" data-cmd="equation" title="Insert an equation: type it in LaTeX, see it as you type (click an equation to change it)" aria-label="Insert an equation">&#8721;</button>
+				<button type="button" class="dx-eb" id="dx-symbtn" title="Symbols: ≥ ≤ ≠ π → and more, with the ones you used last" aria-label="Symbols">&#937;</button>
 				<button type="button" class="dx-eb" data-cmd="insertHorizontalRule" title="Horizontal line" aria-label="Horizontal line">&#8213;</button>
 				<button type="button" class="dx-eb" data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">T&#824;</button>
 				<span class="dx-sep"></span>
@@ -1046,7 +1047,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/main_js/omml.js?v=1" defer></script><script src="/docx/js/docx.js?v=37" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/main_js/omml.js?v=1" defer></script><script src="/main_js/symbol-picker.js?v=1" defer></script><script src="/docx/js/docx.js?v=38" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

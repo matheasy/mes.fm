@@ -593,6 +593,8 @@
 		markDirty(); syncBar();
 	}
 	[].forEach.call(root.querySelectorAll("[data-cmd]"), function (b) { b.addEventListener("mousedown", function (e) { e.preventDefault(); }); b.onclick = function () { cmd(b.getAttribute("data-cmd")); }; });
+	var SY = window.MESSymbols ? MESSymbols.attach({ root: app, button: $("dx-symbtn"),
+		fallback: function (c) { if (!cur || cur.mode !== "edit") return; cur.editEl.focus({ preventScroll: true }); document.execCommand("insertText", false, c); } }) : null;
 	$("dx-block").onchange = function () {
 		if (!cur || cur.mode !== "edit") return;
 		cur.editEl.focus({ preventScroll: true });

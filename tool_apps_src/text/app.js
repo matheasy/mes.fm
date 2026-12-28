@@ -118,7 +118,7 @@
 		D.view = v; S.views[D.info.kind] = v; save(); render();
 	}
 	$("tx-vread").onclick = function () { setView("read"); }; $("tx-vcode").onclick = function () { setView("code"); };
-	function enable(on) { ["tx-read", "tx-edit", "tx-copy", "tx-dl", "tx-dltxt", "tx-book", "tx-print", "tx-close"].forEach(function (id) { $(id).disabled = !on; }); }
+	function enable(on) { ["tx-read", "tx-edit", "tx-symbtn", "tx-copy", "tx-dl", "tx-dltxt", "tx-book", "tx-print", "tx-close"].forEach(function (id) { $(id).disabled = !on; }); }
 	function stats() { var st = T.stats(D.text); info(D.info.label + " · " + st.lines.toLocaleString() + " lines · " + st.words.toLocaleString() + " words · " + fmtSize(D.size || D.text.length) + " · " + (D.enc || "utf-8").toUpperCase()); }
 	var renderGen = 0;
 	function render() {
@@ -246,11 +246,13 @@
 		if (!D || !D.editing) return; syncEdit(); D.info = T.info(D.name, D.text); leaveEdit(); render();
 	}
 	function leaveEdit() {   // the edit box closes; also when another file is opened over it
-		if (!D || !D.editing) return; D.editing = false; clearTimeout(prevT);
+		if (!D || !D.editing) return; D.editing = false; clearTimeout(prevT); if (SY) SY.close();
 		if (prev) { root.classList.remove("msv-on"); prev.apply(); }
 		$("tx-edit").textContent = "Edit"; $("tx-edit").setAttribute("aria-pressed", "false");
 	}
 	$("tx-edit").onclick = function () { if (D && D.editing) finishEdit(); else startEdit(); };
+	var SY = window.MESSymbols ? MESSymbols.attach({ root: root, button: $("tx-symbtn"), ready: function () { if (D && !D.editing) startEdit(); return !!D; },
+		fallback: function (c) { if (!D) return; if (!D.editing) startEdit(); editor.focus({ preventScroll: true }); document.execCommand("insertText", false, c); } }) : null;
 	editor.addEventListener("keydown", function (e) { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); var a = editor.selectionStart, b = editor.selectionEnd; editor.setRangeText("\t", a, b, "end"); } else if (e.key === "Escape") finishEdit(); });
 	function download(asTxt) {
 		if (!D) return; if (D.editing) finishEdit();

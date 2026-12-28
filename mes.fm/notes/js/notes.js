@@ -4490,11 +4490,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
 		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
-		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
+		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function gone() { if (SY && SY.busy()) { setTimeout(gone, 400); return; }   /* searching a symbol for this box */
+			if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
 	/* typing "- ", "* " or "1. " at the start of a line makes a bulleted / numbered list (also "- words" + Enter);
 	   Tab / Shift+Tab move a list item in / out; Enter on an empty item ends the list (the browser does that). */
+	var SY = null;
 	function caretRange() { var sl = getSelection(); return sl.rangeCount ? sl.getRangeAt(0) : null; }
 	function inList(node, tx) { for (var n = node; n && n !== tx; n = n.parentNode) if (n.nodeName === "LI") return n; return null; }
 	var BLOCKS = /^(DIV|P|LI|H1|H2|H3|H4|PRE|BLOCKQUOTE|UL|OL|TD|TH)$/;
@@ -5243,6 +5245,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		});
 	});
 
+	/* ---------- symbols (main_js/symbol-picker.js) ---------- */
+	SY = window.MESSymbols ? MESSymbols.attach({ root: root, button: $("nt-symbtn"), area: stage, ready: function () { closeMenus(); if (!page) toast("Make a page first."); return !!page; },
+		before: function (el) { if (el.classList.contains("nt-tx")) capText(el); },
+		fallback: function (c) { if (!page) return; var s = spot(), el = newTextAt({ x: s.x + 6, y: s.y + 12 }); document.execCommand("insertText", false, c); syncText(el); touchPage(true); } }) : null;
 	/* ---------- insert ---------- */
 	$("nt-insmenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-ins]"); if (!b) return; closeMenus();
@@ -5253,6 +5259,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		else if (k === "video") $("nt-fvid").click();
 		else if (k === "pdf") $("nt-fpdf").click();
 		else if (k === "math") editMath(null);
+		else if (k === "symbol") { if (SY) SY.open($("nt-insbtn")); }
 		else if (k === "space") { snap(); var y = scroll.scrollTop / ui.z + stage.clientHeight / ui.z / 2; page.blocks.forEach(function (x) { if (x.y > y) x.y += 300; }); page.ink.forEach(function (s) { if (N.strokeBox(s).y > y) { for (var i = 1; i < s.p.length; i += 3) s.p[i] += 300; s._b = null; } }); renderPage(); touchPage(true); toast("Moved everything below the middle of the screen down."); }
 		else if (k === "link") { ask({ title: "Video or link", text: "Paste a link: YouTube, Vimeo, Odysee, Rumble (embed link) or any web page.", placeholder: "https://", ok: "Add" }).then(function (u) { if (u && u.trim()) addLink(u.trim()); }); }
 	});
