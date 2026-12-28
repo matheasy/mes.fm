@@ -5,13 +5,31 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 28 Dec 2026 07:11:28 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 07:25:28 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Vancouver Train Ride</title>
+    <link>https://mes.fm/vancouver-train-ride</link>
+    <guid isPermaLink="true">https://mes.fm/vancouver-train-ride</guid>
+    <pubDate>Mon, 28 Dec 2026 07:25:28 GMT</pubDate>
+    <category>Tools</category>
+    <description>Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.</description>
+    <media:thumbnail url="https://mes.fm/img/vancouver-train-ride-logo.png"/>
+  </item>
+  <item>
+    <title>Taxi Fare Calculator</title>
+    <link>https://mes.fm/taxi-fare-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/taxi-fare-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:44 GMT</pubDate>
+    <category>Calculators</category>
+    <description>What a taxi ride costs, from each city&#x27;s official meter rates, with every part of the fare shown.</description>
+    <media:thumbnail url="https://mes.fm/img/taxi-fare-calculator-logo.png"/>
+  </item>
   <item>
     <title>Shared DNA Calculator</title>
     <link>https://mes.fm/shared-dna-calculator</link>
@@ -20,6 +38,33 @@
     <category>Calculators</category>
     <description>How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.</description>
     <media:thumbnail url="https://mes.fm/img/shared-dna-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Alternating Series Calculator</title>
+    <link>https://mes.fm/alternating-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/alternating-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.</description>
+    <media:thumbnail url="https://mes.fm/img/alternating-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Infinite Series Calculator</title>
+    <link>https://mes.fm/infinite-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/infinite-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.</description>
+    <media:thumbnail url="https://mes.fm/img/infinite-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Bike Ride</title>
+    <link>https://mes.fm/bike-ride</link>
+    <guid isPermaLink="true">https://mes.fm/bike-ride</guid>
+    <pubDate>Mon, 28 Dec 2026 06:59:32 GMT</pubDate>
+    <category>Tools</category>
+    <description>A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.</description>
+    <media:thumbnail url="https://mes.fm/img/bike-ride-logo.png"/>
   </item>
   <item>
     <title>New Year Countdown</title>
@@ -686,51 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 4 I go over some important updates including my new upcoming FreeEnergy video series!</description>
     <media:thumbnail url="https://cdn.steemitimages.com/DQmXR7mmGcwpS7FmxqEA1GkKSBhV1wBfTgFzYQ42P7i7Y2e/#911Truth%20Part%204%20Bill%20Cooper&#x27;s%20Death.jpeg"/>
-  </item>
-  <item>
-    <title>Part 3: I Got Banned from Reddit’s r/911Truth So I Created r/911TruthMES #Censorship</title>
-    <link>https://mes.fm/911truth-3-reddit-ban</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-3-reddit-ban</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 3 I explain how I was banned Reddit’s r/911Truth subreddit forum for promoting Dr. Judy Wood’s brilliant work about 9/11… Censorship.</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmVWRe7sV5gJoLV9zwCPHkhSbUQ3QVdffLefeDuKHBmTXS/#911Truth%20Part%203%20Reddit%20911TruthMES.jpeg"/>
-  </item>
-  <item>
-    <title>Part 2: Official Government Narrative + Demonetization + Concern Trolling</title>
-    <link>https://mes.fm/911truth-2-official-narrative</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-2-official-narrative</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 2 I go over the Official Government Wikipedia Mainstream Narrative on the events of 9/11 and show how it is not only not plausible but a…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xybj69AhAz66MRimrmwRAgsan3bhkPaHRLPyAudN8pRAtTxQhLGXk19CApvJ2MMxfku.jpeg"/>
-  </item>
-  <item>
-    <title>Part 1: Introduction, Dr. Judy Wood, &amp; #FreeEnergy</title>
-    <link>https://mes.fm/911truth-1-introduction</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-1-introduction</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>This is a brand new video tutorial series that I am starting, and in 911Truth Part 1 I go over an introduction to just why I am making this video series…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/242NsZPMbWcNd8kNZtxvYAu8WhaRVb3ULWtxQ82DLB8b7PHq87jEZhbnr7vs6VPTFhv1J.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: 19 lb bushing levitates with linearly increasing acceleration – &quot;Hyperforce”</title>
-    <link>https://mes.fm/hutchison-19-lb-bushing-hyperforce</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-19-lb-bushing-hyperforce</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video, I go over the famous 19 lb bushing Hutchison Effect levitation footage, which, when analyzed frame by frame, demonstrates a unique linearly…</description>
-    <media:thumbnail url="https://images.3speak.tv/images/1785445828290-a0571387cad1a33c.webp"/>
-  </item>
-  <item>
-    <title>Hutchison Effect Compilation from 1988 to 1989</title>
-    <link>https://mes.fm/hutchison-compilation-1988-1989</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-compilation-1988-1989</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have compacted the 6 hours of 1988 to 1989 Hutchison Effect footage into a 24 minute highlight reel.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmFRQJwjwVwhFCsH1aBV5igGtMKokxPw4yNokw66Zz4KKuttWGYqCMiP7T9cZPbfMPP.jpeg"/>
   </item>
 </channel>
 </rss>

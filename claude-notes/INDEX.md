@@ -20,6 +20,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `backgammon.md`: Backgammon
 - `basketball.md`: MES Basketball; `lib.js`
 - `bible.md`: MES Bible
+- `bike-ride.md`: MES Bike Ride; A ride = place + length + seed
 - `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
@@ -142,6 +143,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
+- `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
+- `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
 - `notes.md`: A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Tu...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
@@ -243,11 +246,13 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
+- `shared-dna-calculator.md`: MES Shared DNA Calculator; `SEEN`
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
 - `shared-mobile-apps.md`: Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / T...
 - `shared-page-scripts.md`: `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger men...
+- `shared-ride-kit.md`: `tool_apps_src/ride-kit/scene.js`
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen
 - `shared-sports-games.md`: Shared parts of the sports pages; Zoom
@@ -267,6 +272,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `strategy.md`: Pretend-money tests
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
+- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; `both: 1`
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
@@ -276,10 +282,11 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass
+- `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
 - `video.md`: The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source...
-- `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain
+- `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade after 3 s of playing
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner; Inline add box

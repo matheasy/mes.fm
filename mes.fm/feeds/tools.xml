@@ -5,13 +5,31 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 28 Dec 2026 07:11:28 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 07:25:28 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Vancouver Train Ride</title>
+    <link>https://mes.fm/vancouver-train-ride</link>
+    <guid isPermaLink="true">https://mes.fm/vancouver-train-ride</guid>
+    <pubDate>Mon, 28 Dec 2026 07:25:28 GMT</pubDate>
+    <category>Tools</category>
+    <description>Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.</description>
+    <media:thumbnail url="https://mes.fm/img/vancouver-train-ride-logo.png"/>
+  </item>
+  <item>
+    <title>Taxi Fare Calculator</title>
+    <link>https://mes.fm/taxi-fare-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/taxi-fare-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:44 GMT</pubDate>
+    <category>Calculators</category>
+    <description>What a taxi ride costs, from each city&#x27;s official meter rates, with every part of the fare shown.</description>
+    <media:thumbnail url="https://mes.fm/img/taxi-fare-calculator-logo.png"/>
+  </item>
   <item>
     <title>Shared DNA Calculator</title>
     <link>https://mes.fm/shared-dna-calculator</link>
@@ -20,6 +38,33 @@
     <category>Calculators</category>
     <description>How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.</description>
     <media:thumbnail url="https://mes.fm/img/shared-dna-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Alternating Series Calculator</title>
+    <link>https://mes.fm/alternating-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/alternating-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.</description>
+    <media:thumbnail url="https://mes.fm/img/alternating-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Infinite Series Calculator</title>
+    <link>https://mes.fm/infinite-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/infinite-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.</description>
+    <media:thumbnail url="https://mes.fm/img/infinite-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Bike Ride</title>
+    <link>https://mes.fm/bike-ride</link>
+    <guid isPermaLink="true">https://mes.fm/bike-ride</guid>
+    <pubDate>Mon, 28 Dec 2026 06:59:32 GMT</pubDate>
+    <category>Tools</category>
+    <description>A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.</description>
+    <media:thumbnail url="https://mes.fm/img/bike-ride-logo.png"/>
   </item>
   <item>
     <title>New Year Countdown</title>
@@ -416,51 +461,6 @@
     <category>Tools</category>
     <description>Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.</description>
     <media:thumbnail url="https://mes.fm/img/screenshot-logo.png"/>
-  </item>
-  <item>
-    <title>Solstice &amp; Seasons</title>
-    <link>https://mes.fm/solstice</link>
-    <guid isPermaLink="true">https://mes.fm/solstice</guid>
-    <pubDate>Sun, 13 Dec 2026 06:00:56 GMT</pubDate>
-    <category>Tools</category>
-    <description>Earth&#x27;s tilt in 3D: why we have seasons, this year&#x27;s solstices and equinoxes, day length and the sun&#x27;s path where you live.</description>
-    <media:thumbnail url="https://mes.fm/img/solstice-logo.png"/>
-  </item>
-  <item>
-    <title>Document Scanner</title>
-    <link>https://mes.fm/scan</link>
-    <guid isPermaLink="true">https://mes.fm/scan</guid>
-    <pubDate>Sun, 13 Dec 2026 05:54:54 GMT</pubDate>
-    <category>Tools</category>
-    <description>Scan pages to PDF with your phone or webcam: finds the edges, flattens, removes shadows, black and white, searchable text. Nothing is uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/scan-logo.png"/>
-  </item>
-  <item>
-    <title>3D Photo &amp; Parallax</title>
-    <link>https://mes.fm/parallax</link>
-    <guid isPermaLink="true">https://mes.fm/parallax</guid>
-    <pubDate>Sun, 13 Dec 2026 05:10:31 GMT</pubDate>
-    <category>Tools</category>
-    <description>Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.</description>
-    <media:thumbnail url="https://mes.fm/img/parallax-logo.png"/>
-  </item>
-  <item>
-    <title>World War Odds</title>
-    <link>https://mes.fm/world-war-odds</link>
-    <guid isPermaLink="true">https://mes.fm/world-war-odds</guid>
-    <pubDate>Sat, 12 Dec 2026 03:46:39 GMT</pubDate>
-    <category>Tools</category>
-    <description>What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.</description>
-    <media:thumbnail url="https://mes.fm/img/world-war-odds-logo.png"/>
-  </item>
-  <item>
-    <title>Flight Simulator</title>
-    <link>https://mes.fm/flight-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/flight-simulator</guid>
-    <pubDate>Sat, 12 Dec 2026 03:42:46 GMT</pubDate>
-    <category>Tools</category>
-    <description>Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.</description>
-    <media:thumbnail url="https://mes.fm/img/flight-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

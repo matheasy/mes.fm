@@ -9,33 +9,33 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-28T00:11:28-07:00",
-   "newest": "Shared DNA Calculator",
+   "updated": "2026-12-28T00:25:28-07:00",
+   "newest": "Vancouver Train Ride",
    "latest": [
+    {
+     "t": "Vancouver Train Ride",
+     "l": "https://mes.fm/vancouver-train-ride",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "Taxi Fare Calculator",
+     "l": "https://mes.fm/taxi-fare-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "Shared DNA Calculator",
      "l": "https://mes.fm/shared-dna-calculator",
      "d": "2026-12-28"
     },
     {
-     "t": "New Year Countdown",
-     "l": "https://mes.fm/new-year-countdown",
-     "d": "2026-12-27"
+     "t": "Alternating Series Calculator",
+     "l": "https://mes.fm/alternating-series-calculator",
+     "d": "2026-12-28"
     },
     {
-     "t": "New Year's Resolutions",
-     "l": "https://mes.fm/new-years-resolutions",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Audiobook",
-     "l": "https://mes.fm/audiobook",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Files",
-     "l": "https://mes.fm/files",
-     "d": "2026-12-27"
+     "t": "Infinite Series Calculator",
+     "l": "https://mes.fm/infinite-series-calculator",
+     "d": "2026-12-28"
     }
    ]
   },
@@ -48,33 +48,33 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-28T00:11:28-07:00",
-   "newest": "Shared DNA Calculator",
+   "updated": "2026-12-28T00:25:28-07:00",
+   "newest": "Vancouver Train Ride",
    "latest": [
+    {
+     "t": "Vancouver Train Ride",
+     "l": "https://mes.fm/vancouver-train-ride",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "Taxi Fare Calculator",
+     "l": "https://mes.fm/taxi-fare-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "Shared DNA Calculator",
      "l": "https://mes.fm/shared-dna-calculator",
      "d": "2026-12-28"
     },
     {
-     "t": "New Year Countdown",
-     "l": "https://mes.fm/new-year-countdown",
-     "d": "2026-12-27"
+     "t": "Alternating Series Calculator",
+     "l": "https://mes.fm/alternating-series-calculator",
+     "d": "2026-12-28"
     },
     {
-     "t": "New Year's Resolutions",
-     "l": "https://mes.fm/new-years-resolutions",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Audiobook",
-     "l": "https://mes.fm/audiobook",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Files",
-     "l": "https://mes.fm/files",
-     "d": "2026-12-27"
+     "t": "Infinite Series Calculator",
+     "l": "https://mes.fm/infinite-series-calculator",
+     "d": "2026-12-28"
     }
    ]
   },

@@ -18,6 +18,22 @@
    "kind": "calculator"
   },
   {
+   "href": "/alternating-series-calculator",
+   "title": "Alternating Series Calculator",
+   "icon": "/img/alternating-series-calculator-logo.png",
+   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/infinite-series-calculator",
+   "title": "Infinite Series Calculator",
+   "icon": "/img/infinite-series-calculator-logo.png",
+   "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
    "href": "/ideal-gas-simulator",
    "title": "Ideal Gas Simulator",
    "icon": "/img/ideal-gas-simulator-logo.png",
@@ -80,25 +96,25 @@
    "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
    "added": "2026-12-06",
    "kind": "calculator"
-  },
-  {
-   "href": "/cwa-calculator",
-   "title": "CWA / WAM Calculator",
-   "icon": "/img/cwa-calculator-logo.png",
-   "desc": "Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.",
-   "added": "2026-12-03",
-   "kind": "calculator"
-  },
-  {
-   "href": "/expense-splitter",
-   "title": "Expense Splitter",
-   "icon": "/img/expense-splitter-logo.png",
-   "desc": "Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.",
-   "added": "2026-11-19",
-   "kind": "calculator"
   }
  ],
  "tools": [
+  {
+   "href": "/vancouver-train-ride",
+   "title": "Vancouver Train Ride",
+   "icon": "/img/vancouver-train-ride-logo.png",
+   "desc": "Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.",
+   "added": "2026-12-28",
+   "kind": "tool"
+  },
+  {
+   "href": "/bike-ride",
+   "title": "Bike Ride",
+   "icon": "/img/bike-ride-logo.png",
+   "desc": "A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/new-year-countdown",
    "title": "New Year Countdown",
@@ -178,25 +194,17 @@
    "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/nhl-stats",
-   "title": "NHL Stats, Adjusted",
-   "icon": "/img/nhl-stats-logo.png",
-   "desc": "Every NHL season since 1917, real and adjusted to any era, team or rule you choose.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/basketball",
-   "title": "MES Basketball",
-   "icon": "/img/basketball-logo.png",
-   "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/vancouver-train-ride",
+   "title": "Vancouver Train Ride",
+   "icon": "/img/vancouver-train-ride-logo.png",
+   "desc": "Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.",
+   "added": "2026-12-28",
+   "kind": "tool"
+  },
   {
    "href": "/taxi-fare-calculator",
    "title": "Taxi Fare Calculator",
@@ -214,6 +222,30 @@
    "kind": "calculator"
   },
   {
+   "href": "/alternating-series-calculator",
+   "title": "Alternating Series Calculator",
+   "icon": "/img/alternating-series-calculator-logo.png",
+   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/infinite-series-calculator",
+   "title": "Infinite Series Calculator",
+   "icon": "/img/infinite-series-calculator-logo.png",
+   "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/bike-ride",
+   "title": "Bike Ride",
+   "icon": "/img/bike-ride-logo.png",
+   "desc": "A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
    "href": "/new-year-countdown",
    "title": "New Year Countdown",
    "icon": "/img/new-year-countdown-logo.png",
@@ -226,38 +258,6 @@
    "title": "New Year's Resolutions",
    "icon": "/img/new-years-resolutions-logo.png",
    "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/audiobook",
-   "title": "MES Audiobook",
-   "icon": "/img/audiobook-logo.png",
-   "desc": "Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/files",
-   "title": "Files",
-   "icon": "/img/files-logo.png",
-   "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/golf",
-   "title": "MES Golf",
-   "icon": "/img/golf-logo.png",
-   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/falling-plank-simulator",
-   "title": "Falling Plank Simulator",
-   "icon": "/img/falling-plank-simulator-logo.png",
-   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
    "added": "2026-12-27",
    "kind": "tool"
   }
