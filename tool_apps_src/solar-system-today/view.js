@@ -204,6 +204,7 @@
 			o = o || {};
 			ctx.font = (o.bold ? "700 " : "600 ") + Math.round((o.size || 12) * Math.max(0.9, k)) + "px system-ui,-apple-system,'Segoe UI',sans-serif";
 			ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+			if (ctx.textAlign === "left") { var over = x + ctx.measureText(text).width - (w - 4); if (over > 0) x = Math.max(4, x - over); }   // never off the right edge
 			ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(2,4,12,0.85)"; ctx.strokeText(text, x, y);
 			ctx.fillStyle = o.color || "rgba(232,238,252,0.95)"; ctx.fillText(text, x, y);
 		}
@@ -327,7 +328,7 @@
 					ctx.strokeStyle = tg; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * 40 * k, y + Math.sin(ang) * 40 * k); ctx.stroke(); glow(x, y, 9 * k, "180,255,250", 0.7); ctx.restore();
 					ctx.fillStyle = "#e9fffd"; ctx.beginPath(); ctx.arc(x, y, 2.2 * k, 0, TAU); ctx.fill();
 					hits.push({ id: "halley", x: x, y: y, r: 9 * k });
-					if (V.show.labels) label("Halley's Comet", x + 8 * k, y - 8 * k, { size: 10, color: "rgba(170,240,235,0.9)" });
+					it.nameR = 8 * k;
 					return;
 				}
 				var dx = c0.x - x, dy = c0.y - y, dl = Math.hypot(dx, dy) || 1, lx = dx / dl, ly = dy / dl;
@@ -365,10 +366,25 @@
 
 			// labels
 			if (V.show.labels) {
-				items.forEach(function (it) {
-					if (it.id === "halley" || it.id === "sun") { if (it.id === "sun") label("Sun", it.p.x + 18 * k, it.p.y - 14 * k, { bold: true, size: 12, color: "rgba(255,225,150,0.95)" }); return; }
-					var sel = V.sel === it.id;
-					label(it.b.name + (it.id === "earth" ? "  ← you are here" : ""), it.p.x + it.r + 6, it.p.y - it.r * 0.4 - 4, { bold: sel || it.id === "earth", size: sel ? 13 : 12, color: it.id === "earth" ? "rgba(150,205,255,0.98)" : sel ? "#fff" : "rgba(226,232,248,0.92)" });
+				// the chosen world, Earth and the Sun first; each name takes the first free place around its dot (right, left, above, below, further out), with a thin line when it had to move away
+				var taken = [], rank = function (it) { return V.sel === it.id ? 0 : it.id === "earth" ? 1 : it.id === "sun" ? 2 : it.id === "halley" ? 9 : 3; };
+				items.slice().sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (it) {
+					var sel = V.sel === it.id, sun = it.id === "sun", hal = it.id === "halley";
+					var o = { bold: sel || sun || it.id === "earth", size: sel ? 13 : hal ? 10 : 12, color: sun ? "rgba(255,225,150,0.95)" : hal ? "rgba(170,240,235,0.9)" : it.id === "earth" ? "rgba(150,205,255,0.98)" : sel ? "#fff" : "rgba(226,232,248,0.92)" };
+					var name = sun ? "Sun" : hal ? "Halley's Comet" : it.b.name + (it.id === "earth" ? "  ← you are here" : "");
+					ctx.font = (o.bold ? "700 " : "600 ") + Math.round(o.size * Math.max(0.9, k)) + "px system-ui,-apple-system,'Segoe UI',sans-serif";
+					var tw = ctx.measureText(name).width, th = o.size * Math.max(0.9, k) + 3, R = (sun ? 14 * k : it.nameR || it.r) + 5, x = it.p.x, y = it.p.y, best = null;
+					[1, 1.9, 3, 4.4].some(function (m) {
+						return [[x + R * m, y - 5 * m], [x - R * m - tw, y - 5 * m], [x - tw / 2, y - R * m - th / 2], [x - tw / 2, y + R * m + th / 2], [x + R * m, y + th * m * 0.8], [x - R * m - tw, y + th * m * 0.8]].some(function (c) {
+							var b = [c[0], c[1] - th / 2, c[0] + tw, c[1] + th / 2]; if (b[0] < 4 || b[2] > w - 4 || b[1] < 4 || b[3] > h - 4) return false;
+							if (taken.some(function (q) { return b[0] < q[2] + 3 && b[2] > q[0] - 3 && b[1] < q[3] && b[3] > q[1]; })) return false;
+							best = { x: c[0], y: c[1], b: b, m: m }; return true;
+						});
+					});
+					if (!best) { if (!sel && it.id !== "earth") return; best = { x: x + R, y: y - 5, b: [x + R, y - 5 - th / 2, x + R + tw, y - 5 + th / 2], m: 1 }; }
+					taken.push(best.b);
+					if (best.m > 1) { var lx2 = Math.max(best.b[0], Math.min(best.b[2], x)), ly2 = Math.max(best.b[1], Math.min(best.b[3], y)); ctx.strokeStyle = "rgba(200,215,245,0.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx2, ly2); ctx.stroke(); }
+					label(name, best.x, best.y, o);
 				});
 			}
 		}

@@ -12,3 +12,4 @@
   scale" toggle; phase inset with maria) and the zodiac band. Wide page like the graphing calculators (not in `add_sidebar.py`), Theatre via `pageMode`. Dark-theme gotcha: the planetarium stage colours are
   custom properties (`--ss-bg`...) because `add_tool_page_controls.py` would lighten a literal near-black background. Logos are PIL placeholders (`solar-system-today/img/logo.png`, `logo-big.png`,
   `img/solar-system-today-logo.png`) until Grok art lands. `build_tool_apps.py --only=slug,slug` now rebuilds just those apps.
+- **Names never overlap** (2026-12-27, /edits 22b49f37c154, js_v 7, moon page `orrery-embed.js?v=2`): `view.js` places each name in the first free spot around its dot (selected world, Earth, Sun first; Halley last, left out if nothing is free) with a thin line when it had to move away; `label()` keeps left-aligned text inside the right edge.

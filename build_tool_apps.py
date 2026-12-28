@@ -767,7 +767,7 @@ APPS = {
                   title="Speed Reader and Read Aloud", page_title="Speed Reader",
                         tag="Read faster, or have any text read aloud.", accent="#e52503", dark="#bf190d", tint="#fdeceb",
                         desc="Free online speed reader and read-aloud tool: flash text one word at a time with a red focus letter at 60 to 1500 words per minute, or listen with the spoken word highlighted. Paste text or drop a file; nothing leaves your browser.",
-                        js_v="6", pre_js=["/main_js/voice-picker.js?v=1"]),
+                        js_v="7", pre_js=["/main_js/voice-picker.js?v=1"]),
     # Copy Text: a clipboard shelf (notes on boards, click to copy, localStorage only). Normal-width tool with the "More like this" sidebar.
     # MES CRM (2026-12-07): contacts, companies, deals pipeline board (drag), activity log + follow-ups, CSV (Google / Outlook) + vCard import / export.
     # localStorage "mes-crm:v1"; cloud file (MESCloud, MES Apps/CRM), Hive backup (MESHiveStore app "mes-crm", passphrase lock = quantum-safe), JSON backup. lib.js = MESCRM (tests: node tool_apps_src/crm-tests.js).
@@ -813,7 +813,7 @@ APPS = {
     "solar-system-today": dict(no_sidebar=True, title="MES Solar System Today", page_title="Solar System Today",
                                tag="Where Earth, the Moon and planets are today.", accent="#3730a3", dark="#292477", tint="#e6e5f8",
                                desc="See where Earth, the Moon, the Sun and the planets are in the solar system today, or on any date: an interactive 3D-style map you can rotate and play forward or backward in time, with distances, light travel times, retrograde planets, eclipses and oppositions.",
-                               js_v="6", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
+                               js_v="7", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
                                extra_js={"orrery-embed.js": ["lib.js", "view.js", "embed.js"]}),
     # Solstice & Seasons (2026-12-12, /edits 13a21ab01a1e): 3D Sun + Earth with the tilt fixed in space (three.js 0.170.0 via import map, Earth texture from the
     # Space Shuttle simulator's map.js = SXMap), exact solstices / equinoxes / perihelion from Astronomy Engine, "stand here" day length, sun path, tilt what-if.
@@ -828,7 +828,7 @@ APPS = {
     "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",
                             tag="Stir, heat and block a live fluid.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                             desc="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.",
-                            js_v="4"),
+                            js_v="5"),
     # Light in a Medium: 2D wave simulator with a painted refractive index (c = 1/n), mirror walls, point / beam sources and a Snell's-law ray overlay (lib.js node-tested:
     # tool_apps_src/light-in-a-medium-tests.js). Normal-width page in the tools sidebar collection, Wide by default (inline snippet), own fullscreen button.
     "light-in-a-medium": dict(title="MES Light in a Medium Simulator", page_title="Light in a Medium: Refraction and Slow Light Simulator",
@@ -1324,7 +1324,7 @@ APPS = {
     "3d-fluid-simulator": dict(title="MES 3D Fluid Simulator", page_title="3D Fluid Simulator: Smoke in a Box",
                             tag="Rotate real 3D smoke, rings and wakes.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
                             desc="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.",
-                            js_v="4"),
+                            js_v="5"),
     # Search Engines: type one search and open it in many engines (tabs, tiled windows or same tab); sets for censorship / SEO / privacy comparisons; own engines.
     # lib.js = engine table + URL builder (node-testable: tool_apps_src/search-engines-tests.js), app.js = UI. Wide page, no sidebar.
     # Reverse Image Search (2026-10-14): companion of search-engines. lib.js = engine table + URL builder (node tests: tool_apps_src/reverse-image-search-tests.js), app.js = UI.
@@ -1634,7 +1634,7 @@ APPS = {
                       tag="Translate text, photos and PDFs, on your device when it can.", accent="#0b7285", dark="#085563", tint="#e0f3f6",
                       desc="Free translator for text, photos, screenshots and PDFs in about 85 languages. Chrome and Edge translate on your own device, so nothing is sent anywhere; other browsers use a free online service. Reads the text in pictures right in your browser.",
                       meta_desc="Free translator for text, photos and PDFs in 85 languages. Chrome and Edge translate on your device; pictures are read in your browser, never uploaded.",
-                      js_v="33", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
+                      js_v="34", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
                       nav_extra=TR_NAV_INFO, menu_extra=TR_NAV_MENU),
     "image-to-text": dict(title="Image to Text (OCR)", page_title="Image to Text: Free OCR in Your Browser",
                           tag="Copy the text out of photos, screenshots and PDFs.", accent="#0b7285", dark="#085563", tint="#e0f3f6", src="translate", js_path="translate/js/translate.js",
@@ -2019,7 +2019,7 @@ APPS = {
     "compress-video": dict(title="MES Video Compressor", page_title="Video Compressor: Make Videos Smaller Online, No Upload",
                        tag="Make videos smaller, privately.", accent="#0f766e", dark="#115e59", tint="#dcf5f1",
                        desc="Free online video compressor: shrink MP4 and MOV videos to a file size you choose (say 25 MB for email or chat) or a quality, lower the resolution and frame rate, and save as MP4 or WebM. Fast with your computer's own video encoder, a queue for several files, and nothing is uploaded.",
-                       js_v="6", pre_js=["/main_js/tab-progress.js?v=1"]),
+                       js_v="7", pre_js=["/main_js/tab-progress.js?v=1"]),
     # MES Video Converter (2026-10-28): any video -> MP4 (H.264 + AAC) for Camtasia etc. AVI + H.264 is remuxed by our own AVI reader (lib.js = MESConv, node tests
     # tool_apps_src/convert-video-tests.js; engine.js = MESConvEngine, shared with the MES Video Editor), everything else goes through ffmpeg.wasm (self-hosted
     # /main_js/ffmpeg/0.12.15/ + @ffmpeg/core 0.12.10 from jsDelivr, loaded on first use). lib_from image-converter for the ZIP writer.

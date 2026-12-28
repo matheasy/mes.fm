@@ -37,7 +37,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `circuit-simulator.md`: Circuit Simulator
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
-- `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
+- `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake; Wide by default
 - `compress.md`: MES Compressor
 - `connect-four.md`: MES Connect Four; Share my score on Hive; The first click was lost
 - `contact.md`: Contact page rebuilt
@@ -76,7 +76,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `file-check.md`: MES File Safety Check
 - `files.md`: MES Files
 - `flights.md`: MES Flight Tracker
-- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator
+- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
 - `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26
@@ -250,12 +250,12 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
-- `solar-system-today.md`: Solar System Today
+- `solar-system-today.md`: Solar System Today; Names never overlap
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `sp500.md`: MES S&P 500 Tracker
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
-- `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
+- `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak; Wide by default
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
@@ -266,7 +266,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar
-- `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
+- `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3; Wide by default
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test

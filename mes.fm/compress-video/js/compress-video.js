@@ -248,7 +248,7 @@
 	}
 	function pill(ok, text) { return '<span class="cv-pill' + (ok ? "" : " is-no") + '">' + (ok ? "&#10003; " : "&#10007; ") + esc(text) + "</span>"; }
 	function renderCaps() {
-		var pr = V.profile(caps), h = "<b>This computer</b> &ndash; ";
+		var pr = V.profile(caps), h = "<b>This device</b> &ndash; ";
 		h += (caps.cores ? caps.cores + " processor cores" : "cores unknown") + ", " + (caps.mem ? "about " + (caps.mem >= 8 ? "8 GB or more" : caps.mem + " GB") + " memory" : "memory not reported by this browser") + ", " + (caps.freeBytes ? V.formatBytes(caps.freeBytes) + " free space reported" : "free space unknown") + ". ";
 		h += "Rated <b>" + pr.level + "</b>: sensible pictures up to " + (pr.maxShort >= 2160 ? "4K" : pr.maxShort + "p") + ".<br>";
 		h += pill(caps.webcodecs && support.h264, "H.264 (MP4) encoder" + (support.hw ? ", hardware" : "")) + pill(caps.webcodecs && support.vp9, "VP9 (WebM) encoder") + pill(support.aac || support.opus, "audio encoder" + (support.aac ? " (AAC)" : support.opus ? " (Opus)" : ""));

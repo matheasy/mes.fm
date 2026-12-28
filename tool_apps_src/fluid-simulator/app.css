@@ -46,3 +46,10 @@
 		.fl-views {max-width:calc(100% - 1.2em);top:0.4em;left:0.4em;} .fl-tools {top:auto;bottom:3.1em;right:0.4em;} .fl-brushes {left:0.4em;bottom:0.4em;}
 		.fl-hint {display:none;} .fl-ro--chart {grid-column:1 / -1;}
 	}
+	/* phones: the picture is small, so its buttons are rows under it instead of on it (not in Fill window / full screen) */
+	@media (max-width: 640px) and (orientation: portrait) {
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-stage {margin-bottom:98px;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools {top:calc(100% + 6px);bottom:auto;left:6px;right:6px;max-width:none;flex-wrap:nowrap;gap:4px;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes {top:calc(100% + 52px);right:auto;} #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools {top:calc(100% + 52px);left:auto;}
+		#fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views button {flex:1 1 auto;} #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-views button, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-brushes button, #fl .fl-wrap:not(.mes-fill):not(:fullscreen) .fl-tools button {min-height:40px;min-width:40px;padding:0 0.45em;}
+	}

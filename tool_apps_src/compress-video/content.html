@@ -1,13 +1,14 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu" id="cv">
 		<div class="cv-drop" id="cv-drop" tabindex="0" role="button" aria-label="Choose videos or drop them here">
 			<div class="cv-drop-t">Drop videos here</div>
 			<div class="cv-drop-s">MP4, MOV, M4V are compressed fast with your graphics hardware. WebM, MKV and others also work, in real time. Choose several files to make a queue.</div>
 			<button type="button" class="tu-btn tu-btn--primary" id="cv-pick">Choose videos</button>
 			<input type="file" id="cv-input" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp" multiple hidden>
-			<p class="cv-priv">Private: your videos never leave this computer. Nothing is uploaded.</p>
+			<p class="cv-priv">Private: your videos never leave this device. Nothing is uploaded.</p>
 		</div>
 		<div id="cv-notice" class="tu-card tu-card--tint cv-notice" role="status" hidden></div>
-		<div class="tu-card cv-caps" id="cv-caps" aria-live="polite">Checking what this computer can do...</div>
+		<div class="tu-card cv-caps" id="cv-caps" aria-live="polite">Checking what this device can do...</div>
 		<div id="cv-work" hidden>
 			<div class="tu-card cv-opts" id="cv-opts">
 				<h3>How small?</h3>
