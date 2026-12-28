@@ -25,6 +25,8 @@ import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SRC = REPO / "mes.fm" / "bmicalculator"
 WWW = APP / "www"
 EXT = "https://mes.fm"
@@ -54,11 +56,7 @@ LOCAL.update({"/" + slug: code + ".html" for code, slug in LANGS.items()})
 
 def extract(html: str, rid: str = "bm"):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)  # web-only tester note (main_js/android-testers.js)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    # first two are the shell reset + the page's own CSS (tool shell, _shared.css, app.css, derived dark block);
-    # later ones are the web sidebar's (MES-ASIDE-HEAD)
-    css = "\n".join(styles[:2])
+    css = app_styles.page_css(html)
     start = re.search(r'<div class="tu[^"]*" id="%s"' % rid, html).start()
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = balanced(html[start:end].rstrip())

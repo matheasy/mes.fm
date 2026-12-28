@@ -383,11 +383,12 @@ var MESImg = (function () {
 	var KEY = "mes-upscale:v1", S = { mode: "photo", scale: "2", w: 3840, det: 100, fmt: "png", q: 92, txt: "off", font: "sans", bold: false, tlv: "grid" };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-	var items = [], seq = 0, running = false, stopReq = false, ortP = null, sessions = {}, provider = null;
+	var items = [], seq = 0, running = false, stopReq = false, ortP = null, sessions = {}, provider = null, planProv = null;
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function fmtB(n) { return I && I.formatBytes ? I.formatBytes(n) : Math.round(n / 1024) + " KB"; }
-	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast"; t.textContent = msg; host().appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+	function host() { return document.fullscreenElement || document.webkitFullscreenElement || document.body; }     // full screen shows only what is inside that element
 
 	/* ---------- engine ---------- */
 	function ort() {
@@ -438,7 +439,7 @@ var MESImg = (function () {
 	/* one x4 pass of the network over a canvas -> canvas 4x */
 	function aiPass(src, key, prog) {
 		return session(key, function (g, t) { status("Loading the AI model… " + (g / 1e6).toFixed(1) + " of " + (t / 1e6).toFixed(1) + " MB"); setBar(g / t); }).then(function (x) {
-			var w = src.width, h = src.height, tiles = U.tilePlan(w, h, tileOpt(key, x.provider)), out = mk(w * 4, h * 4), ox = out.getContext("2d"), sx = src.getContext("2d", { willReadFrequently: true }), i = 0;
+			var w = src.width, h = src.height, tiles = U.tilePlan(w, h, tileOpt(key, planProv = x.provider)), out = mk(w * 4, h * 4), ox = out.getContext("2d"), sx = src.getContext("2d", { willReadFrequently: true }), i = 0;
 			var tc = null, tctx = null;
 			function next() {
 				if (stopReq) return Promise.reject(new Error("stopped"));
@@ -472,10 +473,14 @@ var MESImg = (function () {
 		list.forEach(function (f) {
 			var it = { id: ++seq, file: f, name: f.name || "picture.png", status: "load" };
 			items.push(it); drawItem(it);
-			createImageBitmap(f).then(function (bm) { it.bm = bm; it.w = bm.width; it.h = bm.height; it.status = "wait"; drawItem(it); summary(); }, function () { it.status = "err"; it.err = "This browser cannot open that file"; drawItem(it); summary(); });
+			/* one after the other, and only the size is kept: 50 photos must not hold 50 decoded pictures in memory (pic() decodes again when needed) */
+			opening = opening.then(function () { return createImageBitmap(f); }).then(function (bm) { it.w = bm.width; it.h = bm.height; bm.close(); it.status = "wait"; drawItem(it); summary(); }, function () { it.status = "err"; it.err = "This browser cannot open that file"; drawItem(it); summary(); });
 		});
 		summary();
 	}
+	var opening = Promise.resolve();
+	function pic(it) { return it.bm ? Promise.resolve(it.bm) : createImageBitmap(it.file).then(function (bm) { if (it.bm) { bm.close(); return it.bm; } return it.bm = bm; }); }
+	function dropPic(it) { if (it && it.bm && C.it !== it && it.status !== "busy") { it.bm.close(); it.bm = null; } }
 	function drawItem(it) {
 		var ul = $("up-list"), li = it.li;
 		if (!li) { li = it.li = document.createElement("li"); li.className = "up-it"; li.innerHTML = '<div class="up-th"></div><div class="up-info"><div class="up-nm"></div><div class="up-meta"></div><div class="up-ibar"><i></i></div></div><div class="up-btns"></div>'; ul.appendChild(li); if (it.file) { var u = URL.createObjectURL(it.file); it.thumbUrl = u; li.querySelector(".up-th").style.backgroundImage = "url(" + u + ")"; } }
@@ -503,7 +508,7 @@ var MESImg = (function () {
 		li.querySelectorAll(".up-btns button").forEach(function (b) { b.onclick = function () { act(it, b.getAttribute("data-a")); }; });
 	}
 	function act(it, a) {
-		if (a === "rm") { if (it.out && it.out.url) URL.revokeObjectURL(it.out.url); if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.li.remove(); items = items.filter(function (x) { return x !== it; }); summary(); }
+		if (a === "rm") { if (it.out && it.out.url) URL.revokeObjectURL(it.out.url); if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.li.remove(); items = items.filter(function (x) { return x !== it; }); dropPic(it); summary(); }
 		else if (a === "dl") ensureBlob(it).then(function (b) { download(b, it.out.name); });
 		else if (a === "cmp") openCmp(it);
 		else if (a === "cp") copyPic(it, true);
@@ -524,7 +529,7 @@ var MESImg = (function () {
 			'</div><label class="up-rep-n">Anything to add? (optional)<textarea maxlength="1000" rows="3"></textarea></label><label class="up-rep-k"><input type="checkbox" checked> Remove this result from my list</label>' +
 			'<input type="text" name="hp" tabindex="-1" autocomplete="off" class="up-rep-hp" aria-hidden="true"><p class="up-rep-p">Only your reason and note are sent to Math Easy Solutions. The picture stays on your device.</p>' +
 			'<div class="up-rep-b"><button type="button" class="up-rep-c">Cancel</button><button type="submit" class="up-rep-go">Send report</button></div><p class="up-rep-st" aria-live="polite"></p></form>';
-		document.body.appendChild(d);
+		host().appendChild(d);
 		var f = d.querySelector("form"), st = d.querySelector(".up-rep-st"), go = d.querySelector(".up-rep-go");
 		function close() { d.remove(); document.removeEventListener("keydown", key, true); }
 		function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
@@ -545,7 +550,7 @@ var MESImg = (function () {
 	function download(blob, name) { if (window.MESAppSave) return window.MESAppSave(blob, name); var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
 	function summary() {
 		var n = items.length, done = items.filter(function (x) { return x.status === "done" && x.out; }).length;
-		$("up-bar").hidden = !n;
+		$("up-bar").hidden = !n; if ($("up-demo")) $("up-demo").hidden = !!n;
 		$("up-sum").innerHTML = n ? "<b>" + n + "</b> picture" + (n > 1 ? "s" : "") + (done ? " · <b>" + done + "</b> upscaled" : "") : "";
 		$("up-zip").disabled = !done || running;
 		$("up-go").disabled = running || !items.some(function (x) { return x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey()); });
@@ -556,8 +561,11 @@ var MESImg = (function () {
 
 	/* ---------- the work ---------- */
 	function upscaleOne(it, prog) {
+		if (target(it).tooBig) return Promise.reject(new Error("Too big for a browser: choose a smaller size"));
+		return pic(it).then(function () { return upscalePic(it, prog); });
+	}
+	function upscalePic(it, prog) {
 		var t = target(it), mode = U.MODES[S.mode], t0 = performance.now();
-		if (t.tooBig) return Promise.reject(new Error("Too big for a browser: choose a smaller size"));
 		var src = mk(it.w, it.h); src.getContext("2d").drawImage(it.bm, 0, 0);
 		var alpha = hasAlpha(src), p;
 		if (!mode.ai) p = Promise.resolve(resize(src, t.W, t.H, S.mode !== "pixel"));
@@ -582,17 +590,22 @@ var MESImg = (function () {
 		}).then(function (blob) {
 			if (it.out && it.out.url) URL.revokeObjectURL(it.out.url);
 			it.out = { blob: blob, W: t.W, H: t.H, name: U.outName(it.name, t.f, I.FORMATS[S.fmt].ext, t.W, t.H, S.scale === "w" ? "width" : "scale"), key: settingsKey(), sec: (performance.now() - t0) / 1000 };
-			it.status = "done"; it.blobStale = false;
+			it.status = "done"; it.blobStale = false; if (!it.base) it.canvas = null;   // the finished file is enough: only typed text needs the picture itself again
 		});
 	}
 	function runQueue(list) {
 		if (running) return;
-		list = (list || items).filter(function (x) { return x.bm && (x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey())); });
+		list = (list || items).filter(function (x) { return x.w && (x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey())); });
 		if (!list.length) return;
 		running = true; stopReq = false; summary();
 		var tp = window.MESTabProgress ? MESTabProgress.task("Upscaling") : null, total = 0, done = 0, t0 = performance.now();
-		list.forEach(function (it) { var t = target(it); total += U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, provider)) : 1; });
+		/* the tiles are smaller on the processor, and which of the two it is shows only when the model has started: count again then */
+		var counted = planProv = planProv || provider;
+		function count(it) { var t = target(it); return U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, planProv)) : 1; }
+		list.forEach(function (it) { total += count(it); });
+		function recount() { counted = planProv; var i = list.findIndex(function (x) { return x.status === "busy"; }); if (i < 0) return; list[i]._tiles = count(list[i]); total = list[i]._start; list.slice(i).forEach(function (it) { total += count(it); }); }
 		function prog(n) {
+			if (planProv !== counted) recount();
 			done += n; var f = done / total, el = (performance.now() - t0) / 1000, left = done ? el / done * (total - done) : 0; setBar(f);
 			status("Upscaling… " + Math.round(f * 100) + "%" + (left > 3 ? " · about " + U.fmtSec(left) + " left" : "") + (provider === "wasm" ? " · on the processor (no WebGPU)" : ""));
 			if (tp) tp.set(f); var cur = list.filter(function (x) { return x.status === "busy"; })[0]; if (cur && cur.li) cur.li.querySelector(".up-ibar i").style.width = Math.round(100 * (done - cur._start) / cur._tiles) + "%";
@@ -600,11 +613,11 @@ var MESImg = (function () {
 		var chain = Promise.resolve();
 		list.forEach(function (it) {
 			chain = chain.then(function () {
-				if (stopReq) return; var t = target(it); it._start = done; it._tiles = U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, provider)) : 1;
+				if (stopReq) return; it._start = done; it._tiles = count(it);
 				it.status = "busy"; drawItem(it); status("Starting…");
-				return upscaleOne(it, prog).then(function () { if (!U.MODES[S.mode].ai) prog(1); drawItem(it); summary(); }, function (e) {
-					if (e && e.message === "stopped") { it.status = it.out ? "done" : "wait"; drawItem(it); return; }
-					it.status = "err"; it.err = "Could not upscale: " + (e && e.message ? e.message : e); drawItem(it); console.error(e);
+				return upscaleOne(it, prog).then(function () { dropPic(it); if (!U.MODES[S.mode].ai) prog(1); drawItem(it); summary(); }, function (e) {
+					if (e && e.message === "stopped") { it.status = it.out ? "done" : "wait"; drawItem(it); dropPic(it); return; }
+					it.status = "err"; it.err = "Could not upscale: " + (e && e.message ? e.message : e); drawItem(it); dropPic(it); console.error(e);
 				});
 			});
 		});
@@ -619,11 +632,11 @@ var MESImg = (function () {
 
 	/* ---------- Sharp text (2026-12-04): Tesseract reads the words of the ORIGINAL picture (enlarged 3x for it), the soft letters are erased
 	   from the upscaled picture (inkMask + inpaint in lib.js) and typed again crisp. it.labels = [{id, t, x, y, w, h (original px), conf, on, c (colour), m (added by hand)}] ---------- */
-	var TESS_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js", tessP = null, tessW = null;
+	var TESS_URL = "vendor/tesseract.min.js", tessP = null, tessW = null;
 	function tess() {
 		if (tessW) return Promise.resolve(tessW);
-		return tessP = tessP || new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement("script"); s.src = TESS_URL; s.onload = function () { res(); }; s.onerror = function () { rej(new Error("Could not load the letter reader (no connection?)")); }; document.head.appendChild(s); })
-			.then(function () { return window.Tesseract.createWorker("eng", 1, { logger: function (m) { if (/loading|initializ/i.test(m.status)) status("Getting the letter reader ready (first time only)… " + Math.round((m.progress || 0) * 100) + "%"); }, errorHandler: function () {} }); })
+		return tessP = tessP || new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement("script"); s.src = TESS_URL; s.onload = function () { res(); }; s.onerror = function () { rej(new Error("Could not start the letter reader")); }; document.head.appendChild(s); })
+			.then(function () { return window.Tesseract.createWorker("eng", 1, { workerPath: new URL("vendor/worker.min.js", location.href).href, corePath: new URL("vendor/tesseract-core-simd-lstm.wasm.js", location.href).href, langPath: new URL("vendor", location.href).href, gzip: false, workerBlobURL: false, logger: function (m) { if (/loading|initializ/i.test(m.status)) status("Getting the letter reader ready… " + Math.round((m.progress || 0) * 100) + "%"); }, errorHandler: function () {} }); })
 			.then(function (w) { tessW = w; return w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" }).then(function () { return w; }); });
 	}
 	/* find word boxes ourselves (textPrep + textBoxes: a page-layout pass mixes map labels up with contour lines), then read each box as one line */
@@ -736,7 +749,7 @@ var MESImg = (function () {
 			var c = it.canvas; if (c) return new Promise(function (r) { c.toBlob(r, "image/png"); });
 			return createImageBitmap(b).then(function (bm) { var k = mk(bm.width, bm.height); k.getContext("2d").drawImage(bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); }); });
 		});
-		var k = mk(it.w, it.h); k.getContext("2d").drawImage(it.bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); });
+		return pic(it).then(function (bm) { var k = mk(it.w, it.h); k.getContext("2d").drawImage(bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); }); });
 	}
 	function copyPic(it, after) {
 		var what = after ? "upscaled picture (" + it.out.W + " × " + it.out.H + ")" : "original picture (" + it.w + " × " + it.h + ")";
@@ -750,7 +763,7 @@ var MESImg = (function () {
 			[after ? "Copy the original instead" : "Copy the upscaled one instead", function () { copyPic(it, !after); }],
 			[after ? "⬇ Download the upscaled picture" : "⬇ Download the upscaled picture", function () { ensureBlob(it).then(function (b) { download(b, it.out.name); }); }]];
 		rows.forEach(function (r) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r[0]; b.onclick = function () { m.remove(); r[1](); }; m.appendChild(b); });
-		document.body.appendChild(m);
+		host().appendChild(m);
 		m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + "px"; m.firstChild.focus();
 		function off(e) { if (e.type === "keydown" ? e.key === "Escape" : !m.contains(e.target)) { if (e.type === "keydown") e.stopPropagation(); m.remove(); document.removeEventListener("pointerdown", off, true); document.removeEventListener("keydown", off, true); } }
 		setTimeout(function () { document.addEventListener("pointerdown", off, true); document.addEventListener("keydown", off, true); }, 0);
@@ -760,12 +773,12 @@ var MESImg = (function () {
 	var C = { it: null, bm: null, z: 0, fit: true, ox: 0, oy: 0, split: 0.5, mode: "split" };
 	function openCmp(it) {
 		if (!it.out) return;
-		(it.canvas ? Promise.resolve(it.canvas) : createImageBitmap(it.out.blob)).then(function (bm) {
-			C.it = it; C.bm = bm; C.fit = true; C.split = 0.5; $("up-cmp-t").textContent = it.out.name + " · " + it.out.W + " × " + it.out.H;
+		Promise.all([it.canvas || createImageBitmap(it.out.blob), pic(it)]).then(function (r) {
+			var bm = r[0], was = C.it; C.it = it; if (was !== it) dropPic(was); C.bm = bm; C.fit = true; C.split = 0.5; $("up-cmp-t").textContent = it.out.name + " · " + it.out.W + " × " + it.out.H;
 			$("up-cmp").hidden = false; document.body.classList.add("up-cmping"); TP.hl = 0; paintTxp(); layoutCmp(); drawCmp();
 		}, function () { toast("Could not show the result (out of memory?)"); });
 	}
-	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; C.it = null; TP.add = false; }
+	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; var was = C.it; C.it = null; dropPic(was); TP.add = false; }
 	function layoutCmp() {
 		var st = $("up-cmp-stage"), cv = $("up-cmp-cv"), dpr = window.devicePixelRatio || 1;
 		cv.width = Math.round(st.clientWidth * dpr); cv.height = Math.round(st.clientHeight * dpr); cv.style.width = st.clientWidth + "px"; cv.style.height = st.clientHeight + "px";
@@ -860,7 +873,7 @@ var MESImg = (function () {
 		$("up-txp-box").onchange = function () { drawCmp(); };
 		$("up-txp-lv").onclick = function () { S.tlv = S.tlv === "list" ? "grid" : "list"; save(); $("up-txp-list").innerHTML = ""; paintTxp(); };
 		$("up-cmp-x").onclick = closeCmp; $("up-cmp-rep").onclick = function () { if (C.it) openReport(C.it); }; $("up-cmp-dl").onclick = function () { var it = C.it; if (it) ensureBlob(it).then(function (b) { download(b, it.out.name); }); };
-		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) closeCmp(); });
+		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) { e.stopImmediatePropagation(); closeCmp(); } }, true);
 		window.addEventListener("resize", function () { if (!$("up-cmp").hidden) { layoutCmp(); drawCmp(); } });
 	})();
 
@@ -909,5 +922,8 @@ var MESImg = (function () {
 	};
 	window.addEventListener("beforeunload", function (e) { if (running) { e.preventDefault(); e.returnValue = ""; } });
 	if (I && I.handoffReceive) I.handoffReceive().then(function (fs) { if (fs.length) add(fs); });
+	/* web page only (the apps' build leaves these parts out): before / after example, Fill window / Full screen */
+	if ($("up-demo-x")) $("up-demo-x").addEventListener("input", function () { $("up-demo-p").style.setProperty("--x", this.value + "%"); });
+	if (window.MESPanel && $("up-viewbar")) MESPanel.add($("up-all"), { bar: $("up-viewbar"), step: false });
 	window.MESUpscaleDebug = { items: function () { return items; }, run: runQueue, add: add, S: S, provider: function () { return provider; } };
 })();

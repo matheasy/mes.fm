@@ -21,11 +21,14 @@ Idempotent: wipes and regenerates www/ each run. Then `npx cap sync`.
 
 import re
 import shutil
+import sys
 import urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
@@ -68,9 +71,7 @@ def balanced(fragment: str) -> str:
 
 def extract(html: str, start_tag: str):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    css = "\n".join(styles[:2])
+    css = app_styles.page_css(html)
     start = html.index(start_tag)
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = html[start:end].rstrip()

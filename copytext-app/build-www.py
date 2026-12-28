@@ -20,10 +20,13 @@ Idempotent: wipes and regenerates www/ each run. Re-run after build_tool_apps.py
 
 import re
 import shutil
+import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
+sys.path.insert(0, str(REPO))
+import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 SRC = SITE / "copy-text"
 TOOL_SRC = REPO / "tool_apps_src" / "copy-text"
@@ -47,9 +50,7 @@ def balanced(fragment: str) -> str:
 
 def extract(html: str):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
-    head = html.split("<body", 1)[0]
-    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    css = "\n".join(styles[:2])
+    css = app_styles.page_css(html)
     start = html.index('<div class="tu" id="cp"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     return css, balanced(html[start:end].rstrip())
