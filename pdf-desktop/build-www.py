@@ -84,7 +84,7 @@ def editor():
         ("Everything happens in your browser: your PDF is never uploaded.", "Everything stays on this computer: your PDF is never uploaded."),
         ("&hellip;or drop a PDF anywhere here. Password-protected files work too. Google Docs, Google Drive and Dropbox links work if the file is shared publicly.",
          "&hellip;or drop PDFs anywhere here. Password-protected files work too. <b>Save</b> writes into the same file; <b>File &rsaquo; Save As</b> makes a new one.</div>\n"
-         '\t\t\t\t\t\t<div class="pd-empty-s"><button type="button" class="pd-btn" id="pd-defhelp">Open every PDF with MES PDF&hellip;</button>'),
+         '\t\t\t\t\t\t<div class="pd-empty-s"><button type="button" class="pd-btn" id="pd-defhelp">Open every PDF with MES PDF&hellip;</button><span id="pd-defis" hidden>&#10003; Your PDFs open with MES PDF</span>'),
         ('<span class="pd-lbl"> Download PDF</span>', '<span class="pd-lbl"> Save</span>'), ('aria-hidden="true">&#11015;</span>', 'aria-hidden="true">&#128190;</span>'),
         ('<div class="tu pd" id="pd"', '<div class="tu pd pd-win" id="pd"'),
     ], "pdf/index.html")

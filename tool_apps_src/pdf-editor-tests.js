@@ -123,4 +123,13 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.fromHash(P.webLink("Tax é #1.pdf").split("pdf#")[1].replace(/^/, "#")), "Tax é #1.pdf", "and back to the page"); eq([P.fromHash("#open=..%2F..%2Fx.pdf"), P.fromHash("#default-app"), P.fromHash("#open=%E0%A4%A")], ["x.pdf", "", ""], "only a file name");
 	eq([P.deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0), P.deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), P.deviceOf("Mozilla/5.0 (Linux; Android 15)", 5), P.deviceOf("Mozilla/5.0 (Windows NT 10.0)", 10), P.deviceOf("X11; Linux", 0)], ["mac", "ios", "android", "win", "other"], "which device");
 }
+{
+	// recent PDFs
+	const L = { n: 3, one: 50, total: 100 }, r = (key, size) => ({ key, size });
+	eq(P.recentPrune([r("a", 10), r("b", 10)], L), [], "a short list stays"); eq(P.recentPrune([r("a", 1), r("b", 1), r("c", 1), r("d", 1)], L), ["d"], "the oldest goes");
+	eq(P.recentPrune([r("a", 60), r("b", 60), r("c", 30)], L), ["b"], "too much together: the one that does not fit goes, a smaller older one stays"); eq(P.recentPrune([r("a", 500), r("b", 0)], L), ["b"], "the newest always stays");
+	const nm = P.recentNorm("R\u00e9sum\u00e9 Final 2026.pdf"); eq([P.recentHit(nm, "resume 2026"), P.recentHit(nm, "R\u00c9S"), P.recentHit(nm, ""), P.recentHit(nm, "resume 2025")], [true, true, true, false], "find: every word, accents and capitals ignored");
+	const t0 = new Date(2026, 11, 28, 15, 0).getTime(), H1 = 36e5; eq([P.ago(t0 - 5000, t0), P.ago(t0 - 12 * 60000, t0), P.ago(t0 + 9999, t0)], ["just now", "12 min ago", "just now"], "minutes");
+	eq([/^today /.test(P.ago(t0 - 5 * H1, t0)), /^yesterday /.test(P.ago(t0 - 20 * H1, t0)), /2026/.test(P.ago(t0 - 80 * H1, t0))], [true, true, true], "today, yesterday, a date");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

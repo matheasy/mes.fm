@@ -4,6 +4,7 @@
 		<div class="pd-top">
 			<div class="pd-top-l">
 				<button type="button" class="pd-btn" id="pd-open" title="Open a PDF (Ctrl+O)"><span class="pd-ico" aria-hidden="true">&#128194;</span><span class="pd-lbl"> Open PDF</span></button>
+				<button type="button" class="pd-btn pd-x" id="pd-recbtn" aria-haspopup="true" aria-expanded="false" title="PDFs you opened before">Recent &#9662;</button>
 				<button type="button" class="pd-btn pd-x" id="pd-openlink" title="Open a PDF from a web link (or just paste a link anywhere on the page)">&#128279; From link</button>
 				<span class="pd-fname" id="pd-name">No file open</span>
 				<div class="pd-doctabs" id="pd-doctabs" role="tablist" aria-label="Open PDFs" hidden></div>
@@ -33,6 +34,7 @@
 			</div>
 		</div>
 		<div class="pd-morebar" id="pd-morebar" hidden></div>
+		<div class="pd-recmenu" id="pd-recmenu" role="dialog" aria-label="Recent PDFs" hidden></div>
 		<div class="pd-findwrap" id="pd-findwrap" hidden></div>
 		<div class="pd-opts" id="pd-opts" aria-label="Tool options"></div>
 		<div class="pd-main">
@@ -46,9 +48,11 @@
 						<div class="pd-empty-t">Free PDF editor and signer</div>
 						<div class="pd-empty-s">Sign, fill in, annotate, highlight, redact and edit text. Everything happens in your browser: your PDF is never uploaded.</div>
 						<div class="pd-empty-b"><button type="button" class="pd-btn pd-btn--primary pd-big" id="pd-e-open">Open a PDF</button> <button type="button" class="pd-btn pd-big" id="pd-e-blank">Start a blank page</button></div>
+						<div class="pd-recent" id="pd-recent" hidden></div>
 						<form class="pd-linkform" id="pd-linkform" autocomplete="off"><input type="url" id="pd-link" class="pd-link" placeholder="&hellip;or paste a link to a PDF (https://&hellip;)" aria-label="Link to a PDF" spellcheck="false"><button type="submit" class="pd-btn" id="pd-linkgo">Open link</button></form>
 						<div class="pd-empty-s pd-linknote" id="pd-linknote" hidden></div>
 						<div class="pd-empty-s">&hellip;or drop a PDF anywhere here. Password-protected files work too. Google Docs, Google Drive and Dropbox links work if the file is shared publicly.</div>
+						<label class="pd-empty-s pd-reckeep"><input type="checkbox" id="pd-reckeep" checked> Remember the PDFs I open (on this device only)</label>
 						<div class="pd-empty-s">More PDF tools: <a href="/merge-pdf">Merge</a> &middot; <a href="/split-pdf">Split</a> &middot; <a href="/organize-pdf">Organize pages</a> &middot; <a href="/jpg-to-pdf">Images to PDF</a> &middot; <a href="/pdf-to-jpg">PDF to images</a> &middot; <a href="/compress-pdf">Compress</a></div>
 						<div class="pd-empty-s">Have a Word document? Open it in the <a href="/docx">Word Viewer</a> and save it as a PDF first.</div>
 					</div>
@@ -77,6 +81,7 @@
 		<ul>
 			<li><b>Mac:</b> click any PDF once in Finder, press <b>Cmd+I</b>, choose <b>MES PDF</b> under <b>Open with</b>, then press <b>Change All&hellip;</b> and <b>Continue</b>.</li>
 			<li><b>Windows:</b> right-click any PDF &rsaquo; <b>Open with</b> &rsaquo; <b>Choose another app</b> &rsaquo; <b>MES PDF</b> &rsaquo; <b>Always</b> (on Windows 10 tick <b>Always use this app</b>, then <b>OK</b>).</li>
+			<li><b>Still opens in Preview?</b> The box <b>Always Open With</b> in Finder's <b>Open With &rsaquo; Other&hellip;</b> only changes that one PDF. <b>Change All&hellip;</b> changes every PDF. In the program (version 1.2 or newer) the menu <b>MES PDF &rsaquo; Make MES PDF the Default</b> does it for you.</li>
 			<li><b>To go back:</b> do the same and choose Preview (Mac) or Microsoft Edge (Windows).</li>
 		</ul>
 		<details class="pd-pwa">
@@ -86,7 +91,7 @@
 		</details>
 		<h2>Free online PDF editor: sign, fill, annotate and redact</h2>
 		<p>Open a PDF and add what you need: a <b>typed, drawn or uploaded signature</b>, text boxes to <b>fill in forms</b>, <b>pen scribbles</b> and a <b>highlighter</b>, shapes and arrows, <b>comments</b>, pictures, check marks and dates. You can also <b>edit the text already in a PDF</b>, <b>black out (redact)</b> private details, and <b>rotate, delete, reorder and add pages</b>. When you are done, press <i>Download PDF</i>.</p>
-		<p><b>Private by design:</b> the file is opened and edited entirely inside your browser, using pdf.js and pdf-lib. Nothing is uploaded to any server, so it is safe for contracts, tax forms and IDs. Your saved signatures stay in this browser only.</p>
+		<p><b>Private by design:</b> the file is opened and edited entirely inside your browser, using pdf.js and pdf-lib. Nothing is uploaded to any server, so it is safe for contracts, tax forms and IDs. Your saved signatures stay in this browser only, and so does the list of <b>recent PDFs</b>: it keeps a copy of the PDFs you opened on this device, so one press opens them again. Take one off with &#10005;, press <b>Clear all</b>, or untick <b>Remember the PDFs I open</b> to keep nothing (best on a shared computer).</p>
 		<h2>How to sign a PDF</h2>
 		<ol>
 			<li>Open the PDF (or drop it on the page).</li>
@@ -107,6 +112,7 @@
 			<dt>Can it make bookmarks (a table of contents) for a PDF?</dt><dd>Yes. Tap <b>&#128278; Bookmarks</b>: the PDF's own bookmarks show up, and <b>Make bookmarks</b> builds them from the book's table of contents (matching the printed page numbers to the real pages) or, if it has none, from its headings. Scanned books are read with OCR first. Rename, indent, reorder or delete them, and they are saved into the PDF when you download it, so other PDF readers show them too. It all runs in your browser.</dd>
 			<dt>Can I move a PDF between this page and the MES PDF app?</dt><dd>Yes. <b>&#8599; Open in app</b> opens the PDF you are looking at in the MES PDF app on your computer or phone, with what you added. In the app, <b>Open on mes.fm</b> brings you back here. The PDF goes straight from one to the other on your device; it is never uploaded.</dd>
 			<dt>How far can I zoom in?</dt><dd>Up to 6400% (very long PDFs a little less). Text and drawings are redrawn at every step, so they stay sharp for screenshots. Pictures and scans inside a PDF can only be as sharp as they were saved.</dd>
+			<dt>Where are my recent PDFs kept?</dt><dd>On your device, in this browser's own storage; nothing is uploaded. The page keeps a copy of each PDF as you opened it (the 20 newest; over 150 MB only the name), so edits you did not download are not in it. The Mac and Windows program keeps only where the file is, and opens the file itself.</dd>
 			<dt>Does it work on a phone or tablet?</dt><dd>Yes, with touch and pen support. On a phone the buttons fit in one short row (the rest are behind &#8943;), the page list is off until you want it, and you can drag the bar under the editor to make it taller, or use Full window. A larger screen is more comfortable for detailed work.</dd>
 			<dt>What happens to my work if I close the tab?</dt><dd>It is not saved on any server. The page warns you before you leave with unsaved edits, so download the PDF when you are done. If you opened the PDF with the installed MES PDF app, Ctrl+S (Cmd+S) saves it into the same file.</dd>
 		</dl>

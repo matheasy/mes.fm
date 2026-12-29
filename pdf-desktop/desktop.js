@@ -27,6 +27,13 @@
 	var q = Promise.resolve();
 	D.onOpen(function (list) { list.forEach(function (p) { q = q.then(function () { return openPath(p); }); }); });
 
+	/* recent PDFs (js/pdf.js recent.js draws the lists): the app remembers where the files are and opens the files themselves */
+	PD.recentHost = {
+		list: function () { return D.recent().then(function (l) { return l.map(function (x) { return { key: x.path, name: x.name, note: x.dir, time: x.time }; }); }); },
+		open: function (p) { return D.openRecent(p); }, forget: function (p) { return D.forgetRecent(p); }, on: function (v) { return D.keepRecent(v); }
+	};
+	D.onRecent(function () { PD.showRecent(); });
+
 	/* tell the app what is open: window title, menu items, the question on closing */
 	var last = "";
 	function report() {
@@ -59,6 +66,9 @@
 	var ex = $("pd-export"); ex.onclick = function () { PD.saveHome(); }; ex.title = "Save into the same file (" + (D.mac ? "Cmd" : "Ctrl") + "+S). File menu: Save As, flattened copy";
 	["pd-open", "pd-e-open"].forEach(function (id) { var b = $(id); b.addEventListener("click", function (e) { e.stopImmediatePropagation(); D.open(); }, true); });
 	$("pd-doctabs").addEventListener("click", function (e) { if (e.target.closest("#pd-dt-add")) { e.stopImmediatePropagation(); D.open(); } }, true);
-	var h = $("pd-defhelp"); if (h) h.onclick = function () { D.help(); };
+	var h = $("pd-defhelp");
+	function def() { if (h) D.isDefault().then(function (y) { h.hidden = y === true; $("pd-defis").hidden = y !== true; }, function () {}); }
+	if (h) { h.onclick = function () { D.help().then(def, function (e) { PD.toast(e.message, 5000); }); }; window.addEventListener("focus", def); def(); }
+	PD.showRecent();
 	report(); D.ready();
 })();

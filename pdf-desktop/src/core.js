@@ -86,4 +86,17 @@ function fitBounds(b, areas) {
 	if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite) || b.width < 480 || b.height < 360) return null;
 	return areas.some(a => b.x + b.width > a.x + 120 && b.x < a.x + a.width - 120 && b.y >= a.y - 10 && b.y < a.y + a.height - 80) ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
 }
-module.exports = { parseLink, linkFromArgv, pickDownload, isPdf, filesFromArgv, pathKey, assetPath, safeName, windowTitle, closeQuestion, friendly, stamp, writeSafely, fitBounds };
+/* recent PDFs, newest first: [{ path, time, bm }] ("bm" = the Mac's bookmark: finds a moved file, and in the App Store build it is the permission to open it again) */
+function pushRecent(list, item, platform, max) { return [item].concat(dropRecent(list, item.path, platform)).slice(0, max || 30); }
+function dropRecent(list, p, platform) { const k = pathKey(p, platform); return (list || []).filter(x => pathKey(x.path, platform) !== k); }
+function readRecent(text) { let j; try { j = JSON.parse(text); } catch (e) {} j = j && typeof j === "object" ? j : {}; return { off: !!j.off, list: (Array.isArray(j.list) ? j.list : []).filter(x => x && isPdf(x.path)).map(x => ({ path: x.path, time: Number(x.time) || 0, bm: typeof x.bm === "string" ? x.bm : undefined })) }; }
+/* menu lines: the file name, with its folder when two have the same name; "&" would underline the next letter */
+function recentLabels(list, P) { P = P || path; const n = {}; list.forEach(x => { const b = P.basename(x.path).toLowerCase(); n[b] = (n[b] || 0) + 1; }); return list.map(x => { const b = P.basename(x.path); return (n[b.toLowerCase()] > 1 ? b + " \u2013 " + P.basename(P.dirname(x.path)) : b).replace(/&/g, "&&"); }); }
+/* why a recent PDF did not open -> the question */
+function recentTrouble(code, name, mac) {
+	if (code === "EACCES" || code === "EPERM") return { message: (mac ? "macOS" : "This computer") + " did not let MES PDF open " + name, detail: "Choose the file once more: that gives MES PDF permission to open it." };
+	return { message: name + " is not there any more", detail: "It was moved, renamed or deleted, or it is on a disk that is not connected. Choose it where it is now, or take it off the list." };
+}
+/* a program started from a disk image, or by macOS from a hidden copy because it was never moved out of Downloads, can't be the default */
+const strayApp = exe => /^\/Volumes\/|\/AppTranslocation\//.test(exe);
+module.exports = { pushRecent, dropRecent, readRecent, recentLabels, recentTrouble, strayApp, parseLink, linkFromArgv, pickDownload, isPdf, filesFromArgv, pathKey, assetPath, safeName, windowTitle, closeQuestion, friendly, stamp, writeSafely, fitBounds };

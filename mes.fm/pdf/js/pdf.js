@@ -384,7 +384,19 @@
 	function webLink(name) { return "https://mes.fm/pdf" + (name ? "#open=" + encodeURIComponent(name) : ""); }
 	function fromHash(h) { var m = /^#open=(.+)$/.exec(h || ""); if (!m) return ""; try { return decodeURIComponent(m[1]).replace(/[\u0000-\u001f]/g, "").split(/[\\/]/).pop().slice(0, 200); } catch (e) { return ""; } }
 	function deviceOf(ua, touch) { return /Android/i.test(ua) ? "android" : /iPhone|iPod|iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1) ? "ios" : /Macintosh/i.test(ua) ? "mac" : /Windows/i.test(ua) ? "win" : "other"; }
-	var PDM = { maxZoom: maxZoom, zoomStep: zoomStep, pageScale: pageScale, viewPart: viewPart, appLink: appLink, webLink: webLink, fromHash: fromHash, deviceOf: deviceOf, WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	/* recently opened PDFs (recent.js): at most n in the list, a copy of at most "one" bytes each and "total" bytes together */
+	var RECENT = { n: 20, one: 150 * 1048576, total: 400 * 1048576 };
+	// [{ key, size of the copy }] newest first -> the keys to delete; the newest always stays
+	function recentPrune(list, lim) { lim = lim || RECENT; var sum = 0; return list.filter(function (r, i) { sum += r.size || 0; var over = i >= lim.n || (i > 0 && sum > lim.total); if (over) sum -= r.size || 0; return over; }).map(function (r) { return r.key; }); }
+	function recentNorm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+	// every typed word is somewhere in the (already normalised) name
+	function recentHit(name, q) { return recentNorm(q).split(/\s+/).every(function (w) { return name.indexOf(w) >= 0; }); }
+	function ago(t, now) {
+		var m = Math.floor((now - t) / 60000), a = new Date(t), b = new Date(now); if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+		var days = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5), hm = a.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+		return days < 1 ? "today " + hm : days === 1 ? "yesterday " + hm : a.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+	}
+	var PDM = { RECENT: RECENT, recentPrune: recentPrune, recentNorm: recentNorm, recentHit: recentHit, ago: ago, maxZoom: maxZoom, zoomStep: zoomStep, pageScale: pageScale, viewPart: viewPart, appLink: appLink, webLink: webLink, fromHash: fromHash, deviceOf: deviceOf, WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -1971,6 +1983,8 @@
 		return (s._key = "f|" + n + "|" + (h >>> 0).toString(36) + "|" + String(s.name || "").slice(0, 80));
 	}
 
+	PD.srcKey = srcKey;
+
 	/* ---------- this browser tab's list (sessionStorage) ---------- */
 	function readMeta() { try { return JSON.parse(sessionStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
 	function writeMeta() {
@@ -2150,6 +2164,127 @@
 		} else cleanup();
 		PD.status();
 	};
+})();
+
+/* MES PDF Editor: recently opened PDFs (the list on the start screen and the Recent button).
+   On mes.fm/pdf and in the phone app: IndexedDB "mes-pdf-recent", store "files" = { key, name, size, time, blob | handle | big }. A page can't open a file
+   again by its place on the disk, so it keeps a copy of the PDF as it was opened; the installed web app gets a file handle and keeps that instead
+   (it reads the file itself, and Save writes into it). Too big to copy (M.RECENT.one) = only the name is kept.
+   In the desktop app PD.recentHost (pdf-desktop/desktop.js) keeps places on the disk: { list() -> [{ key, name, note, time }], open(key), forget(key | ""), on(bool | undefined) -> bool }.
+   Nothing leaves the device. Uses PD. */
+(function () {
+	"use strict";
+	var PD = window.PD, M = PD.M, $ = PD.$, desk = !!window.MESPdfDesk, OFF = "mes-pdf-editor:norecent", off = false;
+	try { off = localStorage.getItem(OFF) === "1"; } catch (e) {}
+
+	/* ---------- the store ---------- */
+	var dbp;
+	function db() {
+		if (!window.indexedDB) return Promise.reject(new Error("no IndexedDB"));
+		return dbp || (dbp = new Promise(function (res, rej) { var r = indexedDB.open("mes-pdf-recent", 1); r.onupgradeneeded = function () { r.result.createObjectStore("files", { keyPath: "key" }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { dbp = null; rej(r.error); }; }));
+	}
+	function store(mode, fn) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction("files", mode), q = fn(t.objectStore("files")); t.oncomplete = function () { res(q && q.result); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }); }
+	function all() { return store("readonly", function (s) { return s.getAll(); }).then(function (l) { return (l || []).sort(function (a, b) { return b.time - a.time; }); }); }
+	async function put(rec) {
+		await store("readwrite", function (s) { s.put(rec); });
+		var drop = M.recentPrune((await all()).map(function (r) { return { key: r.key, size: r.blob ? r.blob.size : 0 }; }));
+		if (drop.length) await store("readwrite", function (s) { drop.forEach(function (k) { s.delete(k); }); });
+	}
+	async function remember(file) {
+		if (off || desk || !PD.doc || !PD.doc.srcs[0]) return;
+		var s = PD.doc.srcs[0], rec = { key: PD.srcKey(s), name: file.name || PD.doc.name, size: s.bytes.length, time: Date.now() }, h = file.mesHandle;
+		if (h) {   // the same file changed since last time has another key: one line per file
+			rec.handle = h; var l = await all(); for (var i = 0; i < l.length; i++) if (l[i].handle && l[i].key !== rec.key && await h.isSameEntry(l[i].handle).catch(function () { return false; })) await forget(l[i].key);
+		} else if (rec.size > M.RECENT.one) rec.big = true; else rec.blob = new Blob([s.bytes], { type: "application/pdf" });
+		try { await put(rec); } catch (e) { console.warn("Not kept in the recent list", e); }   // storage full or switched off in the browser
+		show();
+	}
+	function forget(key) { return store("readwrite", function (s) { if (key) s.delete(key); else s.clear(); }); }
+
+	/* ---------- every opened PDF is noted ---------- */
+	var open0 = PD.open, home0 = PD.openHome;
+	PD.open = async function (file) { var was = PD.doc; await open0.apply(PD, arguments); if (PD.doc && PD.doc !== was) remember(file).catch(function () {}); };
+	PD.openHome = function (file, home) { if (home.handle) file.mesHandle = home.handle; return home0.call(PD, file, home); };
+
+	async function reopen(key) {
+		var r = await store("readonly", function (s) { return s.get(key); }); if (!r) return show();
+		var d = (PD.openDocs ? PD.openDocs() : []).filter(function (x) { return x.srcs[0] && PD.srcKey(x.srcs[0]) === key; })[0]; if (d) return PD.showDoc(d);
+		if (r.handle) {
+			var h = r.handle, f;
+			if (h.requestPermission && (await h.requestPermission({ mode: "read" })) !== "granted") return gone(r, "The browser may not open " + r.name, "It asks before a page may read a file again. Press the PDF in the list once more and choose Allow, or choose the file yourself.");
+			try { f = await h.getFile(); } catch (e) { return gone(r, r.name + " is not there any more", e && e.name === "NotFoundError" ? "It was moved, renamed or deleted, or it is on a disk that is not connected. Choose it where it is now, or take it off the list." : "The browser could not read it. Choose the file yourself, or take it off the list."); }
+			return PD.openHome(f, PD.handleHome(h, f));
+		}
+		if (r.big || !r.blob) return gone(r, "Choose " + r.name + " again", "At " + M.formatBytes(r.size) + " it was too big to keep a copy of, so only its name is in the list.");
+		return PD.open(new File([r.blob], r.name, { type: "application/pdf" }));
+	}
+	async function gone(r, title, text) {
+		var a = await PD.ask(title, text, [["pick", "Choose the file", 1], ["drop", "Take it off the list", 0], ["no", "Cancel", 0]]);
+		if (a === "pick") $("pd-file").click(); else if (a === "drop") { await forget(r.key); show(); }
+	}
+	var mine = {
+		list: function () { return off ? Promise.resolve([]) : all().then(function (l) { return l.map(function (r) { return { key: r.key, name: r.name, note: M.formatBytes(r.size), time: r.time }; }); }); },
+		open: reopen, forget: forget,
+		on: function (v) { if (v !== undefined) { off = !v; try { if (off) localStorage.setItem(OFF, "1"); else localStorage.removeItem(OFF); } catch (e) {} if (off) forget("").catch(function () {}); } return !off; }
+	};
+	function host() { return PD.recentHost || mine; }
+
+	/* ---------- the two lists ---------- */
+	var box = $("pd-recent"), menu = $("pd-recmenu"), btn = $("pd-recbtn"), list = [], kept = true;
+	function rows(l) {
+		return l.map(function (r) {
+			var k = M.esc(r.key), n = M.esc(r.name);
+			return '<div class="pd-rec" data-n="' + M.esc(M.recentNorm(r.name + " " + (r.note || ""))) + '"><button type="button" class="pd-rec-o" data-rk="' + k + '" title="' + n + (desk ? "\n" + M.esc(r.note || "") : "") + '"><b>' + n + "</b><small>" + M.esc((r.note ? r.note + " \u00b7 " : "") + M.ago(r.time, Date.now())) + '</small></button><button type="button" class="pd-rec-x" data-rx="' + k + '" aria-label="Take ' + n + ' off the list" title="Take it off the list">\u2715</button></div>';
+		}).join("");
+	}
+	function fill(el, head) {
+		var q = el.querySelector(".pd-rec-q"), had = q ? q.value : "";
+		el.innerHTML = head + (list.length > 9 ? '<input type="search" class="pd-rec-q" placeholder="Find a PDF" aria-label="Find a recent PDF" autocomplete="off" spellcheck="false">' : "")
+			+ (list.length ? '<div class="pd-rec-l">' + rows(list) + '</div><div class="pd-rec-none" hidden>No PDF with that name.</div>' : "")
+			+ (list.length ? '<div class="pd-rec-f">' + (desk ? "Only on this computer." : "Kept on this device only, as you opened them.") + ' <button type="button" class="pd-rec-c" data-rclear="1">Clear all</button></div>' : "");
+		q = el.querySelector(".pd-rec-q"); if (q && had) { q.value = had; sift(el); }
+	}
+	function sift(el) { var q = el.querySelector(".pd-rec-q"), w = q ? q.value : "", n = 0; [].forEach.call(el.querySelectorAll(".pd-rec"), function (r) { r.hidden = !M.recentHit(r.dataset.n, w); if (!r.hidden) n++; }); var o = el.querySelector(".pd-rec-none"); if (o) o.hidden = n > 0; }
+	async function show() {
+		try { list = await host().list(); kept = await host().on(); } catch (e) { list = []; }
+		var c = $("pd-reckeep"); if (c) c.checked = kept;
+		box.hidden = !list.length; fill(box, '<div class="pd-rec-h">Recent PDFs</div>');
+		fill(menu, '<div class="pd-rec-h">Recent PDFs</div>' + (list.length ? "" : '<div class="pd-rec-none">' + (kept ? "PDFs you open show up here." : "Nothing is kept: \u201cRemember the PDFs I open\u201d is off on the start screen.") + "</div>"));
+		if (!menu.hidden) place();
+	}
+	PD.showRecent = show;
+	function place() {   // under the button, inside the editor (which may fill the window)
+		var root = $("pd").getBoundingClientRect(), a = btn.getBoundingClientRect(), b = a.width ? a : $("pd-more").getBoundingClientRect(), w = Math.min(380, root.width - 16);
+		menu.style.width = w + "px"; menu.style.left = Math.max(8, Math.min(b.left - root.left, root.width - w - 8)) + "px"; menu.style.top = b.bottom - root.top + 4 + "px"; menu.style.maxHeight = Math.max(150, Math.min(root.bottom, window.innerHeight) - b.bottom - 14) + "px";
+	}
+	function shut() { if (menu.hidden) return; menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+	btn.addEventListener("click", function (e) {
+		e.stopPropagation(); if (!menu.hidden) return shut(); var at = btn.getBoundingClientRect();
+		show().then(function () { menu.hidden = false; btn.setAttribute("aria-expanded", "true"); place(); var q = menu.querySelector(".pd-rec-q, .pd-rec-o"); if (q && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) q.focus({ preventScroll: true }); });
+		if (at.width && $("pd-morebar").contains(btn)) $("pd-morebar").hidden = true, $("pd-more").setAttribute("aria-expanded", "false");
+	});
+	document.addEventListener("pointerdown", function (e) { if (!menu.contains(e.target) && !btn.contains(e.target)) shut(); }, true);
+	window.addEventListener("resize", shut);
+	function fail(e) { console.error(e); PD.toast("Could not open it: " + ((e && e.message) || e), 5000); }
+	[box, menu].forEach(function (el) {
+		el.addEventListener("click", function (e) {
+			var o = e.target.closest("[data-rk]"), x = e.target.closest("[data-rx]"), again = function () { return show().then(function () { var n = el.querySelector(".pd-rec-q, .pd-rec-o"); if (n && !el.hidden) n.focus({ preventScroll: true }); }); };
+			if (o) { shut(); Promise.resolve(host().open(o.dataset.rk)).catch(fail); }
+			else if (x) host().forget(x.dataset.rx).then(again).catch(fail);
+			else if (e.target.closest("[data-rclear]")) PD.ask("Clear the list of recent PDFs?", desk ? "Your PDF files stay where they are." : "The copies kept on this device are deleted too. Your own PDF files stay where they are.", [["yes", "Clear all", 1], ["no", "Cancel", 0]]).then(function (a) { if (a === "yes") return host().forget("").then(show); }).catch(fail);
+		});
+		el.addEventListener("input", function () { sift(el); });
+		el.addEventListener("keydown", function (e) {
+			e.stopPropagation(); if (e.key === "Escape" && el === menu) { e.preventDefault(); shut(); btn.focus(); return; }
+			var os = [].filter.call(el.querySelectorAll(".pd-rec-o"), function (b) { return !b.parentNode.hidden; }), i = os.indexOf(document.activeElement);
+			if (e.key === "Enter" && e.target.matches(".pd-rec-q")) { e.preventDefault(); if (os[0]) os[0].click(); }
+			else if (e.key === "ArrowDown" && os[i + 1]) { e.preventDefault(); os[i + 1].focus(); }
+			else if (e.key === "ArrowUp" && i > 0) { e.preventDefault(); os[i - 1].focus(); }
+		});
+	});
+	var keep = $("pd-reckeep"); if (keep) keep.addEventListener("change", function () { Promise.resolve(host().on(keep.checked)).then(show); });
+	PD.on("open", function () { shut(); if (!PD.doc) show(); });
+	if (!desk) show();
 })();
 
 /* MES PDF Editor -- mes.fm/pdf (wiring: files, drag and drop, zoom, keyboard, window mode). The work is in core.js / tools.js / sign.js / export.js (global PD, helpers in lib.js as PDM). */
