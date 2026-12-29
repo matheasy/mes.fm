@@ -81,7 +81,7 @@ Notes for AI tools:
 - [MES Shared DNA Calculator](https://mes.fm/shared-dna-calculator): How much DNA do you share with a cousin, aunt or half sibling? Click the family tree for the percentage and cM range, or go from cM to the relationship.
 - [MES Statistics Calculator](https://mes.fm/statistics-calculator): Free statistics calculator: paste a list of numbers to get the mean, median, mode, standard deviation, variance, quartiles, box plot, histogram and z-scores, with the...
 - [MES Sum of Integers Calculator](https://mes.fm/sum-of-integers-calculator): Free sum of integers calculator: add 1 to n, any range, squares, cubes or any power, odd or even numbers, multiples, arithmetic and geometric series, Fibonacci numbers,...
-- [MES Taxi Fare Calculator](https://mes.fm/taxi-fare-calculator): Estimate a taxi fare in Vancouver, Toronto, New York, London and 50 more cities from the official meter rates, with waiting time, extras and tip.
+- [MES Taxi Fare Calculator](https://mes.fm/taxi-fare-calculator): Estimate a taxi fare from pickup to destination on a map, with official meter rates for Vancouver, Toronto, New York, London and 50 more cities.
 - [MES Time Calculator](https://mes.fm/time-calculator): Free time calculator: the hours and minutes between two times (overnight shifts included), add and subtract hours, minutes and seconds, total a list of times like a...
 - [MES Tip Calculator](https://mes.fm/tip-calculator): Free tip calculator and bill splitter: tip by percent or amount, before or after tax, split evenly or by what each person ordered, round up to whole amounts, and tipping...
 - [MES Unit Conversion Calculator](https://mes.fm/unit-conversion): Free unit converter with search: type “10 miles to km” or pick a category to convert length, mass, temperature, area, volume, speed, time, pressure, energy, power, data...
@@ -120,7 +120,7 @@ Notes for AI tools:
 - [Free Pastebin: Share Text and Code Privately](https://mes.fm/paste): Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.
 - [GTA 6 Hub: Map, Download Time, News & Tools](https://mes.fm/gta): GTA 6 is out: a players' map of Leonida, launch times around the world, download time and storage check, a real-physics stunt jump simulator and GTA news.
 - [Interval Timer](https://mes.fm/interval-timer): Free interval timer for HIIT, Tabata and boxing: set work, rest and rounds, with a big WORK / REST display, beeps and a 3-2-1 countdown.
-- [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir.
+- [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck.
 - [MES 3D Photo & Parallax](https://mes.fm/parallax): Free 3D photo / parallax maker: AI splits a photo into depth layers or use your own cut-outs, move the camera past them and save an MP4. Nothing uploaded.
 - [MES 3D Studio](https://mes.fm/3d-studio): Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF.
 - [MES AI](https://mes.fm/ai): Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.
@@ -185,7 +185,7 @@ Notes for AI tools:
 - [MES Files](https://mes.fm/files): Free file manager with two sides, tabs, folder sizes, previews and batch rename. An alternative to Finder and File Explorer. Nothing is uploaded.
 - [MES Flight Simulator](https://mes.fm/flight-simulator): Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.
 - [MES Flight Tracker](https://mes.fm/flights): Free live flight tracker map: planes near you by altitude, with flight number, aircraft type, route, speed and trail. Search by callsign. No sign-up.
-- [MES Fluid Simulator](https://mes.fm/fluid-simulator): A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes,...
+- [MES Fluid Simulator](https://mes.fm/fluid-simulator): Free 2D fluid simulator: stir Newtonian and non-Newtonian fluids such as water, honey, ketchup and oobleck, and watch vortices, wakes and plumes live.
 - [MES Font Finder](https://mes.fm/font-finder): What font is this? Free font finder: identify a font from an image among 2,000+ free Google Fonts and the fonts on your computer. Private, no upload, no sign-up.
 - [MES Font Preview and Finder](https://mes.fm/fonts): Free online font previewer: type your text and see it in every font on your computer at once, with size, colour, shadow, outline, gradient and glow.
 - [MES Free Kicks & Penalties](https://mes.fm/free-kick): Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.
@@ -244,7 +244,7 @@ Notes for AI tools:
 - [MES NFL Picks](https://mes.fm/nfl-picks): Track your NFL standings, playoff seeds and Super Bowl picks against the live table: AFC, NFC, divisions, whole league and bracket. Compare with friends.
 - [MES NHL Picks](https://mes.fm/nhl-picks): Track your NHL standings and Stanley Cup predictions against the live table: East, West, divisions, whole league and playoff bracket. Compare with friends.
 - [MES NHL Stats](https://mes.fm/nhl-stats): NHL stats since 1917, real and adjusted: move any season to any era, rank seasons and careers, compare players, set your own rules and formula.
-- [MES Notes](https://mes.fm/notes): Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.
+- [MES Notes](https://mes.fm/notes): Free OneNote-style notebook: type anywhere, write with a pen, add pictures and equations, record lessons as video, pause any time and redo only one part.
 - [MES Optical Illusions](https://mes.fm/optical-illusions): 49 interactive optical illusions: see each one, prove it with a slider, colour picker and ruler, learn why your brain is fooled, then take the quiz.
 - [MES Orbit Simulator](https://mes.fm/orbit-simulator): A free orbit and gravity simulator: launch planets and comets by dragging, watch the inner planets, Halley's comet, Jupiter's Trojans, the Moon, a gravity assist and the...
 - [MES Package Tracker](https://mes.fm/tracking): Universal package tracker: paste or scan any tracking number and open the right carrier's tracking page: USPS, UPS, FedEx, DHL, Royal Mail, Canada Post and 50 more.
@@ -273,7 +273,7 @@ Notes for AI tools:
 - [MES S&P 500 Tracker](https://mes.fm/sp500): All S&P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.
 - [MES Scanner](https://mes.fm/scan): Free document scanner: scan pages to PDF with your phone or webcam. Auto edges, flatten, remove shadows, black and white, searchable text. Nothing uploaded.
 - [MES School Physics](https://mes.fm/school-physics): School physics by topic, for GCSE, A-Level and high school: a checklist of forces, energy, electricity, waves, light, matter, radioactivity, fields and space, each with...
-- [MES Screen Recorder](https://mes.fm/record): Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.
+- [MES Screen Recorder](https://mes.fm/record): Free online screen recorder: record screen, window or tab with camera and mic, pause, mark sections, save MP4. No install, no watermark, nothing uploaded.
 - [MES Screenshot](https://mes.fm/screenshot): Free online screenshot tool: capture your screen, a window or a tab, crop, add arrows, text and numbered steps, blur private parts, copy or download. Nothing uploaded.
 - [MES Search Engines](https://mes.fm/search-engines): Type your search once and open it in Google (.com, .ca, .co.uk and more), Bing, DuckDuckGo, Brave, Yandex and 60+ other search engines, AI assistants and video sites, in...
 - [MES SEO Checker](https://mes.fm/seo): Free SEO checker: enter any web page and get a clear on-page SEO audit: title and meta description length, headings, canonical, robots, Open Graph and social cards,...
