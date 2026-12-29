@@ -168,8 +168,10 @@ HELP = """
 		<details class="dk-help" id="pdf-default">
 			<summary>How to open every PDF with MES PDF</summary>
 			<ol>
-				<li><b>Mac:</b> in Finder, click any PDF once and press <b>Cmd+I</b>. Under <b>Open with</b> choose <b>MES PDF</b>, press <b>Change All&hellip;</b>, then <b>Continue</b>.</li>
+				<li><b>Mac, the short way</b> (version 1.2 or newer): in the program, choose <b>MES PDF &rsaquo; Make MES PDF the Default</b> in the menu at the top of the screen, and confirm the question macOS asks.</li>
+				<li><b>Mac, by hand:</b> in Finder, click any PDF once and press <b>Cmd+I</b>. Under <b>Open with</b> choose <b>MES PDF</b>, press <b>Change All&hellip;</b>, then <b>Continue</b>.</li>
 				<li><b>Windows:</b> right-click any PDF &rsaquo; <b>Open with</b> &rsaquo; <b>Choose another app</b> &rsaquo; <b>MES PDF</b> &rsaquo; <b>Always</b>. Or: Settings &rsaquo; Apps &rsaquo; Default apps &rsaquo; <b>MES PDF</b> &rsaquo; <b>.pdf</b>.</li>
+				<li>The box <b>Always Open With</b> in Finder's <b>Open With &rsaquo; Other&hellip;</b> changes only that one PDF, not the others.</li>
 				<li>To go back, do the same and choose Preview (Mac) or Microsoft Edge (Windows).</li>
 			</ol>
 		</details>

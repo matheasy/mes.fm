@@ -2,7 +2,7 @@
      opener(type)        -> bundle id of the program that opens this type of file when it is double-clicked
      makeOpener(type,fn) -> asks macOS to give that job to this program. macOS shows its own question first; fn(message | "") comes after the answer
      bookmark(path)      -> base64: finds the file again after it was moved or renamed; in the Mac App Store build it is also the permission to open it again
-     find(bookmark)      -> where that file is now, or undefined                                                                              */
+     find(bookmark)      -> where that file is now, or undefined; in the App Store build it may be read and written from then on                                                                           */
 #import <Cocoa/Cocoa.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <node_api.h>
@@ -44,6 +44,8 @@ static napi_value find(napi_env env, napi_callback_info info) { @autoreleasepool
 	size_t c = 1; napi_value a[1]; napi_get_cb_info(env, info, &c, a, NULL, NULL); NSString *s = c ? str(env, a[0]) : nil;
 	NSData *d = s ? [[NSData alloc] initWithBase64EncodedString:s options:0] : nil; if (!d) return js(env, nil);
 	BOOL old = NO; NSURL *u = [NSURL URLByResolvingBookmarkData:d options:(boxed() ? NSURLBookmarkResolutionWithSecurityScope : 0) | NSURLBookmarkResolutionWithoutUI | NSURLBookmarkResolutionWithoutMounting relativeToURL:nil bookmarkDataIsStale:&old error:NULL];
+	/* Electron's own startAccessingSecurityScopedResource refuses the bookmark of a moved file; the access lasts until the program quits */
+	if (u && boxed()) [u startAccessingSecurityScopedResource];
 	return js(env, u.path);
 } }
 NAPI_MODULE_INIT() {

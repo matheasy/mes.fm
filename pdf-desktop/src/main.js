@@ -59,10 +59,10 @@ function forgetRecent(p) {
 }
 async function openRecent(p) {
 	const x = rec().list.find(r => key(r.path) === key(p)); if (!x) return; showMain(); let f = x.path, code = "";
-	if (x.bm && process.mas) { try { app.startAccessingSecurityScopedResource(x.bm); } catch (e) {} }
+	let now; if (process.mas && mac && x.bm) { try { now = mac.find(x.bm); } catch (e) {} }   // also the permission to open it
 	const look = async q => { const h = await fs.promises.open(q, "r"); await h.close(); };
 	try { await look(f); } catch (e) {
-		code = e.code || "ENOENT"; let now; try { now = mac && x.bm ? mac.find(x.bm) : undefined; } catch (e2) {}   // moved or renamed: the Mac still finds it
+		code = e.code || "ENOENT"; try { now = now || (mac && x.bm ? mac.find(x.bm) : undefined); } catch (e2) {}   // moved or renamed: the Mac still finds it
 		if (now && now !== f && C.isPdf(now) && !/\/\.Trash(es)?\//.test(now)) { try { await look(now); R.list = C.dropRecent(R.list, f, process.platform); f = now; code = ""; } catch (e2) {} }
 	}
 	if (!code) return openPaths([f]);

@@ -84,10 +84,7 @@
       ],
       "icon": "build/icon.png",
       "signAndEditExecutable": false,
-      "artifactName": "MES-PDF-Setup-${version}.${ext}",
-      "files": [
-        "!src/*.node"
-      ]
+      "artifactName": "MES-PDF-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
