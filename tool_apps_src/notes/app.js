@@ -913,7 +913,7 @@
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 		var p = toPage(e), isPen = e.pointerType === "pen";
-		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); if (hk.turn) $("nt-selbar").hidden = true; live = { tool: hk.turn ? "turn" : "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false, rb: barrel }; return; } }
+		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); if (hk.turn) $("nt-selbar").hidden = true; live = { tool: hk.turn ? "turn" : "scale", id: e.pointerId, pen: isPen, h: hk, p0: p, o: selOrig(), moved: false, rb: barrel }; return; } }
 		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false, rb: barrel }; return; }
 		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
 		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen || barrel, p: [p.x, p.y], rb: barrel }; return; }
@@ -1075,7 +1075,9 @@
 		});
 	}
 	function turnDrag(l, q, shift) {
-		var h = l.h, d = N.turnSnap((Math.atan2(q.y - h.cy, q.x - h.cx) - Math.PI / 2) * 180 / Math.PI, shift ? 15 : 0); if (d === (l.deg || 0)) return;
+		if (!l.go && Math.hypot(q.x - l.p0.x, q.y - l.p0.y) < 3 / ui.z) return; l.go = true;   /* a tap on the handle turns nothing */
+		/* counted from where the handle was taken, so it does not jump when it was not taken in its middle */
+		var h = l.h, at = function (t) { return Math.atan2(t.y - h.cy, t.x - h.cx); }, d = N.turnSnap((at(q) - at(l.p0)) * 180 / Math.PI, shift ? 15 : 1); if (d === (l.deg || 0)) return;
 		l.deg = d; l.moved = d !== 0; turnSel(l.o, h.cx, h.cy, d); drawInkNow();
 	}
 	function turnBy(deg) { var b = sel && selBox(); if (!b) return; lassoUsed(); snap(); turnSel(selOrig(), b.x + b.w / 2, b.y + b.h / 2, deg); layout(); drawInkNow(); placeSelbar(); touchPage(true); }

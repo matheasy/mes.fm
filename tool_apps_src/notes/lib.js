@@ -110,7 +110,7 @@
 	};
 	/* the angle a drag means: whole degrees in -179..180, held at every 45; step = only multiples of it (Shift) */
 	N.turnSnap = function (deg, step) {
-		deg = ((deg % 360) + 540) % 360 - 180; if (step) deg = Math.round(deg / step) * step; else { var n = Math.round(deg / 45) * 45; deg = Math.abs(deg - n) < 2.5 ? n : Math.round(deg); }
+		deg = ((deg % 360) + 540) % 360 - 180; step = step || 1; deg = Math.round(deg / step) * step;
 		return deg === -180 ? 180 : deg || 0;
 	};
 	/* the size the page has to be: its content plus room to keep writing */

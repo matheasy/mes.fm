@@ -23,7 +23,7 @@ eq(N.eraseHits(P.ink, 15, 2.5, 2), [P.ink[0].id], "erase hit"); eq(N.eraseHits(P
 var bd = N.bounds(P, {}); ok(bd.w === 110 && bd.h >= 60, "bounds");
 var sel = N.lassoPick(P, [-5, -5, 30, -5, 30, 5, -5, 5], {}); eq(sel.ink.length, 1, "lasso ink"); eq(sel.blocks.length, 0, "lasso no block");
 eq(N.turnPts([10, 0, .5, 0, 0, 1], 0, 0, 90), [0, 10, .5, 0, 0, 1], "turn: a quarter to the right"); eq(N.turnPts(N.turnPts([3, 7, 1], 2, 2, -90), 2, 2, 90), [3, 7, 1], "turn: there and back");
-eq([44, 46.9, 30.4, 179, -179, 270, 1].map(function (d) { return N.turnSnap(d); }), [45, 45, 30, 180, 180, -90, 0], "turn: held at every 45"); eq([N.turnSnap(20, 15), N.turnSnap(-52, 15)], [15, -45], "turn: Shift = steps of 15");
+eq([44, 46.9, 30.4, 179, -179, 270, 1].map(function (d) { return N.turnSnap(d); }), [44, 47, 30, 179, -179, -90, 1], "turn: every single degree, held nowhere"); eq([N.turnSnap(20, 15), N.turnSnap(-52, 15)], [15, -45], "turn: Shift = steps of 15");
 eq(N.blockBox({ x: 0, y: 0, w: 100, h: 20, r: 90 }, 20), { x: 40, y: -40, w: 20, h: 100 }, "turn: the space a turned box takes"); eq(N.blockBox({ x: 5, y: 6, w: 100 }, 20), { x: 5, y: 6, w: 100, h: 20 }, "not turned: as it is");
 N.moveItems(P, sel, 5, 5); eq(P.ink[0].p.slice(0, 2), [5, 5], "move");
 eq(N.thin([0, 0, 1, 0.1, 0, 1, 0.2, 0, 1, 5, 0, 1, 6, 0, 1], 2), [0, 0, 1, 5, 0, 1, 6, 0, 1], "thin");
