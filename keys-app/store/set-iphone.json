@@ -1,0 +1,40 @@
+{
+ "name": "MES Keys",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#0b5b2f",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "One locked place for your keys",
+   "sub": "Private keys, phrases, passwords",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "It finds the keys in a PDF",
+   "sub": "Or in a photo or QR code",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Backups that last",
+   "sub": "Locked USB and paper copies",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Only your password opens it",
+   "sub": "Works offline, no account",
+   "layout": "top"
+  }
+ ]
+}

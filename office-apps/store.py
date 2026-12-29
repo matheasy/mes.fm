@@ -201,13 +201,56 @@ The search for free pictures is the only part that uses the internet.""",
 4. Tap Save > Picture > Save / Share, then "Save to Photos".
 The camera is used only after Add > Camera; the photo library is written to only after "Save to Photos".
 The internet is used only in Add > Free pictures (a search of openly licensed pictures)."""),
+    "keys": dict(
+        id="6853799125", web="keys", name="MES Keys: Encrypted Vault", subtitle="Lock up keys and passwords", cat=("UTILITIES", "PRODUCTIVITY"), end="",
+        crypto="MES Keys is a vault the user locks with a password. It encrypts the user's own files, keys and passwords on the device with published standard algorithms: AES-256-GCM (from the web engine of the operating system) and the password function Argon2id (open source library). It has no proprietary cryptography and no encrypted communication between users. The source code is public.",
+        short="An encrypted vault for key files, recovery phrases and passwords. Offline, free.",
+        keywords='vault,private,seed,recovery,phrase,password,encrypt,crypto,wallet,backup,secure,offline,qr,safe',
+        desc="""MES Keys is a locked vault for the things you must never lose and never show: key files, private keys, recovery phrases and passwords.
+
+PUT ANYTHING IN
+• Type or paste a key, a recovery phrase or a password.
+• Add a whole file or PDF. MES Keys finds the keys inside a PDF and offers to store each one by itself.
+• Take a photo of a printed key, or scan a QR code. The text is read on your device.
+
+LOCKED PROPERLY
+• AES-256 encryption, with a password function (Argon2id) made to slow down guessing.
+• Several passwords for one vault: one for you, one for emergencies.
+• An extra password on any single item.
+• Locks itself after a while. A copied secret leaves the clipboard again.
+
+BACKUPS THAT LAST
+• One locked file you can keep on a USB stick, together with a small reader that opens it in any browser without internet.
+• Print it as QR codes that only open with the password.
+• Check a backup, so you know it works before you need it.
+
+NOTHING TO SIGN UP FOR
+• No account, no ads, no tracking. The vault never leaves your device unless you copy it somewhere yourself.
+
+Good to know: nobody can open a vault without its password, and that includes us. There is no reset. Keep a backup and keep the password somewhere safe. The program has not been checked by an outside security company; its source code is public.
+
+Made by Math Easy Solutions (mes.fm). The same vault opens at mes.fm/keys.""",
+        news="First release: an encrypted vault with several passwords, fingerprint unlock, photo and QR reading, and locked backups.",
+        review="""SCREEN RECORDING: attached, made in the iOS Simulator, not on a physical device. All keys in it are made up.
+PURPOSE AND AUDIENCE: a vault for people who have to keep private keys, recovery phrases, key files or passwords and want them encrypted, offline, on the device and on a USB stick or paper.
+HOW TO TRY IT
+1. Tap "Make a new vault", choose a password (for example dust-lid-spray-grant-tux-wasp-net), tick the box that says you wrote it down, and create it. Or tap "Just look around" for a pretend vault with made-up keys.
+2. Tap "Type or paste", write any words and save. Tap the item to see it, copy it or show it as a QR code.
+3. "Photo or QR code" asks for the camera and reads a code or printed text on the device.
+4. Passwords > "Unlock with Face ID" turns on Face ID. "Lock now" locks the vault; Face ID or the password opens it.
+5. Backups makes a locked copy as a file or on paper.
+A forgotten password can't be reset, by design. OUTSIDE SERVICES: none. No server, no sign-in, no AI, no payments, no analytics. The only connections ask whether there is a newer version (itunes.apple.com and one public file on mes.fm); nothing about the person or the vault is sent.
+REGIONS: the same everywhere, in English. Not offered in France for now, because France asks for a form of its own for encryption.
+REGULATED INDUSTRY: none. The app stores secrets; it is not a wallet, holds no money and makes no transactions. MATERIAL: our own. Open-source libraries: hash-wasm (password function), PDF.js, Tesseract, jsQR, qrcode-generator.
+ENCRYPTION: yes, standard algorithms only (AES-256-GCM, Argon2id), nothing proprietary; answered so in the export questions.
+IN-APP PURCHASE: none. No ads."""),
 }
 
 
 def main():
     out = {}
     for k, a in APPS.items():
-        a["desc"] += END % a["web"]
+        a["desc"] += a.pop("end", END % a["web"])
         for f, n in (("name", 30), ("subtitle", 30), ("short", 80), ("keywords", 100), ("desc", 4000), ("news", 500)):
             assert len(a[f]) <= n, (k, f, len(a[f]))
         d = ROOT / (k + "-app") / "store"

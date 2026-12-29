@@ -1,0 +1,40 @@
+{
+ "name": "MES Keys",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#0b5b2f",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "One locked place for your keys",
+   "sub": "Private keys, phrases, passwords",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "It finds the keys in a PDF",
+   "sub": "Or in a photo or QR code",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Backups that last",
+   "sub": "Locked USB and paper copies",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Only your password opens it",
+   "sub": "Works offline, no account",
+   "layout": "top"
+  }
+ ]
+}

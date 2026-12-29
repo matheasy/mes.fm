@@ -60,6 +60,13 @@ SETS.draw = { url: "/draw/", shots: [["light", TPL("land")], ["light", TPL("butt
 const PT = t => `[...$("#pa-tools").querySelectorAll("button")].find(b=>/^${t}/.test(b.textContent.trim())).click();await w(700);`;
 SETS.photo = { url: "/photo/", pre: async () => { await ev(`const b=await (await fetch("/demo/Best day.mesproj")).blob();PE.openFiles([new File([b],"Best day.mesproj")]);for(let i=0;i<60&&!(PE.doc&&PE.doc.layers.length>3);i++)await w(200);await w(700);document.head.insertAdjacentHTML("beforeend","<style>.pe-toast,#pe-toast,.pe-toasts,[class*=toast]{display:none!important}</style>");PE.setActive(PE.doc.layers.find(l=>l.name==="Dog").id);PE.fit&&PE.fit();await w(300);`); }, shots: [
 	["dark", PT("Move")], ["dark", `$("#pa-layers").click();await w(800);`], ["dark", `$("#pa-layers").click();await w(400);PE.setActive(PE.doc.layers[0].id);` + PT("Adjust")], ["dark", PT("Filters")]] };
+/* keys: a real vault made for the picture; /demo/keys.pdf = desktop-shell/apps/keys/test-files/keys.pdf (all keys made up) */
+const KP = "dust-lid-spray-grant-tux-wasp-net", KH = `const typ=(e,t)=>{e.value=t;e.dispatchEvent(new Event("input",{bubbles:true}))},top=()=>[...document.querySelectorAll(".kv-modal")].pop(),til=async f=>{for(let i=0;i<200&&!f();i++)await w(100)};`;
+SETS.keys = { url: "/keys/", pre: () => ev(KH + `document.head.insertAdjacentHTML("beforeend","<style>#kv-toast{display:none!important}</style>");$("[data-a=new]").click();await w(300);typ($("#kv-n1"),"${KP}");typ($("#kv-n12"),"${KP}");$("#kv-wr").checked=true;top().querySelector("form").requestSubmit();await til(()=>$("#kv-view"));await w(500);`), shots: [
+	["light", KH + `KVTake([new File([await (await fetch("/demo/keys.pdf")).blob()],"Server keys.pdf")]);await til(()=>document.querySelectorAll(".kv-fnd").length>5);[...top().querySelectorAll("button")].find(b=>/Put into the vault/.test(b.textContent)).click();await til(()=>document.querySelectorAll("[data-i]").length>6);while(top()){top().querySelector(".kv-x").click();await w(150)}`],
+	["dark", KH + `KVTake([new File([await (await fetch("/demo/keys.pdf")).blob()],"Server keys.pdf")]);await til(()=>document.querySelectorAll(".kv-fnd").length>5);await w(300)`],
+	["light", KH + `while(top()){top().querySelector(".kv-x").click();await w(150)};$("[data-v=backup]").click();await w(300)`],
+	["dark", `$("[data-v=places]").click();await w(200);KVAct("lock");await w(700);document.activeElement.blur()`]] };
 const T = SETS[key];
 try {
 	for (const [dev, wd, ht, dpr, pad] of [["iphone", 440, 956, 3, 58], ["ipad", 1032, 1376, 2, 26]]) {

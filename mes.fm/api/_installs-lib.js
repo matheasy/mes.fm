@@ -49,6 +49,7 @@
     { k: 'tools', name: 'Tools', bundle: 'fm.mes.tools', ios: '6851988764', android: 'fm.mes.tools', title: /mes tools/i, web: '/tools' },
     { k: 'games', name: 'Games', bundle: 'fm.mes.games', ios: '6851986903', android: 'fm.mes.games', title: /mes games/i, web: '/games' },
     { k: 'math', name: 'Math', bundle: 'fm.mes.math', ios: '6851929877', android: 'fm.mes.math', title: /mes math(?! easy)/i, web: '/calculator' },
+    { k: 'keys', name: 'Keys', bundle: 'fm.mes.keys', ios: '6853799125', android: 'fm.mes.keys', title: /mes keys/i, web: '/keys' },
     { k: 'typing', name: 'Typing Test', bundle: 'fm.mes.typing', ios: '6851991569', android: 'fm.mes.typing', title: /mes typing test/i, web: '/typing-test' },
     { k: 'calculators', name: 'Calculators', bundle: 'fm.mes.calculators', ios: '6851895119', android: 'fm.mes.calculators', title: /mes calculators/i, web: '/calculators' },
     { k: 'photo', name: 'Photo Editor', bundle: 'fm.mes.photo', ios: '6851834817', android: 'fm.mes.photo', title: /mes photo editor/i, web: '/photo' },

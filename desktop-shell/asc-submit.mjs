@@ -33,7 +33,7 @@ if(rd&&rd.id)await api('PATCH','appStoreReviewDetails/'+rd.id,{type:'appStoreRev
 const film=await video(v.id,`out/${id}/review-recording.mp4`);
 if(!build||build.attributes.processingState!=='VALID'){console.log('page filled in; the build is not ready: run again later');process.exit(0)}
 if(!film&&!all.some(x=>st(x)==='READY_FOR_SALE')){console.log('a first version is not submitted without its recording: make it, or run again when Apple has it');process.exit(0)}
-if(build.attributes.usesNonExemptEncryption===null)await api('PATCH','builds/'+build.id,{type:'builds',id:build.id,attributes:{usesNonExemptEncryption:false}});
+if(cfg.crypto)await(await import('./asc-crypto.mjs')).crypto(APP,build,L.crypto);else if(build.attributes.usesNonExemptEncryption===null)await api('PATCH','builds/'+build.id,{type:'builds',id:build.id,attributes:{usesNonExemptEncryption:false}});
 await api('PATCH',`appStoreVersions/${v.id}/relationships/build`,{type:'builds',id:build.id});
 for(let i=0;i<20;i++){const x=await api('GET',`appScreenshotSets/${set.id}/appScreenshots`);if(x.every(s=>s.attributes.assetDeliveryState.state==='COMPLETE'))break;await new Promise(r=>setTimeout(r,3000))}
 if(process.argv.includes('--fill')){console.log('filled in, build attached; not sent');process.exit(0)}

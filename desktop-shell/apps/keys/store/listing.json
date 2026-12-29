@@ -1,0 +1,27 @@
+{
+ "asc": "6853799125",
+ "ms": "",
+ "web": "keys",
+ "short": "An encrypted vault for key files, recovery phrases and passwords. Offline and free.",
+ "crypto": "MES Keys is a vault the user locks with a password. It encrypts the user's own files, keys and passwords on the device with published standard algorithms: AES-256-GCM (from the web engine of the operating system) and the password function Argon2id (open source library). It has no proprietary cryptography and no encrypted communication between users. The source code is public.",
+ "keywords": "vault,private,seed,recovery,phrase,password,encrypt,crypto,wallet,backup,secure,offline,qr,safe",
+ "ms_keywords": [
+  "key vault",
+  "password vault",
+  "recovery phrase",
+  "private key",
+  "encrypted",
+  "offline",
+  "backup"
+ ],
+ "desc": "MES Keys is a locked vault for the things you must never lose and never show: key files, private keys, recovery phrases and passwords.\n\nPUT ANYTHING IN\n• Type or paste a key, a recovery phrase or a password.\n• Add a whole file or PDF. MES Keys finds the keys inside a PDF and offers to store each one by itself.\n• Drop in a photo of a printed key or a QR code, or use the camera. The text is read on your computer.\n\nLOCKED PROPERLY\n• AES-256 encryption, with a password function (Argon2id) made to slow down guessing.\n• Several passwords for one vault: one for you, one for emergencies.\n• An extra password on any single item.\n• Locks itself after a while. A copied secret leaves the clipboard again.\n\nBACKUPS THAT LAST\n• One locked file you can keep on a USB stick, together with a small reader that opens it in any browser without internet.\n• Print it as QR codes that only open with the password.\n• Check a backup, so you know it works before you need it.\n\nNOTHING TO SIGN UP FOR\n• No account, no ads, no tracking. The vault never leaves your computer unless you copy it somewhere yourself.\n\nGood to know: nobody can open a vault without its password, and that includes us. There is no reset. Keep a backup and keep the password somewhere safe. The program has not been checked by an outside security company; its source code is public.\n\nMade by Math Easy Solutions (mes.fm). The same vault opens at mes.fm/keys.",
+ "features": [
+  "AES-256 encryption with Argon2id passwords",
+  "Finds the keys inside a PDF or photo",
+  "Several passwords, and one per item",
+  "Locked USB and paper backups",
+  "Works without internet",
+  "No account, no ads"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nSCREEN RECORDING: attached, made on a Mac with a test build. All keys in it are made up.\nPURPOSE AND AUDIENCE: a vault for people who have to keep private keys, recovery phrases, key files or passwords and want them encrypted, offline, on the device and on a USB stick or paper.\nHOW TO TRY IT\n1. Click \"Make a new vault\", choose a password (for example dust-lid-spray-grant-tux-wasp-net), tick the box that says you wrote it down, and create it. Or click \"Just look around\" for a pretend vault with made-up keys.\n2. Click \"Type or paste\", write any words and save. Click the item to see or copy it.\n3. Vault > Lock Now (Cmd+L) locks it; the password (or Touch ID, if turned on under Passwords) opens it.\n4. File > Save a Locked Copy writes the encrypted file; Backups can also write a USB copy or print it.\n\nThe window is left out of screen pictures and recordings on purpose, because it shows secrets; the attached recording was made with a build that allows it. A forgotten password can't be reset, by design. The camera is used only after \"Photo or QR code\" > camera.\nOUTSIDE SERVICES: none. No server, no sign-in, no AI, no payments, no analytics. The only connections ask whether there is a newer version (itunes.apple.com); nothing about the person or the vault is sent.\nREGIONS: the same everywhere, in English. Not offered in France for now, because France asks for a form of its own for encryption.\nREGULATED INDUSTRY: none. The app stores secrets; it is not a wallet, holds no money and makes no transactions. MATERIAL: our own. Open-source libraries: hash-wasm (password function), PDF.js, Tesseract, jsQR, qrcode-generator.\nENCRYPTION: yes, standard algorithms only (AES-256-GCM, Argon2id), nothing proprietary; answered so in the export questions.\nIN-APP PURCHASE: none. No ads."
+}

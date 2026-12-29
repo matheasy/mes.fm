@@ -11,6 +11,7 @@ CAP = {
  "text": ("MES Text", "#0f766e", [("Text files, easy to read", "Markdown, RTF, logs and more"), ("Code in colour", "With line numbers"), ("Write and see the result", "Live preview"), ("Dark at night", "No ads, no account")]),
  "draw": ("MES Draw", "#e8590c", [("Just start drawing", "With a finger or a pen"), ("Colouring pages", "Tap a part to fill it"), ("Shapes and text", "Every part stays editable"), ("Your pictures, your device", "Works offline, no account")]),
  "photo": ("MES Photo Editor", "#6d3fc4", [("A real photo editor", "Free, in your pocket"), ("Layers and masks", "Text, shapes and photos"), ("Light and colour", "Sliders you see at once"), ("Filters and effects", "Blur, sharpen, pixelate")]),
+ "keys": ("MES Keys", "#0b5b2f", [("One locked place for your keys", "Private keys, phrases, passwords"), ("It finds the keys in a PDF", "Or in a photo or QR code"), ("Backups that last", "Locked USB and paper copies"), ("Only your password opens it", "Works offline, no account")]),
 }
 def one(job):
     key, dev = job; name, brand, caps = CAP[key]; st = os.path.join(R, key + "-app", "store")

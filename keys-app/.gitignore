@@ -20,3 +20,4 @@ www/vendor/ort-wasm-*
 www/vendor/ort.all.min.js
 www/models/
 www/vendor/
+store/raw/

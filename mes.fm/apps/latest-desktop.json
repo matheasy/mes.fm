@@ -260,5 +260,14 @@
    "windows": "0b9d0123a9315fde30b33edd595cc2ab207489a876e78dca26b2e260c067a030",
    "mac-intel": "ac38fbf1fa982b6a2b28e352d407c6556885d8e3d37251e69c5beafa0b493178"
   }
+ },
+ "keys": {
+  "v": "1.0.0",
+  "what": "First release.",
+  "sha": {
+   "mac": "99310dbe7080174323e0eb062f72a39bb033d7476c5d8740261a5650886b3b94",
+   "mac-intel": "4d67338f5abca60aeac8034fa8147d474b7750d35e4a23b48e6b448ea22de7db",
+   "windows": "c89d8e6ddcbac6a81a89da0970c4b7a777a3face5287c0eddba074dfe45706ec"
+  }
  }
 }
