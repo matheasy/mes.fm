@@ -1,0 +1,38 @@
+	<div class="tu kv" id="kv" data-mes-panel>
+		<div id="kv-app" class="kv-app"><p class="kv-mut">Loading…</p></div>
+		<noscript><p>MES Keys encrypts everything in your browser, so it needs JavaScript.</p></noscript>
+		<div id="kv-dlgs"></div>
+		<div class="kv-toast" id="kv-toast" role="status" aria-live="polite" hidden></div>
+
+		<div class="tu-seo">
+			<h2>MES Keys: one locked box for keys, recovery phrases and key files</h2>
+			<p>A PDF full of private keys or an SSH key lying in a normal folder can be read by anyone who gets into that computer or that cloud account. MES Keys puts such files and texts into one <b>vault</b>: a single encrypted file that only opens with your password. It is made and opened in your browser. mes.fm never receives your keys, your password or your vault.</p>
+			<h3>How to use it</h3>
+			<ul>
+				<li><b>Make a vault</b> and choose a long password. Write it on paper before you go on.</li>
+				<li><b>Put things in:</b> paste a key, drop a file, or take a photo. From a PDF, a photo or a QR code, the page can pick out just the keys it finds. You can also keep the whole file.</li>
+				<li><b>Make two copies that are not online:</b> one on a USB stick and one on paper. Both can be checked right after you made them.</li>
+				<li><b>Then remove the unprotected originals</b>, also from the cloud's recycle bin.</li>
+			</ul>
+			<h3>Where should the vault be kept?</h3>
+			<p>The safest copy is one that no computer on the internet can reach: a USB stick in a drawer, or paper. A copy in OneDrive, iCloud, Dropbox or Google Drive is handy, and it is still encrypted, but then only your password stands between a thief and your keys. For the most precious keys (owner keys, recovery phrases) use offline copies only.</p>
+			<h3>Is it safe against quantum computers?</h3>
+			<p>The kinds of encryption that a big quantum computer could break one day are the public-key ones (RSA and elliptic curves). MES Keys does not use them for the vault. It uses AES-256 and a key made from your password, and for those no such shortcut is known: the best known quantum attack still leaves AES-256 far out of reach. That only helps if the password is strong, because guessing a weak one needs no quantum computer. Note that the keys <i>inside</i> your vault (Hive, Bitcoin, SSH) belong to systems with their own rules, which the vault can't change.</p>
+			<h3>What it cannot protect you from</h3>
+			<ul>
+				<li><b>A lost password.</b> There is no reset and no back door. Without a password the vault stays shut forever.</li>
+				<li><b>A computer that is already infected.</b> While the vault is open, a virus or a bad browser extension can see what you see.</li>
+				<li><b>Old plain copies.</b> A key that once lay unprotected in the cloud may have been copied. If you have doubts, change the key itself.</li>
+			</ul>
+			<p>MES Keys has not been checked by an outside security company. The code is public, the file format is written down, and it uses standard building blocks (AES-256-GCM, Argon2id) instead of inventions of its own.</p>
+			<h3>Questions</h3>
+			<h4>What if mes.fm disappears?</h4>
+			<p>The USB copy comes with an offline reader: one small web page that opens your vault in any modern browser, without this website and without internet. The format is described in it too, so other programs can be written to read it.</p>
+			<h4>Can two people use the same vault?</h4>
+			<p>Yes. Add a second password and give that one to the other person. Each password opens the whole vault, except items that have their own extra password.</p>
+			<h4>What is Argon2id?</h4>
+			<p>A way of turning a password into a key that is slow and needs a lot of memory on purpose. You wait half a second. Somebody who wants to try millions of passwords waits a very long time.</p>
+			<h4>Can the printed codes be read by anyone who finds the paper?</h4>
+			<p>The encrypted sheet only opens with its password. The plain sheet can be read by anyone, so treat it like cash.</p>
+		</div>
+	</div>

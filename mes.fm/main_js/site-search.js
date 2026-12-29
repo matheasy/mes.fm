@@ -488,7 +488,7 @@
         btn.innerHTML = ICON;
         group.insertBefore(btn, group.firstChild);
         btn.addEventListener("click", open);
-        if (window.speechSynthesis) {
+        if (window.speechSynthesis && !document.documentElement.hasAttribute("data-secure-page")) {   /* never on a page with secrets: some voices are made on a server */
             rbtn = document.createElement("button");
             rbtn.type = "button";
             rbtn.id = "siteReadBtn";
@@ -750,12 +750,13 @@
         var shown = items.slice(0, 8);
         status.textContent = !items.length ? "No pages match “" + q + "”." : res.partial ? "No page has every word; closest matches:" : "";
         list.innerHTML = shown.map(function (it, i) {
-            var th = it.thumb ? '<img class="ss-thumb" src="' + esc(it.thumb) + '" alt="" loading="lazy" width="44" height="44" onerror="this.style.visibility=\'hidden\'">'
+            var th = it.thumb ? '<img class="ss-thumb" src="' + esc(it.thumb) + '" alt="" loading="lazy" width="44" height="44">'
                 : '<span class="ss-thumb ss-ph" aria-hidden="true">' + esc(it.title.charAt(0).toUpperCase()) + "</span>";
             return '<li><a id="ss-opt-' + i + '" role="option" aria-selected="false" href="' + esc(it.path) + '">' + th +
                 '<span class="ss-text"><span class="ss-title">' + highlight(it.title, res.terms) + '</span><span class="ss-where">' +
                 esc(it.catLabel) + (it.where && it.where !== it.catLabel ? " &middot; " + esc(it.where) : "") + "</span></span></a></li>";
         }).join("");
+        list.querySelectorAll("img").forEach(function (im) { im.addEventListener("error", function () { im.style.visibility = "hidden"; }); });   /* not an onerror="": strict pages refuse inline handlers */
         foot.textContent = items.length > shown.length ? "See all " + items.length + " results →" : "Open on the search page →";
     }
     function open() {
@@ -801,11 +802,13 @@
     });
     window.MESSearch.open = open;
 
+    /* pages for secrets (<html data-secure-page>, harden_page.py: /keys): search, offline copy and page layout only; no ratings, bug report, voice or app links */
+    var SECURE = document.documentElement.hasAttribute("data-secure-page");
     /* "Rate this page" stars (main_js/rating.js, ~4 KB): fetched only when the Comments bar / footer nears the screen.
        rating.js decides itself which pages get it (private / utility pages, data-no-rating). */
     function ratingLoader() {
         var a = document.getElementById("comments-button") || document.querySelector(".mes-comments-toggle") || document.getElementById("footer");
-        if (!a || window.__mesRatingLoad) return;
+        if (!a || SECURE || window.__mesRatingLoad) return;
         window.__mesRatingLoad = 1;
         var done = false, t = 0;
         function go() {
@@ -823,7 +826,7 @@
     /* "🐞 Report a bug" (main_js/bug-report.js, ~12 KB): pill (wide screens), burger-menu item and footer link that file a report
        into the "Bugs" list of /edits through /api/bug-report. Loaded when the page is idle; bug-report.js skips private pages itself. */
     function bugLoader() {
-        if (window.__mesBugLoad) return; window.__mesBugLoad = 1;
+        if (SECURE || window.__mesBugLoad) return; window.__mesBugLoad = 1;
         var go = function () { var s = document.createElement("script"); s.src = "/main_js/bug-report.js?v=2"; s.defer = true; document.head.appendChild(s); };
         var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); };
         if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
@@ -899,7 +902,7 @@
     /* "Speak instead of typing" buttons: any box with data-mes-mic="text | fill | enter" (main_js/voice-input.js). MESMic() = a script just
        added such a box to the page (the search overlay, the problem report, the rating form). */
     function micLoader() {
-        if (window.MESVoiceIn || window.Capacitor || document.getElementById("mes-mic-js") || !document.querySelector("[data-mes-mic]")) return;
+        if (SECURE || window.MESVoiceIn || window.Capacitor || document.getElementById("mes-mic-js") || !document.querySelector("[data-mes-mic]")) return;
         var s = document.createElement("script"); s.id = "mes-mic-js"; s.src = "/main_js/voice-input.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     window.MESMic = micLoader;
@@ -925,7 +928,7 @@
         "kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes", "kids-numbers", "kids-math", "kids-bible",
         "draw", "photo", "image-converter", "pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf", "jpg-to-pdf", "pdf-to-jpg",
         "mandelbrot", "julia-set-explorer", "double-pendulum", "orbit-simulator", "fluid-simulator", "light-in-a-medium", "time-dilation",
-        "inflationcalculator", "redshift-simulator", "mic-test"];
+        "inflationcalculator", "redshift-simulator", "mic-test", "keys"];
     function offlineLoader() {
         var p = location.pathname.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/^\/+|\/+$/g, "");
         if (OFFLINE_PAGES.indexOf(p) < 0 || document.getElementById("mes-offline-js") || !("serviceWorker" in navigator)) return;
@@ -1333,7 +1336,7 @@
     })();
     /* "Get the app" on a page whose tool is in one of our apps: main_js/app-links.js (facts: /apps/apps.json) */
     (function () {
-        if (window.MESDesktop || window.Capacitor || !document.querySelector("#main-content .tu, #main-content canvas, #main-content button, .page-subtitle ~ .location-bar")) return;   /* the last one: /moon, a hand-made page */
+        if (SECURE || window.MESDesktop || window.Capacitor || !document.querySelector("#main-content .tu, #main-content canvas, #main-content button, .page-subtitle ~ .location-bar")) return;   /* the last one: /moon, a hand-made page */
         var go = function () { var s = document.createElement("script"); s.src = "/main_js/app-links.js?v=4"; s.async = true; document.head.appendChild(s); };
         if (document.readyState === "complete") go(); else window.addEventListener("load", go);
     })();

@@ -341,7 +341,14 @@
 					document.head.appendChild(s);
 				}));
 			},
+			/* pages for secrets (<html data-secure-page>): Google's script must not run on them, so a small page without secrets (/gis-token) asks
+			   Google and leaves the token in localStorage */
+			away: function (again) {
+				var t0 = Date.now(); ls("mes-cloud:gis", null); window.open("/gis-token" + (again ? "?again=1" : ""), "_blank", "noopener,width=520,height=640");
+				return new Promise(function (res, rej) { var tm = setInterval(function () { var g = ls("mes-cloud:gis"); if (g) { clearInterval(tm); ls("mes-cloud:gis", null); if (g.error) return rej(err("auth", g.error)); return res(tok("gdrive").a); } if (Date.now() - t0 > 300000) { clearInterval(tm); rej(err("auth", "The sign-in took too long. Try again.")); } }, 500); });
+			},
 			signIn: function (again) {
+				if (document.documentElement.hasAttribute("data-secure-page")) return this.away(again);
 				return this.gis().then(function () {
 					return new Promise(function (res, rej) {
 						var c = google.accounts.oauth2.initTokenClient({ client_id: CLOUD.gdrive, scope: "https://www.googleapis.com/auth/drive.file",

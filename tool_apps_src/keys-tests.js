@@ -1,0 +1,99 @@
+/* node tool_apps_src/keys-tests.js : the MES Keys vault (made-up secrets only) */
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, "keys/bip39.js"), "utf8"));
+const S = require("./keys/lib.js"), { argon2id } = require("../mes.fm/keys/js/vendor/argon2.js");
+S.argon2 = argon2id;
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("FAIL " + m); } };
+const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + "\n   got  " + JSON.stringify(a) + "\n   want " + JSON.stringify(b));
+const no = async (p, code, m) => { try { await (typeof p === "function" ? p() : p); ok(false, m + " (was accepted)"); } catch (e) { ok(e.code === code, m + ": code " + e.code + " " + e.message); } };
+const clone = x => JSON.parse(JSON.stringify(x)), bytes = s => S.utf8(s);
+const flip = b => { const u = S.unb64(b); u[u.length >> 1] ^= 1; return S.b64(u); };
+const fresh = async f => { const g = clone(f); g.sum = await S.sum(g); return S.parse(S.stringify(g)); };
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const b58 = b => { let x = BigInt("0x" + S.hex(b)), s = ""; while (x) { s = B58[Number(x % 58n)] + s; x /= 58n; } for (const c of b) { if (c) break; s = "1" + s; } return s; };
+const wif = seed => { const p = new Uint8Array(33); p[0] = 128; p.set(S.sha256(bytes(seed)), 1); const c = S.sha256(S.sha256(p)), o = new Uint8Array(37); o.set(p); o.set(c.subarray(0, 4), 33); return b58(o); };
+(async () => {
+	/* building blocks against published / other implementations */
+	for (const t of ["", "abc", "x".repeat(55), "x".repeat(56), "x".repeat(64), "y".repeat(1000)]) eq(S.hex(S.sha256(bytes(t))), crypto.createHash("sha256").update(t).digest("hex"), "sha256 " + t.length);
+	eq(await argon2id({ password: new Uint8Array(32).fill(1), salt: new Uint8Array(16).fill(2), secret: new Uint8Array(8).fill(3), memorySize: 32, iterations: 3, parallelism: 4, hashLength: 32, outputType: "hex" }).then(h => h.length), 64, "argon2 runs");
+	if (crypto.argon2Sync) {
+		const a = { message: bytes("made-up"), nonce: new Uint8Array(16).fill(7), parallelism: 4, tagLength: 32, memory: 65536, passes: 3 };
+		eq(await argon2id({ password: "made-up", salt: a.nonce, memorySize: 65536, iterations: 3, parallelism: 4, hashLength: 32, outputType: "hex" }), crypto.argon2Sync("argon2id", a).toString("hex"), "argon2id equals node's own (OpenSSL)");
+	} else console.log("(node has no argon2Sync: no cross-check)");
+	for (let i = 0; i < 40; i++) { const b = S.random(i); eq([...S.unb45(S.b45(b))], [...b], "base45 " + i); eq([...S.unb64(S.b64(b))], [...b], "base64 " + i); }
+	eq(S.b45(bytes("Hello!!")), "%69 VD92EX0", "base45 RFC 9285 example");
+
+	/* life of a vault */
+	let s = await S.create("correct horse one", { name: "Test vault" });
+	const pdf = S.random(5000);
+	const a = await S.putItem(s, { title: "Server SSH key", kind: "ssh", folder: "Server", tags: ["pixa"] }, { secret: "PRETEND-SECRET-TEXT" }, null, "");
+	const b = await S.putItem(s, { title: "keys.pdf", kind: "file" }, { fname: "keys.pdf", mime: "application/pdf" }, pdf, "");
+	const c = await S.putItem(s, { title: "Extra", kind: "password" }, { secret: "inner-secret" }, null, "item pass");
+	await S.commit(s);
+	await S.addLock(s, "correct horse one", "second pässword", "Spouse"); await S.commit(s);
+	const str = S.stringify(s.file);
+	for (const w of ["Server", "PRETEND", "keys.pdf", "Spouse", "Test vault", "pixa", "inner", "ssh", "Main password"]) ok(!str.includes(w) && !str.includes(Buffer.from(w).toString("base64").slice(0, 6)), "no plain '" + w + "' in the file");
+	ok(!Object.isExtensible || s.vk.extractable === false, "vault key can't be read out");
+	const f = await S.parse(str);
+	for (const p of ["correct horse one", "second pässword", "second pa\u0308ssword"]) {
+		const o = await S.open(f, p); eq(o.index.items.length, 3, "opens with " + p); eq((await S.getItem(o, a.id)).head.secret, "PRETEND-SECRET-TEXT", "text back"); ok(Buffer.compare(Buffer.from((await S.getItem(o, b.id)).data), Buffer.from(pdf)) === 0, "file back"); eq(o.warnings, [], "no warnings");
+	}
+	await no(S.open(f, "wrong"), "wrong", "wrong password"); await no(S.open(f, "correct horse one "), "wrong", "extra space"); await no(S.open(f, ""), "wrong", "empty password");
+	let o = await S.open(f, "correct horse one");
+	await no(S.getItem(o, c.id), "itempass", "item asks for its password"); await no(S.getItem(o, c.id, "nope"), "wrong", "wrong item password"); await no(S.getItem(o, c.id, "correct horse one"), "wrong", "vault password is not the item's"); eq((await S.getItem(o, c.id, "item pass")).head.secret, "inner-secret", "item password");
+
+	/* tampering */
+	const T = async (edit, code, m, pass) => { const g = clone(f); edit(g); await no(async () => { const h = await fresh(g); const v = await S.open(h, pass || "correct horse one"); await S.getItem(v, a.id); if (v.warnings.length) throw S.fail("warned", v.warnings[0].msg); }, code, m); };
+	await no(() => { const g = clone(f); g.index.ct = flip(g.index.ct); return S.parse(S.stringify(g)); }, "damaged", "a changed byte is found before the password");
+	await T(g => { g.index.ct = flip(g.index.ct); }, "tampered", "changed index"); await T(g => { g.index.iv = flip(g.index.iv); }, "tampered", "changed iv"); await T(g => { g.rev++; }, "tampered", "changed rev");
+	await T(g => { g.blobs[a.blob].ct = flip(g.blobs[a.blob].ct); }, "tampered", "changed item"); await T(g => { const x = g.blobs[a.blob]; g.blobs[a.blob] = g.blobs[b.blob]; g.blobs[b.blob] = x; }, "tampered", "two items swapped");
+	await T(g => { delete g.blobs[a.blob]; }, "lost", "item removed from the file"); await T(g => { g.locks[0].salt = flip(g.locks[0].salt); }, "wrong", "changed salt"); await T(g => { g.locks[0].t = 1; }, "wrong", "weakened settings"); await T(g => { g.id = S.b64(S.random(16)); }, "wrong", "changed vault id");
+	await T(g => { g.locks.pop(); }, "warned", "a password taken out is reported"); await T(g => { g.locks[0].m = 1 << 24; }, "format", "absurd memory refused"); await T(g => { g.locks[0].kdf = "none"; }, "format", "unknown lock refused");
+	{ const older = clone(s.file); const s2 = await S.open(await S.parse(str), "correct horse one"); await S.putItem(s2, { id: a.id, title: "Server SSH key" }, { secret: "NEW" }, null, ""); const nf = clone(await S.commit(s2)); const nb = S.find(s2, a.id).blob; ok(nb !== a.blob && !nf.blobs[a.blob], "old text leaves the file"); nf.blobs[nb] = older.blobs[a.blob]; const v = await S.open(await fresh(nf), "correct horse one"); await no(S.getItem(v, a.id), "tampered", "an older item can't be put back"); }
+	for (const [t, code] of [["", "format"], ["hello", "format"], ["{}", "format"], ["[1]", "format"], ["null", "format"], [str.slice(0, 900), "format"], [str.replace('"v":1', '"v":2'), "newer"]]) await no(S.parse(t), code, "refuses " + t.slice(0, 12));
+	eq((await S.parse('<!doctype html><script type="application/json" id="vault">' + str + "</script>")).id, f.id, "vault inside an offline reader");
+
+	/* passwords in and out */
+	o = await S.open(f, "second pässword"); await no(S.addLock(o, "wrong", "x"), "wrong", "adding needs a right password");
+	S.removeLock(o, o.index.locks[0].id); const f2 = await S.parse(S.stringify(await S.commit(o))); await no(S.open(f2, "correct horse one"), "wrong", "removed password"); eq((await S.open(f2, "second pässword")).index.items.length, 3, "other one still opens"); eq(f2.blobs, f.blobs, "items were not sealed again");
+	await no(async () => S.removeLock(o, o.index.locks[0].id), "last", "last password stays");
+	const dev = S.random(32); await S.addLock(o, "second pässword", dev, "iPhone"); await no(async () => S.removeLock(o, o.index.locks[0].id), "last", "a phone key alone is not enough"); const f3 = await S.commit(o); eq((await S.open(f3, dev)).index.items.length, 3, "phone key opens"); await no(S.open(f3, S.random(32)), "wrong", "other phone key");
+	const rk = await S.rekey(o, "second pässword"); eq(rk.file.locks.length, 1, "new vault key: one password"); await no(S.open(rk.file, dev), "wrong", "phone key gone"); const ro = await S.open(await S.parse(S.stringify(rk.file)), "second pässword"); eq((await S.getItem(ro, a.id)).head.secret, "PRETEND-SECRET-TEXT", "items after new vault key"); eq((await S.getItem(ro, c.id, "item pass")).head.secret, "inner-secret", "item password after new vault key"); ok(rk.file.blobs[Object.keys(f.blobs)[0]] === undefined, "all sealed again");
+
+	/* paper */
+	const small = await S.extract(o, [a.id, c.id], "paper pass"), codes = await S.toCodes(small.file); ok(codes.length > 1 && codes.length < 14, "codes: " + codes.length); ok(codes.every(x => /^[0-9A-Z $%*+\-./:]+$/.test(x) && x.length < 600), "compact letters only");
+	const parts = {}, meta = S.readCode(codes[0]); codes.slice().reverse().forEach(x => { const r = S.readCode(x); parts[r.i] = r.d; });
+	const back = await S.fromCodes(meta.set, meta.n, parts), bo = await S.open(back, "paper pass"); eq(bo.index.items.map(x => x.title).sort(), ["Extra", "Server SSH key"], "back from paper"); eq((await S.getItem(bo, c.id, "item pass")).head.secret, "inner-secret", "item password from paper"); await no(S.open(back, "second pässword"), "wrong", "paper has its own password");
+	{ const p2 = Object.assign({}, parts); delete p2[2]; await no(S.fromCodes(meta.set, meta.n, p2), "qr", "missing code"); const p3 = Object.assign({}, parts); p3[1] = (p3[1][0] === "A" ? "B" : "A") + p3[1].slice(1); await no(S.fromCodes(meta.set, meta.n, p3), "qr", "misread code"); } eq(S.readCode("https://mes.fm"), null, "other codes"); eq(S.readCode("MK1/ABCDEF01/9/3/AAA"), null, "impossible number");
+
+	/* joining */
+	{ const long = "made up line\n".repeat(300) + S.hex(S.random(900)), cs = await S.textCodes(long), q = {}; cs.forEach(x => { const c1 = S.readCode(x); ok(c1.plain, "text code"); q[c1.i] = c1.d; }); const m0 = S.readCode(cs[0]); eq(await S.fromCodes(m0.set, m0.n, q, true), long, "long text over several codes"); }
+	const other = await S.create("x other", {}); eq(await S.merge(other, bo), { added: 1, newer: 0, same: 0, skipped: ["Extra"] }, "items into another vault; one with its own password can't move");
+	{	/* two devices change the same vault */
+		const base = S.stringify(s.file), x = await S.open(await S.parse(base), "correct horse one"), y = await S.open(await S.parse(base), "correct horse one"); y.vk = x.vk;
+		await S.putItem(x, { title: "From X", kind: "note" }, { secret: "x" }, null, ""); S.removeItem(x, b.id); await S.commit(x); await new Promise(r => setTimeout(r, 5));
+		await S.putItem(y, { title: "From Y", kind: "note" }, { secret: "y" }, null, ""); await S.addLock(y, "correct horse one", "third", "3"); await S.commit(y);
+		const z = await S.openWith(y.file, x); await S.merge(x, z); await S.commit(x); const w = await S.open(await S.parse(S.stringify(x.file)), "third");
+		eq(w.index.items.map(i => i.title).sort(), ["Extra", "From X", "From Y", "Server SSH key"], "both sides' items, deleted one stays gone"); eq(w.warnings, [], "joined file is whole");
+		await no(S.openWith((await S.rekey(y, "third")).file, x), "tampered", "after a new vault key the old session can't read on");
+	}
+
+	/* finding keys (all made up from words) */
+	const K1 = wif("made up owner"), K2 = wif("made up memo"), P = "P" + wif("made up master");
+	let r = S.findSecrets(`Pixagram backup\nOwner key\n${K1}\nMemo key: ${K2.slice(0, 30)}\n${K2.slice(30)}\nMaster: ${P}\nPublic: PIX7abc\n`);
+	eq(r.map(x => [x.title, x.secret, x.sure]), [["Owner key", K1, true], ["Memo key", K2, true], ["Master password", P, true]], "keys in a PDF's text");
+	const mis = K1.replace(/[oD1iS5B8]/, x => ({ o: "0", D: "0", "1": "l", i: "l", S: "5", "5": "S", B: "8", "8": "B" })[x]); if (mis !== K1 && /^5[HJK]/.test(mis)) { r = S.findSecrets("owner " + mis); eq([r[0].secret, r[0].sure, r[0].fixed], [K1, true, 1], "a misread letter is put right"); }
+	r = S.findSecrets("active " + K1.slice(0, 20) + "22222222" + K1.slice(28)); eq([r[0].sure, r[0].title], [false, "Active key"], "a badly read key is marked");
+	const ph = "legal winner thank year wave sausage worth useful legal winner thank yellow"; ok(S.phraseOk(ph.split(" ")), "BIP39 test phrase"); r = S.findSecrets("Write these down.\n" + ph.split(" ").map((w, i) => (i + 1) + ". " + w).join("\n") + "\nThe end"); eq(r.map(x => [x.kind, x.secret, x.sure]), [["phrase", ph, true]], "numbered recovery phrase");
+	r = S.findSecrets(ph.replace("yellow", "winner")); eq([r[0].kind, r[0].sure], ["phrase", false], "phrase with a wrong word");
+	const pem = "-----BEGIN OPENSSH PRIVATE KEY-----\nbWFkZSB1cA==\n-----END OPENSSH PRIVATE KEY-----"; r = S.findSecrets("x\n" + pem + "\ny"); eq([r[0].kind, r[0].secret.trim()], ["ssh", pem], "SSH key block");
+	r = S.findSecrets("XRP: snoPBrXtMeMyMHUVTgbuqAfg1SUTb\nWifi password: hunter-two-22"); eq(r.map(x => [x.title, x.sure]), [["XRP secret (family seed)", true], ["Wifi password", null]], "XRP seed + labelled password");
+	eq(S.findSecrets("Just a normal letter about nothing. Keep the keys under the mat, and call me later on Friday evening when you are home."), [], "plain text has no keys");
+	eq(S.classify(" " + K1 + " ").title, "Private key", "classify"); ok(S.tooPrecious({ kind: "key", title: "Owner key" }) && !S.tooPrecious({ kind: "note", title: "Wifi" }), "too precious for Hive"); ok(S.tooPrecious({ kind: "file", title: "scan.pdf", has: true }), "a file with keys found in it"); eq(S.safeName("../a/b\u202Efdp.exe"), "-a-b-fdp.exe", "file names");
+	// real misreadings of two made-up keys from a slightly turned, soft photo
+	eq((S.fuse(["SHrAP4HY2MTPQ32ViCN7YJIVbdnRBDt7VDrg89w772Tvan7g5Mavs","CHrAPAHYZHTPQ32VCN7YVbAnREDE7VDFBoWT72TVanTgSMAvS","SHrAPAHYZMTPQ32VSCN7Y3VbAnREDETVD rgow772Tvagn7g5Mavs","an VbdnRBDt7VDr89w772Tvan7g5Mavs","SHrAPAHYZHTPQ32YCN7Y3VEANRBDTD r89w772Tvgqn7g5M4vs","SHAPAHY2MTPQ32VACN7YVbAnREDETVD rg9w772Tvqn7g5Mavs","CHrAPAHYZNTPQ32VACN7Y3VbGNRBDE7VDFB9WTT2Tvan7gsMavs","SHrAPAHYZHTPQ32VACN7YVbAnREDETVD r89w772Tvgn7g5Mavs"], 8000) || {}).secret, "5HrAP4HY2MTPQ32ViCN7YJVbdnRBDt7VDr89w772Tvqn7g5M4vs", "camera readings joined 1");
+	eq((S.fuse(["5JInqcpanV3refCpwakbym2zYgbPe8xU1TjtVTMQRFAUXDUaASIA","Ea refCpwgkbym2zYgbPe8xU1Tj tVTMQRFAUXDUaASJA","53nqcpdny3refCouakbyn22YgbPeBXULTEVTHRFAUKDUSASA","E refCpwgkbym2zYgbPe8xU1Tj tVTMQRFdUXDUaASJA","S3nqcpiny refCpwakbym22zYgbPe8xU1TjtVTMQRFAUXDUaASJA","enn refCpwgkbym2zYgbPe8xU1Tj tVTMQRFdUXDUaASJA","S3nqcpiny3 refCpwgkbym2zYgbPe8xU1Tj tVTMQRFAUXDUaASJA"], 8000) || {}).secret, "5Jnqcp4nV3refCpwqkbym2zYgbPe8xU1TjtVTMQRFdUXDUaASJA", "camera readings joined 2");
+	eq(S.fuse(["5Jello this is not a key but a long line of words which goes on"], 2000), null, "no key made up out of a sentence");
+	console.log((bad ? bad + " FAILED of " : "all ") + n + " checks" + (bad ? "" : " passed")); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "calculators": [
   {
    "href": "/taxi-fare-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/keys",
+   "title": "MES Keys",
+   "icon": "/img/keys-logo.png",
+   "desc": "Encrypted vault for private keys, recovery phrases and key PDFs. Several passwords, USB and paper copies with QR codes, works offline.",
+   "added": "2026-12-29",
+   "kind": "tool"
+  },
+  {
    "href": "/vancouver-train-ride",
    "title": "Vancouver Train Ride",
    "icon": "/img/vancouver-train-ride-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/keys",
+   "title": "MES Keys",
+   "icon": "/img/keys-logo.png",
+   "desc": "Encrypted vault for private keys, recovery phrases and key PDFs. Several passwords, USB and paper copies with QR codes, works offline.",
+   "added": "2026-12-29",
+   "kind": "tool"
+  },
   {
    "href": "/vancouver-train-ride",
    "title": "Vancouver Train Ride",
@@ -250,14 +258,6 @@
    "title": "New Year Countdown",
    "icon": "/img/new-year-countdown-logo.png",
    "desc": "Days, hours and seconds to midnight in any city, with fireworks, a world map and full screen for the party.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/new-years-resolutions",
-   "title": "New Year's Resolutions",
-   "icon": "/img/new-years-resolutions-logo.png",
-   "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
    "added": "2026-12-27",
    "kind": "tool"
   }

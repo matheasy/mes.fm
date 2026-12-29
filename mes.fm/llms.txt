@@ -211,6 +211,7 @@ Notes for AI tools:
 - [MES Iran War Tracker](https://mes.fm/iran-war-tracker): Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.
 - [MES Julia Set Explorer](https://mes.fm/julia-set-explorer): A free Julia set explorer: drag a point on a map of the Mandelbrot set and watch its Julia set change live, type any constant c, walk c around the cardioid, zoom and...
 - [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
+- [MES Keys](https://mes.fm/keys): Free encrypted vault for private keys, recovery phrases and key files. Locked in your browser; keep it on USB, on paper or in your own cloud. Works offline.
 - [MES Kids](https://mes.fm/kids): Free talking flashcards for toddlers and young kids: animals with real animal sounds, ABC, shapes and colours, numbers and counting, with a gentle What's this? game.
 - [MES La Liga Picks](https://mes.fm/la-liga-picks): Predict the La Liga table and track it against the live standings: top 4, Europe, relegation, exact places and more. Compare with friends, join the leaderboard.
 - [MES Landsnip](https://mes.fm/landsnip): Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 96 skins for coins you earn. Works offline.

@@ -540,6 +540,7 @@
     { "source": "/:k(paper|science-paper|paper-reader|ai-paper|arxiv|read-paper|explain-paper|research-paper)", "destination": "/ai?paper=1", "permanent": false },
     { "source": "/:k(xrp-explorer|xrpl-explorer|xrpl|xrp-ledger|hive-explorer|hive-block-explorer|bitcoin-explorer|btc-explorer|block-explorer|blockchain-explorer|crypto-lookup|blockexplorer|xrp-lookup|pixa-explorer|pixagram-explorer|pixa|litecoin-explorer|ltc-explorer|steem-explorer|blurt-explorer)", "destination": "/crypto-explorer", "permanent": true },
     { "source": "/:k(hive-keys|hive-authority|hive-authorities|revoke-hive|hive-revoke|hive-security-check|hive-account-check|hive-account-security|hive-permissions|hive-active-authority|helios-trader|check-hive-account)", "destination": "/hive-security", "permanent": true },
+    { "source": "/:k(mes-keys|key-vault|keyvault|vault|key-safe|keys-reader)", "destination": "/keys", "permanent": true },
     { "source": "/:k(pwned|password-leak|have-i-been-pwned|is-my-password-safe|password-checker|password-breach|password-breach-check|pwned-passwords|leaked-password|password-leaked|check-my-password)", "destination": "/password-check", "permanent": true },
     { "source": "/:k(file-manager|file-explorer|finder|explorer|file-browser)", "destination": "/files", "permanent": true },
     { "source": "/:k(virus-check|malware-check|virus-scan|malware-scanner|is-this-file-safe|file-scanner)", "destination": "/file-check", "permanent": true },
@@ -949,6 +950,8 @@
     { "source": "/assets/:path*", "destination": "https://mes-fm-crypto.vercel.app/finance/assets/:path*" }
   ],
   "headers": [
+    { "source": "/keys(/.*)?", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' data: https://mes.fm https://*.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://www.googleapis.com https://api.hive.blog https://api.deathwing.me https://api.openhive.network https://hive-api.arcange.eu wss://hive-auth.arcange.eu; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}, {"key": "X-Frame-Options", "value": "DENY"}, {"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "no-referrer"}, {"key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"}] },
+    { "source": "/gis-token", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Referrer-Policy", "value": "no-referrer" }] },
     { "source": "/.well-known/apple-app-site-association", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
     { "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
     { "source": "/apps/latest.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },

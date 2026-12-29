@@ -474,6 +474,16 @@ APPS = {
                            desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
+    # MES Keys (2026-12-29, mes.fm/keys): encrypted vault for key files and secrets. lib.js = MESVault (format + crypto, tests node tool_apps_src/keys-tests.js),
+    # import.js = KVIn (PDF / QR / OCR), reader.* = the offline reader (node tool_apps_src/keys/build-reader.js). secure=True: harden_page.py runs last (no
+    # code from other sites, no inline scripts: strict Content-Security-Policy in vercel.json). No ads, comments, sidebar. Notes: claude-notes/keys.md.
+    "keys": dict(title="MES Keys", page_title="Encrypted Vault for Private Keys, Recovery Phrases and Key Files",
+                 tag="Lock your keys away, online and on paper.", accent="#146c54", dark="#0e5240", tint="#e1efe9",
+                 desc="Free encrypted vault for private keys, recovery phrases, passwords, SSH keys and key PDFs. Everything is locked in your browser with AES-256 before it is stored. Pick the keys out of a PDF, a photo or a QR code, use several passwords, keep the vault on a USB stick, on paper as QR codes, in a folder or in your own cloud, and open it without internet. No account, nothing is sent to mes.fm.",
+                 meta_desc="Free encrypted vault for private keys, recovery phrases and key files. Locked in your browser; keep it on USB, on paper or in your own cloud. Works offline.",
+                 js_v="1", no_ads=True, no_comments=True, no_sidebar=True, secure=True, lib_from=["password-check"], js_parts=["bip39.js", "import.js"],
+                 pre_js=["/keys/js/vendor/argon2.js?v=1", "/main_js/cloud-files.js?v=6"],
+                 head_extra='<link rel="prefetch" href="/keys/js/reader-html.js?v=1"><link rel="prefetch" href="/keys/js/vendor/jsqr.js"><link rel="prefetch" href="/keys/js/vendor/qrcode.js"><link rel="prefetch" href="/keys/js/vendor/pdf.min.js"><link rel="prefetch" href="/keys/js/vendor/pdf.worker.min.js"><link rel="prefetch" href="/main_js/photo-prep.js?v=3">' + PAGE3_HEAD),
     # MES Crypto Explorer (2026-12-26, mes.fm/crypto-explorer, /edits 2eca58d63978): XRP, Hive and Bitcoin accounts / transactions / blocks from the chains' own
     # public servers (no key); only the leaderboards use a function, api/crypto-rich.js (lib copy api/_crypto-lib.js). lib.js = MESCX, tests node tool_apps_src/crypto-explorer-tests.js. What is looked up stays after the # of the address.
     "crypto-explorer": dict(title="MES Crypto Explorer", page_title="Crypto Explorer: XRP, Bitcoin, Litecoin, Hive and Pixa Look Up",
@@ -3139,6 +3149,10 @@ def run_followups(slugs):
     r = subprocess.run([sys.executable, str(ROOT / "add_cross_links.py"), "--apply"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print("!! add_cross_links.py failed: run it by hand\n" + r.stderr[-1500:])
+    for k, pg in zip(slugs, pages):      # pages for secrets: no foreign or inline code (after every script that adds some)
+        if APPS[k].get("secure"):
+            from harden_page import harden
+            harden(pg, True)
     # Guard (2026-11-18, mes.fm/stream-chat shipped for weeks without the sidebar / Standard | Wide | Theatre switch because its slug was
     # never added to add_sidebar.py's tools collection): every rebuilt page must end up with the floating bar and EITHER the "More like this"
     # sidebar (which carries the width switch) OR the sidebar-less Standard | Wide | Theatre switch (data-page-modes="3"). A page that is
