@@ -75,4 +75,21 @@ function finite(f) { for (const a of [f.u, f.v, f.r, f.g, f.b, f.T, f.q]) for (l
 	for (let s = 0; s < 400; s++) f.step();
 	ok(finite(f), "vortex merger stays finite");
 }
+// 5. non-Newtonian fluids: the law
+const R = require("./fluid-simulator/rheo.js"), near = (a, b, t, m) => ok(Math.abs(a - b) <= t, m + " (" + a.toFixed(4) + ", expected " + b.toFixed(4) + ")");
+near(R.ratio(7, 1, 0), 1, 0, "Newtonian: same viscosity at any shear rate"); near(R.ratio(10, 0.5, 0), 1 / Math.sqrt(10), 1e-12, "n = 0.5 thins by sqrt(10) at 10 times the shear"); near(R.ratio(10, 1.8, 0), Math.pow(10, 0.8), 1e-12, "n = 1.8 thickens"); near(R.stress(2, 0.4, 1), 1 + Math.pow(2, 0.4), 1e-6, "Herschel-Bulkley stress above the yield point"); ok(R.ratio(1e-9, 0.6, 4) === R.HI && R.ratio(1e9, 0.4, 0) === R.LO, "the viscosity stays between its limits");
+ok(R.FLUIDS.map((f) => R.kind(f.n, f.Y)).join() === "newton,newton,thin,yield,yield,thick", "the six fluids are of the right kind");
+near(R.channel(0, 2, 1, 0), 1, 1e-12, "exact channel, Newtonian: peak = T / 2"); near(R.channel(0.5, 2, 1, 0), 0.75, 1e-12, "exact channel, Newtonian: a parabola"); near(R.channel(0, 5, 0.6, 4), R.channel(0.79, 5, 0.6, 4), 1e-12, "exact channel, yield stress: flat plug out to T|y| = Y"); ok(R.channel(0, 3, 0.6, 4) === 0, "below the yield stress nothing moves"); near(R.channel(0, R.channelT(0.7, 0.4, 1), 0.4, 1), 0.7, 1e-6, "channelT inverts it");
+{ let worst = 0; for (const f of R.FLUIDS) for (const s of [0.2, 0.6, 0.95]) { const T = f.Y + 2, N = 4000; let u = 0; for (let i = 0; i < N; i++) { const y = s + (1 - s) * (i + 0.5) / N; u += Math.pow(Math.max(0, T * y - f.Y), 1 / f.n) * (1 - s) / N; } worst = Math.max(worst, Math.abs(u - R.channel(s, T, f.n, f.Y))); } ok(worst < 1e-4, "the exact channel formula equals the integral of the law (" + worst.toExponential(1) + ")"); }
+// 6. the solver against the exact channel, 32 rows (toothpaste's sheared layer is only 4 cells thick there)
+for (const [id, tol] of [["water", 0.01], ["paint", 0.03], ["oobleck", 0.01], ["ketchup", 0.15]]) {
+	const fl = R.BYID[id], ny = 32, f = new F.Fluid(12, ny); f.mode = "periodic"; f.nu = F.nuFor(1, ny, 40); f.setFluid(fl.n, fl.Y, 4 / ny); f.initChannel(1); for (let s = 0; s < 2600; s++) f.step();
+	let e = 0; for (let j = 2; j < ny; j++) e += Math.pow(f.u[j * f.S + 6] - f.channelExact(j), 2); e = Math.sqrt(e / (ny - 2)); ok(e < tol, id + " between two plates: off by " + (100 * e).toFixed(1) + "% of the peak speed");
+}
+// 7. stir a tank, let go: ketchup stops dead, water swirls on, oobleck resists the spoon; the drag on nothing makes no energy
+{
+	const run = (id) => { const fl = R.BYID[id], f = new F.Fluid(48, 48); f.mode = "box"; f.lidU = 0; f.U = 1.2; f.rebuild(); f.nu = F.nuFor(1.2, 48, 60); f.setFluid(fl.n, fl.Y, 1.2 / 48); f.clearFields(); for (let i = 0; i < 120; i++) { const a = i * 0.15; f.splat(24 + 10 * Math.cos(a), 24 + 10 * Math.sin(a), -4 * Math.sin(a), 4 * Math.cos(a), 2.4, null, 0); f.step(); } const a = f.stats().ke; for (let i = 0; i < 160; i++) f.step(); return { a, b: f.stats().ke, ok: finite(f), div: f.stats().divmax }; };
+	const w = run("water"), k = run("ketchup"), t = run("toothpaste"), o = run("oobleck"); ok(w.ok && k.ok && t.ok && o.ok, "stirred tanks stay finite"); ok(k.b < 1e-9 && t.b < 1e-9, "ketchup and toothpaste come to a full stop (" + k.b.toExponential(1) + ", " + t.b.toExponential(1) + ")"); ok(w.b > 1e-5, "a Newtonian fluid of the same thickness still moves (" + w.b.toExponential(1) + ")"); ok(o.a < 0.5 * k.a, "the same stirring moves oobleck far less than ketchup (" + o.a.toFixed(3) + " against " + k.a.toFixed(3) + ")");
+	const f = new F.Fluid(32, 32); f.mode = "box"; f.nu = 1; f.setFluid(0.5, 0, 0.1); f.rebuild(); f.splat(16, 16, 1, 0, 3, null, 0); f.step(); const r = f.shearRange(); ok(r[0] <= r[1] && r[1] <= r[2] && r[2] > 0, "shear range in order"); f.setFluid(1, 0, 1); ok(f.vis === null, "back to Newtonian uses the plain viscosity again");
+}
 console.log(fails ? fails + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(fails ? 1 : 0);

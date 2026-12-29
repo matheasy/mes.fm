@@ -614,6 +614,7 @@
     { "source": "/:k(gravitational-potential|gravity-as-refraction|optical-analogy-gravity|potential-well|escape-velocity-inside-planet|gravity-funnel)", "destination": "/redshift-simulator?tab=pot", "permanent": true },
     { "source": "/:k(refraction|snells-law|snell|refractive-index|light-simulator|light-in-a-medium-simulator|slow-light|speed-of-light-simulator|wave-refraction)", "destination": "/light-in-a-medium", "permanent": true },
     { "source": "/:k(navier-stokes|fluid|fluids|fluid-simulation|cfd|vortex-street)", "destination": "/fluid-simulator", "permanent": true },
+    { "source": "/:k(non-newtonian|non-newtonian-fluid|non-newtonian-fluids|newtonian-fluid|oobleck)", "destination": "/fluid-simulator?p=stir&fl=oobleck", "permanent": true },
     { "source": "/:k(photoelectric|photoelectric-effect|photoelectric-simulator)", "destination": "/photoelectric-effect-simulator", "permanent": true },
     { "source": "/:k(infinite-series-calc|convergence-calculator|series-convergence-calculator|convergence-test-calculator|sum-of-series-calculator)", "destination": "/infinite-series-calculator", "permanent": true },
     { "source": "/:k(alternating-series-test-calculator|alternating-series-calc)", "destination": "/alternating-series-calculator", "permanent": true },

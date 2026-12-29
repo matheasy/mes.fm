@@ -1,7 +1,21 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu tx" id="tx">
 		<section class="tx-card" id="tx-main">
-			<div class="tx-h" id="tx-mh"><h2>What does the ride cost?</h2></div>
+			<div class="tx-h" id="tx-mh"><h2>Where are you going?</h2></div>
+			<div class="tx-trip" id="tx-trip">
+				<div class="tx-ends">
+					<div class="tx-end"><label for="tx-from"><i class="pa">A</i>Pickup</label><span class="tx-q"><input class="tu-input" id="tx-from" type="text" role="combobox" aria-expanded="false" aria-controls="tx-from-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Address, hotel, airport…"><button type="button" class="tx-ic" id="tx-here" title="Start from where I am" aria-label="Start from where I am">📍</button></span><div class="tx-list" id="tx-from-l" role="listbox" aria-label="Places for the pickup" hidden></div></div>
+					<button type="button" class="tx-ic tx-swap" id="tx-swap" title="Swap pickup and destination" aria-label="Swap pickup and destination">⇄</button>
+					<div class="tx-end"><label for="tx-to"><i class="pb">B</i>Destination</label><span class="tx-q"><input class="tu-input" id="tx-to" type="text" role="combobox" aria-expanded="false" aria-controls="tx-to-l" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Where to?"></span><div class="tx-list" id="tx-to-l" role="listbox" aria-label="Places for the destination" hidden></div></div>
+				</div>
+				<div class="tx-btns tx-tb"><button type="button" class="tu-btn tu-btn--ghost" id="tx-mapb" aria-expanded="false">🗺️ Pick on the map</button><button type="button" class="tu-btn tu-btn--ghost" id="tx-clear" hidden>Clear the trip</button></div>
+				<div class="tx-mapw" id="tx-mapw" hidden>
+					<div class="tx-mbar"><span class="tu-seg" id="tx-tap" role="group" aria-label="A tap on the map sets"><button type="button" data-e="0">Set pickup</button><button type="button" data-e="1">Set destination</button></span><small>Tap the map, or drag the pins.</small></div>
+					<div class="tx-map" id="tx-map"></div>
+				</div>
+				<div class="tx-res" id="tx-res" aria-live="polite" hidden></div>
+				<p class="tx-credit">Map and places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>) · map by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · search by <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · routes by <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> on <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS servers</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">fix the map</a>. What you type goes to these services, not to MES.</p>
+			</div>
 			<div class="tx-cols">
 				<div class="tx-in">
 					<label class="tx-f"><span>City</span><select class="tu-select" id="tx-city" aria-label="City"></select></label>
@@ -26,6 +40,7 @@
 			</div>
 			<button type="button" class="tx-pill" id="tx-pill" title="Show the parts of the fare" hidden></button>
 			<div class="tx-src" id="tx-src"></div>
+			<label class="tx-share" id="tx-sharew" hidden><input type="checkbox" id="tx-share"> Put my pickup and destination in the link</label>
 			<div class="tx-btns"><button type="button" class="tu-btn" id="tx-link">🔗 Copy link</button><button type="button" class="tu-btn tu-btn--ghost" id="tx-copy">Copy the fare</button><button type="button" class="tu-btn tu-btn--ghost" id="tx-mine">✏️ Use my own rates</button></div>
 		</section>
 		<section class="tx-card" id="tx-cmp"><div class="tx-h"><h2 id="tx-ct"></h2></div><p class="tu-note">The first tariff of each city with the charges every trip pays, no tip. Click a city to open it.</p><div class="tx-cl" id="tx-cl"></div></section>

@@ -36,6 +36,20 @@ function make(id, base) {
 	for (let i = 0; i < 10; i++) f.step(); const a = cz(); for (let i = 0; i < 50; i++) f.step(); const b = cz();
 	ok(finite(f), "ring stays finite"); ok(b > a + 2, "ring travels along its axis (" + a.toFixed(1) + " -> " + b.toFixed(1) + ")");
 }
-// 5. speed at the sizes the page offers
+// 5. viscosity: a smooth wave fades at the exact rate of the implicit step; the six fluids behave as they should when stirred
+const R = require("./fluid-simulator/rheo.js");
+{
+	const m = 18, f = new F.Fluid3(m, m, m), k1 = Math.PI / (m - 1), at = (x, y, z) => x + f.sy * y + f.sz * z; f.mode = "box"; f.rebuild(); f.setFluid(0.8, 1, 0, 0.1);
+	for (let z = 1; z < m - 1; z++) for (let y = 1; y < m - 1; y++) for (let x = 1; x < m - 1; x++) f.u[at(x, y, z)] = Math.sin(k1 * x) * Math.sin(k1 * y) * Math.sin(k1 * z);
+	const a = f.u[at(9, 9, 9)]; for (let i = 0; i < 30; i++) f.diffuse(); const got = f.u[at(9, 9, 9)] / a, want = Math.pow(1 + 0.8 * 6 * (1 - Math.cos(k1)), -30);
+	ok(Math.abs(got / want - 1) < 0.03, "a smooth wave fades at the exact rate (" + got.toFixed(4) + ", expected " + want.toFixed(4) + ")");
+}
+{
+	const run = (id) => { const { f } = make("stir", 20), fl = R.BYID[id]; if (fl) f.setFluid(fl.nu3 * 20 / 32, fl.n, fl.Y, 3 / 20); let a; for (let i = 0; i < 140; i++) { if (i < 60) { const q = i * 0.2; f.splat(10 + 4 * Math.cos(q), 10, 10 + 4 * Math.sin(q), -1.4 * Math.sin(q), 0, 1.4 * Math.cos(q), 1.6, 0.3, 0.5, 0); } if (i === 60) a = f.stats().ke; f.step(); } return { a, b: f.stats().ke, ok: finite(f), f }; };
+	const s = run("smoke"), h = run("honey"), k = run("ketchup"), t = run("toothpaste"), o = run("oobleck"), p = run("paint"); ok([s, h, k, t, o, p].every((x) => x.ok), "all fluids stay finite"); ok(k.b < 1e-9 && t.b < 1e-9, "ketchup and toothpaste stop"); ok(s.b > 1e-5 && o.b > 1e3 * k.b, "smoke and oobleck still drift after the stirring"); ok(h.a < 0.5 * s.a, "honey is harder to move than smoke");
+	const g = k.f.shearRange(), pk = new Uint8Array(k.f.N * 4); k.f.pack(pk, 1.2, true); ok(g[0] <= g[1] && g[1] <= g[2], "shear range in order"); ok(pk[4 * (10 + k.f.sy * 10 + k.f.sz * 10) + 1] > 200, "the thickness view shows resting ketchup as thick");
+	k.f.setFluid(0, 1, 0, 0.1); ok(k.f.vis === null, "thickness 0 goes back to plain smoke"); k.f.step(); ok(finite(k.f), "and still runs");
+}
+// 6. speed at the sizes the page offers
 for (const base of [24, 32, 40, 48]) { const { f, d } = make("plume", base); f.heaters.push({ x: d[0] / 2, y: 3, z: d[2] / 2, r: 3, T: 1, s: 1, c: 0.3 }); for (let i = 0; i < 5; i++) f.step(); const t = Date.now(); for (let i = 0; i < 15; i++) f.step(); console.log("   plume base", base, d.join("x"), ((Date.now() - t) / 15).toFixed(1), "ms/step"); }
 console.log(fails ? fails + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(fails ? 1 : 0);

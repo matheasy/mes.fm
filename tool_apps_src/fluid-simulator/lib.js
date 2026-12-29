@@ -10,11 +10,14 @@
  *
  * One step = buoyancy + (optional) vorticity confinement -> advect velocity -> implicit viscosity -> pressure projection ->
  *            advect dye and temperature with the new (divergence-free) velocity.
+ * Non-Newtonian fluids (setFluid, law in rheo.js): the viscosity is worked out in every cell from the shear rate there, and the viscous step solves
+ *     du/dt = div( nu(g) * (grad u + grad u^T) )       implicitly, with the full stress (not only nu * laplacian(u), which is wrong when nu varies).
  * Boundary modes: "tunnel" (inflow on the left, outflow on the right, free-slip top and bottom), "box" (no-slip walls, optional moving lid),
  * "periodic" (wraps in x and y). Solid cells (obstacles, drawn walls) are excluded from the pressure solve (Neumann) and held at zero velocity.
  */
 (function (root) {
 	"use strict";
+	var RH = null; function rheo() { return RH || (RH = typeof module !== "undefined" && module.exports ? require("./rheo.js") : root.MESRheo); }
 
 	function Fluid(nx, ny) {
 		this.nx = nx; this.ny = ny; this.S = nx + 2;
@@ -27,7 +30,8 @@
 		this.shape = new Uint8Array(n); this.user = new Uint8Array(n); this.solid = new Uint8Array(n);
 		this.nb = new Uint8Array(n); this.cnt = new Uint8Array(n);
 		this.mode = "tunnel"; this.U = 1.5; this.lidU = 1.5;
-		this.nu = 0; this.vort = 0; this.beta = 0; this.fade = 0; this.cool = 0.004;
+		this.nu = 0; this.n = 1; this.Y = 0; this.g0 = 1; this.vis = null; this.gam = null; this.visMax = 40; this.gx = 0;   // n, Y, g0: see rheo.js; vis = viscosity in each cell; gx = a steady push to the right
+		this.vort = 0; this.beta = 0; this.fade = 0; this.cool = 0.004;
 		this.mac = true; this.macGain = 0.75; this.iters = 40; this.omega = 1.85; this.rake = true;
 		this.time = 0; this.steps = 0;
 		this.rakeCol = new Float32Array((ny + 2) * 3);
@@ -96,7 +100,7 @@
 	};
 	Fluid.prototype.clearUser = function () { this.user.fill(0); this.rebuild(); };
 	Fluid.prototype.clearFields = function () {
-		this.u.fill(0); this.v.fill(0); this.r.fill(0); this.g.fill(0); this.b.fill(0); this.T.fill(0); this.q.fill(0); this.div.fill(0);
+		this.u.fill(0); this.v.fill(0); this.r.fill(0); this.g.fill(0); this.b.fill(0); this.T.fill(0); this.q.fill(0); this.div.fill(0); this.dv2 = null; if (this.vis) this.vis.fill(0);
 		this.time = 0; this.steps = 0; this.pv = []; this.cross = []; this.pvPrev = 0;
 		this.bndVel(); this.bndScalar(this.r, 0); this.bndScalar(this.g, 1); this.bndScalar(this.b, 2); this.bndScalar(this.T, -1);
 	};
@@ -181,15 +185,66 @@
 		}
 		for (j = 2; j < ny; j++) for (i = 2; i < nx; i++) { k = j * S + i; if (!this.solid[k]) { u[k] += fx[k]; v[k] += fy[k]; } }
 	};
+	/* n = flow index, Y = yield stress ratio, g0 = reference shear rate (per step), at which the viscosity is nu */
+	Fluid.prototype.setFluid = function (n, Y, g0) { this.n = n; this.Y = Y || 0; this.g0 = g0 || 1; if (n !== 1 || Y) { if (!this.vis) this.vis = new Float32Array(this.N); } else this.vis = null; };
+	/* shear rate sqrt(2 S:S) in every fluid cell */
+	Fluid.prototype.shear = function () {
+		var S = this.S, nx = this.nx, ny = this.ny, u = this.u, v = this.v, g = this.gam || (this.gam = new Float32Array(this.N)), i, j, k;
+		for (j = 1; j <= ny; j++) for (i = 1; i <= nx; i++) { k = j * S + i; if (this.solid[k]) { g[k] = 0; continue; } var a = 0.5 * (u[k + 1] - u[k - 1]), b = 0.5 * (v[k + S] - v[k - S]), c = 0.5 * (u[k + S] - u[k - S] + v[k + 1] - v[k - 1]); g[k] = Math.sqrt(2 * a * a + 2 * b * b + c * c); }
+		return g;
+	};
+	/* the viscosity of each cell from the shear rate; averaged with the last step (in the logarithm), or a shear-thickening fluid flips between thick and thin from step to step */
+	Fluid.prototype.viscosity = function () {
+		var S = this.S, nx = this.nx, ny = this.ny, g = this.shear(), m = this.vis, ratio = rheo().ratio, nu = this.nu, n = this.n, Y = this.Y, g0 = this.g0, cap = this.visMax, top = 0, i, j, k;
+		for (j = 1; j <= ny; j++) for (i = 1; i <= nx; i++) { k = j * S + i; var t = nu * ratio(g[k] / g0, n, Y); if (t > cap) t = cap; if (m[k] > 0) t = Math.sqrt(t * m[k]); m[k] = t; if (t > top) top = t; }
+		if (this.mode === "periodic") wrap(m, nx, ny, S); else { for (j = 1; j <= ny; j++) { m[j * S] = m[j * S + 1]; m[j * S + nx + 1] = m[j * S + nx]; } for (i = 0; i <= nx + 1; i++) { m[i] = m[S + i]; m[(ny + 1) * S + i] = m[ny * S + i]; } }
+		return top;
+	};
+	/* implicit step with a viscosity that differs from cell to cell. Faces use the mean of their two cells, which keeps the system symmetric and positive, so over-relaxed Gauss-Seidel always settles. */
+	Fluid.prototype.diffuseVar = function () {
+		var top = this.viscosity(), S = this.S, nx = this.nx, ny = this.ny, solid = this.solid, m = this.vis, u = this.u, v = this.v, u0 = this.H[0], v0 = this.H[1], its = Math.min(26, Math.max(6, Math.round(6 + 3.5 * Math.sqrt(top)))), om = top > 0.5 ? 1.45 : 1, it, i, j, k, f, box = this.mode === "box", tun = this.mode === "tunnel";
+		u0.set(u); v0.set(v); this.visIts = its; var W = this.warm();
+		for (it = 0; it < its; it++) {
+			for (f = 0; f < ny; f++) {
+				j = it & 1 ? ny - f : f + 1;
+				for (i = 1; i <= nx; i++) {
+					k = j * S + i; if (solid[k]) continue;
+					var c = m[k], mw = solid[k - 1] ? c : m[k - 1], me = solid[k + 1] ? c : m[k + 1], ms = solid[k - S] ? c : m[k - S], mn = solid[k + S] ? c : m[k + S];
+					var w = 0.5 * (c + mw), e = 0.5 * (c + me), s = 0.5 * (c + ms), n = 0.5 * (c + mn);
+					var cu = 0.25 * (mn * (v[k + S + 1] - v[k + S - 1]) - ms * (v[k - S + 1] - v[k - S - 1])), cv = 0.25 * (me * (u[k + 1 + S] - u[k + 1 - S]) - mw * (u[k - 1 + S] - u[k - 1 - S]));
+					/* next to an outer wall the ghost cell mirrors this very cell (ghost = C - u), so it belongs in the diagonal; left as a neighbour it lags one round behind and a thick fluid never comes to rest in the corners.
+					   The cross terms reach round the corner there and are left out. */
+					var du = 1 + 2 * (w + e) + s + n, dv = 1 + w + e + 2 * (s + n), au = 0, av = 0;
+					if (box) {
+						if (i === 1) { du += 2 * w; dv += w; au += 2 * w * u[k]; av += w * v[k]; } else if (i === nx) { du += 2 * e; dv += e; au += 2 * e * u[k]; av += e * v[k]; }
+						if (j === 1) { du += s; dv += 2 * s; au += s * u[k]; av += 2 * s * v[k]; } else if (j === ny) { du += n; dv += 2 * n; au += n * u[k]; av += 2 * n * v[k]; }
+						if (i === 1 || i === nx || j === 1 || j === ny) cu = cv = 0;
+					} else if (tun) { if (j === 1) { dv += 2 * s; av += 2 * s * v[k]; } else if (j === ny) { dv += 2 * n; av += 2 * n * v[k]; } if (i === 1 || i === nx || j === 1 || j === ny) cu = cv = 0; }
+					u[k] += om * ((u0[k] + 2 * (w * u[k - 1] + e * u[k + 1]) + s * u[k - S] + n * u[k + S] + cu + au) / du - u[k]);
+					v[k] += om * ((v0[k] + w * v[k - 1] + e * v[k + 1] + 2 * (s * v[k - S] + n * v[k + S]) + cv + av) / dv - v[k]);
+				}
+			}
+			this.bndVel();
+		}
+		this.keepWarm(W, u0, v0);
+	};
+	/* start the viscous solve from what it did in the last step. Without this a thick fluid, which a few rounds cannot settle, comes out far too runny (a ketchup channel ran 3 times too fast);
+	   with it a steady flow is exact however few the rounds. */
+	Fluid.prototype.warm = function () { var w = this.dv2 || (this.dv2 = [new Float32Array(this.N), new Float32Array(this.N)]), u = this.u, v = this.v, a = w[0], b = w[1], k; for (k = 0; k < this.N; k++) if (!this.solid[k]) { u[k] += a[k]; v[k] += b[k]; } this.bndVel(); return w; };
+	Fluid.prototype.keepWarm = function (w, u0, v0) { var u = this.u, v = this.v, a = w[0], b = w[1], k; for (k = 0; k < this.N; k++) { a[k] = u[k] - u0[k]; b[k] = v[k] - v0[k]; } };
+	/* the spread of shear rates in the picture now, as ratios to g0: [10%, middle, 90%] */
+	Fluid.prototype.shearRange = function () { var g = this.shear(), a = [], k; for (k = this.S + 1; k < this.N; k += 5) if (!this.solid[k] && k % this.S > 0 && k % this.S <= this.nx) a.push(g[k]); a.sort(function (x, y) { return x - y; }); var self = this; return [0.1, 0.5, 0.9].map(function (q) { return a.length ? a[Math.floor(q * (a.length - 1))] / self.g0 : 0; }); };
 	Fluid.prototype.diffuse = function () {
-		var a = this.nu, S = this.S, nx = this.nx, ny = this.ny, solid = this.solid, d = 1 + 4 * a, comps = [this.u, this.v], c, it, i, j, k, x0 = this.H[0];
+		var a = this.nu, S = this.S, nx = this.nx, ny = this.ny, solid = this.solid, d = 1 + 4 * a, comps = [this.u, this.v], c, it, i, j, k, x0 = this.H[0], its = a < 0.3 ? 6 : Math.min(26, Math.round(8 + 4 * a)), W = null, u0 = this.H[0], v0 = this.H[1];   // a thick fluid needs more rounds and a warm start
+		if (a >= 0.3) { u0.set(this.u); v0.set(this.v); W = this.warm(); }
 		for (c = 0; c < 2; c++) {
-			var x = comps[c]; x0.set(x);
-			for (it = 0; it < 6; it++) {
+			var x = comps[c]; if (W) x0 = c ? v0 : u0; else x0.set(x);
+			for (it = 0; it < its; it++) {
 				for (j = 1; j <= ny; j++) for (i = 1; i <= nx; i++) { k = j * S + i; if (solid[k]) continue; x[k] = (x0[k] + a * (x[k - 1] + x[k + 1] + x[k - S] + x[k + S])) / d; }
-				if (it === 2 || it === 5) this.bndVel();
+				if (it % 3 === 2 || it === its - 1) this.bndVel();
 			}
 		}
+		if (W) this.keepWarm(W, u0, v0);
 	};
 	Fluid.prototype.project = function () {
 		var S = this.S, nx = this.nx, ny = this.ny, u = this.u, v = this.v, q = this.q, div = this.div, nb = this.nb, cnt = this.cnt, i, j, k, it, color, per = this.mode === "periodic";
@@ -232,7 +287,8 @@
 		advect(this, [this.u, this.v], outV, this.u, this.v);
 		var tu = this.u, tv = this.v; this.u = G[0]; this.v = G[1]; G[0] = tu; G[1] = tv;
 		this.bndVel();
-		if (this.nu > 1e-5) this.diffuse();
+		if (this.gx) for (k = 0; k < this.N; k++) if (!this.solid[k]) this.u[k] += this.gx;
+		if (this.nu > 1e-5) { if (this.vis) this.diffuseVar(); else this.diffuse(); }
 		this.project();
 		// dye + temperature ride the new velocity
 		var ins = [this.r, this.g, this.b, this.T], outs = [G[2], G[3], G[4], G[5]];
@@ -317,6 +373,16 @@
 		}
 		this.bndVel(); this.bndScalar(this.r, 0); this.bndScalar(this.g, 1); this.bndScalar(this.b, 2);
 	};
+	/* flow between two plates: the first and the last row are wall, x wraps. U = the peak speed wanted; the push comes from the exact solution. Vertical stripes of dye show the shape of the flow. */
+	Fluid.prototype.initChannel = function (U, keep) {
+		var S = this.S, nx = this.nx, ny = this.ny, h = (ny - 1) / 2, R = rheo(), i, j, k;
+		if (!keep) { for (i = 1; i <= nx; i++) { this.shape[S + i] = 1; this.shape[ny * S + i] = 1; } this.rebuild(); }
+		this.half = h; this.wallT = R.channelT(U / (this.g0 * h), this.n, this.Y); this.gx = this.wallT * this.nu * this.g0 / h;
+		if (!keep) { for (j = 2; j < ny; j++) for (i = 1; i <= nx; i++) this.u[j * S + i] = U; this.bndVel(); this.stripes(); }
+	};
+	Fluid.prototype.stripes = function () { var S = this.S, nx = this.nx, i, j, k, w = Math.max(3, Math.round(nx / 40)); for (j = 2; j < this.ny; j++) for (i = 1; i <= nx; i++) { k = j * S + i; var b = Math.floor((i - 1) / (nx / 5)), on = (i - 1) - b * nx / 5 < w, c = hsv(0.5 + b * 0.13, 0.55, 1); this.r[k] = on ? c[0] : 0; this.g[k] = on ? c[1] : 0; this.b[k] = on ? c[2] : 0; } wrap(this.r, nx, this.ny, S); wrap(this.g, nx, this.ny, S); wrap(this.b, nx, this.ny, S); };
+	/* exact speed at the row j of that channel (cells per step) */
+	Fluid.prototype.channelExact = function (j) { return this.g0 * this.half * rheo().channel((j - (this.ny + 1) / 2) / this.half, this.wallT, this.n, this.Y); };
 	Fluid.prototype.initLayers = function (kind) {   // dye pattern to watch mixing in a closed box
 		var S = this.S, nx = this.nx, ny = this.ny;
 		for (var j = 1; j <= ny; j++) for (var i = 1; i <= nx; i++) {
@@ -340,6 +406,7 @@
 	}
 	var VIRIDIS = [[10, 8, 40], [60, 40, 130], [30, 130, 140], [70, 190, 110], [250, 230, 40]];
 	var DIVERGE = [[40, 120, 255], [10, 40, 110], [8, 10, 16], [120, 36, 10], [255, 150, 40]];   // negative = blue, zero = dark, positive = orange
+	var THICK = [[255, 226, 120], [226, 128, 60], [96, 52, 92], [48, 74, 150], [150, 214, 255]];   // yellow = thin, dark = usual, pale blue = thick
 	Fluid.prototype.render = function (data, view, opt) {
 		opt = opt || {};
 		var S = this.S, nx = this.nx, ny = this.ny, u = this.u, v = this.v, i, j, k, o, c, scale;
@@ -348,7 +415,8 @@
 		if (view === "vort") {
 			var wsum = 0, wn = 0; for (j = 2; j < ny; j++) for (i = 2; i < nx; i++) { k = j * S + i; if (this.nb[k] === 15 || this.mode === "periodic") { wsum += Math.abs(v[k + 1] - v[k - 1] - u[k + S] + u[k - S]) * 0.5; wn++; } }
 			var wm = wn ? wsum / wn : 0; this._wm = this._wm ? this._wm * 0.97 + wm * 0.03 : wm; scale = 1 / Math.max(1e-4, this._wm * 3.2);
-		} else if (view === "pressure") {
+		} else if (view === "thick" && !this.gam) this.shear();
+		if (view === "pressure") {
 			var pm = 0; for (j = 1; j <= ny; j++) for (i = 1; i <= nx; i++) { var pq = Math.abs(this.q[j * S + i]); if (pq > pm) pm = pq; }
 			this._pm = this._pm ? this._pm * 0.97 + pm * 0.03 : pm; scale = 1 / Math.max(1e-4, this._pm * 0.7);
 		}
@@ -367,6 +435,8 @@
 				} else if (view === "vort") {
 					var w = 0.5 * ((v[k + 1] - v[k - 1]) - (u[k + S] - u[k - S]));
 					c = lerp3(DIVERGE, 0.5 + 0.5 * Math.max(-1, Math.min(1, w * scale))); data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2];
+				} else if (view === "thick") {   // viscosity against the usual one, logarithmic: 1/10 .. 10 times
+					c = lerp3(THICK, 0.5 + 0.5 * Math.log((this.vis ? this.vis[k] : this.nu) / Math.max(1e-6, this.nu) || 1) / Math.LN10); data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2];
 				} else {
 					c = lerp3(DIVERGE, 0.5 + 0.5 * Math.max(-1, Math.min(1, this.q[k] * scale))); data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2];
 				}
@@ -398,6 +468,8 @@
 		  note: "A closed tank of two coloured liquids. Drag to stir: viscosity (low Re) calms the swirls quickly, high Re keeps them going and stretches the colours into thin filaments." },
 		{ id: "plume", name: "Rising hot plume", group: "Closed box", mode: "box", aspect: 1, shape: null, U: 1.2, Re: 3000, view: "smoke", vort: 0.35, lref: 1, probe: null, lid: false, still: true, beta: 0.012, heat: true,
 		  note: "A heater on the floor warms the fluid; hot fluid is lighter, rises and curls into mushroom-shaped puffs. Drag to add heat anywhere." },
+		{ id: "channel", name: "Flow between two plates (plug or parabola)", group: "Periodic box", mode: "periodic", aspect: 2, shape: null, U: 1.0, Re: 40, view: "smoke", vort: 0, lref: 1, probe: null, init: "channel", still: true, channel: true,
+		  note: "A fluid pushed between two walls, like paste in a tube. The stripes of dye bend into the shape of the flow. Water and honey make a parabola. Ketchup and toothpaste slide as a plug, sheared only near the walls. Oobleck comes to a point. The dashed line is the exact answer." },
 		{ id: "shear", name: "Kelvin–Helmholtz rolls", group: "Periodic box", mode: "periodic", aspect: 2, shape: null, U: 1.0, Re: 2000, view: "smoke", vort: 0, lref: 1, probe: null, init: "shear", still: true,
 		  note: "Two layers slide past each other and the boundary between them rolls up into spirals: the same billows seen in clouds, ocean layers and on Jupiter." },
 		{ id: "merge", name: "Two vortices merging", group: "Periodic box", mode: "periodic", aspect: 1, shape: null, U: 1.0, Re: 3000, view: "vort", vort: 0, lref: 1, probe: null, init: "vortices", still: true,
@@ -412,6 +484,6 @@
 	/* exact kinetic-energy ratio of the Taylor-Green vortex after time t (steps) in a periodic box of nx cells: E(t)/E(0) = exp(-4 nu k^2 t), k = 2 pi / nx */
 	function taylorEnergy(nu, nx, t) { var k = 2 * Math.PI / nx; return Math.exp(-4 * nu * k * k * t); }
 
-	var API = { Fluid: Fluid, PRESETS: PRESETS, BYID: BYID, nuFor: nuFor, taylorEnergy: taylorEnergy, hsv: hsv };
+	var API = { Fluid: Fluid, THICK: THICK, PRESETS: PRESETS, BYID: BYID, nuFor: nuFor, taylorEnergy: taylorEnergy, hsv: hsv };
 	if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MESFluid = API;
 })(typeof window !== "undefined" ? window : globalThis);

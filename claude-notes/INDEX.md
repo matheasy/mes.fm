@@ -79,7 +79,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `file-check.md`: MES File Safety Check
 - `files.md`: MES Files
 - `flights.md`: MES Flight Tracker
-- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture
+- `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture; Newtonian and non-Newtonian fluids
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
 - `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26
@@ -274,7 +274,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `strategy.md`: Pretend-money tests
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
-- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; `both: 1`
+- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; `both: 1`; Trip box: pickup, destination, map, route
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab

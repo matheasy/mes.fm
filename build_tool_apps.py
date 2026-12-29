@@ -825,10 +825,11 @@ APPS = {
                      js_v="5", extra_js={"season-embed.js": ["lib.js", "orbit-layout.js", "embed.js"]}, pre_js=["/moon/js/astronomy.browser.min.js", "/main_js/select-search.js?v=2"], js_parts=["../space-shuttle-simulator/map.js"]),
     # Fluid Simulator: incompressible Navier-Stokes in 2D (stable-fluids solver with MacCormack advection, node-tested: tool_apps_src/fluid-simulator-tests.js).
     # lib.js = solver + scenarios, app.js = UI + canvas. Wide page (like the graphing calculators), not in add_sidebar.py.
-    "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",
+    "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Newtonian and Non-Newtonian Fluids in 2D",
                             tag="Stir, heat and block a live fluid.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
-                            desc="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.",
-                            js_v="5"),
+                            desc="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls. Choose Newtonian or non-Newtonian fluids: water, honey, paint, ketchup, toothpaste or oobleck.",
+                            meta_desc="Free 2D fluid simulator: stir Newtonian and non-Newtonian fluids such as water, honey, ketchup and oobleck, and watch vortices, wakes and plumes live.",
+                            js_v="6", js_parts=["rheo.js", "rheo-ui.js"], css_extra=["fluid-simulator/rheo.css"]),
     # Light in a Medium: 2D wave simulator with a painted refractive index (c = 1/n), mirror walls, point / beam sources and a Snell's-law ray overlay (lib.js node-tested:
     # tool_apps_src/light-in-a-medium-tests.js). Normal-width page in the tools sidebar collection, Wide by default (inline snippet), own fullscreen button.
     "light-in-a-medium": dict(title="MES Light in a Medium Simulator", page_title="Light in a Medium: Refraction and Slow Light Simulator",
@@ -1334,10 +1335,11 @@ APPS = {
                    js_v="2"),
     # 3D Fluid Simulator: CPU stable-fluids solver in a 3D box (lib.js, node-tested: tool_apps_src/3d-fluid-simulator-tests.js) + WebGL2 ray-marched smoke with an orbit camera
     # (flat canvas fallback without WebGL2). Wide page like the 2D simulator (own Theatre button, no sidebar).
-    "3d-fluid-simulator": dict(title="MES 3D Fluid Simulator", page_title="3D Fluid Simulator: Smoke in a Box",
+    "3d-fluid-simulator": dict(title="MES 3D Fluid Simulator", page_title="3D Fluid Simulator: Smoke and Non-Newtonian Fluids",
                             tag="Rotate real 3D smoke, rings and wakes.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
-                            desc="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.",
-                            js_v="5"),
+                            desc="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke. Fill the box with a Newtonian or non-Newtonian fluid such as honey, paint, ketchup or oobleck.",
+                            meta_desc="Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck.",
+                            js_v="6", js_parts=["../fluid-simulator/rheo.js", "../fluid-simulator/rheo-ui.js"], css_extra=["fluid-simulator/rheo.css"]),
     # Search Engines: type one search and open it in many engines (tabs, tiled windows or same tab); sets for censorship / SEO / privacy comparisons; own engines.
     # lib.js = engine table + URL builder (node-testable: tool_apps_src/search-engines-tests.js), app.js = UI. Wide page, no sidebar.
     # Reverse Image Search (2026-10-14): companion of search-engines. lib.js = engine table + URL builder (node tests: tool_apps_src/reverse-image-search-tests.js), app.js = UI.
@@ -2227,11 +2229,11 @@ APPS = {
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/age-calculator'>Age Calculator</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/birthday'>Famous Birthdays</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/age-calculator\">Age Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/birthday\">Famous Birthdays</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics</a></li>"),
     # Taxi fares (2026-12-28, /edits 8ff2d83e430b): lib.js = TX, data.js = official rates with source and day checked; tests tool_apps_src/taxi-fare-calculator-tests.js, notes claude-notes/taxi-fare-calculator.md
-    "taxi-fare-calculator": dict(title="MES Taxi Fare Calculator", page_title="Taxi Fare Calculator: Estimate the Cost from Official City Rates",
+    "taxi-fare-calculator": dict(title="MES Taxi Fare Calculator", page_title="Taxi Fare Calculator: Pickup to Destination, Official City Rates",
                 tag="What does the ride cost?", accent="#8a6100", dark="#5c4100", tint="#fdf1d2",
-                desc="Free taxi fare calculator for 55 cities: choose the city, slide the distance and the waiting time, and see the fare with every part of it: start fare, distance, time, extras and tip. Official rates with a link to the source, day and night tariffs, fixed airport fares, and your own rates for any other place.",
-                meta_desc="Estimate a taxi fare in Vancouver, Toronto, New York, London and 50 more cities from the official meter rates, with waiting time, extras and tip.",
-                js_v="1", js_parts=["data.js"], vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
+                desc="Free taxi fare calculator for 55 cities: type or tap the pickup and the destination on a map, get the road distance and the drive time, and see the fare with every part of it: start fare, distance, time, extras and tip. Official rates with a link to the source, day and night tariffs, fixed airport fares, and your own rates for any other place.",
+                meta_desc="Estimate a taxi fare from pickup to destination on a map, with official meter rates for Vancouver, Toronto, New York, London and 50 more cities.",
+                js_v="2", js_parts=["data.js", "trip.js"], vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/fuel-cost-calculator'>Fuel Cost</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/tip-calculator'>Tip Calculator</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/percentagecalculator'>Percentages</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/fuel-cost-calculator\">Fuel Cost</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/tip-calculator\">Tip Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/percentagecalculator\">Percentages</a></li>"),
     # Protractor (2026-12-26, /edits e8f38d27ce38): lib.js = MESAngle (angles, side-view correction, edge snapping, tilt), tests tool_apps_src/protractor-tests.js, notes claude-notes/protractor.md

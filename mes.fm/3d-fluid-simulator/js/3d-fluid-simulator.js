@@ -1,14 +1,17 @@
 /* MES 3D Fluid Simulator -- solver (pure JS, browser + node: require('./tool_apps_src/3d-fluid-simulator/lib.js')).
  *
  * Incompressible flow in a 3D box ("stable fluids", Stam 1999): semi-Lagrangian advection, vorticity confinement, buoyancy, and a pressure projection
- * (red-black SOR) that keeps the flow divergence-free. Units: length = one cell, time = one step, velocity = cells per step. There is no explicit
- * viscosity: the numerical diffusion of the scheme plays that role (so no Reynolds-number slider here, unlike the 2D simulator).
+ * (red-black SOR) that keeps the flow divergence-free. Units: length = one cell, time = one step, velocity = cells per step. Without a
+ * fluid (nu = 0) there is no explicit viscosity: the numerical diffusion of the scheme plays that role, so nothing here is as thin as real water or air.
+ * With a fluid (setFluid, law in ../fluid-simulator/rheo.js) every cell gets its own viscosity from the shear rate there and du/dt = div(nu grad u) is solved
+ * implicitly. The 2D solver uses the full stress nu (grad u + grad u^T); here the second part is left out, because it would double the work.
  * Cell types: 0 fluid, 1 solid wall / obstacle (no slip, Neumann pressure), 2 outflow (p = 0, velocity copied), 3 inflow (fixed velocity, smoke rake).
  * y is up. Index = x + nx * (y + ny * z). The outermost layer of cells is the boundary, so the fluid lives in 1..n-2.
  * Fields: u v w (velocity), T (temperature), s (smoke density), c (a "colour tag" that rides with the smoke: which source / height it came from).
  */
 (function (root) {
 	"use strict";
+	var RH = null; function rheo() { return RH || (RH = typeof module !== "undefined" && module.exports ? require("../fluid-simulator/rheo.js") : root.MESRheo); }
 
 	function Fluid3(nx, ny, nz) {
 		this.nx = nx; this.ny = ny; this.nz = nz; this.sy = nx; this.sz = nx * ny;
@@ -27,6 +30,7 @@
 		this.fade = 0.0; this.cool = 0.004;
 		this.iters = 20; this.omega = 1.7;
 		this.rake = true;
+		this.nu = 0; this.n = 1; this.Y = 0; this.g0 = 0.1; this.vis = null; this.gam = null; this.dv = null; this.visMax = 20;
 		this.heaters = [];            // {x, y, z, r, T, s, c}
 		this.pulses = [];             // smoke-ring cannons, see fire()
 		this.time = 0; this.steps = 0;
@@ -60,7 +64,7 @@
 	};
 	Fluid3.prototype.clear = function () {
 		this.u.fill(0); this.v.fill(0); this.w.fill(0); this.T.fill(0); this.s.fill(0); this.c.fill(0); this.q.fill(0); this.div.fill(0);
-		this.time = 0; this.steps = 0; this.pulses = [];
+		this.time = 0; this.steps = 0; this.pulses = []; if (this.dv) { this.dv.forEach(function (d) { d.fill(0); }); this.vis.fill(0); }
 		if (this.mode === "tunnel") this.initUniform();
 	};
 	Fluid3.prototype.initUniform = function () {
@@ -108,6 +112,40 @@
 			gx /= len; gy /= len; gz /= len;
 			u[k] += eps * (gy * wz[k] - gz * wy[k]); v[k] += eps * (gz * wx[k] - gx * wz[k]); w[k] += eps * (gx * wy[k] - gy * wx[k]);
 		}
+	};
+
+	/* ---------------- viscosity ---------------- */
+	/* nu = viscosity (cells^2 per step) at the reference shear rate g0, n = flow index, Y = yield stress ratio; nu = 0 switches it off */
+	Fluid3.prototype.setFluid = function (nu, n, Y, g0) {
+		this.nu = nu; this.n = n; this.Y = Y || 0; this.g0 = g0 || 0.1; if (nu > 0) { if (!this.vis) { this.vis = new Float32Array(this.N); this.dv = [0, 1, 2].map(function () { return new Float32Array(this.N); }, this); } } else { this.vis = null; this.dv = null; }
+	};
+	Fluid3.prototype.shear = function () {
+		var nx = this.nx, ny = this.ny, nz = this.nz, sy = this.sy, sz = this.sz, u = this.u, v = this.v, w = this.w, g = this.gam || (this.gam = new Float32Array(this.N)), x, y, z, k;
+		for (z = 1; z < nz - 1; z++) for (y = 1; y < ny - 1; y++) for (x = 1; x < nx - 1; x++) {
+			k = x + sy * y + sz * z; if (this.type[k] !== 0) { g[k] = 0; continue; }
+			var a = u[k + 1] - u[k - 1], b = v[k + sy] - v[k - sy], c = w[k + sz] - w[k - sz], d = u[k + sy] - u[k - sy] + v[k + 1] - v[k - 1], e = u[k + sz] - u[k - sz] + w[k + 1] - w[k - 1], f = v[k + sz] - v[k - sz] + w[k + sy] - w[k - sy];
+			g[k] = 0.5 * Math.sqrt(2 * (a * a + b * b + c * c) + d * d + e * e + f * f);
+		}
+		return g;
+	};
+	Fluid3.prototype.shearRange = function () { var g = this.shear(), a = [], k, g0 = this.g0; for (k = 0; k < this.N; k += 11) if (this.type[k] === 0) a.push(g[k]); a.sort(function (p, q) { return p - q; }); return [0.1, 0.5, 0.9].map(function (q) { return a.length ? a[Math.floor(q * (a.length - 1))] / g0 : 0; }); };
+	Fluid3.prototype.diffuse = function () {
+		var nx = this.nx, ny = this.ny, nz = this.nz, sy = this.sy, sz = this.sz, type = this.type, g = this.shear(), m = this.vis, ratio = rheo().ratio, nu = this.nu, n = this.n, Y = this.Y, g0 = this.g0, cap = this.visMax, plain = n === 1 && !Y, top = 0, x, y, z, k, it, q, t;
+		for (k = 0; k < this.N; k++) { if (type[k] !== 0) { m[k] = 0; continue; } t = plain ? nu : nu * ratio(g[k] / g0, n, Y); if (t > cap) t = cap; if (m[k] > 0) t = Math.sqrt(t * m[k]); m[k] = t; if (t > top) top = t; }   // averaged with the last step, or a thickening fluid flips from step to step
+		var its = Math.min(10, Math.round(4 + 1.6 * Math.sqrt(top))), om = top > 0.5 ? 1.35 : 1, f = [this.u, this.v, this.w], f0 = [this.wx, this.wy, this.wz], dv = this.dv;
+		for (q = 0; q < 3; q++) { f0[q].set(f[q]); var A = f[q], D = dv[q]; for (k = 0; k < this.N; k++) if (type[k] === 0) A[k] += D[k]; }   // warm start from the last step, as in 2D
+		var u = f[0], v = f[1], w = f[2], u0 = f0[0], v0 = f0[1], w0 = f0[2]; this.visIts = its;
+		for (it = 0; it < its; it++) for (var zz = 1; zz < nz - 1; zz++) {
+			z = it & 1 ? nz - 1 - zz : zz;
+			for (y = 1; y < ny - 1; y++) for (x = 1; x < nx - 1; x++) {
+				k = x + sy * y + sz * z; if (type[k] !== 0) continue; var c = m[k], h = 0.5 * c;
+				var a = type[k - 1] ? c : h + 0.5 * m[k - 1], b = type[k + 1] ? c : h + 0.5 * m[k + 1], d = type[k - sy] ? c : h + 0.5 * m[k - sy], e = type[k + sy] ? c : h + 0.5 * m[k + sy], i = type[k - sz] ? c : h + 0.5 * m[k - sz], j = type[k + sz] ? c : h + 0.5 * m[k + sz], r = om / (1 + a + b + d + e + i + j), o = 1 - om;
+				u[k] = o * u[k] + r * (u0[k] + a * u[k - 1] + b * u[k + 1] + d * u[k - sy] + e * u[k + sy] + i * u[k - sz] + j * u[k + sz]);
+				v[k] = o * v[k] + r * (v0[k] + a * v[k - 1] + b * v[k + 1] + d * v[k - sy] + e * v[k + sy] + i * v[k - sz] + j * v[k + sz]);
+				w[k] = o * w[k] + r * (w0[k] + a * w[k - 1] + b * w[k + 1] + d * w[k - sy] + e * w[k + sy] + i * w[k - sz] + j * w[k + sz]);
+			}
+		}
+		for (q = 0; q < 3; q++) for (k = 0; k < this.N; k++) dv[q][k] = type[k] === 0 ? f[q][k] - f0[q][k] : 0;
 	};
 
 	/* ---------------- projection ---------------- */
@@ -199,6 +237,7 @@
 		advect(this, [this.u, this.v, this.w], [o[0], o[1], o[2]]);
 		var t0 = this.u, t1 = this.v, t2 = this.w; this.u = o[0]; this.v = o[1]; this.w = o[2]; o[0] = t0; o[1] = t1; o[2] = t2;
 		this.boundaries();
+		if (this.nu > 0) this.diffuse();
 		this.project();
 		this.boundaries();
 		// scalars ride the new velocity
@@ -221,12 +260,13 @@
 		return { ke: n ? ke / n : 0, vmax: Math.sqrt(vmax), divmax: dmax, smoke: ssum, smokeY: ssum > 1e-9 ? sy_ / ssum : 0, cells: n };
 	};
 
-	/* pack the fields for the GPU: R = smoke, G = temperature, B = colour tag, A = 255 inside a solid, else speed / 2 (0..127). One RGBA8 3D texture. */
-	Fluid3.prototype.pack = function (out, speedScale) {
+	/* pack the fields for the GPU: R = smoke, G = temperature, B = colour tag, A = 255 inside a solid, else speed / 2 (0..127). One RGBA8 3D texture.
+	   thick = true: G = viscosity against the usual one instead, logarithmic, 0..255 = 1/10 .. 10 times. */
+	Fluid3.prototype.pack = function (out, speedScale, thick) {
 		var N = this.N, u = this.u, v = this.v, w = this.w, s = this.s, T = this.T, c = this.c, type = this.type, inv = 127 / Math.max(0.05, speedScale || 1), j = 0, k;
 		for (k = 0; k < N; k++, j += 4) {
 			if (type[k] === 1) { out[j] = 0; out[j + 1] = 0; out[j + 2] = 0; out[j + 3] = this.obst[k] ? 255 : 0; continue; }   // only real obstacles are drawn solid; the box walls stay see-through
-			var sv = s[k], tv = T[k], sp = Math.sqrt(u[k] * u[k] + v[k] * v[k] + w[k] * w[k]) * inv;
+			var sv = s[k], tv = thick ? (this.vis && this.vis[k] > 0 ? 0.5 + 0.2171 * Math.log(this.vis[k] / this.nu) : 0.5) : T[k], sp = Math.sqrt(u[k] * u[k] + v[k] * v[k] + w[k] * w[k]) * inv;
 			out[j] = sv <= 0 ? 0 : sv >= 1 ? 255 : (sv * 255) | 0; out[j + 1] = tv <= 0 ? 0 : tv >= 1 ? 255 : (tv * 255) | 0;
 			var cv = c[k]; out[j + 2] = cv <= 0 ? 0 : cv >= 1 ? 255 : (cv * 255) | 0; out[j + 3] = sp >= 127 ? 127 : sp | 0;
 		}
@@ -247,10 +287,109 @@
 	if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MESFluid3 = API;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* Newtonian and non-Newtonian fluids (global MESRheo): the law, the everyday presets and the exact channel flow. Pure; shared by /fluid-simulator and /3d-fluid-simulator.
+ * Tests: node tool_apps_src/fluid-simulator-tests.js. Notes: claude-notes/fluid-simulator.md
+ *
+ * Herschel-Bulkley, written with ratios so that it works in cells and steps as well as in real units:
+ *     nu(g) / nu0 = r^(n - 1) + Y * (1 - exp(-M r)) / r,     r = shear rate / reference shear rate
+ * n = 1, Y = 0: Newtonian. n < 1: shear-thinning. n > 1: shear-thickening. Y > 0: yield stress (Y = yield stress / (nu0 * reference shear rate)).
+ * The exponential is Papanastasiou's smoothing: below the yield stress the fluid is not a true solid but creeps like something extremely thick.
+ * The ratio is kept between LO and HI, because no grid solver can use an infinite viscosity. */
+(function (root) {
+	"use strict";
+	var LO = 0.02, HI = 60, M = 60;
+	function ratio(r, n, Y) {
+		if (n === 1 && !Y) return 1; if (r < 1e-6) r = 1e-6;
+		var v = n === 1 ? 1 : Math.pow(r, n - 1); if (Y) v += Y * (1 - Math.exp(-M * r)) / r;
+		return v < LO ? LO : v > HI ? HI : v;
+	}
+	function stress(r, n, Y) { return ratio(r, n, Y) * r; }   // shear stress / (nu0 * reference shear rate)
+	function kind(n, Y) { return Y > 0 ? "yield" : n < 0.98 ? "thin" : n > 1.02 ? "thick" : "newton"; }
+	var KINDS = {
+		newton: ["Newtonian", "The thickness never changes. Stir gently or hard: it stays the same."],
+		thin: ["Shear-thinning", "The harder you push it, the runnier it gets. At rest it is thick."],
+		thick: ["Shear-thickening", "The harder you push it, the thicker it gets. Moved slowly, it flows."],
+		yield: ["Yield stress", "It sits still like a solid until you push hard enough. Then it flows."]
+	};
+	/* Re = the Reynolds number the 2D page starts with; nu3 = thickness in the 3D box (cells^2 per step). real = usual figures; recipes, brands and temperatures differ a lot. */
+	var FLUIDS = [
+		{ id: "water", name: "Water", icon: "💧", n: 1, Y: 0, Re: 1000, nu3: 0.01, real: "about 0.001 Pa·s", note: "Newtonian and thin: it swirls easily and keeps moving. Air, alcohol and thin oil behave the same way." },
+		{ id: "honey", name: "Honey", icon: "🍯", n: 1, Y: 0, Re: 10, nu3: 2, real: "about 2 to 10 Pa·s, thousands of times water", note: "Very thick, yet still close to Newtonian: stirring harder does not make it thinner. Thick and non-Newtonian are not the same thing." },
+		{ id: "paint", name: "Paint", icon: "🎨", n: 0.5, Y: 0, Re: 60, nu3: 0.6, real: "roughly 10 Pa·s at rest, below 1 Pa·s under the brush", note: "Shear-thinning: thin under the moving brush, thick again on the wall, so it drips less. Blood and shampoo thin in the same way." },
+		{ id: "ketchup", name: "Ketchup", icon: "🍅", n: 0.4, Y: 1, Re: 60, nu3: 0.6, real: "starts to flow at roughly 10 to 30 Pa", note: "It has a yield stress and it thins: it sits in the bottle, then rushes out once you shake or hit it." },
+		{ id: "toothpaste", name: "Toothpaste", icon: "🪥", n: 0.6, Y: 4, Re: 40, nu3: 0.9, real: "starts to flow at roughly 100 Pa or more", note: "A strong yield stress: it keeps its shape on the brush, and slides out of the tube as a plug." },
+		{ id: "oobleck", name: "Cornstarch in water (oobleck)", icon: "🥣", n: 1.8, Y: 0, Re: 60, nu3: 0.6, real: "runny when moved slowly, almost solid when hit", note: "Shear-thickening: it pours slowly, but turns stiff when you punch or stir it fast. That is how people run across a pool of it." }
+	];
+	var BYID = {}; FLUIDS.forEach(function (f) { BYID[f.id] = f; });
+	function match(n, Y) { return FLUIDS.filter(function (f) { return f.id !== "honey" && Math.abs(f.n - n) < 0.005 && Math.abs(f.Y - Y) < 0.005; })[0] || null; }
+
+	/* Exact steady flow between two plates that stand still, driven by a push G per volume. h = half the gap, T = G h / (nu0 g0) = wall stress ratio.
+	 * u(y) / (g0 h) = n / ((n + 1) T) * [ (T - Y)^((n+1)/n) - max(0, T |y|/h - Y)^((n+1)/n) ]: a parabola for n = 1, Y = 0; a flat plug in the middle for Y > 0. */
+	function channel(s, T, n, Y) { if (T <= Y) return 0; var e = (n + 1) / n, a = T * Math.min(1, Math.abs(s)) - Y; return n / ((n + 1) * T) * (Math.pow(T - Y, e) - (a > 0 ? Math.pow(a, e) : 0)); }
+	// the wall stress ratio that gives the peak speed P (in units of g0 h)
+	function channelT(P, n, Y) { var a = Y, b = Y + 1, i; while (channel(0, b, n, Y) < P && b < 1e6) b *= 2; for (i = 0; i < 60; i++) { var m = (a + b) / 2; if (channel(0, m, n, Y) < P) a = m; else b = m; } return (a + b) / 2; }
+
+	var API = { LO: LO, HI: HI, ratio: ratio, stress: stress, kind: kind, KINDS: KINDS, FLUIDS: FLUIDS, BYID: BYID, match: match, channel: channel, channelT: channelT };
+	if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MESRheo = API;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* The "What kind of fluid?" box of the 2D and 3D fluid simulators: fluid chips, the viscosity / stress graph with a drag handle, two sliders. window.MESRheoUI(opts); the law is in rheo.js.
+ * opts: {host, get() -> {fl, n, Y}, set({fl, n, Y}), range() -> [10%, middle, 90%] of the shear rates in the picture} */
+(function () {
+	"use strict";
+	var R = window.MESRheo;
+	// the stress graph shows the ideal law; the solver caps the thickness at 60x, which would draw a false dip next to zero
+	function push(r, s) { return s.Y + Math.pow(r, s.n); }
+	window.MESRheoUI = function (o) {
+		var host = o.host, view = "visc", hover = null, drag = false, W = 480, H = 292, L = 54, T = 16, RT = 14, B = 46, live = null;
+		host.classList.add("rh");
+		host.innerHTML = '<h2 class="rh-h">What kind of fluid?</h2><div class="rh-chips" role="group" aria-label="Fluid">' + R.FLUIDS.map(function (f) { return '<button type="button" class="tu-chip" data-fl="' + f.id + '">' + f.icon + " " + f.name + "</button>"; }).join("") + "</div>" +
+			'<div class="rh-cols"><div class="rh-g"><div class="rh-seg" role="group" aria-label="What the graph shows"><button type="button" data-g="visc">Thickness</button><button type="button" data-g="stress">Push needed</button></div><svg viewBox="0 0 ' + W + " " + H + '" role="img"></svg><p class="rh-read" aria-live="off"></p></div>' +
+			'<div class="rh-t"><p class="rh-kind"></p><p class="rh-note"></p>' +
+			'<label class="rh-f"><span>Flow index n: <b data-v="n"></b></span><input type="range" data-s="n" min="0.2" max="2" step="0.05"><small>Below 1 it thins when pushed, 1 is Newtonian, above 1 it thickens.</small></label>' +
+			'<label class="rh-f"><span>Yield stress: <b data-v="Y"></b></span><input type="range" data-s="Y" min="0" max="5" step="0.1"><small>The push it takes before it flows at all.</small></label></div></div>';
+		var svg = host.querySelector("svg"), read = host.querySelector(".rh-read");
+		function lx(r) { return L + (Math.log(r) / Math.LN10 + 2) / 4 * (W - L - RT); } function ly(v) { return T + (2 - Math.log(v) / Math.LN10) / 4 * (H - T - B); }
+		var SX = 3, SY = 6; function sx(r) { return L + r / SX * (W - L - RT); } function sy(v) { return T + (1 - Math.min(v, SY) / SY) * (H - T - B); }
+		function fmt(v) { return v >= 10 ? Math.round(v) : +v.toFixed(v < 1 ? 2 : 1); }
+		function draw() {
+			var s = o.get(), h = "", i, r, d = "", V = view === "visc", X = V ? lx : sx, Y = V ? ly : sy, y0 = H - B;
+			if (V) [[.01, "1/100"], [.1, "1/10"], [1, "1"], [10, "10"], [100, "100"]].forEach(function (t) { h += '<path class="g" d="M' + lx(t[0]) + " " + T + "V" + y0 + "M" + L + " " + ly(t[0]) + "H" + (W - RT) + '"/><text x="' + lx(t[0]) + '" y="' + (y0 + 16) + '" text-anchor="middle">' + t[1] + '×</text><text x="' + (L - 6) + '" y="' + (ly(t[0]) + 4) + '" text-anchor="end">' + t[1] + "×</text>"; });
+			else { for (i = 0; i <= SX; i++) h += '<path class="g" d="M' + sx(i) + " " + T + "V" + y0 + '"/><text x="' + sx(i) + '" y="' + (y0 + 16) + '" text-anchor="middle">' + i + "×</text>"; for (i = 0; i <= SY; i += 2) h += '<path class="g" d="M' + L + " " + sy(i) + "H" + (W - RT) + '"/><text x="' + (L - 6) + '" y="' + (sy(i) + 4) + '" text-anchor="end">' + i + "×</text>"; }
+			h += '<text class="ax" x="' + (L + W - RT) / 2 + '" y="' + (H - 8) + '" text-anchor="middle">How fast it is sheared (shear rate) →</text><text class="ax" x="14" y="' + (T + y0) / 2 + '" text-anchor="middle" transform="rotate(-90 14 ' + (T + y0) / 2 + ')">' + (V ? "Thickness (viscosity)" : "Push needed (stress)") + "</text>";
+			if (live && live[2] > 0) { var a = Math.max(V ? .01 : 0, Math.min(V ? 100 : SX, live[0])), b = Math.max(V ? .01 : 0, Math.min(V ? 100 : SX, live[2])); h += '<rect class="band" x="' + X(a) + '" y="' + T + '" width="' + Math.max(2, X(b) - X(a)) + '" height="' + (y0 - T) + '"/>'; }
+			h += V ? '<path class="ref" d="M' + lx(.01) + " " + ly(1) + "H" + lx(100) + '"/>' : '<path class="ref" d="M' + sx(0) + " " + sy(0) + "L" + sx(SX) + " " + sy(SX) + '"/>';
+			for (i = 0; i <= 160; i++) { r = V ? Math.pow(10, -2 + i / 40) : SX * i / 160 + 1e-4; var v = V ? R.ratio(r, s.n, s.Y) : push(r, s); if (!V && v > SY) break; d += (i ? "L" : "M") + X(r).toFixed(1) + " " + Y(Math.max(.01, v)).toFixed(1); }
+			h += '<path class="cv" d="' + d + '"/>';
+			if (live && live[1] > 0) { var m = Math.max(V ? .01 : 0, Math.min(V ? 100 : SX, live[1])); h += '<circle class="now" cx="' + X(m) + '" cy="' + Y(V ? R.ratio(m, s.n, s.Y) : Math.min(SY, push(m, s))) + '" r="5"/>'; }
+			if (hover != null) h += '<path class="cur" d="M' + X(hover) + " " + T + "V" + y0 + '"/>';
+			var hx = V ? lx(10) : sx(0), hy = V ? ly(R.ratio(10, s.n, s.Y)) : sy(s.Y); h += '<circle class="hd" cx="' + hx + '" cy="' + hy + '" r="11"/><path class="hv" d="M' + (hx - 4) + " " + (hy - 2) + "l4 -4l4 4M" + (hx - 4) + " " + (hy + 2) + 'l4 4l4 -4"/>'; svg.innerHTML = h; svg.setAttribute("aria-label", (V ? "Viscosity" : "Shear stress") + " against shear rate. " + R.KINDS[R.kind(s.n, s.Y)][0] + ".");
+			if (hover != null) { var q = R.ratio(hover, s.n, s.Y), p = Math.abs(q - 1) < .03 ? "as thick as usual" : q > 1 ? fmt(q) + "× thicker than usual" : fmt(1 / q) + "× thinner than usual"; read.textContent = V ? "Sheared at " + fmt(hover) + "× the usual rate it is " + p + "." : "To shear it at " + fmt(hover) + "× the usual rate, push " + fmt(push(hover, s)) + "× as hard as usual."; }
+			else read.textContent = "Drag the round handle to " + (V ? "bend the curve" : "raise the yield stress") + ". Dashed: a Newtonian fluid. Shaded: what the picture shows now.";
+		}
+		function paint() {
+			var s = o.get(), f = R.BYID[s.fl], k = R.KINDS[R.kind(s.n, s.Y)]; host.querySelectorAll("[data-fl]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fl === s.fl)); }); host.querySelectorAll("[data-g]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.g === view)); });
+			host.querySelector(".rh-kind").innerHTML = "<b>" + k[0] + ".</b> " + k[1]; host.querySelector(".rh-note").textContent = f ? f.name + ": " + f.note + " Real figures: " + f.real + "." : "Pick a fluid above, or make your own with the sliders.";
+			host.querySelector('[data-v="n"]').textContent = s.n.toFixed(2); host.querySelector('[data-v="Y"]').textContent = s.Y ? s.Y.toFixed(1) + "×" : "none"; host.querySelector('[data-s="n"]').value = s.n; host.querySelector('[data-s="Y"]').value = s.Y; draw();
+		}
+		function change(n, Y) { o.set({ fl: "", n: Math.round(Math.max(.2, Math.min(2, n)) * 20) / 20, Y: Math.round(Math.max(0, Math.min(5, Y)) * 10) / 10 }); paint(); }
+		host.addEventListener("click", function (e) { var b = e.target.closest("[data-fl]"), g = e.target.closest("[data-g]"); if (b) { var f = R.BYID[b.dataset.fl]; o.set({ fl: f.id, n: f.n, Y: f.Y }); paint(); } if (g) { view = g.dataset.g; hover = null; paint(); } });
+		host.querySelectorAll("[data-s]").forEach(function (i) { i.addEventListener("input", function () { var s = o.get(); if (i.dataset.s === "n") change(+i.value, s.Y); else change(s.n, +i.value); }); });
+		function at(e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+		function onHandle(p) { var s = o.get(), hx = view === "visc" ? lx(10) : sx(0), hy = view === "visc" ? ly(R.ratio(10, s.n, s.Y)) : sy(s.Y); return Math.hypot(p[0] - hx, p[1] - hy) < 26; }
+		function toHandle(p) { var s = o.get(), v = Math.max(0, Math.min(1, (p[1] - T) / (H - T - B))); if (view === "visc") { var q = Math.pow(10, 2 - 4 * v) - s.Y / 10; change(1 + Math.log(Math.max(.05, q)) / Math.LN10, s.Y); } else change(s.n, (1 - v) * SY); }
+		svg.addEventListener("pointerdown", function (e) { if (onHandle(at(e))) { drag = true; hover = null; try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); } });
+		svg.addEventListener("pointermove", function (e) { var p = at(e); if (drag) { toHandle(p); return; } var t = (p[0] - L) / (W - L - RT); svg.style.cursor = onHandle(p) ? "ns-resize" : "default"; hover = t < 0 || t > 1 ? null : view === "visc" ? Math.pow(10, -2 + 4 * t) : Math.max(.01, SX * t); draw(); });
+		["pointerup", "pointercancel"].forEach(function (n) { svg.addEventListener(n, function () { drag = false; }); }); svg.addEventListener("pointerleave", function () { hover = null; draw(); });
+		svg.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t && onHandle(at(t))) e.preventDefault(); }, { passive: false });   // the handle, and only the handle, keeps the page from scrolling
+		return { paint: paint, live: function () { if (drag || !host.getClientRects().length) return; live = o.range(); draw(); } };
+	};
+})();
+
 /* MES 3D Fluid Simulator -- mes.fm/3d-fluid-simulator
  * UI + renderer around MESFluid3 (lib.js: the CPU solver). The smoke is drawn by a WebGL2 ray-marcher over one RGBA8 3D texture (R smoke, G temperature, B colour tag,
  * A speed / solid), with an orbit camera; without WebGL2 a flat top-down canvas projection is shown instead. State: localStorage "mes-3d-fluid-simulator:v1".
- * Links: ?p=&res=&beta=&vort=&u=&ob=&view=&dens=
+ * Links: ?p=&res=&beta=&vort=&u=&ob=&view=&dens= and the fluid: &fl=ketchup or &n=&ys=, &nu=
  */
 (function () {
 	"use strict";
@@ -266,9 +405,15 @@
 	var cfg = {
 		preset: F3.BYID[q.get("p")] ? q.get("p") : (F3.BYID[saved.preset] ? saved.preset : "plume"),
 		res: [24, 32, 40, 48].indexOf(+(q.get("res") || saved.res)) >= 0 ? +(q.get("res") || saved.res) : (coarse ? 24 : 32),
-		speed: [0.5, 1, 2].indexOf(+saved.speed) >= 0 ? +saved.speed : 1, view: Math.round(num("view", saved.view || 0, 0, 2)),
+		speed: [0.5, 1, 2].indexOf(+saved.speed) >= 0 ? +saved.speed : 1, view: Math.round(num("view", saved.view || 0, 0, 3)),
 		dens: num("dens", 1.7, 0.3, 3), spin: !!saved.spin, tool: "orbit", fade: false, auto: false
 	};
+
+	/* ---------- fluid: what the "What kind of fluid?" box says. nu = thickness in cells^2 per step on the 32-cell grid, 0 = plain thin smoke (no added viscosity) ---------- */
+	var RH = window.MESRheo, fluid = { fl: "", n: 1, Y: 0 }, thick = 0, box = null;
+	(function () { var f = RH.BYID[q.get("fl")]; if (f) { fluid = { fl: f.id, n: f.n, Y: f.Y }; thick = f.nu3; } else if (q.get("n") != null || q.get("ys") != null) fluid = { fl: "", n: num("n", 1, 0.2, 2), Y: num("ys", 0, 0, 5) }; thick = num("nu", thick || (fluid.n !== 1 || fluid.Y ? 0.6 : 0), 0, 4); })();
+	function useFluid() { sim.setFluid(thick >= 0.02 ? thick * cfg.res / 32 : 0, fluid.n, fluid.Y, 3 / cfg.res); }
+	function setFluid(f) { fluid = f; if (f.fl) thick = RH.BYID[f.fl].nu3; else if (thick < 0.02) thick = 0.6; useFluid(); paintNums(); dirty = true; if (!running) draw(true); }
 
 	/* ---------- scenario ---------- */
 	var canvas = $("f3-canvas"), sim = null, P = null, par = null, running = true, acc = 0, lastT = 0, buf = null, stepMs = 0, frameN = 0, autoT = 0, stepsDone = 0;
@@ -281,10 +426,10 @@
 		par = { beta: ov.beta != null ? ov.beta : P.beta, vort: ov.vort != null ? ov.vort : P.vort, U: ov.U != null ? ov.U : (P.U || 1), ob: ov.ob || P.obstacle || "none" };
 		sim.mode = P.mode; sim.beta = par.beta; sim.vort = par.vort; sim.U = par.U; sim.fade = cfg.fade || P.mode === "tunnel" ? 0.006 : 0;
 		var mx = Math.max(dims[0], dims[1], dims[2]); size = [dims[0] / mx, dims[1] / mx, dims[2] / mx];
-		setupScene(); sim.rebuild(); sim.clear(); initFields();
+		setupScene(); sim.rebuild(); useFluid(); sim.clear(); initFields();
 		buf = new Uint8Array(sim.N * 4); stepsDone = 0; autoT = 0; acc = 0;
 		if (gl) allocTexture();
-		$("f3-preset").value = id; paintUi(); draw(true); readouts();
+		$("f3-preset").value = id; paintUi(); draw(true); readouts(); if (box) box.live();
 	}
 	function setupScene() {
 		var nx = dims[0], ny = dims[1], nz = dims[2], base = cfg.res;
@@ -327,7 +472,7 @@
 		$("f3-grid").textContent = dims.join(" × "); $("f3-cells").textContent = (sim.N / 1000).toFixed(0) + "K cells";
 		paintNums(); paintViews(); paintTool();
 	}
-	function paintNums() { $("f3-beta-v").textContent = par.beta ? par.beta.toFixed(3) : "off"; $("f3-vort-v").textContent = par.vort ? par.vort.toFixed(2) : "off"; $("f3-u-v").textContent = par.U.toFixed(2) + " cells/step"; $("f3-dens-v").textContent = cfg.dens.toFixed(2); }
+	function paintNums() { $("f3-beta-v").textContent = par.beta ? par.beta.toFixed(3) : "off"; $("f3-vort-v").textContent = par.vort ? par.vort.toFixed(2) : "off"; $("f3-u-v").textContent = par.U.toFixed(2) + " cells/step"; $("f3-dens-v").textContent = cfg.dens.toFixed(2); $("f3-nu-v").textContent = thick >= 0.02 ? thick.toFixed(2) : "as thin as it gets"; $("f3-nu-in").value = Math.sqrt(thick / 4) * 100; }
 	function paintViews() { [].forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.view === cfg.view)); }); $("f3-spin").setAttribute("aria-pressed", String(cfg.spin)); }
 	function paintTool() { [].forEach.call(document.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === cfg.tool)); }); canvas.className = cfg.tool === "stir" ? "is-stir" : "is-orbit"; $("f3-hint").textContent = cfg.tool === "stir" ? "Drag to push the smoke" : "Drag to rotate · scroll to zoom"; $("f3-hint").classList.remove("is-gone"); }
 	$("f3-preset").onchange = function () { load(this.value); sset({ preset: cfg.preset }); history.replaceState(null, "", location.pathname); };
@@ -339,6 +484,7 @@
 	$("f3-beta-in").oninput = function () { par.beta = +this.value; sim.beta = par.beta; paintNums(); };
 	$("f3-vort-in").oninput = function () { par.vort = +this.value; sim.vort = par.vort; paintNums(); };
 	$("f3-u-in").oninput = function () { par.U = +this.value; sim.U = par.U; paintNums(); };
+	$("f3-nu-in").oninput = function () { thick = Math.pow(this.value / 100, 2) * 4; useFluid(); paintNums(); };
 	$("f3-dens-in").oninput = function () { cfg.dens = +this.value; paintNums(); draw(true); };
 	$("f3-ob").onchange = function () { par.ob = this.value; obstacle(par.ob); sim.clearSolids(); };
 	$("f3-res").onchange = function () { cfg.res = +this.value; sset({ res: cfg.res }); restart(); };
@@ -370,6 +516,7 @@
 		}
 		draw(false);
 		if ((frameN++ & 7) === 0) readouts();
+		if (box && frameN % 24 === 0) box.live();
 	}
 	function readouts() { var st = sim.stats(); $("f3-t").textContent = stepsDone; $("f3-vmax").textContent = st.vmax.toFixed(2); $("f3-ms").textContent = stepMs ? stepMs.toFixed(1) + " ms" : "–"; }
 
@@ -395,7 +542,7 @@
 		"      if (d > 0.004) {\n" +
 		"        float a = 1.0 - exp(-d * dt * 14.0); float sh = texture(uTex, uvw + uLight).r; float lit = exp(-sh * uDens * 0.9) * 0.78 + 0.22; vec3 base;\n" +
 		"        if (uMode == 0) base = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.60, 0.22), clamp(s.g * 1.3, 0.0, 1.0));\n" +
-		"        else if (uMode == 1) base = pal(s.b); else base = pal(0.65 - 0.65 * clamp(s.a * 2.0, 0.0, 1.0));\n" +
+		"        else if (uMode == 1) base = pal(s.b); else if (uMode == 3) base = s.g < 0.5 ? mix(vec3(1.0, 0.86, 0.35), vec3(0.62, 0.36, 0.55), s.g * 2.0) : mix(vec3(0.62, 0.36, 0.55), vec3(0.55, 0.85, 1.0), s.g * 2.0 - 1.0); else base = pal(0.65 - 0.65 * clamp(s.a * 2.0, 0.0, 1.0));\n" +
 		"        acc += trans * a * base * lit; trans *= 1.0 - a; if (trans < 0.03) break; }\n" +
 		"      t += dt; }\n" +
 		"    col = bg * trans + acc;\n" +
@@ -436,7 +583,7 @@
 		if (!gl) { drawFallback(); return; }
 		var st = $("f3-stage"); gl.viewport(0, 0, cw, ch); gl.useProgram(prog);
 		gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, tex);
-		sim.pack(buf, 1.2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, dims[0], dims[1], dims[2], gl.RGBA, gl.UNSIGNED_BYTE, buf);
+		sim.pack(buf, 1.2, cfg.view === 3); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, dims[0], dims[1], dims[2], gl.RGBA, gl.UNSIGNED_BYTE, buf);
 		var c = camVectors(); gl.uniform1i(U.uTex, 0); gl.uniform3fv(U.uCam, c.pos); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uUp, c.u); gl.uniform3fv(U.uF, c.f); gl.uniform3fv(U.uSize, size);
 		gl.uniform3f(U.uTexel, 1 / dims[0], 1 / dims[1], 1 / dims[2]); gl.uniform3f(U.uLight, 0.4 * 0.09 / size[0], 0.8 * 0.09 / size[1], 0.3 * 0.09 / size[2]);
 		gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, cw / ch); gl.uniform1f(U.uDens, cfg.dens); gl.uniform1i(U.uMode, cfg.view); gl.uniform1i(U.uSteps, coarse ? 64 : 110);
@@ -498,13 +645,16 @@
 	});
 	var toastT; function toast(msg) { var t = $("f3-toast"); if (!t) { t = document.createElement("div"); t.id = "f3-toast"; t.className = "tu-toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2200); }
 	$("f3-link").onclick = function () {
-		var o = new URLSearchParams(); o.set("p", P.id); o.set("res", cfg.res); o.set("view", cfg.view); o.set("dens", cfg.dens.toFixed(2)); o.set("beta", par.beta.toFixed(3)); o.set("vort", par.vort.toFixed(2)); if (P.mode === "tunnel") { o.set("u", par.U.toFixed(2)); o.set("ob", par.ob); }
+		var o = new URLSearchParams(); o.set("p", P.id); o.set("res", cfg.res); o.set("view", cfg.view); o.set("dens", cfg.dens.toFixed(2)); o.set("beta", par.beta.toFixed(3)); o.set("vort", par.vort.toFixed(2)); if (fluid.fl) o.set("fl", fluid.fl); else if (fluid.n !== 1 || fluid.Y) { o.set("n", fluid.n); o.set("ys", fluid.Y); } if (thick >= 0.02) o.set("nu", thick.toFixed(2)); if (P.mode === "tunnel") { o.set("u", par.U.toFixed(2)); o.set("ob", par.ob); }
 		var url = location.origin + location.pathname + "?" + o.toString(); function done() { toast("Link copied"); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy this link:", url); }); else prompt("Copy this link:", url);
 	};
 
 	/* ---------- start ---------- */
 	initGL(); sizeCanvas();
 	var ov = {}; if (fromLink) { ov = { beta: q.get("beta") != null ? num("beta", 0, 0, 0.15) : null, vort: q.get("vort") != null ? num("vort", 0, 0, 0.6) : null, U: q.get("u") != null ? num("u", 1, 0.3, 1.6) : null, ob: /^(sphere|cube|none)$/.test(q.get("ob") || "") ? q.get("ob") : null }; }
-	load(cfg.preset, ov); if (fromLink) history.replaceState(null, "", location.pathname);
+	load(cfg.preset, ov);
+	box = window.MESRheoUI({ host: $("f3-rheo"), get: function () { return fluid; }, set: setFluid, range: function () { return sim.shearRange(); } }); box.paint(); box.live();
+	window.__f3 = { sim: function () { return sim; }, step: function (n) { while (n--) stepOnce(); draw(true); readouts(); box.live(); }, load: load, fluid: function () { return [fluid, thick]; } };
+	if (fromLink || q.get("fl") || q.get("n") || q.get("ys") || q.get("nu")) history.replaceState(null, "", location.pathname);
 	requestAnimationFrame(frame);
 })();

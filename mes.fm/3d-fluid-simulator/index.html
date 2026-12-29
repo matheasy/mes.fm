@@ -307,6 +307,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
+	/* "What kind of fluid?" (rheo-ui.js), used by the 2D and the 3D fluid simulator */
+	.rh {--rh-ink:#243040;--rh-dim:#566273;--rh-line:#d5dbe3;--rh-cv:var(--accent);--rh-band:rgba(3,105,161,.13);--rh-bg:#fff;--rh-on:var(--accent);--rh-oni:#fff;margin:0 0 1.2em;padding:0 0 1.1em;border-bottom:1px solid var(--rh-line);container-type:inline-size;}
+	html body.dark-mode #fl .rh, html body.dark-mode #f3 .rh {--rh-ink:#eef2f7;--rh-dim:#b9c3d0;--rh-line:#444c58;--rh-cv:#5cc8f5;--rh-band:rgba(92,200,245,.16);--rh-bg:#23272e;--rh-on:#0369a1;--rh-oni:#fff;}
+	.rh .rh-h {margin:0 0 .5em;border:0;font-size:1.2em;color:var(--rh-ink);} .rh .rh-chips {display:flex;flex-wrap:wrap;gap:.4em;margin-bottom:.8em;} .rh .rh-chips .tu-chip {min-height:40px;background:var(--rh-bg);color:var(--rh-ink);border-color:var(--rh-line);} .rh .rh-chips .tu-chip[aria-pressed=true], .rh .rh-seg button[aria-pressed=true] {background:var(--rh-on);color:var(--rh-oni);border-color:var(--rh-on);}
+	.rh .rh-cols {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.6em 1.6em;align-items:start;} .rh .rh-seg {display:flex;gap:.3em;margin-bottom:.4em;} .rh .rh-seg button {border:1px solid var(--rh-line);background:var(--rh-bg);color:var(--rh-ink);border-radius:.4em;min-height:38px;padding:0 .9em;font:inherit;font-size:.9em;cursor:pointer;}
+	.rh svg {display:block;width:100%;height:auto;background:var(--rh-bg);border:1px solid var(--rh-line);border-radius:.5em;user-select:none;-webkit-user-select:none;touch-action:pan-y;} .rh svg text {fill:var(--rh-dim);font-size:12px;} .rh svg text.ax {fill:var(--rh-ink);font-size:13px;} .rh svg .g {stroke:var(--rh-line);stroke-width:1;fill:none;} .rh svg .ref {stroke:var(--rh-dim);stroke-width:1.5;stroke-dasharray:5 5;fill:none;} .rh svg .cv {stroke:var(--rh-cv);stroke-width:3;fill:none;stroke-linejoin:round;} .rh svg .band {fill:var(--rh-band);} .rh svg .now {fill:var(--rh-ink);} .rh svg .cur {stroke:var(--rh-ink);stroke-width:1;stroke-dasharray:3 3;} .rh svg .hd {fill:#f59e0b;stroke:#1a1400;stroke-width:1.5;cursor:ns-resize;} .rh svg .hv {stroke:#1a1400;stroke-width:1.8;fill:none;pointer-events:none;}
+	.rh p {margin:.4em 0;color:var(--rh-ink);} .rh p b {color:var(--rh-ink);} .rh .rh-read {font-size:.9em;min-height:2.8em;color:var(--rh-dim);} .rh .rh-f {display:block;margin:.8em 0 0;} .rh .rh-f span {font-weight:700;font-size:.92em;color:var(--rh-ink);} .rh .rh-f b {color:var(--rh-ink);} .rh .rh-f input {width:100%;height:2.2em;accent-color:var(--accent);} .rh .rh-f small {display:block;font-weight:400;color:var(--rh-dim);font-size:.86em;line-height:1.4;}
+	@container (max-width:620px) {.rh .rh-cols {grid-template-columns:minmax(0,1fr);}}
+	.fl-tbl {width:100%;border-collapse:collapse;margin:.8em 0;} .fl-tbl th, .fl-tbl td {border:1px solid #cfd6de;padding:.5em .7em;text-align:left;vertical-align:top;} body.dark-mode #fl .fl-tbl th, body.dark-mode #fl .fl-tbl td {border-color:#4a515c;} .fl-scroll {overflow-x:auto;}
+/* sideways phone: the drag hint would lie over the Wall / Erase buttons of a square picture */
+@media (max-height:480px) and (orientation:landscape) { #fl .fl-hint, #f3 .f3-hint {display:none;} }
+
 	/* 3D fluid simulator: a wide page with a dark stage. Stage colours are custom properties / literals so the derived dark theme leaves them alone. */
 	.tu [hidden] {display:none !important;}
 	.f3 {--f3-bg:#080b12;--f3-line:#2a3040;--f3-text:#e8ecf5;--f3-dim:#9aa5bb;}
@@ -496,6 +508,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .rh{--rh-band:rgba(15,167,251,0.13)}
+	body.dark-mode .rh svg .hd{fill:#f9c162;stroke:#ffc400}
+	body.dark-mode .rh svg .hv{stroke:#ffc400}
+	body.dark-mode .fl-tbl th,body.dark-mode .fl-tbl td{border:1px solid #2d3742}
 	body.dark-mode .f3-readouts{background:#3c4967}
 	body.dark-mode .f3-ro--chart canvas{background:rgba(26,26,26,0.03)}
 	body.dark-mode .f3-eq{background:#16191d;border:1px solid #28323e}
@@ -507,15 +523,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/3d-fluid-simulator" />            <meta property="og:title" content="MES 3D Fluid Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/3d-fluid-simulator/img/logo-big.png" />
-        <meta property="og:description" content="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke." />
+        <meta property="og:description" content="Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck." />
 
-        <meta name="description" content="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES 3D Fluid Simulator">
-        <meta name="twitter:description" content="A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.">
+        <meta name="twitter:description" content="Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck.">
         <meta name="twitter:image" content="https://mes.fm/3d-fluid-simulator/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES 3D Fluid Simulator">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES 3D Fluid Simulator", "url": "https://mes.fm/3d-fluid-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES 3D Fluid Simulator", "url": "https://mes.fm/3d-fluid-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke. Fill the box with a Newtonian or non-Newtonian fluid such as honey, paint, ketchup or oobleck."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -702,7 +718,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">3D Fluid Simulator: Smoke in a Box</h1>                                        <p class="page-description">A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">3D Fluid Simulator: Smoke and Non-Newtonian Fluids</h1>                                        <p class="page-description">A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir. The Navier-Stokes equations are solved live in 3D; rotate and zoom the smoke. Fill the box with a Newtonian or non-Newtonian fluid such as honey, paint, ketchup or oobleck.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu f3" id="f3">
 		<div class="f3-top">
@@ -724,6 +740,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" data-view="0" aria-pressed="true" title="Smoke (hot smoke glows orange)">Smoke</button>
 					<button type="button" data-view="1" aria-pressed="false" title="Colour smoke by where it came from">Colours</button>
 					<button type="button" data-view="2" aria-pressed="false" title="Colour smoke by speed">Speed</button>
+					<button type="button" data-view="3" aria-pressed="false" title="How thick the fluid is right now (yellow: thinner than usual, pale blue: thicker)">Thickness</button>
 					<button type="button" id="f3-spin" aria-pressed="false" title="Slowly rotate the view">Auto-rotate</button>
 				</div>
 				<div class="f3-tools" role="toolbar" aria-label="Page tools">
@@ -747,8 +764,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<div class="tu-card f3-controls" id="f3-controls">
+			<div id="f3-rheo"></div>
 			<p class="tu-note f3-scenario" id="f3-note"></p>
 			<div class="f3-grid">
+				<div class="tu-field"><span class="tu-label" id="f3-nu-l">Fluid thickness: <b id="f3-nu-v"></b></span>
+					<input type="range" id="f3-nu-in" min="0" max="100" step="1" aria-labelledby="f3-nu-l">
+					<span class="tu-note">The viscosity at the usual shear rate. At 0 only the small blur of the grid slows the flow, as for smoke.</span></div>
 				<div class="tu-field" id="f3-beta-f"><span class="tu-label" id="f3-beta-l">Buoyancy: <b id="f3-beta-v"></b></span>
 					<input type="range" id="f3-beta-in" min="0" max="0.15" step="0.005" aria-labelledby="f3-beta-l">
 					<span class="tu-note">How strongly hot smoke rises (the Boussinesq approximation).</span></div>
@@ -789,11 +810,21 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</ul>
 			<h3>What 3D adds</h3>
 			<p>In two dimensions a swirl can only spin around a point. In three dimensions vortex lines can bend, stretch and twist, which is why a smoke ring is stable but eventually wobbles and breaks up, and why real turbulence cascades into ever smaller eddies. Those effects are exactly what a 2D simulation cannot show.</p>
+			<h2>Newtonian and non-Newtonian fluids in 3D</h2>
+			<p>A <strong>Newtonian fluid</strong> such as water or air has the same thickness however hard you push it. A <strong>non-Newtonian fluid</strong> does not: paint and blood get thinner (shear-thinning), cornstarch in water, called <em>oobleck</em>, gets thicker (shear-thickening), and ketchup or toothpaste stays put until the push is strong enough (yield stress). Choose one in the box above. The smoke then acts as dye in that fluid.</p>
+			<ul>
+				<li><strong>Stir a smoke tank</strong> with ketchup: only the part near your finger moves, and it stops as soon as you do. With oobleck the harder you stir, the more it resists.</li>
+				<li><strong>Smoke ring cannon</strong> in honey: no ring forms, because the friction eats the swirl at once.</li>
+				<li><strong>Thickness view:</strong> yellow marks fluid that is thinner than usual, pale blue marks thicker fluid.</li>
+			</ul>
+			<p><strong>What is approximated:</strong> the law is the same Herschel–Bulkley law as on the <a href="/fluid-simulator?p=channel&amp;fl=toothpaste">2D page</a>, where it is checked against exact answers. In 3D the friction term is simplified to keep it fast: it leaves out the part of the stress that comes from thickness changing from place to place. A yield stress is a very thick creep here, not a true solid. Oobleck cannot jam or crack, and there is no springiness as in slime or dough. Take the 3D fluids as a picture of the behaviour, not as a measurement.</p>
 			<h3>How accurate is it?</h3>
-			<p>It is a teaching-grade simulator. The grid is small (24 to 48 cells on the short side, the price of running 3D physics in a browser), the scheme is first order and adds a little artificial viscosity (so unlike the 2D page there is no Reynolds-number slider), and the smoke look is partly aesthetic. The solver is checked in code: smoke from a heater rises, the pressure step removes the divergence of the flow, the flow is zero inside obstacles, a wake forms behind the sphere and a smoke ring travels along its axis. For research-grade 3D results, supercomputers use billions of cells and models for the turbulence they cannot resolve.</p>
+			<p>It is a teaching-grade simulator. The grid is small (24 to 48 cells on the short side, the price of running 3D physics in a browser), the scheme is first order and adds a little artificial viscosity (so water looks thicker than it is, and unlike the 2D page there is no Reynolds-number slider), and the smoke look is partly aesthetic. The solver is checked in code: smoke from a heater rises, the pressure step removes the divergence of the flow, the flow is zero inside obstacles, a wake forms behind the sphere and a smoke ring travels along its axis. For research-grade 3D results, supercomputers use billions of cells and models for the turbulence they cannot resolve.</p>
 			<h3>Things people ask</h3>
 			<ul>
-				<li><strong>Why is it slower on my phone?</strong> The physics runs on your device's processor. The box above shows the time per step; lower <em>Detail</em> if it feels sluggish.</li>
+				<li><strong>Is oobleck a Newtonian fluid?</strong> No. It is shear-thickening: slow movements let it flow, fast ones make it stiff.</li>
+				<li><strong>Which fluids are Newtonian?</strong> Water, air, alcohol, most oils and, nearly, honey. A thick fluid can still be Newtonian.</li>
+				<li><strong>Why is it slower on my phone?</strong> The physics runs on your device's processor, and a thick or non-Newtonian fluid takes about twice the work. The box above shows the time per step; lower <em>Detail</em> if it feels sluggish.</li>
 				<li><strong>Why do my smoke rings look blurry?</strong> The grid is coarse. <em>Fine</em> or <em>Very fine</em> gives sharper rings at the cost of speed.</li>
 				<li><strong>Do I need a special browser?</strong> It uses WebGL2 for the 3D view, which every current browser has. Without it the page falls back to a flat top-down picture of the smoke.</li>
 			</ul>
@@ -867,7 +898,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/3d-fluid-simulator/js/3d-fluid-simulator.js?v=5" defer></script>
+	<script src="/3d-fluid-simulator/js/3d-fluid-simulator.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

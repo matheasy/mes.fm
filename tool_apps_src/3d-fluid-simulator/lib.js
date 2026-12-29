@@ -1,14 +1,17 @@
 /* MES 3D Fluid Simulator -- solver (pure JS, browser + node: require('./tool_apps_src/3d-fluid-simulator/lib.js')).
  *
  * Incompressible flow in a 3D box ("stable fluids", Stam 1999): semi-Lagrangian advection, vorticity confinement, buoyancy, and a pressure projection
- * (red-black SOR) that keeps the flow divergence-free. Units: length = one cell, time = one step, velocity = cells per step. There is no explicit
- * viscosity: the numerical diffusion of the scheme plays that role (so no Reynolds-number slider here, unlike the 2D simulator).
+ * (red-black SOR) that keeps the flow divergence-free. Units: length = one cell, time = one step, velocity = cells per step. Without a
+ * fluid (nu = 0) there is no explicit viscosity: the numerical diffusion of the scheme plays that role, so nothing here is as thin as real water or air.
+ * With a fluid (setFluid, law in ../fluid-simulator/rheo.js) every cell gets its own viscosity from the shear rate there and du/dt = div(nu grad u) is solved
+ * implicitly. The 2D solver uses the full stress nu (grad u + grad u^T); here the second part is left out, because it would double the work.
  * Cell types: 0 fluid, 1 solid wall / obstacle (no slip, Neumann pressure), 2 outflow (p = 0, velocity copied), 3 inflow (fixed velocity, smoke rake).
  * y is up. Index = x + nx * (y + ny * z). The outermost layer of cells is the boundary, so the fluid lives in 1..n-2.
  * Fields: u v w (velocity), T (temperature), s (smoke density), c (a "colour tag" that rides with the smoke: which source / height it came from).
  */
 (function (root) {
 	"use strict";
+	var RH = null; function rheo() { return RH || (RH = typeof module !== "undefined" && module.exports ? require("../fluid-simulator/rheo.js") : root.MESRheo); }
 
 	function Fluid3(nx, ny, nz) {
 		this.nx = nx; this.ny = ny; this.nz = nz; this.sy = nx; this.sz = nx * ny;
@@ -27,6 +30,7 @@
 		this.fade = 0.0; this.cool = 0.004;
 		this.iters = 20; this.omega = 1.7;
 		this.rake = true;
+		this.nu = 0; this.n = 1; this.Y = 0; this.g0 = 0.1; this.vis = null; this.gam = null; this.dv = null; this.visMax = 20;
 		this.heaters = [];            // {x, y, z, r, T, s, c}
 		this.pulses = [];             // smoke-ring cannons, see fire()
 		this.time = 0; this.steps = 0;
@@ -60,7 +64,7 @@
 	};
 	Fluid3.prototype.clear = function () {
 		this.u.fill(0); this.v.fill(0); this.w.fill(0); this.T.fill(0); this.s.fill(0); this.c.fill(0); this.q.fill(0); this.div.fill(0);
-		this.time = 0; this.steps = 0; this.pulses = [];
+		this.time = 0; this.steps = 0; this.pulses = []; if (this.dv) { this.dv.forEach(function (d) { d.fill(0); }); this.vis.fill(0); }
 		if (this.mode === "tunnel") this.initUniform();
 	};
 	Fluid3.prototype.initUniform = function () {
@@ -108,6 +112,40 @@
 			gx /= len; gy /= len; gz /= len;
 			u[k] += eps * (gy * wz[k] - gz * wy[k]); v[k] += eps * (gz * wx[k] - gx * wz[k]); w[k] += eps * (gx * wy[k] - gy * wx[k]);
 		}
+	};
+
+	/* ---------------- viscosity ---------------- */
+	/* nu = viscosity (cells^2 per step) at the reference shear rate g0, n = flow index, Y = yield stress ratio; nu = 0 switches it off */
+	Fluid3.prototype.setFluid = function (nu, n, Y, g0) {
+		this.nu = nu; this.n = n; this.Y = Y || 0; this.g0 = g0 || 0.1; if (nu > 0) { if (!this.vis) { this.vis = new Float32Array(this.N); this.dv = [0, 1, 2].map(function () { return new Float32Array(this.N); }, this); } } else { this.vis = null; this.dv = null; }
+	};
+	Fluid3.prototype.shear = function () {
+		var nx = this.nx, ny = this.ny, nz = this.nz, sy = this.sy, sz = this.sz, u = this.u, v = this.v, w = this.w, g = this.gam || (this.gam = new Float32Array(this.N)), x, y, z, k;
+		for (z = 1; z < nz - 1; z++) for (y = 1; y < ny - 1; y++) for (x = 1; x < nx - 1; x++) {
+			k = x + sy * y + sz * z; if (this.type[k] !== 0) { g[k] = 0; continue; }
+			var a = u[k + 1] - u[k - 1], b = v[k + sy] - v[k - sy], c = w[k + sz] - w[k - sz], d = u[k + sy] - u[k - sy] + v[k + 1] - v[k - 1], e = u[k + sz] - u[k - sz] + w[k + 1] - w[k - 1], f = v[k + sz] - v[k - sz] + w[k + sy] - w[k - sy];
+			g[k] = 0.5 * Math.sqrt(2 * (a * a + b * b + c * c) + d * d + e * e + f * f);
+		}
+		return g;
+	};
+	Fluid3.prototype.shearRange = function () { var g = this.shear(), a = [], k, g0 = this.g0; for (k = 0; k < this.N; k += 11) if (this.type[k] === 0) a.push(g[k]); a.sort(function (p, q) { return p - q; }); return [0.1, 0.5, 0.9].map(function (q) { return a.length ? a[Math.floor(q * (a.length - 1))] / g0 : 0; }); };
+	Fluid3.prototype.diffuse = function () {
+		var nx = this.nx, ny = this.ny, nz = this.nz, sy = this.sy, sz = this.sz, type = this.type, g = this.shear(), m = this.vis, ratio = rheo().ratio, nu = this.nu, n = this.n, Y = this.Y, g0 = this.g0, cap = this.visMax, plain = n === 1 && !Y, top = 0, x, y, z, k, it, q, t;
+		for (k = 0; k < this.N; k++) { if (type[k] !== 0) { m[k] = 0; continue; } t = plain ? nu : nu * ratio(g[k] / g0, n, Y); if (t > cap) t = cap; if (m[k] > 0) t = Math.sqrt(t * m[k]); m[k] = t; if (t > top) top = t; }   // averaged with the last step, or a thickening fluid flips from step to step
+		var its = Math.min(10, Math.round(4 + 1.6 * Math.sqrt(top))), om = top > 0.5 ? 1.35 : 1, f = [this.u, this.v, this.w], f0 = [this.wx, this.wy, this.wz], dv = this.dv;
+		for (q = 0; q < 3; q++) { f0[q].set(f[q]); var A = f[q], D = dv[q]; for (k = 0; k < this.N; k++) if (type[k] === 0) A[k] += D[k]; }   // warm start from the last step, as in 2D
+		var u = f[0], v = f[1], w = f[2], u0 = f0[0], v0 = f0[1], w0 = f0[2]; this.visIts = its;
+		for (it = 0; it < its; it++) for (var zz = 1; zz < nz - 1; zz++) {
+			z = it & 1 ? nz - 1 - zz : zz;
+			for (y = 1; y < ny - 1; y++) for (x = 1; x < nx - 1; x++) {
+				k = x + sy * y + sz * z; if (type[k] !== 0) continue; var c = m[k], h = 0.5 * c;
+				var a = type[k - 1] ? c : h + 0.5 * m[k - 1], b = type[k + 1] ? c : h + 0.5 * m[k + 1], d = type[k - sy] ? c : h + 0.5 * m[k - sy], e = type[k + sy] ? c : h + 0.5 * m[k + sy], i = type[k - sz] ? c : h + 0.5 * m[k - sz], j = type[k + sz] ? c : h + 0.5 * m[k + sz], r = om / (1 + a + b + d + e + i + j), o = 1 - om;
+				u[k] = o * u[k] + r * (u0[k] + a * u[k - 1] + b * u[k + 1] + d * u[k - sy] + e * u[k + sy] + i * u[k - sz] + j * u[k + sz]);
+				v[k] = o * v[k] + r * (v0[k] + a * v[k - 1] + b * v[k + 1] + d * v[k - sy] + e * v[k + sy] + i * v[k - sz] + j * v[k + sz]);
+				w[k] = o * w[k] + r * (w0[k] + a * w[k - 1] + b * w[k + 1] + d * w[k - sy] + e * w[k + sy] + i * w[k - sz] + j * w[k + sz]);
+			}
+		}
+		for (q = 0; q < 3; q++) for (k = 0; k < this.N; k++) dv[q][k] = type[k] === 0 ? f[q][k] - f0[q][k] : 0;
 	};
 
 	/* ---------------- projection ---------------- */
@@ -199,6 +237,7 @@
 		advect(this, [this.u, this.v, this.w], [o[0], o[1], o[2]]);
 		var t0 = this.u, t1 = this.v, t2 = this.w; this.u = o[0]; this.v = o[1]; this.w = o[2]; o[0] = t0; o[1] = t1; o[2] = t2;
 		this.boundaries();
+		if (this.nu > 0) this.diffuse();
 		this.project();
 		this.boundaries();
 		// scalars ride the new velocity
@@ -221,12 +260,13 @@
 		return { ke: n ? ke / n : 0, vmax: Math.sqrt(vmax), divmax: dmax, smoke: ssum, smokeY: ssum > 1e-9 ? sy_ / ssum : 0, cells: n };
 	};
 
-	/* pack the fields for the GPU: R = smoke, G = temperature, B = colour tag, A = 255 inside a solid, else speed / 2 (0..127). One RGBA8 3D texture. */
-	Fluid3.prototype.pack = function (out, speedScale) {
+	/* pack the fields for the GPU: R = smoke, G = temperature, B = colour tag, A = 255 inside a solid, else speed / 2 (0..127). One RGBA8 3D texture.
+	   thick = true: G = viscosity against the usual one instead, logarithmic, 0..255 = 1/10 .. 10 times. */
+	Fluid3.prototype.pack = function (out, speedScale, thick) {
 		var N = this.N, u = this.u, v = this.v, w = this.w, s = this.s, T = this.T, c = this.c, type = this.type, inv = 127 / Math.max(0.05, speedScale || 1), j = 0, k;
 		for (k = 0; k < N; k++, j += 4) {
 			if (type[k] === 1) { out[j] = 0; out[j + 1] = 0; out[j + 2] = 0; out[j + 3] = this.obst[k] ? 255 : 0; continue; }   // only real obstacles are drawn solid; the box walls stay see-through
-			var sv = s[k], tv = T[k], sp = Math.sqrt(u[k] * u[k] + v[k] * v[k] + w[k] * w[k]) * inv;
+			var sv = s[k], tv = thick ? (this.vis && this.vis[k] > 0 ? 0.5 + 0.2171 * Math.log(this.vis[k] / this.nu) : 0.5) : T[k], sp = Math.sqrt(u[k] * u[k] + v[k] * v[k] + w[k] * w[k]) * inv;
 			out[j] = sv <= 0 ? 0 : sv >= 1 ? 255 : (sv * 255) | 0; out[j + 1] = tv <= 0 ? 0 : tv >= 1 ? 255 : (tv * 255) | 0;
 			var cv = c[k]; out[j + 2] = cv <= 0 ? 0 : cv >= 1 ? 255 : (cv * 255) | 0; out[j + 3] = sp >= 127 ? 127 : sp | 0;
 		}

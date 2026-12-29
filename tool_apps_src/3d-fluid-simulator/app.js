@@ -1,7 +1,7 @@
 /* MES 3D Fluid Simulator -- mes.fm/3d-fluid-simulator
  * UI + renderer around MESFluid3 (lib.js: the CPU solver). The smoke is drawn by a WebGL2 ray-marcher over one RGBA8 3D texture (R smoke, G temperature, B colour tag,
  * A speed / solid), with an orbit camera; without WebGL2 a flat top-down canvas projection is shown instead. State: localStorage "mes-3d-fluid-simulator:v1".
- * Links: ?p=&res=&beta=&vort=&u=&ob=&view=&dens=
+ * Links: ?p=&res=&beta=&vort=&u=&ob=&view=&dens= and the fluid: &fl=ketchup or &n=&ys=, &nu=
  */
 (function () {
 	"use strict";
@@ -17,9 +17,15 @@
 	var cfg = {
 		preset: F3.BYID[q.get("p")] ? q.get("p") : (F3.BYID[saved.preset] ? saved.preset : "plume"),
 		res: [24, 32, 40, 48].indexOf(+(q.get("res") || saved.res)) >= 0 ? +(q.get("res") || saved.res) : (coarse ? 24 : 32),
-		speed: [0.5, 1, 2].indexOf(+saved.speed) >= 0 ? +saved.speed : 1, view: Math.round(num("view", saved.view || 0, 0, 2)),
+		speed: [0.5, 1, 2].indexOf(+saved.speed) >= 0 ? +saved.speed : 1, view: Math.round(num("view", saved.view || 0, 0, 3)),
 		dens: num("dens", 1.7, 0.3, 3), spin: !!saved.spin, tool: "orbit", fade: false, auto: false
 	};
+
+	/* ---------- fluid: what the "What kind of fluid?" box says. nu = thickness in cells^2 per step on the 32-cell grid, 0 = plain thin smoke (no added viscosity) ---------- */
+	var RH = window.MESRheo, fluid = { fl: "", n: 1, Y: 0 }, thick = 0, box = null;
+	(function () { var f = RH.BYID[q.get("fl")]; if (f) { fluid = { fl: f.id, n: f.n, Y: f.Y }; thick = f.nu3; } else if (q.get("n") != null || q.get("ys") != null) fluid = { fl: "", n: num("n", 1, 0.2, 2), Y: num("ys", 0, 0, 5) }; thick = num("nu", thick || (fluid.n !== 1 || fluid.Y ? 0.6 : 0), 0, 4); })();
+	function useFluid() { sim.setFluid(thick >= 0.02 ? thick * cfg.res / 32 : 0, fluid.n, fluid.Y, 3 / cfg.res); }
+	function setFluid(f) { fluid = f; if (f.fl) thick = RH.BYID[f.fl].nu3; else if (thick < 0.02) thick = 0.6; useFluid(); paintNums(); dirty = true; if (!running) draw(true); }
 
 	/* ---------- scenario ---------- */
 	var canvas = $("f3-canvas"), sim = null, P = null, par = null, running = true, acc = 0, lastT = 0, buf = null, stepMs = 0, frameN = 0, autoT = 0, stepsDone = 0;
@@ -32,10 +38,10 @@
 		par = { beta: ov.beta != null ? ov.beta : P.beta, vort: ov.vort != null ? ov.vort : P.vort, U: ov.U != null ? ov.U : (P.U || 1), ob: ov.ob || P.obstacle || "none" };
 		sim.mode = P.mode; sim.beta = par.beta; sim.vort = par.vort; sim.U = par.U; sim.fade = cfg.fade || P.mode === "tunnel" ? 0.006 : 0;
 		var mx = Math.max(dims[0], dims[1], dims[2]); size = [dims[0] / mx, dims[1] / mx, dims[2] / mx];
-		setupScene(); sim.rebuild(); sim.clear(); initFields();
+		setupScene(); sim.rebuild(); useFluid(); sim.clear(); initFields();
 		buf = new Uint8Array(sim.N * 4); stepsDone = 0; autoT = 0; acc = 0;
 		if (gl) allocTexture();
-		$("f3-preset").value = id; paintUi(); draw(true); readouts();
+		$("f3-preset").value = id; paintUi(); draw(true); readouts(); if (box) box.live();
 	}
 	function setupScene() {
 		var nx = dims[0], ny = dims[1], nz = dims[2], base = cfg.res;
@@ -78,7 +84,7 @@
 		$("f3-grid").textContent = dims.join(" × "); $("f3-cells").textContent = (sim.N / 1000).toFixed(0) + "K cells";
 		paintNums(); paintViews(); paintTool();
 	}
-	function paintNums() { $("f3-beta-v").textContent = par.beta ? par.beta.toFixed(3) : "off"; $("f3-vort-v").textContent = par.vort ? par.vort.toFixed(2) : "off"; $("f3-u-v").textContent = par.U.toFixed(2) + " cells/step"; $("f3-dens-v").textContent = cfg.dens.toFixed(2); }
+	function paintNums() { $("f3-beta-v").textContent = par.beta ? par.beta.toFixed(3) : "off"; $("f3-vort-v").textContent = par.vort ? par.vort.toFixed(2) : "off"; $("f3-u-v").textContent = par.U.toFixed(2) + " cells/step"; $("f3-dens-v").textContent = cfg.dens.toFixed(2); $("f3-nu-v").textContent = thick >= 0.02 ? thick.toFixed(2) : "as thin as it gets"; $("f3-nu-in").value = Math.sqrt(thick / 4) * 100; }
 	function paintViews() { [].forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.view === cfg.view)); }); $("f3-spin").setAttribute("aria-pressed", String(cfg.spin)); }
 	function paintTool() { [].forEach.call(document.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === cfg.tool)); }); canvas.className = cfg.tool === "stir" ? "is-stir" : "is-orbit"; $("f3-hint").textContent = cfg.tool === "stir" ? "Drag to push the smoke" : "Drag to rotate · scroll to zoom"; $("f3-hint").classList.remove("is-gone"); }
 	$("f3-preset").onchange = function () { load(this.value); sset({ preset: cfg.preset }); history.replaceState(null, "", location.pathname); };
@@ -90,6 +96,7 @@
 	$("f3-beta-in").oninput = function () { par.beta = +this.value; sim.beta = par.beta; paintNums(); };
 	$("f3-vort-in").oninput = function () { par.vort = +this.value; sim.vort = par.vort; paintNums(); };
 	$("f3-u-in").oninput = function () { par.U = +this.value; sim.U = par.U; paintNums(); };
+	$("f3-nu-in").oninput = function () { thick = Math.pow(this.value / 100, 2) * 4; useFluid(); paintNums(); };
 	$("f3-dens-in").oninput = function () { cfg.dens = +this.value; paintNums(); draw(true); };
 	$("f3-ob").onchange = function () { par.ob = this.value; obstacle(par.ob); sim.clearSolids(); };
 	$("f3-res").onchange = function () { cfg.res = +this.value; sset({ res: cfg.res }); restart(); };
@@ -121,6 +128,7 @@
 		}
 		draw(false);
 		if ((frameN++ & 7) === 0) readouts();
+		if (box && frameN % 24 === 0) box.live();
 	}
 	function readouts() { var st = sim.stats(); $("f3-t").textContent = stepsDone; $("f3-vmax").textContent = st.vmax.toFixed(2); $("f3-ms").textContent = stepMs ? stepMs.toFixed(1) + " ms" : "–"; }
 
@@ -146,7 +154,7 @@
 		"      if (d > 0.004) {\n" +
 		"        float a = 1.0 - exp(-d * dt * 14.0); float sh = texture(uTex, uvw + uLight).r; float lit = exp(-sh * uDens * 0.9) * 0.78 + 0.22; vec3 base;\n" +
 		"        if (uMode == 0) base = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.60, 0.22), clamp(s.g * 1.3, 0.0, 1.0));\n" +
-		"        else if (uMode == 1) base = pal(s.b); else base = pal(0.65 - 0.65 * clamp(s.a * 2.0, 0.0, 1.0));\n" +
+		"        else if (uMode == 1) base = pal(s.b); else if (uMode == 3) base = s.g < 0.5 ? mix(vec3(1.0, 0.86, 0.35), vec3(0.62, 0.36, 0.55), s.g * 2.0) : mix(vec3(0.62, 0.36, 0.55), vec3(0.55, 0.85, 1.0), s.g * 2.0 - 1.0); else base = pal(0.65 - 0.65 * clamp(s.a * 2.0, 0.0, 1.0));\n" +
 		"        acc += trans * a * base * lit; trans *= 1.0 - a; if (trans < 0.03) break; }\n" +
 		"      t += dt; }\n" +
 		"    col = bg * trans + acc;\n" +
@@ -187,7 +195,7 @@
 		if (!gl) { drawFallback(); return; }
 		var st = $("f3-stage"); gl.viewport(0, 0, cw, ch); gl.useProgram(prog);
 		gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, tex);
-		sim.pack(buf, 1.2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, dims[0], dims[1], dims[2], gl.RGBA, gl.UNSIGNED_BYTE, buf);
+		sim.pack(buf, 1.2, cfg.view === 3); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, dims[0], dims[1], dims[2], gl.RGBA, gl.UNSIGNED_BYTE, buf);
 		var c = camVectors(); gl.uniform1i(U.uTex, 0); gl.uniform3fv(U.uCam, c.pos); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uUp, c.u); gl.uniform3fv(U.uF, c.f); gl.uniform3fv(U.uSize, size);
 		gl.uniform3f(U.uTexel, 1 / dims[0], 1 / dims[1], 1 / dims[2]); gl.uniform3f(U.uLight, 0.4 * 0.09 / size[0], 0.8 * 0.09 / size[1], 0.3 * 0.09 / size[2]);
 		gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uTan, TAN); gl.uniform1f(U.uAsp, cw / ch); gl.uniform1f(U.uDens, cfg.dens); gl.uniform1i(U.uMode, cfg.view); gl.uniform1i(U.uSteps, coarse ? 64 : 110);
@@ -249,13 +257,16 @@
 	});
 	var toastT; function toast(msg) { var t = $("f3-toast"); if (!t) { t = document.createElement("div"); t.id = "f3-toast"; t.className = "tu-toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2200); }
 	$("f3-link").onclick = function () {
-		var o = new URLSearchParams(); o.set("p", P.id); o.set("res", cfg.res); o.set("view", cfg.view); o.set("dens", cfg.dens.toFixed(2)); o.set("beta", par.beta.toFixed(3)); o.set("vort", par.vort.toFixed(2)); if (P.mode === "tunnel") { o.set("u", par.U.toFixed(2)); o.set("ob", par.ob); }
+		var o = new URLSearchParams(); o.set("p", P.id); o.set("res", cfg.res); o.set("view", cfg.view); o.set("dens", cfg.dens.toFixed(2)); o.set("beta", par.beta.toFixed(3)); o.set("vort", par.vort.toFixed(2)); if (fluid.fl) o.set("fl", fluid.fl); else if (fluid.n !== 1 || fluid.Y) { o.set("n", fluid.n); o.set("ys", fluid.Y); } if (thick >= 0.02) o.set("nu", thick.toFixed(2)); if (P.mode === "tunnel") { o.set("u", par.U.toFixed(2)); o.set("ob", par.ob); }
 		var url = location.origin + location.pathname + "?" + o.toString(); function done() { toast("Link copied"); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy this link:", url); }); else prompt("Copy this link:", url);
 	};
 
 	/* ---------- start ---------- */
 	initGL(); sizeCanvas();
 	var ov = {}; if (fromLink) { ov = { beta: q.get("beta") != null ? num("beta", 0, 0, 0.15) : null, vort: q.get("vort") != null ? num("vort", 0, 0, 0.6) : null, U: q.get("u") != null ? num("u", 1, 0.3, 1.6) : null, ob: /^(sphere|cube|none)$/.test(q.get("ob") || "") ? q.get("ob") : null }; }
-	load(cfg.preset, ov); if (fromLink) history.replaceState(null, "", location.pathname);
+	load(cfg.preset, ov);
+	box = window.MESRheoUI({ host: $("f3-rheo"), get: function () { return fluid; }, set: setFluid, range: function () { return sim.shearRange(); } }); box.paint(); box.live();
+	window.__f3 = { sim: function () { return sim; }, step: function (n) { while (n--) stepOnce(); draw(true); readouts(); box.live(); }, load: load, fluid: function () { return [fluid, thick]; } };
+	if (fromLink || q.get("fl") || q.get("n") || q.get("ys") || q.get("nu")) history.replaceState(null, "", location.pathname);
 	requestAnimationFrame(frame);
 })();

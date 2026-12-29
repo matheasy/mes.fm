@@ -25,7 +25,52 @@
 	function money(v, cur) { var d = ZERO[cur] ? 0 : 2; try { return new Intl.NumberFormat("en-CA", { style: "currency", currency: cur, currencyDisplay: "narrowSymbol", minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch (e) { return v.toFixed(d) + " " + cur; } }
 	// the same trip in the other cities that use the same money
 	function compare(o) { return data().filter(function (c) { return c.cur === o.city.cur; }).map(function (c) { return { id: c.id, n: c.n, v: fare({ city: c, tariff: 0, km: o.km, wait: o.wait, move: o.move, day: o.day, extras: base(c) }).total }; }).sort(function (a, b) { return a.v - b.v; }); }
-	var TX = { MI: MI, data: data, city: city, tariffs: tariffs, T: T, pieces: pieces, fare: fare, base: base, own: own, money: money, compare: compare };
+	/* ---------- a trip between two places (nothing here talks to the network) ----------
+	 * GEO: where a city's rates apply. [lat, lon, km, country, names]: a place belongs to the city when its country fits, it is within the km and its city, district, county or state has one of the names;
+	 * no names = the whole country. A place that is only near a city is reported as near, never as inside (Mississauga is not Toronto). */
+	var GEO = {
+		"vancouver": [49.2827, -123.1207, 70, "CA", "metro vancouver regional district|metro vancouver|vancouver"], "victoria": [48.4284, -123.3656, 70, "CA", "capital|capital regional district"], "abbotsford-chilliwack": [49.1, -122.13, 60, "CA", "abbotsford|chilliwack|mission"],
+		"kelowna": [49.888, -119.496, 25, "CA", "kelowna|west kelowna"], "nanaimo": [49.1659, -123.9401, 20, "CA", "nanaimo"], "prince-george": [53.9171, -122.7497, 25, "CA", "prince george"], "penticton": [49.4991, -119.5937, 12, "CA", "penticton"], "port-alberni": [49.2339, -124.8055, 12, "CA", "port alberni"],
+		"calgary": [51.0447, -114.0719, 35, "CA", "calgary"], "edmonton": [53.5461, -113.4938, 35, "CA", "edmonton"], "toronto": [43.6532, -79.3832, 40, "CA", "toronto|old toronto"], "ottawa": [45.4215, -75.6972, 60, "CA", "ottawa"], "brampton": [43.7315, -79.7624, 20, "CA", "brampton"], "hamilton": [43.2557, -79.8711, 35, "CA", "hamilton"], "windsor": [42.3149, -83.0364, 18, "CA", "windsor"],
+		"waterloo-region": [43.4516, -80.4925, 35, "CA", "kitchener|waterloo|cambridge|region of waterloo|regional municipality of waterloo"], "montreal": [45.5019, -73.5674, 35, "CA", "montreal|urban agglomeration of montreal"], "quebec-city": [46.8139, -71.208, 35, "CA", "quebec city|urban agglomeration of quebec"], "winnipeg": [49.8951, -97.1384, 25, "CA", "winnipeg"], "regina": [50.4452, -104.6189, 18, "CA", "regina"], "saskatoon": [52.1332, -106.67, 18, "CA", "saskatoon"],
+		"halifax": [44.6488, -63.5752, 60, "CA", "halifax|dartmouth|halifax regional municipality|halifax county"], "saint-john": [45.2733, -66.0633, 25, "CA", "saint john|city of saint john"], "st-johns": [47.5615, -52.7126, 20, "CA", "st. john's"], "whitehorse": [60.7212, -135.0568, 25, "CA", "whitehorse"],
+		"new-york": [40.758, -73.9855, 45, "US", "new york|city of new york|manhattan|brooklyn|queens|the bronx|staten island", "new york"], "los-angeles": [34.0522, -118.2437, 55, "US", "los angeles", "", 1], "san-francisco": [37.7749, -122.4194, 15, "US", "san francisco"], "las-vegas": [36.1147, -115.1728, 45, "US", "las vegas|clark|clark county|paradise"], "seattle": [47.6062, -122.3321, 70, "US", "seattle|king|king county"],
+		"boston": [42.3601, -71.0589, 15, "US", "boston"], "washington-dc": [38.9072, -77.0369, 20, "US", "washington|district of columbia"], "philadelphia": [39.9526, -75.1652, 25, "US", "philadelphia"], "miami": [25.7617, -80.1918, 70, "US", "miami|miami-dade|miami-dade county"], "houston": [29.7604, -95.3698, 50, "US", "houston"], "san-diego": [32.7157, -117.1611, 45, "US", "san diego", "", 1], "denver": [39.7392, -104.9903, 45, "US", "denver"],
+		"london": [51.5074, -0.1278, 32, "GB", "london|greater london|city of london|city of westminster"], "edinburgh": [55.9533, -3.1883, 20, "GB", "edinburgh|city of edinburgh"], "dublin": [53.3498, -6.2603, 500, "IE", ""], "munich": [48.1374, 11.5755, 20, "DE", "munich"], "vienna": [48.2082, 16.3738, 25, "AT", "vienna"], "amsterdam": [52.3676, 4.9041, 400, "NL", ""],
+		"madrid": [40.4168, -3.7038, 25, "ES", "madrid", "", 1], "barcelona": [41.3874, 2.1686, 25, "ES", "barcelona", "", 1], "rome": [41.9028, 12.4964, 30, "IT", "rome", "", 1], "brussels": [50.8467, 4.3525, 15, "BE", "brussels|brussels-capital|city of brussels"], "copenhagen": [55.6761, 12.5683, 500, "DK", ""],
+		"sydney": [-33.8688, 151.2093, 50, "AU", "sydney|new south wales"], "melbourne": [-37.8136, 144.9631, 45, "AU", "melbourne|victoria"], "brisbane": [-27.4698, 153.0251, 90, "AU", "brisbane|gold coast|city of gold coast|queensland"], "hong-kong": [22.3193, 114.1694, 35, "HK|CN", "hong kong"],
+		"tokyo": [35.69, 139.72, 19, "JP", "tokyo"], "seoul": [37.5665, 126.978, 22, "KR", "seoul"], "dubai": [25.2048, 55.2708, 70, "AE", "dubai"]
+	};
+	function norm(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return s.replace(/\u2019/g, "'").trim(); }
+	// great-circle distance in km
+	function crow(a, b) { var R = 6371.0088, d = Math.PI / 180, x = Math.sin((b.lat - a.lat) * d / 2), y = Math.sin((b.lon - a.lon) * d / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * d) * Math.cos(b.lat * d) * y * y))); }
+	/* one answer of the place search (Photon, GeoJSON) -> {name, sub, lat, lon, cc, in: [city, district, county, state], air} (a city, town or suburb also counts under its own name) */
+	function place(f) {
+		var p = f && f.properties, c = f && f.geometry && f.geometry.coordinates; if (!p || !c || !isFinite(c[0]) || !isFinite(c[1])) return null;
+		var st = [p.housenumber, p.street].filter(Boolean).join(" "), nm = p.name || st || p.city || p.county || p.state; if (!nm) return null;
+		var own = /^(city|town|village|municipality|borough|county|state|district|suburb)$/.test(p.type === "other" ? p.osm_value : p.type || "") ? [nm] : [];
+		return { name: nm, sub: [p.name && st, p.city !== nm && p.city, p.state !== nm && p.state !== p.city && p.state, p.country].filter(Boolean).join(", "), lat: +c[1], lon: +c[0], cc: String(p.countrycode || "").toUpperCase(), city: p.city || own[0] || "", in: own.concat([p.city, p.district, p.county, p.state].filter(Boolean)), air: /aerodrome|airport|terminal/.test(p.osm_value || "") || /\bairport\b/i.test(nm) };
+	}
+	/* whose rates? {id, sure, km}: sure = the pickup is inside the area of that city; otherwise the nearest city of the list in the same country within 60 km, or null */
+	function rates(p) {
+		var best = null, near = null; Object.keys(GEO).forEach(function (id) {
+			var g = GEO[id], km = crow(p, { lat: g[0], lon: g[1] }), cc = !p.cc || g[3].split("|").indexOf(p.cc) >= 0, L = p.in || [], hit; if (!cc) return;
+			if (!g[4]) hit = !!p.cc; else { var f = L; if (g[6] && p.city) f = [p.city]; hit = f.some(function (x) { return g[4].split("|").indexOf(norm(x)) >= 0; }); if (g[5] && hit) hit = L.some(function (x) { return norm(x) === g[5]; }); if (!L.length) hit = km < 6; }
+			if (hit && km <= g[2] && (!best || km / g[2] < best.r)) best = { id: id, sure: true, km: km, r: km / g[2] };
+			if (km <= 60 && (!near || km < near.km)) near = { id: id, sure: false, km: km };
+		}); return best ? { id: best.id, sure: true, km: best.km } : near;
+	}
+	// the answer of the route service (OSRM) -> {km, min, line}; null when it has no road between the two
+	function route(j) { var r = j && j.code === "Ok" && j.routes && j.routes[0]; if (!r || !(r.distance >= 0) || !(r.duration >= 0)) return null; return { km: r.distance / 1000, min: r.duration / 60, line: r.geometry && r.geometry.coordinates || null }; }
+	// no route service: roads are usually about 30% longer than the straight line; 35 km/h
+	function guess(a, b) { var km = crow(a, b) * 1.3; return { km: km, min: km / 35 * 60, line: [[a.lon, a.lat], [b.lon, b.lat]], rough: true }; }
+	// minutes of standing and crawling to add to the drive: quiet, some traffic, heavy
+	var JAM = [["Quiet", 0], ["Some traffic", .15], ["Heavy traffic", .4]];
+	function jam(min, k) { return Math.min(90, Math.round(min * JAM[k][1])); }
+	// a place in a link: "49.2827,-123.1207,Robson Square"
+	function toLink(p) { return p.lat.toFixed(5) + "," + p.lon.toFixed(5) + "," + p.name.slice(0, 80); }
+	function fromLink(s) { var m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*(?:,(.*))?$/.exec(String(s || "")); if (!m || Math.abs(m[1]) > 85 || Math.abs(m[2]) > 180) return null; return { name: (m[3] || "").trim().slice(0, 80) || (+m[1]).toFixed(4) + ", " + (+m[2]).toFixed(4), sub: "", lat: +m[1], lon: +m[2], cc: "", city: "", in: [] }; }
+	var TX = { MI: MI, data: data, city: city, tariffs: tariffs, T: T, pieces: pieces, fare: fare, base: base, own: own, money: money, compare: compare, GEO: GEO, crow: crow, place: place, rates: rates, route: route, guess: guess, JAM: JAM, jam: jam, toLink: toLink, fromLink: fromLink };
 	if (typeof module !== "undefined" && module.exports) module.exports = TX; else r.TX = TX;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -92,12 +137,168 @@
 ];
 if (typeof module !== "undefined" && module.exports) module.exports = D; else r.TX_DATA = D; })(typeof window !== "undefined" ? window : globalThis);
 
+/* MES Taxi Fare Calculator: the trip box (pickup, destination, map, route). window.TXTrip(api), started by app.js; the pure parts are in lib.js.
+ * Services (keyless, volunteers and free tiers: be gentle): Photon (search and "what is here"), OpenFreeMap + MapLibre (map, loaded on first use), OSRM on FOSSGIS servers (route).
+ * FOSSGIS rules: requests started by a person, one at a time, at most one a second, about 10 a minute over ALL visitors, credit + "fix the map" link. So: a route is asked only when both places are set, never while a pin is
+ * being dragged, answers are kept for the visit, and there is no retry. When it fails the distance is the straight line + 30% and says so.
+ * Privacy: the places live in memory only: not in the address, not in localStorage. They go in a copied link only when the box under the result is ticked, and then behind the # (never sent to a server). */
+(function () {
+	"use strict";
+	var PHOTON = "https://photon.komoot.io/", ROUTER = "https://routing.openstreetmap.de/routed-car/route/v1/driving/", ML = ["https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/", "https://unpkg.com/maplibre-gl@5.24.1/dist/"];
+	window.TXTrip = function (api) {
+		var $ = function (id) { return document.getElementById(id); }, esc = api.esc, P = [null, null], IN = [$("tx-from"), $("tx-to")], LI = [$("tx-from-l"), $("tx-to-l")], shut = [], R = null, city = null, hand = false, busy = "", active = 0, map = null, pins = [null, null], mapP = null;
+		if (!IN[0]) return null;
+
+		/* ---------- asking the services ---------- */
+		var seen = {}, found = {};
+		function get(url, ms, sig) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms); if (sig) sig.addEventListener("abort", function () { c.abort(); }); return fetch(url, { signal: c.signal, referrerPolicy: "strict-origin-when-cross-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(function () { clearTimeout(t); }); }
+		function bias() { var o = P[0] || P[1], g = TX.GEO[api.S.c]; return o ? "&lat=" + o.lat.toFixed(1) + "&lon=" + o.lon.toFixed(1) : g ? "&lat=" + g[0].toFixed(1) + "&lon=" + g[1].toFixed(1) : ""; }
+		function clean(j) { var k = {}; return (j.features || []).map(TX.place).filter(function (p) { if (!p || k[p.name + "|" + p.sub]) return false; return k[p.name + "|" + p.sub] = 1; }); }
+		function search(t, sig) { var u = PHOTON + "api/?limit=7&lang=en&q=" + encodeURIComponent(t) + bias(); return found[u] ? Promise.resolve(found[u]) : get(u, 9000, sig).then(function (j) { return found[u] = clean(j); }); }
+		function whatIs(p) { return get(PHOTON + "reverse?lang=en&limit=1&lat=" + p.lat.toFixed(5) + "&lon=" + p.lon.toFixed(5), 8000).then(function (j) { return clean(j)[0] || null; }); }
+
+		/* ---------- the two search boxes ---------- */
+		IN.forEach(function (inp, e) {
+			var list = LI[e], hits = [], sel = -1, timer = 0, n = 0, ctl = null;
+			function close() { list.hidden = true; sel = -1; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); }
+			shut[e] = function () { n++; clearTimeout(timer); if (ctl) ctl.abort(); close(); };
+			function show(L, note) { hits = L; sel = -1; list.innerHTML = L.map(function (p, i) { return '<div role="option" id="' + list.id + i + '" data-i="' + i + '"><b>' + esc(p.name) + "</b>" + (p.sub ? " <small>" + esc(p.sub) + "</small>" : "") + "</div>"; }).join("") + (note ? "<p>" + esc(note) + "</p>" : ""); list.hidden = !L.length && !note; inp.setAttribute("aria-expanded", String(!list.hidden)); inp.removeAttribute("aria-activedescendant"); }
+			function mark(i) { sel = i; [].forEach.call(list.querySelectorAll("[data-i]"), function (d, k) { d.classList.toggle("on", k === i); d.setAttribute("aria-selected", String(k === i)); if (k === i) d.scrollIntoView({ block: "nearest" }); }); if (i >= 0) inp.setAttribute("aria-activedescendant", list.id + i); }
+			function choose(p) { set(e, p); }
+			function ask(now) {
+				var t = inp.value.trim(), id = ++n, ll = TX.fromLink(t); clearTimeout(timer); if (ctl) ctl.abort(); if (ll) { ll.sub = "this point"; show([ll]); if (now) choose(ll); return; } if (t.length < 3) { close(); return; }
+				timer = setTimeout(function () { ctl = new AbortController(); search(t, ctl.signal).then(function (L) { if (id !== n) return; show(L, L.length ? "" : "Nothing found. Try the street with the city, or pick the place on the map."); if (now && L.length === 1) choose(L[0]); else if (now && L.length) mark(0); }).catch(function () { if (id === n) show([], "The place search does not answer right now. Pick the place on the map, or slide the distance below."); }); }, now ? 0 : 450);
+			}
+			inp.addEventListener("input", function () { if (P[e]) { P[e] = null; R = null; city = e ? city : null; changed(); } ask(false); });
+			inp.addEventListener("focus", function () { active = e; seg(); if (P[e]) inp.select(); });
+			inp.addEventListener("keydown", function (v) {
+				if (v.key === "ArrowDown" || v.key === "ArrowUp") { if (list.hidden || !hits.length) return; v.preventDefault(); mark((sel + (v.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length); }
+				else if (v.key === "Enter") { v.preventDefault(); if (!list.hidden && hits.length) choose(hits[Math.max(0, sel)]); else if (!P[e]) ask(true); }
+				else if (v.key === "Escape" && !list.hidden) { v.stopPropagation(); close(); }
+			});
+			inp.addEventListener("blur", function () { setTimeout(close, 180); });
+			list.addEventListener("pointerdown", function (v) { v.preventDefault(); });   // keep the focus, so the list is not closed before the click
+			list.addEventListener("click", function (v) { var d = v.target.closest("[data-i]"); if (d) choose(hits[+d.dataset.i]); });
+		});
+
+		/* ---------- places ---------- */
+		function set(e, p, quiet) {
+			shut[e](); P[e] = p; R = null; hand = false; IN[e].value = p.name + (p.sub && p.sub !== "this point" ? ", " + p.sub : ""); if (e === 0) { city = null; whose(); }
+			active = P[0] ? 1 : 0; if (P[1] && !P[0]) active = 0; openMap(); changed(); if (!quiet) go();
+		}
+		// a point of the map: show it at once, then ask what is there
+		function point(e, lat, lon) { var p = { name: lat.toFixed(4) + ", " + lon.toFixed(4), sub: "", lat: lat, lon: lon, cc: "", city: "", in: [] }; set(e, p); named(e, p); }
+		function named(e, p) { whatIs(p).then(function (w) { if (!w || P[e] !== p) return; p.name = w.name; p.sub = w.sub; p.cc = w.cc; p.city = w.city; p.in = w.in; p.air = w.air; IN[e].value = p.name + (p.sub ? ", " + p.sub : ""); if (!e) whose(); paint(); }).catch(function () {}); }
+		// the pickup decides the rates
+		function whose() { if (!P[0]) return; city = TX.rates(P[0]); if (city && city.sure && api.S.c !== city.id) { api.pick(city.id); if (R && !hand) api.set(R.km, R.min); } }
+		function changed() { pinsNow(); line(); paint(); $("tx-clear").hidden = !P[0] && !P[1]; $("tx-sharew").hidden = !(P[0] && P[1]); }
+
+		/* ---------- the route ---------- */
+		var last = 0, turn = 0;
+		function go() {
+			if (!P[0] || !P[1]) return; var a = P[0], b = P[1], id = ++turn, k = [a.lon, a.lat].map(f5).join() + ";" + [b.lon, b.lat].map(f5).join();
+			if (TX.crow(a, b) > 400) { R = null; busy = "far"; paint(); fit(); return; }
+			if (seen[k]) { done(seen[k]); return; } busy = "ask"; paint(); fit();
+			setTimeout(function () {
+				if (id !== turn) return; last = Date.now();
+				get(ROUTER + k + "?overview=full&geometries=geojson&steps=false", 12000).then(function (j) { var r = TX.route(j); if (r) seen[k] = r; return r || Object.assign(TX.guess(a, b), { why: "No road was found between the two places." }); }, function () { return Object.assign(TX.guess(a, b), { why: "The route service does not answer right now." }); }).then(function (r) { if (id === turn) done(r); });
+			}, Math.max(150, last + 1100 - Date.now()));
+		}
+		function f5(v) { return (+v).toFixed(5); }
+		function done(r) { R = r; busy = ""; hand = false; line(); fit(); api.set(r.km, r.min); paint(); }
+
+		/* ---------- the line under the map ---------- */
+		var shown = "";
+		function paint() {
+			var h = "", c = api.C(), own = api.S.c === "own";
+			if (city && !own) {
+				var nm = esc(TX.city(city.id).n), here = P[0] && P[0].city ? esc(P[0].city) : "the pickup";
+				if (city.sure) h += api.S.c === city.id ? "<p>✓ Rates of <b>" + nm + "</b>, because the ride starts there.</p>" : '<p>The ride starts in the area of <b>' + nm + '</b>, but the rates shown are those of ' + esc(c.n) + '. <button type="button" class="tu-chip" data-do="city">Use ' + nm + "</button></p>";
+				else h += '<p class="warn">' + (P[0] && P[0].in.length ? "We have no official rates for " + here + ". " : "We could not check which city the pickup is in. ") + (api.S.c === city.id ? "These are the rates of <b>" + nm + "</b>, " + Math.round(api.U(city.km)) + " " + word() + " away, so take the fare as a rough guide." : '<button type="button" class="tu-chip" data-do="city">Use ' + nm + " (" + Math.round(api.U(city.km)) + " " + word() + " away)</button>") + ' <button type="button" class="tu-chip" data-do="own">Type my own rates</button></p>';
+			} else if (P[0] && !own && !city) h += '<p class="warn">We have no official rates near the pickup. The fare uses the rates of ' + esc(c.n) + '. <button type="button" class="tu-chip" data-do="own">Type my own rates</button></p>';
+			if (busy === "ask") h += "<p>Looking for the route…</p>";
+			else if (busy === "far" && P[0] && P[1]) h += '<p class="warn">These places are more than 400 km apart, too far for a taxi meter. The distance below was not changed.</p>';
+			else if (R) {
+				if (R.rough) h += '<p class="warn">' + esc(R.why) + " The distance is a guess: the straight line plus 30%.</p>";
+				h += "<p><b>" + (R.rough ? "About " : "") + api.n1(api.U(R.km)) + " " + word() + ", " + mins(R.min) + "</b> " + (R.rough ? "of driving." : "on a clear road.") + (R.km > 300 ? " The calculator stops at 300 km." : "") + (hand ? ' You changed the distance by hand. <button type="button" class="tu-chip" data-do="back">Use the route again</button>' : "") + "</p>";
+				if (!hand) { var w = TX.JAM.map(function (x, k) { return TX.jam(R.min, k); }); h += '<div class="jam" role="group" aria-label="Traffic">' + TX.JAM.map(function (x, k) { return '<button type="button" class="tu-chip" data-jam="' + w[k] + '" aria-pressed="' + (api.S.w === w[k] && w.indexOf(w[k]) === k) + '">' + x[0] + ": " + api.money(api.total(w[k])) + "</button>"; }).join("") + "</div>"; }
+				if (c.f && city && city.sure && city.id === api.S.c && (P[0] && P[0].air || P[1] && P[1].air)) h += "<p>This city has fixed fares for some airport trips. If yours is one of them, press it under “Fixed fares in this city”.</p>";
+				h += "<small>An estimate, with the tip and extras chosen below. The route service knows no live traffic: the traffic buttons add 0%, 15% or 40% of the drive as waiting time. Tolls and ferries are not included, and the driver may take another way.</small>";
+			} else if ((P[0] || P[1]) && busy !== "far") h += "<p>Now choose the " + (P[0] ? "destination" : "pickup") + ".</p>";
+			if (h === shown) return; shown = h; $("tx-res").innerHTML = h; $("tx-res").hidden = !h;
+		}
+		function word() { return api.unit() === "mi" ? "miles" : "km"; }
+		function mins(m) { m = Math.max(1, Math.round(m)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + m % 60 + " min"; }
+		$("tx-res").addEventListener("click", function (v) {
+			var j = v.target.closest("[data-jam]"), d = v.target.closest("[data-do]"); if (j) api.wait(+j.dataset.jam); if (!d) return;
+			if (d.dataset.do === "own") $("tx-mine").click(); else if (d.dataset.do === "city") { api.pick(city.id); if (R && !hand) api.set(R.km, R.min); } else { hand = false; api.set(R.km, R.min); } paint();
+		});
+
+		/* ---------- the map ---------- */
+		function dark() { return document.body.classList.contains("dark-mode"); }
+		function load() {
+			if (window.maplibregl) return Promise.resolve();
+			return ML.reduce(function (p, b) { return p.catch(function () { return new Promise(function (ok, no) { var l = document.createElement("link"), s = document.createElement("script"); l.rel = "stylesheet"; l.href = b + "maplibre-gl.css"; document.head.appendChild(l); s.src = b + "maplibre-gl.js"; s.onload = function () { if (window.maplibregl) ok(); else no(); }; s.onerror = no; document.head.appendChild(s); }); }); }, Promise.reject());
+		}
+		function openMap() {
+			$("tx-mapw").hidden = false; $("tx-mapb").hidden = true; seg(); if (mapP) return mapP;
+			var box = $("tx-map"); box.innerHTML = '<p class="msg">Loading the map…</p>';
+			return mapP = load().then(function () {
+				var g = TX.GEO[api.S.c] || TX.GEO.vancouver, o = P[0] || P[1]; box.innerHTML = "";
+				map = new maplibregl.Map({ container: box, style: "https://tiles.openfreemap.org/styles/" + (dark() ? "dark" : "liberty"), center: o ? [o.lon, o.lat] : [g[1], g[0]], zoom: o ? 12 : 10, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { compact: true }, cooperativeGestures: true });
+				map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right"); map.getCanvas().setAttribute("aria-label", "Map. Tap it to set the pickup or the destination.");
+				map.on("click", function (v) { var l = v.lngLat.wrap(); point(active, l.lat, l.lng); }); map.on("style.load", function () { line.ok = true; line(); });
+				pinsNow(); fit(true);
+			}).catch(function () { mapP = null; box.innerHTML = '<p class="msg">The map could not load. The search boxes and the distance slider still work.</p>'; });
+		}
+		function pinsNow() {
+			if (!map) return; P.forEach(function (p, e) {
+				if (!p) { if (pins[e]) { pins[e].remove(); pins[e] = null; } return; }
+				if (!pins[e]) { var d = document.createElement("div"); d.className = "tx-pin " + (e ? "pb" : "pa"); d.innerHTML = "<span><em>" + (e ? "B" : "A") + "</em></span>"; d.title = (e ? "Destination" : "Pickup") + ": drag to move"; pins[e] = new maplibregl.Marker({ element: d, draggable: true, anchor: "bottom" }).setLngLat([p.lon, p.lat]).addTo(map); pins[e].on("dragend", function () { var l = pins[e].getLngLat().wrap(); point(e, l.lat, l.lng); }); d.addEventListener("click", function (v) { v.stopPropagation(); }); }
+				pins[e].setLngLat([p.lon, p.lat]);
+			});
+		}
+		function line() {
+			if (!map || !line.ok) return;   // drawn by style.load when the style is there
+			var d = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R && R.line || [] } }, s = map.getSource("trip");
+			if (s) s.setData(d); else { map.addSource("trip", { type: "geojson", data: d }); map.addLayer({ id: "trip-b", type: "line", source: "trip", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#1a1400", "line-width": 8 } }); map.addLayer({ id: "trip", type: "line", source: "trip", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffc928", "line-width": 5 } }); }
+			map.setPaintProperty("trip", "line-dasharray", R && R.rough ? [1, 2] : null);
+		}
+		function fit(now) {
+			if (!map || !P[0] && !P[1]) return; var b = new maplibregl.LngLatBounds(); P.forEach(function (p) { if (p) b.extend([p.lon, p.lat]); }); if (P[0] && P[1] && R && R.line) R.line.forEach(function (c) { b.extend(c); });
+			map.fitBounds(b, { padding: { top: 60, bottom: 30, left: 40, right: 50 }, maxZoom: 14, duration: now || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600 });
+		}
+		function seg() { [].forEach.call($("tx-tap").children, function (b, k) { b.setAttribute("aria-pressed", String(k === active)); }); }
+		$("tx-tap").onclick = function (v) { var b = v.target.closest("[data-e]"); if (b) { active = +b.dataset.e; seg(); } };
+		$("tx-mapb").onclick = openMap;
+		new MutationObserver(function () { var s = dark() ? "dark" : "liberty"; if (map && s !== openMap.s) { openMap.s = s; line.ok = false; map.setStyle("https://tiles.openfreemap.org/styles/" + s); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); openMap.s = dark() ? "dark" : "liberty";
+		if (window.ResizeObserver) new ResizeObserver(function () { if (map) { map.resize(); clearTimeout(fit.t); fit.t = setTimeout(function () { fit(true); }, 120); } }).observe($("tx-map"));
+
+		/* ---------- buttons ---------- */
+		$("tx-swap").onclick = function () { var a = P[0], v = IN[0].value; P = [P[1], a]; IN[0].value = IN[1].value; IN[1].value = v; R = null; hand = false; city = null; whose(); changed(); go(); };
+		$("tx-clear").onclick = function () { P = [null, null]; IN[0].value = IN[1].value = ""; R = city = null; hand = false; busy = ""; turn++; active = 0; seg(); changed(); IN[0].focus(); };
+		if (!navigator.geolocation) $("tx-here").hidden = true;
+		$("tx-here").onclick = function () { api.toast("Asking your device where you are…"); navigator.geolocation.getCurrentPosition(function (g) { point(0, g.coords.latitude, g.coords.longitude); }, function (x) { api.toast(x.code === 1 ? "Location is switched off for this page. Type the address." : "Your place was not found. Type the address."); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); };
+
+		/* ---------- a shared trip: #from=lat,lon,name&to=lat,lon,name ---------- */
+		(function () {
+			if (!/(^#|&)(from|to)=/.test(location.hash)) return; var q = new URLSearchParams(location.hash.slice(1)), a = TX.fromLink(q.get("from")), b = TX.fromLink(q.get("to")), keep = [api.S.c, api.S.t, api.S.w, api.S.f, api.S.x];
+			try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+			if (a) { P[0] = a; IN[0].value = a.name; } if (b) { P[1] = b; IN[1].value = b.name; } if (!a && !b) return; active = a ? 1 : 0; if (a) city = TX.rates(a); openMap(); changed();
+			// the link already names the city and the choices, so the pickup only confirms them
+			if (a) whatIs(a).then(function (w) { if (P[0] !== a) return; if (w) { a.cc = w.cc; a.city = w.city; a.in = w.in; a.air = w.air; } city = TX.rates(a); paint(); }).catch(function () {}); if (a && b) { var flat = keep[3]; go(); if (flat != null) { var d0 = done; done = function (r) { done = d0; d0(r); api.S.f = flat; api.wait(api.S.w); }; } }
+		})();
+		return { paint: paint, hand: function () { if (R) hand = true; }, link: function () { return $("tx-share").checked && P[0] && P[1] ? "#from=" + encodeURIComponent(TX.toLink(P[0])) + "&to=" + encodeURIComponent(TX.toLink(P[1])) : ""; }, set: set, point: point, st: function () { return { P: P, R: R, city: city, hand: hand, busy: busy, map: map }; } };
+	};
+})();
+
 /* MES Taxi Fare Calculator -- mes.fm/taxi-fare-calculator (UI; maths in lib.js, global TX; rates in data.js). Notes: claude-notes/taxi-fare-calculator.md
+ * The trip box (places, map, route) is trip.js, started at the end of this file.
  * Links: ?c=vancouver&t=1&km=8&w=5&m=16&tip=15&x=0:1,2:3&f=0 ; own rates: ?own=flag,km,min,least,CAD */
 (function () {
 	"use strict";
 	var $ = function (id) { return document.getElementById(id); }, root = $("tx"); if (!root || !window.TX) return;
-	var KEY = "mes-taxi-fare:v1", COL = ["Start fare", "Distance", "Waiting and slow traffic", "Extras", "Tip"], S = { c: "vancouver", t: 0, km: 8, w: 5, m: null, x: null, f: null, tip: 0, u: "", own: null }, axis = 20, drag = false;
+	var KEY = "mes-taxi-fare:v1", COL = ["Start fare", "Distance", "Waiting and slow traffic", "Extras", "Tip"], S = { c: "vancouver", t: 0, km: 8, w: 5, m: null, x: null, f: null, tip: 0, u: "", own: null }, axis = 20, drag = false, trip = null;
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function toast(m) { var t = $("tx-toast"); t.textContent = m; t.classList.add("tu-toast--show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2000); }
 	function clamp(v, a, b, d) { v = parseFloat(v); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; }
@@ -132,13 +333,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = D; else r.
 	$("tx-flat").onclick = function (e) { var b = e.target.closest("[data-f]"); if (b) { S.f = b.dataset.f === "" ? null : +b.dataset.f; draw(); } };
 	$("tx-x").onclick = function (e) { var b = e.target.closest("[data-m]"), p, x; if (!b) return; p = b.dataset.m.split(":"); x = ext(); x[p[0]] = Math.max(0, Math.min(20, (x[p[0]] || 0) + +p[1])); root.querySelector('[data-n="' + p[0] + '"]').textContent = x[p[0]]; draw(); };
 	$("tx-x").onchange = function (e) { if (e.target.dataset.x) { ext()[e.target.dataset.x] = e.target.checked ? 1 : 0; draw(); } };
+	function hand() { if (trip) trip.hand(); }
 	function ext() { return S.x || (S.x = TX.base(C())); }
 	$("tx-tip").onclick = function (e) { var b = e.target.closest("[data-t]"); if (b) { S.tip = +b.dataset.t; save(); draw(); } };
 	$("tx-unit").onclick = function (e) { var b = e.target.closest("[data-u]"); if (b) { S.u = b.dataset.u; save(); build(); } };
 	// slider: fine for short trips, up to 150 km
 	function toR(km) { return Math.sqrt(Math.min(150, km) / 150) * 1000; } function frR(v) { var u = U(v * v / 1e6 * 150); return K(u < 20 ? Math.round(u * 2) / 2 : Math.round(u)); }
-	$("tx-km").oninput = function () { S.km = frR(+this.value); S.f = null; setAxis(); save(); draw("r"); };
-	$("tx-kmn").oninput = function () { var v = parseFloat(this.value.replace(",", ".")); if (!(v >= 0)) return; S.km = Math.min(300, K(v)); S.f = null; setAxis(); save(); draw("n"); };
+	$("tx-km").oninput = function () { S.km = frR(+this.value); hand(); S.f = null; setAxis(); save(); draw("r"); };
+	$("tx-kmn").oninput = function () { var v = parseFloat(this.value.replace(",", ".")); if (!(v >= 0)) return; S.km = Math.min(300, K(v)); hand(); S.f = null; setAxis(); save(); draw("n"); };
 	$("tx-wt").oninput = function () { S.w = +this.value; save(); draw(); }; $("tx-mv").oninput = function () { S.m = +this.value; draw(); };
 
 	/* ---------- the picture ---------- */
@@ -153,14 +355,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = D; else r.
 		var x = px(Math.min(axis, S.km)), t = TX.fare(opts(S.km)).total; h += '<path class="cur" d="M' + x + " " + y(t) + "V" + (Y0 + 6) + '"/><circle cx="' + x + '" cy="' + y(t) + '" r="6" style="fill:#ffc928;stroke:#1a1400;stroke-width:2"/>';
 		h += '<g transform="translate(' + x + " " + (Y0 + 14) + ')"><rect x="-30" y="-20" width="60" height="44" fill="transparent"/><path d="M-26 6V-2q0-4 5-4l6-1 6-8h15l8 8 8 2q4 1 4 5v6z" fill="#ffc928" stroke="#1a1400" stroke-width="1.5"/><path d="M-10-7l4-5h5v5zM2-12h5l5 5H2z" fill="#2b3a4a"/><rect x="-4" y="-20" width="9" height="4" rx="1" fill="#fff" stroke="#1a1400"/><circle cx="-14" cy="7" r="5" fill="#111" stroke="#ccc" stroke-width="1.5"/><circle cx="15" cy="7" r="5" fill="#111" stroke="#ccc" stroke-width="1.5"/></g>'; $("tx-svg").innerHTML = h;
 	}
-	(function () { var s = $("tx-svg"); function mv(e) { var r = s.getBoundingClientRect(), km = ((e.clientX - r.left) / r.width * 640 - X0) / (X1 - X0) * axis, u = U(Math.max(0, Math.min(axis, km))); S.km = Math.min(300, K(u < 20 ? Math.round(u * 2) / 2 : Math.round(u))); S.f = null; draw(); } s.addEventListener("pointerdown", function (e) { drag = true; try { s.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); s.addEventListener("pointermove", function (e) { if (drag) mv(e); }); ["pointerup", "pointercancel"].forEach(function (n) { s.addEventListener(n, function () { if (!drag) return; drag = false; setAxis(); save(); draw(); }); }); })();
+	(function () { var s = $("tx-svg"); function mv(e) { var r = s.getBoundingClientRect(), km = ((e.clientX - r.left) / r.width * 640 - X0) / (X1 - X0) * axis, u = U(Math.max(0, Math.min(axis, km))); S.km = Math.min(300, K(u < 20 ? Math.round(u * 2) / 2 : Math.round(u))); hand(); S.f = null; draw(); } s.addEventListener("pointerdown", function (e) { drag = true; try { s.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); s.addEventListener("pointermove", function (e) { if (drag) mv(e); }); ["pointerup", "pointercancel"].forEach(function (n) { s.addEventListener(n, function () { if (!drag) return; drag = false; setAxis(); save(); draw(); }); }); })();
 
 	/* ---------- the answer ---------- */
 	function seg(id, k, v) { $(id).querySelectorAll("[data-" + k + "]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset[k] === String(v))); }); }
 	function draw(from) {
 		var c = C(), f = TX.fare(opts()), M = function (v) { return TX.money(v, c.cur); }, u = unit(), per = u === "mi" ? TX.MI : 1, P; seg("tx-tar", "t", S.t); seg("tx-flat", "f", S.f == null ? "" : S.f); seg("tx-tip", "t", S.tip); seg("tx-unit", "u", u);
 		if (from !== "r") $("tx-km").value = toR(S.km); if (from !== "n") $("tx-kmn").value = +U(S.km).toFixed(1); $("tx-wt").value = S.w; $("tx-wtv").textContent = S.w + " min"; $("tx-mv").value = opts().move; $("tx-mvv").textContent = Math.round(opts().move) + " min"; $("tx-kmw").classList.toggle("off", S.f != null);
-		$("tx-total").textContent = M(f.total); $("tx-pill").textContent = M(f.total); $("tx-sub").textContent = f.flat ? "Fixed fare: " + f.flat[0] : c.n + ", " + n1(U(S.km)) + " " + u + (f.min ? ", " + Math.round(f.min) + " min" + (c.both ? "" : " waiting") : "");
+		$("tx-total").textContent = M(f.total); $("tx-pill").textContent = M(f.total); if (trip) trip.paint(); $("tx-sub").textContent = f.flat ? "Fixed fare: " + f.flat[0] : c.n + ", " + n1(U(S.km)) + " " + u + (f.min ? ", " + Math.round(f.min) + " min" + (c.both ? "" : " waiting") : "");
 		P = f.flat ? [[0, "Fixed fare", f.meter, f.flat[0]]] : [[0, "Start fare", f.start, f.t.inc ? "covers the first " + (u === "mi" && f.t.inc >= .3 ? +(f.t.inc / TX.MI).toFixed(2) + " miles" : f.t.inc < 1 ? Math.round(f.t.inc * 1000) + " m" : f.t.inc + " km") : ""], [1, "Distance", f.dist, f.pieces.map(function (p) { return +(p.km / per).toFixed(2) + " " + u + " × " + M(p.perKm * per); }).join(" + ")], [2, c.both ? "Time" : "Waiting and slow traffic", f.time, Math.round(f.min) + " min × " + M(f.t.perMin)]].concat(f.up ? [[0, "Up to the smallest fare", f.up, "The smallest fare is " + M(c.min)]] : []);
 		f.extras.forEach(function (x) { P.push([3, x.name, x.v, x.n > 1 ? x.n + " ×" : ""]); }); if (f.tip) P.push([4, "Tip", f.tip, S.tip + "%"]);
 		$("tx-parts").innerHTML = P.filter(function (p) { return p[2] > 0 || p[0] < 3; }).map(function (p) { return '<div class="tx-part"><i class="c' + p[0] + '"></i><span>' + esc(p[1]) + "</span><b>" + M(p[2]) + "</b>" + (p[3] ? "<small>" + esc(p[3]) + "</small>" : "") + "</div>"; }).join("");
@@ -171,12 +373,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = D; else r.
 	}
 	function date(s) { var p = s.split("-"), m = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][p[1] - 1]; return m + (p[2] ? " " + +p[2] + "," : "") + " " + p[0]; }
 	$("tx-cl").onclick = function (e) { var b = e.target.closest("[data-c]"); if (b) { pick(b.dataset.c); $("tx-main").scrollIntoView({ behavior: "smooth", block: "start" }); } };
-	function url() { var q = S.c === "own" ? ["own=" + ["flag", "km", "min", "least", "cur"].map(function (k) { return encodeURIComponent(String(S.own[k] || "").replace(",", ".")); }).join(",")] : ["c=" + S.c]; q.push("km=" + +S.km.toFixed(2), "w=" + S.w); if (S.t) q.push("t=" + S.t); if (S.f != null) q.push("f=" + S.f); if (S.m != null) q.push("m=" + S.m); if (S.tip) q.push("tip=" + S.tip); if (S.x) q.push("x=" + Object.keys(S.x).map(function (k) { return k + ":" + S.x[k]; }).join(",")); return "https://mes.fm/taxi-fare-calculator?" + q.join("&"); }
+	function url() { var q = S.c === "own" ? ["own=" + ["flag", "km", "min", "least", "cur"].map(function (k) { return encodeURIComponent(String(S.own[k] || "").replace(",", ".")); }).join(",")] : ["c=" + S.c]; q.push("km=" + +S.km.toFixed(2), "w=" + S.w); if (S.t) q.push("t=" + S.t); if (S.f != null) q.push("f=" + S.f); if (S.m != null) q.push("m=" + S.m); if (S.tip) q.push("tip=" + S.tip); if (S.x) q.push("x=" + Object.keys(S.x).map(function (k) { return k + ":" + S.x[k]; }).join(",")); return "https://mes.fm/taxi-fare-calculator?" + q.join("&") + (trip ? trip.link() : ""); }
 	function copy(t, m) { function fb() { var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast(m); } catch (e) { toast("Copy did not work"); } a.remove(); } if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { toast(m); }, fb); else fb(); }
 	$("tx-link").onclick = function () { copy(url(), "Link copied"); }; $("tx-copy").onclick = function () { copy("Taxi, " + $("tx-sub").textContent + ": about " + $("tx-total").textContent + " (" + $("tx-bar").getAttribute("aria-label") + "). " + url(), "Copied"); };
 	// the total stays in sight while the choices are used and the meter is off the screen
 	if (window.IntersectionObserver) { var see = {}, io = new IntersectionObserver(function (l) { l.forEach(function (x) { see[x.target.className] = x.isIntersecting; }); $("tx-pill").hidden = !(see["tx-in"] && see["tx-meter"] === false && see["tx-bar"] === false); }); io.observe(root.querySelector(".tx-in")); io.observe(root.querySelector(".tx-meter")); io.observe($("tx-bar")); }
 	$("tx-pill").onclick = function () { $("tx-bar").scrollIntoView({ behavior: "smooth", block: "center" }); };
 	if (window.MESPanel) MESPanel.add($("tx-main"), { bar: $("tx-mh"), title: "Taxi fare" });
-	build(); window.__tx = { S: S, pick: pick, draw: draw, url: url };
+	build();
+	if (window.TXTrip) trip = window.TXTrip({ S: S, C: C, pick: pick, toast: toast, esc: esc, unit: unit, U: U, n1: n1,
+		set: function (km, min) { S.km = Math.min(300, km); S.m = C().both ? Math.min(120, Math.round(min)) : null; S.f = null; setAxis(); save(); draw(); }, wait: function (w) { S.w = w; save(); draw(); },
+		total: function (w) { var o = opts(); o.wait = w; o.flat = null; return TX.fare(o).total; }, money: function (v) { return TX.money(v, C().cur); } });
+	window.__tx = { S: S, pick: pick, draw: draw, url: url, trip: trip };
 })();
