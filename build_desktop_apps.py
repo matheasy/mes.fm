@@ -62,10 +62,10 @@ APPS = [
          desc="Make pictures bigger and sharper with AI on your own graphics card: a whole folder at once, 2x to 8x or an exact width, up to 1,000 megapixels for posters. Photos, drawings and pixel art, with a before / after view. Every finished picture can save itself into a folder. Works offline.",
          mac="/download/upscale-mac", macIntel="/download/upscale-mac-intel", win="/download/upscale-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/upscale-v1.0.1", cat="photo"),
-    dict(id="draw", name="MES Draw", color="#e8590c", icon="/draw/img/logo.png", web="/draw", version="1.0.1", new=True,
+    dict(id="draw", name="MES Draw", color="#e8590c", icon="/draw/img/logo.png", web="/draw", version="1.0.2", new=True,
          desc="Draw with a mouse, a pen or a tablet that feels pressure. Shapes, text, templates and colouring pages, and every part can be moved or recoloured later. Drawings open with a double-click, each in its own window, and export as PNG, JPEG, SVG or PDF. Works offline.",
          mac="/download/draw-mac", macIntel="/download/draw-mac-intel", win="/download/draw-windows",
-         release="https://github.com/matheasy/mes.fm/releases/tag/draw-v1.0.1", cat="photo"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/draw-v1.0.2", cat="photo"),
     dict(id="notes", name="MES Notes", color="#7c3aed", icon="/notes/img/logo.png", web="/notes", version="1.0.8", new=True,
          desc="A notebook for typing, writing by hand and drawing on the same page. Add pictures, PDF pages and equations, and record a lesson as a video while you write and talk. Everything is saved as you go, and you can keep your notes in a file of your own.",
          mac="/download/notes-mac", macIntel="/download/notes-mac-intel", win="/download/notes-windows", msstore="https://apps.microsoft.com/detail/9MT4VHR0RNBR",
@@ -134,10 +134,10 @@ APPS = [
          desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
          mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows", msstore="https://apps.microsoft.com/detail/9NVN1FD0MVVB",
          release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.1.1", cat="docs"),
-    dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.2", new=True,
+    dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.3", new=True,
          desc="Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.",
          mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows", msstore="https://apps.microsoft.com/detail/9ND2P06VBHL9",
-         release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.2", cat="photo"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.3", cat="photo"),
 ]
 
 TITLE = "Desktop Apps"
