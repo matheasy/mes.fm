@@ -10,7 +10,7 @@
   "copytext": { "android": 2, "name": "1.1" },
   "audio":   { "android": 5,  "name": "1.1" },
   "pdf":     { "android": 4,  "name": "1.2" },
-  "loudness": { "android": 4, "name": "1.0" },
+  "loudness": { "android": 3, "name": "1.0" },
   "car":     { "android": 5,  "name": "1.2" },
   "upscale": { "android": 2,  "name": "1.0.1" },
   "ai":      { "android": 4,  "name": "1.0" },

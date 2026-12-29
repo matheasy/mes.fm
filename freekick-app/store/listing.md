@@ -29,6 +29,10 @@ Made by Math Easy Solutions (mes.fm). No real teams, leagues or players.
 
 soccer,football,free kick,penalty,goalkeeper,shootout,curl,physics,sports,offline,no ads,kids
 
+## What's new in 1.1.1
+
+• The app no longer says that an update is available when you already have the newest version
+
 ## What's new in 1.1
 
 • A far more realistic goalkeeper: he steps, pushes off, stretches with both hands, lands on his side and holds the ball he caught

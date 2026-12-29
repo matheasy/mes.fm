@@ -15,7 +15,7 @@
 		function get(url, ms, sig) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms); if (sig) sig.addEventListener("abort", function () { c.abort(); }); return fetch(url, { signal: c.signal, referrerPolicy: "strict-origin-when-cross-origin" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(function () { clearTimeout(t); }); }
 		function bias() { var o = P[0] || P[1], g = TX.GEO[api.S.c]; return o ? "&lat=" + o.lat.toFixed(1) + "&lon=" + o.lon.toFixed(1) : g ? "&lat=" + g[0].toFixed(1) + "&lon=" + g[1].toFixed(1) : ""; }
 		function clean(j) { var k = {}; return (j.features || []).map(TX.place).filter(function (p) { if (!p || k[p.name + "|" + p.sub]) return false; return k[p.name + "|" + p.sub] = 1; }); }
-		function search(t, sig) { var u = PHOTON + "api/?limit=7&lang=en&q=" + encodeURIComponent(t) + bias(); return found[u] ? Promise.resolve(found[u]) : get(u, 9000, sig).then(function (j) { return found[u] = clean(j); }); }
+		function search(t, sig) { var u = PHOTON + "api/?limit=8&lang=en&q=" + encodeURIComponent(TX.ask(t)) + bias(); return found[u] ? Promise.resolve(found[u]) : get(u, 9000, sig).then(function (j) { return found[u] = TX.airFirst(clean(j), t); }); }
 		function whatIs(p) { return get(PHOTON + "reverse?lang=en&limit=1&lat=" + p.lat.toFixed(5) + "&lon=" + p.lon.toFixed(5), 8000).then(function (j) { return clean(j)[0] || null; }); }
 
 		/* ---------- the two search boxes ---------- */

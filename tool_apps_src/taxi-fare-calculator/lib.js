@@ -45,11 +45,15 @@
 	// great-circle distance in km
 	function crow(a, b) { var R = 6371.0088, d = Math.PI / 180, x = Math.sin((b.lat - a.lat) * d / 2), y = Math.sin((b.lon - a.lon) * d / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * d) * Math.cos(b.lat * d) * y * y))); }
 	/* one answer of the place search (Photon, GeoJSON) -> {name, sub, lat, lon, cc, in: [city, district, county, state], air} (a city, town or suburb also counts under its own name) */
+	/* the search service does not know most airport codes, and lists a fuel depot before "Vancouver airport" itself */
+	var CODES = { YVR: "Vancouver International Airport", YYZ: "Toronto Pearson International Airport", YTZ: "Billy Bishop Toronto City Airport", YUL: "Montreal Trudeau International Airport", YYC: "Calgary International Airport", YEG: "Edmonton International Airport", YOW: "Ottawa Macdonald-Cartier International Airport", YWG: "Winnipeg Richardson International Airport", YHZ: "Halifax Stanfield International Airport", YYJ: "Victoria International Airport", LHR: "Heathrow Airport London", LGW: "Gatwick Airport", EWR: "Newark Liberty International Airport", LGA: "LaGuardia Airport" };
+	function ask(t) { return CODES[String(t).trim().toUpperCase()] || t; }
+	function airFirst(L, t) { t = String(t).trim(); if (!/airport|a[ée]roport|aeropuerto|flughafen/i.test(ask(t)) && !/^[a-z]{3}$/i.test(t)) return L; return L.filter(function (p) { return p.aero; }).concat(L.filter(function (p) { return !p.aero; })); }
 	function place(f) {
 		var p = f && f.properties, c = f && f.geometry && f.geometry.coordinates; if (!p || !c || !isFinite(c[0]) || !isFinite(c[1])) return null;
 		var st = [p.housenumber, p.street].filter(Boolean).join(" "), nm = p.name || st || p.city || p.county || p.state; if (!nm) return null;
 		var own = /^(city|town|village|municipality|borough|county|state|district|suburb)$/.test(p.type === "other" ? p.osm_value : p.type || "") ? [nm] : [];
-		return { name: nm, sub: [p.name && st, p.city !== nm && p.city, p.state !== nm && p.state !== p.city && p.state, p.country].filter(Boolean).join(", "), lat: +c[1], lon: +c[0], cc: String(p.countrycode || "").toUpperCase(), city: p.city || own[0] || "", in: own.concat([p.city, p.district, p.county, p.state].filter(Boolean)), air: /aerodrome|airport|terminal/.test(p.osm_value || "") || /\bairport\b/i.test(nm) };
+		return { name: nm, sub: [p.name && st, p.city !== nm && p.city, p.state !== nm && p.state !== p.city && p.state, p.country].filter(Boolean).join(", "), lat: +c[1], lon: +c[0], cc: String(p.countrycode || "").toUpperCase(), city: p.city || own[0] || "", in: own.concat([p.city, p.district, p.county, p.state].filter(Boolean)), aero: p.osm_value === "aerodrome", air: /aerodrome|airport|terminal/.test(p.osm_value || "") || /\bairport\b/i.test(nm) };
 	}
 	/* whose rates? {id, sure, km}: sure = the pickup is inside the area of that city; otherwise the nearest city of the list in the same country within 60 km, or null */
 	function rates(p) {
@@ -70,6 +74,6 @@
 	// a place in a link: "49.2827,-123.1207,Robson Square"
 	function toLink(p) { return p.lat.toFixed(5) + "," + p.lon.toFixed(5) + "," + p.name.slice(0, 80); }
 	function fromLink(s) { var m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*(?:,(.*))?$/.exec(String(s || "")); if (!m || Math.abs(m[1]) > 85 || Math.abs(m[2]) > 180) return null; return { name: (m[3] || "").trim().slice(0, 80) || (+m[1]).toFixed(4) + ", " + (+m[2]).toFixed(4), sub: "", lat: +m[1], lon: +m[2], cc: "", city: "", in: [] }; }
-	var TX = { MI: MI, data: data, city: city, tariffs: tariffs, T: T, pieces: pieces, fare: fare, base: base, own: own, money: money, compare: compare, GEO: GEO, crow: crow, place: place, rates: rates, route: route, guess: guess, JAM: JAM, jam: jam, toLink: toLink, fromLink: fromLink };
+	var TX = { MI: MI, data: data, city: city, tariffs: tariffs, T: T, pieces: pieces, fare: fare, base: base, own: own, money: money, compare: compare, GEO: GEO, crow: crow, place: place, ask: ask, airFirst: airFirst, rates: rates, route: route, guess: guess, JAM: JAM, jam: jam, toLink: toLink, fromLink: fromLink };
 	if (typeof module !== "undefined" && module.exports) module.exports = TX; else r.TX = TX;
 })(typeof window !== "undefined" ? window : globalThis);
