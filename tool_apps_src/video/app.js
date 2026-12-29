@@ -3803,14 +3803,14 @@
 	};
 
 	/* recording a voice-over with the microphone */
-	var REC = { stream: null, ac: null, an: null, raf: 0, mr: null, chunks: [], at: 0, t0: 0, timer: 0, counting: 0, wasPlay: false };
+	var REC = { stream: null, ac: null, an: null, raf: 0, mr: null, at: 0, timer: 0, counting: 0, wasPlay: false };
 	["count", "clean", "auto"].forEach(function (k) { var el = $("vd-n" + k); el.checked = !!NS[k]; el.onchange = function () { NS[k] = el.checked; nkeep(); if (k === "clean" && REC.stream && !REC.mr) openMic(); }; });
 	// "While I record, the video: Plays | Plays muted | Stays still" (also switches live during a recording)
 	function nvidMode() { return !NS.play ? "still" : NS.mute ? "mute" : "play"; }
 	function paintNvid() { var m = nvidMode(); [].forEach.call($("vd-nvid").children, function (b) { b.setAttribute("aria-checked", b.dataset.v === m ? "true" : "false"); b.setAttribute("aria-selected", b.dataset.v === m ? "true" : "false"); }); }
 	[].forEach.call($("vd-nvid").children, function (b) { b.onclick = function () {
 		var v = b.dataset.v; NS.play = v !== "still"; NS.mute = v === "mute"; nkeep(); paintNvid();
-		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1, true); P.sync && P.sync(); }
+		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play || REC.mr.paused) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1, true); P.sync && P.sync(); }
 	}; });
 	paintNvid();
 	var nbo = $("vd-nboost");
@@ -3827,7 +3827,7 @@
 	listMics();
 	function closeMic() {
 		cancelAnimationFrame(REC.raf); if (REC.stream) REC.stream.getTracks().forEach(function (t) { t.stop(); }); REC.stream = null;
-		if (REC.ac) REC.ac.close().catch(function () { }); REC.ac = null; REC.an = null; REC.gain = null; REC.dest = null; $("vd-nmf").style.width = "0"; $("vd-ntest").textContent = "Test my mic";
+		if (REC.ac) REC.ac.close().catch(function () { }); REC.ac = null; REC.an = null; REC.gain = null; $("vd-nmf").style.width = "0"; $("vd-ntest").textContent = "Test my mic";
 	}
 	function openMic() {
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("This browser can't record from a microphone here."));
@@ -3842,7 +3842,6 @@
 			// mic -> boost -> (meter, recorder): the meter shows what is recorded
 			REC.gain = REC.ac.createGain(); REC.gain.gain.value = V.fromDb(+NS.boost || 0);
 			REC.ac.createMediaStreamSource(st).connect(REC.gain); REC.gain.connect(REC.an);
-			REC.dest = REC.ac.createMediaStreamDestination(); REC.gain.connect(REC.dest);
 			var buf = new Float32Array(REC.an.fftSize), peak = 0, clipAt = 0;
 			(function meter() {
 				if (!REC.an) return; REC.an.getFloatTimeDomainData(buf); var m = 0; for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i]); if (v > m) m = v; }
@@ -3858,25 +3857,30 @@
 		}, function (e) { throw new Error(e && e.name === "NotAllowedError" ? "The browser was not allowed to use the microphone (check the 🔒 / camera icon in the address bar)." : e && e.name === "NotFoundError" ? "No microphone was found." : "The microphone could not be opened: " + (e && e.message || e)); });
 	}
 	$("vd-ntest").onclick = function () { if (REC.mr || REC.counting) return; if (REC.stream) { closeMic(); $("vd-nmicst").textContent = "Mic test stopped."; return; } openMic().catch(function (e) { $("vd-nmicst").textContent = e.message; }); };
-	function recTime() { if (!REC.mr) return; var s = (performance.now() - REC.t0) / 1000; $("vd-nrt").textContent = "● " + Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) + " recording"; }
-	function recKey(e) { if (e.key === "Backspace" && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) { e.preventDefault(); e.stopPropagation(); recRedo(); return; } if (e.key === "Escape" || e.key === " " || ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || ""))) { e.preventDefault(); e.stopPropagation(); stopRec(); } }
+	function recTime() { if (!REC.mr) return; var s = REC.mr.secs(); $("vd-nrt").textContent = (REC.mr.paused ? "❚❚ " : "● ") + Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) + (REC.mr.paused ? " paused" : " recording"); }
+	// the timeline goes along with the voice: it stands still in a pause and jumps to where the running section belongs after a redo or a delete
+	function recSync() {
+		var c = REC.mr; if (!c || c.over || !NS.play) return; var T = c.take, at = REC.at + (T.before(T.at) + T.secs[T.at].n) / T.rate, end = V.duration(VE.P) - 0.05;
+		if (c.paused && P.playing) P.pause(); if (Math.abs(VE.t - Math.min(at, end)) > 0.12) { P.seek(at); VE.tl && VE.tl.reveal && VE.tl.reveal(at); }
+		if (!c.paused && at < end && !(P.playing && !P.rev)) P.play(1, true);
+	}
+	function recKey(e) { if (e.key === "Backspace" && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) { e.preventDefault(); e.stopPropagation(); if (REC.mr && REC.mr.take.secs.length > 1) REC.mr.redo(); else recRedo(); return; } if (e.key === "Escape" || e.key === " " || ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || ""))) { e.preventDefault(); e.stopPropagation(); stopRec(); } }
 	function startRec() {
 		var canW = ndirReady(), b = $("vd-nrec");
 		Promise.all([REC.stream ? Promise.resolve(REC.stream) : openMic(), canW]).then(function (x) {
 			REC.canWrite = x[1];
 			var go = function () {
 				REC.counting = 0;
-				var types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"], type = ""; for (var i = 0; i < types.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { type = types[i]; break; }
-				var mr; try { if (REC.ac && REC.ac.state === "suspended") REC.ac.resume(); mr = new MediaRecorder(REC.dest ? REC.dest.stream : REC.stream, type ? { mimeType: type, audioBitsPerSecond: 192000 } : undefined); } catch (e) { $("vd-nmicst").textContent = "This browser can't record here: " + e.message; b.textContent = "● Record my voice"; return; }
-				REC.mr = mr; REC.chunks = [];
-				mr.ondataavailable = function (e) { if (e.data && e.data.size) REC.chunks.push(e.data); };
-				mr.onstart = function () {
-					REC.t0 = performance.now(); REC.at = VE.t; P.muted = !!NS.mute;
-					if (NS.play && !(P.playing && !P.rev)) { P.play(1, true); REC.wasPlay = true; } else REC.wasPlay = false;
+				// in sections (rec-sections/sections.js): pause, new section, one section again or deleted
+				window.MESSections.mic(REC.gain, { ctx: REC.ac }).then(function (c) {
+					REC.mr = c; REC.at = VE.t; P.muted = !!NS.mute;
+					if (NS.play && !(P.playing && !P.rev)) P.play(1, true);
+					c.on(function (w) { if (w !== "stop" && w !== "cancel") { recTime(); recSync(); } });
+					window.MESSections.bar($("vd-nsec"), c, { fail: function (e) { toast(e.message, 6000); } });
+					var pane = $("vd-nsec").closest(".vd-pane"); if (pane) { var low = $("vd-nsec").getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 48; if (low > 0) pane.scrollTop += low; }   // the buttons stay in view on a low window
 					REC.timer = setInterval(recTime, 250); recTime();
-				};
-				mr.onstop = function () { recDone(); };
-				mr.start(1000); $("vd-nredo").hidden = false; b.textContent = "■ Stop"; b.classList.add("is-on"); $("vd-trrec").classList.add("is-on"); $("vd-trrec").setAttribute("aria-label", "Stop recording"); document.addEventListener("keydown", recKey, true);
+					$("vd-nredo").hidden = false; b.textContent = "■ Stop"; b.classList.add("is-on"); $("vd-trrec").classList.add("is-on"); $("vd-trrec").setAttribute("aria-label", "Stop recording"); document.addEventListener("keydown", recKey, true);
+				}, function (e) { $("vd-nmicst").textContent = "This browser can't record here: " + e.message; b.textContent = "● Record my voice"; });
 			};
 			if (NS.count) {
 				var n = 3; REC.counting = 1; $("vd-nredo").hidden = false; b.textContent = "■ Cancel"; $("vd-nrt").textContent = "Starting in 3…";
@@ -3887,28 +3891,30 @@
 	var recTail = 0;
 	function stopRec() {
 		if (REC.counting) { REC.counting = 0; clearInterval(REC.cd); $("vd-nrt").textContent = ""; $("vd-nrec").textContent = "● Record my voice"; $("vd-nredo").hidden = !REC.last; return; }
-		if (!REC.mr || REC.mr.state === "inactive" || recTail) return;
-		if (REC.redo) { REC.mr.stop(); return; }
-		var mr = REC.mr; recTail = setTimeout(function () { recTail = 0; if (mr.state !== "inactive") mr.stop(); }, 250);   // the last word is still on its way from the microphone (0.1 to 0.2 s)
+		if (!REC.mr || recTail) return;
+		if (REC.redo) { REC.mr.cancel(); recDone(null); return; }
+		recTail = 1; REC.mr.stop().then(function (r) { recTail = 0; recDone(r); }, function (e) { recTail = 0; recDone(null, e); });   // stop() waits a moment: the last word is still on its way from the microphone (0.1 to 0.2 s)
 	}
-	function recDone() {
-		var mr = REC.mr, at = REC.at, dur = (performance.now() - REC.t0) / 1000; REC.mr = null; clearInterval(REC.timer); document.removeEventListener("keydown", recKey, true);
+	function recDone(r, err) {
+		var at = REC.at, dur = r ? r.pcm.length / r.rate : 0; REC.mr = null; clearInterval(REC.timer); document.removeEventListener("keydown", recKey, true);
 		if (P.playing) P.pause(); P.muted = false; P.sync && P.sync();
 		var b = $("vd-nrec"); b.textContent = "● Record my voice"; b.classList.remove("is-on"); $("vd-trrec").classList.remove("is-on"); $("vd-trrec").setAttribute("aria-label", "Record narration"); b.disabled = true; $("vd-nrt").textContent = "Saving " + dur.toFixed(1) + " s…";
 		if (REC.redo) {   // Start over: throw this take away, go back to where it began and record again
-			REC.redo = false; REC.chunks = []; b.disabled = false; $("vd-nrt").textContent = "Take thrown away. Starting again…";
+			REC.redo = false; b.disabled = false; $("vd-nrt").textContent = "Take thrown away. Starting again…";
 			P.seek(at); VE.tl && VE.tl.reveal && VE.tl.reveal(at); setTimeout(startRec, 150); return;
 		}
-		var blob = new Blob(REC.chunks, { type: (mr && mr.mimeType) || "audio/webm" }); REC.chunks = [];
-		Promise.all([loadNarrate(), blob.arrayBuffer()]).then(function (x) {
-			var N = x[0], AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-			return ac.decodeAudioData(x[1]).then(function (ab) {
-				ac.close(); var n = ab.length, m = new Float32Array(n);
-				for (var c = 0; c < ab.numberOfChannels; c++) { var d = ab.getChannelData(c); for (var i = 0; i < n; i++) m[i] += d[i] / ab.numberOfChannels; }
-				if (NS.auto) { var L = V.lufs([m], ab.sampleRate), pk = 0; for (var j = 0; j < n; j++) { var a = m[j] < 0 ? -m[j] : m[j]; if (a > pk) pk = a; } var g = V.normalizeGain(L, pk, -16, -1); if (g !== 1) for (var k = 0; k < n; k++) m[k] *= g; }
-				return finishNarration(N, m, ab.sampleRate, "Voice recording " + stamp(), at, REC.canWrite).then(function (c) { REC.last = c ? { id: c.id, at: at } : null; return c; });
-			}, function () { ac.close(); throw new Error("The recording could not be read back."); });
-		}).then(function () { $("vd-nrt").textContent = "Added (" + dur.toFixed(1) + " s). Record again to add another take, or Start over to replace it."; }, function (e) { $("vd-nrt").textContent = "Could not add it: " + e.message; })
+		(err || dur < 0.05 ? Promise.reject(err || new Error("nothing was recorded.")) : loadNarrate()).then(function (N) {
+			var m = r.pcm, n = m.length;
+			if (NS.auto) { var L = V.lufs([m], r.rate), pk = 0; for (var j = 0; j < n; j++) { var a = m[j] < 0 ? -m[j] : m[j]; if (a > pk) pk = a; } var g = V.normalizeGain(L, pk, -16, -1); if (g !== 1) for (var k = 0; k < n; k++) m[k] *= g; }
+			return finishNarration(N, m, r.rate, "Voice recording " + stamp(), at, REC.canWrite).then(function (c) {
+				REC.last = c ? { id: c.id, at: at } : null; var md = c && VE.media(c.media);
+				if (md) {   // its sections and pauses, like those of a MES recording: flags on the clip, the Sections list, Split at the sections
+					md.sc = V.cleanSections(r.secs.slice(1).map(function (x) { return { t: x.from / r.rate, n: "" }; })); md.pz = V.cleanPauses(r.pz.map(function (x) { return x / r.rate; })); md.scOv = false;
+					VE.syncSections(); VE.emit("binItem", md); VE.emit("recmarks", md); VE.save && VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+				}
+				return r.secs.length;
+			});
+		}).then(function (n) { $("vd-nrt").textContent = "Added (" + dur.toFixed(1) + " s" + (n > 1 ? ", " + n + " sections" : "") + "). Record again to add another take, or Start over to replace it."; }, function (e) { $("vd-nrt").textContent = "Could not add it: " + e.message; })
 			.then(function () { b.disabled = false; $("vd-nredo").hidden = !REC.last; });
 	}
 	function recToggle() { if (REC.mr || REC.counting) stopRec(); else startRec(); }

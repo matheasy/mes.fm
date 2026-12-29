@@ -158,6 +158,10 @@
 /* recording */
 .au-recbar { display: flex; gap: 10px; align-items: center; padding: 7px 10px; background: #3b0d0d; border-bottom: 1px solid var(--au-rec); }
 .au-recbar[hidden] { display: none; }
+.au-recbar { flex-wrap: wrap; }
+.au-recsec { flex: 1 1 100%; min-width: 0; color: #fff; }
+#au .au-recbar.is-paused { background: #4a3200; border-bottom-color: #f5b301; }
+.au-recbar.is-paused .au-recdot { animation: none; background: #f5b301; }
 .au-recdot { width: 12px; height: 12px; border-radius: 50%; background: var(--au-rec); animation: au-blink 1s infinite; }
 @keyframes au-blink { 50% { opacity: .3; } }
 

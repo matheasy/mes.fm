@@ -116,8 +116,26 @@
 	B.timeAt = function (seg, o) { var m = seg.marks || [], t = 0; if (!m.length) return seg.to > seg.from ? (seg.dur || 0) * Math.max(0, Math.min(1, (o - seg.from) / (seg.to - seg.from))) : 0; for (var i = 0; i < m.length && m[i][1] <= o; i++) t = m[i][0]; return t; };
 	B.segAt = function (track, o) { var s = (track && track.segs) || []; for (var i = 0; i < s.length; i++) if (o >= s[i].from && o < s[i].to) return i; return -1; };
 	B.recorded = function (track, len) { return Math.min(1, ((track && track.segs) || []).reduce(function (n, s) { return n + Math.max(0, s.to - s.from); }, 0) / (len || 1)); };
-	// a new take replaces the older takes where they overlap: a take that is only half covered keeps its first part
-	B.addSeg = function (track, seg) { var l = ((track && track.segs) || []).filter(function (s) { return s.from < seg.from || s.from >= seg.to; }).map(function (s) { return s.from < seg.from && s.to > seg.from ? Object.assign({}, s, { cut: B.timeAt(s, seg.from), to: seg.from }) : s; }); l.push(seg); l.sort(function (a, b) { return a.from - b.from; }); return { segs: l }; };
+	// a new take covers the older ones where they overlap: what an older take has before and after it stays (two parts of the same file)
+	B.addSeg = function (track, seg) {
+		var l = []; ((track && track.segs) || []).forEach(function (s) {
+			if (s.to <= seg.from || s.from >= seg.to) return l.push(s);
+			if (s.from < seg.from) l.push(Object.assign({}, s, { cut: B.timeAt(s, seg.from), to: seg.from }));
+			var m = s.to > seg.to && (s.marks || []).filter(function (x) { return x[1] >= seg.to - 1 && x[1] > s.from && x[1] < s.to; })[0]; if (m) l.push(Object.assign({}, s, { from: m[1] }));
+		});
+		l.push(seg); l.sort(function (a, b) { return a.from - b.from; }); return { segs: l };
+	};
+	// takes = every recording as it was made; segs = what is heard, worked out from them. So deleting a take brings back what it covered
+	B.takes = function (track) { return ((track && (track.takes || track.segs)) || []).slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); }); };
+	B.build = function (takes) { return takes.length ? { segs: takes.reduce(function (x, s) { return B.addSeg(x, s); }, null).segs, takes: takes } : null; };
+	B.addTake = function (track, seg) { return B.build(B.takes(track).concat([seg])); };
+	B.dropTake = function (track, t) { return B.build(B.takes(track).filter(function (s) { return s.t !== t; })); };
+	B.startOf = function (s) { var m = s.marks || []; return m.length && s.from > m[0][1] ? B.timeAt(s, s.from) : 0; };   // seconds into the file where this part begins
+	// while recording: read the sentence once more (back = also the one before). marks = [[seconds, letter]], cut = what is left out later, t = now
+	B.again = function (marks, cut, t, back) {
+		marks = marks.map(function (m) { return m.slice(); }); if (back && marks.length > 1) marks.pop(); var m = marks[marks.length - 1], from = m[0]; m[0] = t;
+		return { marks: marks, cut: (cut || []).filter(function (c) { return c[0] < from; }).concat(t > from ? [[from, t]] : []) };
+	};
 
 	/* ---------- bookmarks ---------- */
 	B.mark = function (c, o, note, kind) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), c: c, o: Math.round(o), note: String(note || "").slice(0, 400), kind: kind || "me", t: Date.now() }; };
@@ -215,6 +233,173 @@
 	B.hue = function (s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 	if (typeof module === "object" && module.exports) module.exports = B; else root.MESBook = B;
 })(typeof window !== "undefined" ? window : this);
+
+/* Recording in sections (window.MESSections): pause, "New section", record one section again, delete one, undo. Sound only.
+ * A js_parts file of audio, narration, audiobook and video (the picture recorders /notes and /record have their own: notes/recs.js).
+ * Tests: node tool_apps_src/rec-sections-tests.js. Notes: claude-notes/rec-sections.md.
+ *  - take(rate)        the pure part: every section keeps its own pieces of sound, so changing one can never touch another
+ *  - mic(source, o)    records from a MediaStream or an AudioNode (AudioWorklet, else ScriptProcessor) -> Promise of a controller
+ *  - pieces(NR, o)     the same controller for a recorder that can only start and stop (the phone app): one file per stretch
+ *  - bar(el, C, o)     the buttons and the list of sections for a controller
+ * Controller: pause() resume() toggle() next() redo(i) drop(i) clear() undo() stop() -> Promise of take.result(); paused, secs(), level(), on(fn) */
+(function (root) {
+	"use strict";
+	var TAIL = 200;   // ms: sound reaches the page 0.1 to 0.2 s late, so a press acts a moment later and the last word stays whole
+
+	/* ---------- the pure part ---------- */
+	function take(rate) {
+		var T = { rate: rate, secs: [fresh()], at: 0, gone: null };
+		function fresh() { return { ch: [], n: 0, pz: [] }; }
+		function last() { return T.secs.length - 1; }
+		function toEnd() { if (T.secs[last()].n) T.secs.push(fresh()); T.at = last(); }
+		// x = a Float32Array, or {n, ...} for a stretch that is still in a file (see pieces)
+		T.push = function (x) { var s = T.secs[T.at], n = x.n || x.length || 0; if (!n) return; s.ch.push(x); s.n += n; };
+		T.len = function () { return T.secs.reduce(function (n, s) { return n + s.n; }, 0); };
+		T.before = function (i) { return T.secs.slice(0, i).reduce(function (n, s) { return n + s.n; }, 0); };
+		T.pause = function () { var s = T.secs[T.at]; if (s.n && s.pz[s.pz.length - 1] !== s.n) s.pz.push(s.n); };
+		T.next = function () { if (!T.secs[T.at].n && T.at === last()) return false; toEnd(); return true; };
+		// record section i again: it is emptied and the sound goes there until the next "New section"
+		T.redo = function (i) { if (i == null) i = T.at; var s = T.secs[i]; if (!s || !s.n) return false; T.gone = { k: "redo", s: s }; T.secs[i] = fresh(); T.gone.now = T.secs[i]; T.at = i; return true; };
+		T.drop = function (i) {
+			var s = T.secs[i]; if (!s || !s.n) return false; var here = i === T.at; T.gone = { k: "drop", s: s, i: i }; T.secs.splice(i, 1);
+			if (here || !T.secs.length) { if (!T.secs.length) T.secs.push(fresh()); toEnd(); } else if (i < T.at) T.at--;
+			return true;
+		};
+		// everything away, back to an empty first section (undo works here too)
+		T.clear = function () { if (!T.len()) return false; T.gone = { k: "all", secs: T.secs }; T.secs = [fresh()]; T.at = 0; return true; };
+		// brings back what the last redo / delete took away; after a redo the two versions change places
+		T.undo = function () {
+			var g = T.gone, i; if (!g) return false; T.gone = null;
+			if (g.k === "all") { var nw = T.secs; T.secs = g.secs; if (nw.some(function (x) { return x.n; })) T.gone = { k: "all", secs: nw }; toEnd(); return true; }
+			if (g.k === "drop") { i = Math.min(g.i, T.secs.length); T.secs.splice(i, 0, g.s); if (i <= T.at) T.at++; return true; }
+			i = T.secs.indexOf(g.now); if (i < 0) { T.secs.splice(T.at, 0, g.s); T.at++; return true; }
+			T.secs[i] = g.s; if (g.now.n) T.gone = { k: "redo", s: g.now, now: g.s }; if (T.at === i) toEnd(); return true;
+		};
+		// -> {pcm, rate, secs: [{from, to}], pz: [..]} in samples; empty sections are left out
+		T.result = function () {
+			var pcm = new Float32Array(T.len()), at = 0, secs = [], pz = [];
+			T.secs.forEach(function (s) { if (!s.n) return; var a = at; s.ch.forEach(function (c) { pcm.set(c, at); at += c.length; }); s.pz.forEach(function (p) { if (p < s.n) pz.push(a + p); }); secs.push({ from: a, to: at }); });
+			return { pcm: pcm, rate: T.rate, secs: secs, pz: pz };
+		};
+		return T;
+	}
+
+	/* ---------- the controllers ---------- */
+	function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+	function control(T, o) {
+		var C = { take: T, paused: false, over: false }, fns = [], chain = Promise.resolve();
+		C.on = function (f) { fns.push(f); return C; };
+		C.emit = function (what) { fns.forEach(function (f) { try { f(what); } catch (e) { setTimeout(function () { throw e; }, 0); } }); };
+		// one thing at a time, in the order of the presses
+		C.go = function (fn, what) { chain = chain.then(function () { if (!C.over) return fn(); }).then(function (r) { C.emit(what); return r; }); var p = chain; chain = chain.catch(function () { /* told to the caller */ }); return p; };
+		C.toggle = function () { return C.paused ? C.resume() : C.pause(); };
+		C.secs = function () { return T.len() / T.rate; };
+		C.level = function () { return 0; };
+		if (o && o.on) C.on(o.on);
+		return C;
+	}
+	var WORK = "class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0];if(c&&c.length){const l=c[0].length;for(let k=0;k<l;k++){let v=0;for(let j=0;j<c.length;j++)v+=c[j][k];this.b[this.n++]=v/c.length;if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('mes-sections',R)";
+	function tap(ctx, got) {   // -> Promise of {node, end}
+		var zero = ctx.createGain(); zero.gain.value = 0; zero.connect(ctx.destination);
+		function old() { var sp = ctx.createScriptProcessor(4096, 1, 1); sp.onaudioprocess = function (e) { got(new Float32Array(e.inputBuffer.getChannelData(0))); }; sp.connect(zero); return { node: sp, end: function () { sp.onaudioprocess = null; sp.disconnect(); zero.disconnect(); } }; }
+		if (!ctx.audioWorklet || !root.AudioWorkletNode) return Promise.resolve(old());
+		var u = URL.createObjectURL(new Blob([WORK], { type: "text/javascript" }));
+		return (ctx.__mesSec ? Promise.resolve() : ctx.audioWorklet.addModule(u).then(function () { ctx.__mesSec = true; })).then(function () {
+			var w = new root.AudioWorkletNode(ctx, "mes-sections", { numberOfInputs: 1, numberOfOutputs: 1 }); w.port.onmessage = function (e) { got(e.data); }; w.connect(zero);
+			return { node: w, end: function () { w.port.onmessage = null; w.disconnect(); zero.disconnect(); } };
+		}).catch(old).then(function (r) { URL.revokeObjectURL(u); return r; });
+	}
+	/* source = MediaStream (its tracks are stopped at the end unless o.keep) or AudioNode. o = {ctx, max (seconds), onMax, on, keep} */
+	function mic(source, o) {
+		o = o || {}; var stream = source.getTracks ? source : null, AC = root.AudioContext || root.webkitAudioContext, ctx = o.ctx || (stream ? new AC() : source.context), mine = !o.ctx && !!stream;
+		if (ctx.state === "suspended") ctx.resume().catch(function () { /* the next press */ });
+		var T = take(ctx.sampleRate), C = control(T, o), pk = 0, full = false, src = stream ? ctx.createMediaStreamSource(stream) : source;
+		function got(d) { var m = 0, i; for (i = 0; i < d.length; i++) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > m) m = v; } pk = m; if (C.paused || C.over) return; T.push(d); if (o.max && !full && C.secs() >= o.max) { full = true; if (o.onMax) o.onMax(); } }
+		function tail() { return C.paused ? null : wait(TAIL); }
+		return tap(ctx, got).then(function (t) {
+			src.connect(t.node);
+			C.level = function () { return pk; };
+			C.pause = function () { return C.go(function () { if (C.paused) return; return wait(TAIL).then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+			C.resume = function () { return C.go(function () { C.paused = false; if (ctx.state === "suspended") return ctx.resume(); }, "resume"); };
+			C.next = function () { return C.go(function () { return Promise.resolve(tail()).then(T.next); }, "next"); };
+			C.redo = function (i) { return C.go(function () { return Promise.resolve(tail()).then(function () { full = false; return T.redo(i); }); }, "redo"); };
+			C.drop = function (i) { return C.go(function () { return Promise.resolve(i === T.at ? tail() : null).then(function () { full = false; return T.drop(i); }); }, "drop"); };
+			C.undo = function () { return C.go(T.undo, "undo"); };
+			C.clear = function () { return C.go(function () { full = false; return T.clear(); }, "clear"); };
+			C.swap = function (s) { try { src.disconnect(t.node); } catch (e) { /* gone */ } if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = s; src = ctx.createMediaStreamSource(s); src.connect(t.node); };
+			function end() { C.over = true; try { src.disconnect(t.node); } catch (e) { /* gone */ } t.end(); if (stream && !o.keep) stream.getTracks().forEach(function (x) { x.stop(); }); if (mine) ctx.close(); }
+			C.stop = function () { return C.go(function () { return Promise.resolve(tail()).then(function () { end(); return T.result(); }); }, "stop"); };
+			C.cancel = function () { if (!C.over) { end(); C.emit("cancel"); } };
+			return C;
+		});
+	}
+	/* NR = {start() -> Promise, stop() -> Promise of {buf, discard()}, level()}: every stretch is one file, joined at the end.
+	   o.decode(buf) -> Promise of Float32Array at o.rate. The files are only removed when all of them could be read */
+	function pieces(NR, o) {
+		var T = take(o.rate), C = control(T, o), t0 = 0, on = false, files = [];
+		function begin() { return NR.start().then(function () { on = true; t0 = Date.now(); }); }
+		function cut() { if (!on) return Promise.resolve(); on = false; var n = Math.max(1, Math.round((Date.now() - t0) / 1000 * o.rate)); return NR.stop().then(function (r) { if (r && r.buf) { files.push(r); T.push({ n: n, buf: r.buf }); } }, function (e) { if (n > o.rate) throw e; }); }   // a stretch under a second may be empty: that is no error
+		function around(fn) { return cut().then(function () { var r = fn(); return C.paused ? r : begin().then(function () { return r; }); }); }
+		C.secs = function () { return T.len() / T.rate + (on ? (Date.now() - t0) / 1000 : 0); };
+		C.running = function () { return on ? (Date.now() - t0) / 1000 : 0; };
+		C.pause = function () { return C.go(function () { if (C.paused) return; return cut().then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+		C.resume = function () { return C.go(function () { if (!C.paused) return; return begin().then(function () { C.paused = false; }); }, "resume"); };
+		C.next = function () { return C.go(function () { return around(T.next); }, "next"); };
+		C.redo = function (i) { return C.go(function () { return around(function () { return T.redo(i); }); }, "redo"); };
+		C.drop = function (i) { return C.go(function () { return i === T.at ? around(function () { return T.drop(i); }) : T.drop(i); }, "drop"); };
+		C.undo = function () { return C.go(function () { return around(T.undo); }, "undo"); };
+		C.clear = function () { return C.go(function () { return around(T.clear); }, "clear"); };
+		C.stop = function () {
+			return C.go(function () {
+				return cut().then(function () {
+					C.over = true; var p = Promise.resolve();
+					T.secs.forEach(function (s) { s.ch.forEach(function (x, i) { p = p.then(function () { return o.decode(x.buf); }).then(function (f) { s.ch[i] = f; }); }); });
+					return p;
+				}).then(function () { T.secs.forEach(function (s) { var was = s.n; s.n = s.ch.reduce(function (n, f) { return n + f.length; }, 0); s.pz = s.pz.map(function (x) { return Math.round(x / (was || 1) * s.n); }); }); files.forEach(function (r) { if (r.discard) r.discard(); }); return T.result(); });
+			}, "stop");
+		};
+		return begin().then(function () { return C; });
+	}
+
+	/* ---------- the buttons ---------- */
+	var EN = { pause: "❚❚ Pause", resume: "● Go on", next: "⚑ New section", redo: "↺ Section again", undo: "Undo", again: "Record section {n} again", del: "Delete section {n}", tip: "Made a mistake? Press ↺: only this section is recorded again.", keys: "F4 pauses, F3 starts a new section", list: "Sections" };
+	var CSS = ".ms-sec.ms-sec.ms-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;line-height:1.25;color:inherit;margin:0}.ms-sec.ms-sec.ms-sec :is(div,span,b,button){color:inherit}" +
+		".ms-sec.ms-sec.ms-sec button{font:inherit;font-weight:600;min-height:36px;padding:4px 11px;border-radius:9px;border:1px solid rgba(128,128,128,.55);background:rgba(128,128,128,.16);cursor:pointer;white-space:nowrap}.ms-sec.ms-sec.ms-sec button:hover{border-color:currentColor}.ms-sec.ms-sec.ms-sec button:disabled{opacity:.45;cursor:default}" +
+		".ms-sec.ms-sec.ms-sec button.ms-go{background:#c62828;border-color:#c62828;color:#fff}.ms-sec .ms-l{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;max-height:132px;overflow:auto}" +
+		".ms-sec .ms-c{display:inline-flex;align-items:center;gap:1px;border:1px solid rgba(128,128,128,.55);border-radius:9px;padding:0 2px 0 9px;font-variant-numeric:tabular-nums;min-height:34px}.ms-sec .ms-c.is-on{border-color:#e5484d;box-shadow:inset 0 0 0 1px #e5484d}.ms-sec .ms-c b{margin-right:6px}" +
+		".ms-sec.ms-sec.ms-sec .ms-c button{border:0;background:none;min-width:32px;min-height:32px;padding:2px}.ms-sec.ms-sec.ms-sec .ms-c button:hover{background:rgba(128,128,128,.25)}";
+	function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	/* o = {text: words, keys: false = no F3 / F4} -> {end()} */
+	function bar(el, C, o) {
+		o = o || {}; var doc = root.document, W = {}, k, sig = ""; for (k in EN) W[k] = (o.text && o.text[k]) || EN[k];
+		if (!doc.getElementById("ms-css")) { var st = doc.createElement("style"); st.id = "ms-css"; st.textContent = CSS; doc.head.appendChild(st); }
+		function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+		var box = doc.createElement("div"); box.className = "ms-sec"; box.setAttribute("role", "group"); box.setAttribute("aria-label", W.list);
+		box.innerHTML = '<button type="button" data-m="toggle"></button><button type="button" data-m="next" title="' + esc(W.keys) + '">' + esc(W.next) + '</button><button type="button" data-m="redo" title="' + esc(W.tip) + '">' + esc(W.redo) + '</button><button type="button" data-m="undo" hidden>' + esc(W.undo) + '</button><span class="ms-l"></span>';
+		el.textContent = ""; el.appendChild(box); el.hidden = false;
+		var B = function (m) { return box.querySelector('[data-m="' + m + '"]'); }, L = box.querySelector(".ms-l"), busy = false;
+		function paint() {
+			var T = C.take, run = C.running ? C.running() : 0, n = 0, s2 = [C.paused, !!T.gone, T.at].join() + T.secs.map(function (s) { return s.n ? 1 : 0; }).join("");
+			if (s2 !== sig) {
+				sig = s2; var t = B("toggle"); t.textContent = C.paused ? W.resume : W.pause; t.classList.toggle("ms-go", C.paused); t.title = W.keys; B("undo").hidden = !T.gone;
+				L.innerHTML = T.secs.map(function (s, i) { var a = function (w) { return esc(w.replace("{n}", i + 1)); }; return '<span class="ms-c' + (i === T.at ? " is-on" : "") + '"><b>' + (i + 1) + '</b><span data-t="' + i + '"></span>' + (s.n ? '<button type="button" data-m="redo" data-i="' + i + '" title="' + a(W.again) + '" aria-label="' + a(W.again) + '">↺</button><button type="button" data-m="drop" data-i="' + i + '" title="' + a(W.del) + '" aria-label="' + a(W.del) + '">✕</button>' : '<span style="width:7px"></span>') + "</span>"; }).join("");
+				var on = L.querySelector(".is-on"); if (on) L.scrollTop = on.offsetTop;
+			}
+			T.secs.forEach(function (s, i) { var e = L.querySelector('[data-t="' + i + '"]'), v = clock(s.n / T.rate + (i === T.at ? run : 0)); if (e && e.textContent !== v) e.textContent = v; n += s.n; });
+			var none = !T.secs[T.at].n && !run; box.querySelector('[data-m="next"]').disabled = box.querySelector('[data-m="redo"]').disabled = busy || none;
+		}
+		function act(m, i) { if (busy || C.over) return; busy = true; var p = m === "redo" || m === "drop" ? C[m](i) : C[m](); paint(); return p.then(null, function (e) { if (o.fail) o.fail(e); }).then(function () { busy = false; if (!C.over) paint(); }); }
+		box.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; e.stopPropagation(); b.blur(); act(b.dataset.m, b.dataset.i == null ? undefined : +b.dataset.i); });
+		function key(e) { if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || (e.key !== "F4" && e.key !== "F3")) return; e.preventDefault(); e.stopPropagation(); act(e.key === "F4" ? "toggle" : "next"); }
+		if (o.keys !== false) doc.addEventListener("keydown", key, true);
+		var iv = setInterval(paint, 200); paint();
+		function end() { clearInterval(iv); doc.removeEventListener("keydown", key, true); box.remove(); el.hidden = true; }
+		C.on(function (w) { if (w === "stop" || w === "cancel") end(); else paint(); });
+		return { end: end, paint: paint, act: act };
+	}
+	var api = { take: take, mic: mic, pieces: pieces, bar: bar, TAIL: TAIL, EN: EN };
+	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESSections = api;
+})(typeof window !== "undefined" ? window : globalThis);
 
 /* MES Audiobook: what is kept in this browser (IndexedDB "mes-audiobook": books, tracks, blobs) and opening of files. window.ABStore / window.ABImport */
 (function () {
@@ -461,7 +646,7 @@
 (function () {
 	"use strict";
 	var B = window.MESBook, S = window.ABStore, I = window.ABImport, KEY = "mes-audiobook:v1", $ = function (id) { return document.getElementById("ab-" + id); }, root = document.getElementById("ab"); if (!root) return;
-	var st = { voice: "", back: "", rate: 1, fs: 1, tab: "ch", mic: "" }, N = window.MESNarrate, mock = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
+	var st = { voice: "", back: "", rate: 1, fs: 1, tw: "full", tab: "ch", mic: "" }, N = window.MESNarrate, mock = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
 	try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* first visit */ }
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* full */ } }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -518,11 +703,11 @@
 	function openBook(b) {
 		if (!b) return; bk = b; b.seen = Date.now(); if (!b.chapters[b.pos.c]) b.pos = { c: 0, o: 0 }; $("lib").hidden = true; $("view").hidden = false; document.querySelector("#ab .tu-seo").hidden = true;
 		$("title").textContent = b.title; $("sub").textContent = [b.author, b.from].filter(Boolean).join(" · "); P.open(b, b.pos); wrapEls = {}; var au = b.kind === "audio"; root.classList.toggle("is-audio", au);
-		$("tabs").querySelectorAll("[data-t=vo],[data-t=re]").forEach(function (x) { x.hidden = au; }); $("vchip").hidden = au; $("smart").hidden = au; $("recapt").hidden = true; $("ailog").innerHTML = ""; if (au && (st.tab === "vo" || st.tab === "re")) st.tab = "ch"; pickDefault(); tab(st.tab, true);
+		$("tabs").querySelectorAll("[data-t=vo],[data-t=re]").forEach(function (x) { x.hidden = au; }); $("vchip").hidden = au; $("twl").hidden = au; $("smart").hidden = au; $("recapt").hidden = true; $("ailog").innerHTML = ""; if (au && (st.tab === "vo" || st.tab === "re")) st.tab = "ch"; pickDefault(); tab(st.tab, true);
 		text(); chapters(); marks(); spine(); showPlace({ c: b.pos.c, o: b.pos.o, n: 0 }); store(); if (location.search) history.replaceState(null, "", location.pathname); $("view").scrollIntoView({ block: "start" }); window.scrollBy(0, -60);
 		media();
 	}
-	function closeBook() { if (!bk) return; if (rec) stopRec(true); if (busy) busy.stop = true; P.pause(); keep(true); P.close(); bk = null; $("view").hidden = true; $("lib").hidden = false; document.querySelector("#ab .tu-seo").hidden = false; setSleep(""); shelf(); }
+	function closeBook() { if (!bk) return; if (rec) stopRec(true); if (vc && !vc.over) vc.cancel(); if (busy) busy.stop = true; P.pause(); keep(true); P.close(); bk = null; $("view").hidden = true; $("lib").hidden = false; document.querySelector("#ab .tu-seo").hidden = false; setSleep(""); shelf(); }
 	on("back", "click", function () { if (document.fullscreenElement) document.exitFullscreen(); var c = root.querySelector(".mes-pbtn[aria-pressed=true]"); if (c) c.click(); closeBook(); $("lib").scrollIntoView({ block: "start" }); window.scrollBy(0, -80); });
 	function store() { if (bk) return S.put("books", bk.id, bk).catch(function (e) { toast(e.message, true); }); }
 	function keep(now) { if (!bk) return; bk.posT = Date.now(); bk.seen = bk.posT; clearTimeout(dirtyT); if (now) store(); else dirtyT = setTimeout(store, 1500); }
@@ -533,15 +718,42 @@
 	function text() {
 		var c = bk.pos.c, ch = bk.chapters[c], T = $("text"); shown = c; lastQ = null; T.style.setProperty("--fs", st.fs); els = [];
 		if (bk.kind === "audio") { T.innerHTML = '<div class="ab-acov">' + cover(bk) + "<h2>" + esc(ch.title) + '</h2><canvas id="ab-wave" width="840" height="140"></canvas>' + (bk.page ? '<p style="white-space:normal"><a href="' + esc(bk.page) + '" target="_blank" rel="noopener">About this recording</a></p>' : "") + "</div>"; return; }
-		var ps = B.pieces(ch.text), h = "<h2>" + esc(ch.title) + "</h2>", p = -1; ps.forEach(function (q, i) { if (q.p !== p) { h += (p < 0 ? "" : "</p>") + "<p>"; p = q.p; } h += '<q data-i="' + i + '">' + esc(ch.text.slice(q.a, q.b)) + "</q> "; }); T.innerHTML = h + "</p>"; els = T.querySelectorAll("q"); T.scrollTop = 0; bmText();
+		var ps = B.pieces(ch.text), h = "<h2>" + esc(ch.title) + "</h2>", p = -1; ps.forEach(function (q, i) { if (q.p !== p) { h += (p < 0 ? "" : "</p>") + "<p>"; p = q.p; } h += '<q data-i="' + i + '">' + esc(ch.text.slice(q.a, q.b)) + "</q> "; }); T.innerHTML = h + "</p>"; els = T.querySelectorAll("q"); T.scrollTop = T.scrollLeft = 0; bmText(); lay();
 	}
+	/* how wide the lines are: "full" (to the edges), "comfy" (a middle column) or "two" (two pages side by side that turn; the letters run
+	   on in columns to the right, one screen = two of them). Too narrow for two pages: full */
+	var two = false, pages = 0;
+	function lay() {
+		var T = $("text"); if (!bk || !T.clientWidth) return; var book = bk.kind !== "audio"; two = st.tw === "two" && book && T.offsetWidth >= 40 * 19 * Math.min(1.5, Math.max(0.9, st.fs));
+		T.classList.toggle("is-two", two); T.classList.toggle("is-comfy", st.tw === "comfy" && book); T.classList.remove("is-odd"); $("pg").hidden = !two; $("tw").value = st.tw;
+		if (!two) return; T.scrollTop = 0; var half = T.getBoundingClientRect().width / 2; pages = Math.max(1, Math.round(T.scrollWidth / half)); T.classList.toggle("is-odd", pages % 2 === 1); pageText();
+	}
+	function sheet() { return $("text").getBoundingClientRect().width || 1; }
+	function pageText() { var n = Math.round($("text").scrollLeft / sheet()) * 2 + 1; $("pgt").textContent = (n < pages ? n + "–" + (n + 1) : n) + " of " + pages; $("pgp").disabled = n <= 1; $("pgn").disabled = n + 1 >= pages; }
+	function turnTo(n) { var T = $("text"), max = Math.ceil(pages / 2) - 1; T.scrollLeft = Math.max(0, Math.min(max, n)) * sheet(); pageText(); }
+	function turn(d) { userScroll = Date.now(); turnTo(Math.round($("text").scrollLeft / sheet()) + d); }
+	function follow(el) {   // the page with the words that are being read
+		var r = el.getClientRects()[0]; if (r) turnTo(Math.floor((r.left + 2 - $("text").getBoundingClientRect().left + $("text").scrollLeft) / sheet()));
+	}
+	on("tw", "change", function () { st.tw = this.value; save(); again(); if (st.tw === "two" && !two) toast("There is not enough room for two pages here. Make the window wider or the letters smaller."); });
+	function again() { if (!bk) return; lay(); userScroll = 0; lastQ = null; showPlace({ c: bk.pos.c, o: bk.pos.o, n: 0 }); }
+	on("pgp", "click", function () { turn(-1); }); on("pgn", "click", function () { turn(1); });
+	(function () {
+		var T = $("text"), at = 0, x0 = null, y0 = 0, w = 0, tm = 0;
+		T.addEventListener("wheel", function (e) { if (!two || e.ctrlKey) return; e.preventDefault(); var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) < 6 || Date.now() - at < 260) return; at = Date.now(); turn(d > 0 ? 1 : -1); }, { passive: false });
+		T.addEventListener("touchstart", function (e) { x0 = two && e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+		T.addEventListener("touchend", function (e) { if (x0 == null) return; var t = e.changedTouches[0], d = t.clientX - x0; x0 = null; if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(t.clientY - y0) * 1.5) turn(d < 0 ? 1 : -1); });
+		T.addEventListener("scroll", function () { if (!two) return; clearTimeout(tm); tm = setTimeout(function () { if (two && Math.abs(T.scrollLeft / sheet() - Math.round(T.scrollLeft / sheet())) > 0.003) turnTo(Math.round(T.scrollLeft / sheet())); }, 160); });   // marking text to the edge moves it: back to a whole page
+		if (window.ResizeObserver) new ResizeObserver(function () { var n = T.offsetWidth + "x" + T.offsetHeight; if (n === w) return; w = n; if (bk && T.offsetWidth) again(); }).observe(T);
+	})();
 	function bmText() { if (!bk || bk.kind === "audio" || shown < 0) return; var ps = B.pieces(bk.chapters[shown].text); els.forEach(function (e) { e.classList.remove("is-bm"); }); bk.marks.forEach(function (m) { if (m.c === shown) { var e = els[B.pieceAt(ps, m.o)]; if (e) e.classList.add("is-bm"); } }); }
 	function showPlace(pl) {
 		if (!bk) return; var nc = pl.c !== shown; bk.pos = { c: pl.c, o: pl.o }; if (nc) { text(); chapters(); spine(); media(); }
 		var ch = bk.chapters[pl.c], len = B.len(bk, pl.c), at = bk.kind === "audio" ? pl.o : B.secs(pl.o); if (!seeking) $("seek").value = len ? Math.round(at / len * 1000) : 0; $("now").textContent = B.clock(at / st.rate); $("left").textContent = "−" + B.clock((len - at) / st.rate); spineNow();
 		if (bk.kind === "audio") return; var ps = P.pieces(), i = B.pieceAt(ps, pl.o), q = els[i]; if (!q) return;
-		if (q !== lastQ) { if (lastQ) { lastQ.classList.remove("is-on"); if (lastQ.querySelector("mark")) lastQ.textContent = lastQ.textContent; } lastQ = q; q.classList.add("is-on"); if (Date.now() - userScroll > 6000 || !P.playing()) { var T = $("text"), y = q.offsetTop - T.offsetTop - T.clientHeight * 0.32; if (q.offsetParent !== T) y = q.getBoundingClientRect().top - T.getBoundingClientRect().top + T.scrollTop - T.clientHeight * 0.32; T.scrollTo({ top: Math.max(0, y), behavior: P.playing() ? "smooth" : "auto" }); } }
+		if (q !== lastQ) { if (lastQ) { lastQ.classList.remove("is-on"); if (lastQ.querySelector("mark")) lastQ.textContent = lastQ.textContent; } lastQ = q; q.classList.add("is-on"); if (!two && (Date.now() - userScroll > 6000 || !P.playing())) { var T = $("text"), y = q.offsetTop - T.offsetTop - T.clientHeight * 0.32; if (q.offsetParent !== T) y = q.getBoundingClientRect().top - T.getBoundingClientRect().top + T.scrollTop - T.clientHeight * 0.32; T.scrollTo({ top: Math.max(0, y), behavior: P.playing() ? "smooth" : "auto" }); } }
 		if (pl.n && pl.n < ps[i].b - ps[i].a) { var a = Math.max(0, pl.o - ps[i].a), t = ch.text.slice(ps[i].a, ps[i].b); q.innerHTML = esc(t.slice(0, a)) + "<mark>" + esc(t.slice(a, a + pl.n)) + "</mark>" + esc(t.slice(a + pl.n)); }
+		if (two && (Date.now() - userScroll > 6000 || !P.playing())) follow(q.querySelector("mark") || q);
 	}
 	["wheel", "touchmove"].forEach(function (n) { $("text").addEventListener(n, function () { userScroll = Date.now(); }, { passive: true }); });
 	on("text", "click", function (e) { var q = e.target.closest("q"); if (!q || (window.getSelection && !window.getSelection().isCollapsed)) return; userScroll = 0; P.go({ c: shown, o: P.pieces()[+q.dataset.i].a }); keep(); });
@@ -599,12 +811,19 @@
 	/* copying a voice: only the reader's own, said yes to for every sample */
 	function isOwn(id) { return (st.own || []).indexOf(id) >= 0; }
 	function ownAsk(id) { $("vbox").innerHTML = '<div class="ab-box"><b>Is this your own voice?</b><label class="ab-tick"><input type="checkbox" id="ab-ock"><span>Yes, “' + esc(vname("own:" + id)) + '” is my own voice, and I want this page to read in a copy of it.</span></label><div class="ab-row"><button type="button" class="ab-b ab-b--go" id="ab-ook">Use it</button></div></div>'; $("vbox").scrollIntoView({ block: "nearest" }); $("ook").onclick = function () { if (!$("ock").checked) return toast("Tick the box first."); st.own = (st.own || []).concat(id); save(); setVoice("own:" + id); }; }
+	var vc = null;
 	function ownBox() {
-		var smp = null, mr = null, tm = 0;
-		$("vbox").innerHTML = '<div class="ab-box"><b>Copy my voice</b> Read this aloud for 10 to 20 seconds, in the way you want the book to sound:<blockquote>“It was a quiet evening, and the rain had just stopped. I put the kettle on, sat down by the window and opened the old book. Somewhere in the house a clock was ticking. So, where were we?”</blockquote><select class="ab-in" id="ab-vmic" aria-label="Microphone"></select><div class="ab-row" style="margin-top:8px"><button type="button" class="ab-b ab-b--go" id="ab-vrec">● Record</button><label class="ab-b">Choose a file<input type="file" accept="audio/*" hidden id="ab-vfile"></label></div><div id="ab-vst" class="ab-note" role="status"></div><div id="ab-vok" hidden><audio controls id="ab-vau" style="width:100%"></audio><label class="ab-l">Name <input class="ab-in" id="ab-vn" maxlength="40" value="My voice"></label><label class="ab-tick"><input type="checkbox" id="ab-vck"><span><b>This is my own voice</b>, and I want this page to read in a copy of it. I will not use somebody else\'s voice.</span></label><button type="button" class="ab-b ab-b--go" id="ab-vsv">Save my voice</button></div><p class="ab-note">The recording stays in this browser. Reading in your voice needs a one-time download of about 1.5 GB and a computer with a good graphics chip (Chrome, Edge or Brave). English only.</p></div>';
+		var smp = null, mr = null, tm = 0; if (vc && !vc.over) vc.cancel();
+		$("vbox").innerHTML = '<div class="ab-box"><b>Copy my voice</b> Read this aloud for 10 to 20 seconds, in the way you want the book to sound:<blockquote>“It was a quiet evening, and the rain had just stopped. I put the kettle on, sat down by the window and opened the old book. Somewhere in the house a clock was ticking. So, where were we?”</blockquote><select class="ab-in" id="ab-vmic" aria-label="Microphone"></select><div class="ab-row" style="margin-top:8px"><button type="button" class="ab-b ab-b--go" id="ab-vrec">● Record</button><label class="ab-b">Choose a file<input type="file" accept="audio/*" hidden id="ab-vfile"></label></div><div id="ab-vsec" style="margin-top:8px" hidden></div><div id="ab-vst" class="ab-note" role="status"></div><div id="ab-vok" hidden><audio controls id="ab-vau" style="width:100%"></audio><label class="ab-l">Name <input class="ab-in" id="ab-vn" maxlength="40" value="My voice"></label><label class="ab-tick"><input type="checkbox" id="ab-vck"><span><b>This is my own voice</b>, and I want this page to read in a copy of it. I will not use somebody else\'s voice.</span></label><button type="button" class="ab-b ab-b--go" id="ab-vsv">Save my voice</button></div><p class="ab-note">The recording stays in this browser. Reading in your voice needs a one-time download of about 1.5 GB and a computer with a good graphics chip (Chrome, Edge or Brave). English only.</p></div>';
 		var mic = micPick($("vmic"));
 		function got(blob) { smp = null; $("vok").hidden = true; $("vst").textContent = "Checking…"; N.decodeSample(blob).then(function (s) { var sec = s.length / N.SR; if (sec < 5) throw new Error("That was only " + sec.toFixed(1) + " seconds of speech. Please record 10 to 20."); smp = s; $("vst").textContent = sec.toFixed(1) + " seconds. Listen: is it clear, without noise?"; $("vau").src = URL.createObjectURL(new Blob([N.wav(s, N.SR)], { type: "audio/wav" })); $("vok").hidden = false; }).catch(function (e) { $("vst").textContent = e.message; }); }
-		$("vrec").onclick = function () { if (mr) { mr.stop(); return; } P.pause(); navigator.mediaDevices.getUserMedia({ audio: mic.audio({}) }).then(function (s) { var l = [], t0 = Date.now(); mr = new MediaRecorder(s); mr.ondataavailable = function (e) { l.push(e.data); }; mr.onstop = function () { clearInterval(tm); s.getTracks().forEach(function (t) { t.stop(); }); $("vrec").textContent = "● Record again"; var ty = mr.mimeType; mr = null; got(new Blob(l, { type: ty })); }; mr.start(); $("vrec").textContent = "■ Stop"; tm = setInterval(function () { var x = (Date.now() - t0) / 1000; $("vst").textContent = "Recording… " + x.toFixed(0) + " s"; if (x > 24 && mr) mr.stop(); }, 250); mic.refresh(); }).catch(function () { $("vst").textContent = "The microphone is not allowed or not there."; }); };
+		$("vrec").onclick = function () {
+			if (mr) { mr.stop().then(function (r) { mr = null; clearInterval(tm); $("vrec").textContent = "● Record again"; if (r && r.pcm.length) got(new Blob([N.wav(r.pcm, r.rate)], { type: "audio/wav" })); }); return; }
+			P.pause(); navigator.mediaDevices.getUserMedia({ audio: mic.audio({}) }).then(function (s) { return window.MESSections.mic(s, { max: 25, onMax: function () { if (mr) $("vrec").click(); } }); }).then(function (c) {
+				mr = vc = c; window.MESSections.bar($("vsec"), c); $("vrec").textContent = "■ Stop"; $("vok").hidden = true; mic.refresh();
+				tm = setInterval(function () { if (!$("vst") || vc !== c || c.over) { clearInterval(tm); if (!c.over) c.cancel(); return; } $("vst").textContent = (c.paused ? "Paused at " : "Recording… ") + c.secs().toFixed(0) + " s"; }, 250);
+			}).catch(function () { $("vst").textContent = "The microphone is not allowed or not there."; });
+		};
 		$("vfile").onchange = function () { if (this.files[0]) got(this.files[0]); };
 		$("vsv").onclick = function () { if (!smp) return toast("Record or choose a sample first."); if (!$("vck").checked) return toast("Please confirm that it is your own voice."); N.saveVoice({ name: $("vn").value.trim() || "My voice", samples: smp, sr: N.SR }).then(function (v) { st.own = (st.own || []).concat(v.id); save(); return N.listVoices().then(function (l) { own = l; setVoice("own:" + v.id); toast("Saved. Press play to hear the book in your voice."); }); }).catch(function (e) { toast(e.message, true); }); };
 	}
@@ -646,13 +865,19 @@
 		if (!bk || bk.kind === "audio") return; var c = bk.pos.c, ch = bk.chapters[c];
 		S.get("tracks", S.tkey(bk.id, c, "rec")).then(function (t) {
 			if (!bk) return; var f = B.recorded(t, ch.text.length), s = (t && t.segs) || [], end = 0; s.forEach(function (x) { if (x.from <= end + 2) end = Math.max(end, x.to); });
-			$("p-re").innerHTML = "<b>Read “" + esc(ch.title) + "” yourself</b>" + (rec && rec.saving ? '<p class="ab-note">Saving your recording…</p>' : "") + '<div class="ab-mk"><i style="width:' + f * 100 + '%"></i></div><p class="ab-note">' + (f > 0.99 ? "This chapter is complete." : f ? Math.round(f * 100) + "% recorded." : "Not started yet. About " + B.human(B.secs(ch.text.length)) + ".") + '</p><label class="ab-l">Microphone<select class="ab-in" id="ab-rmic"></select></label><div class="ab-row" style="margin:10px 0"><button type="button" class="ab-b ab-b--go" data-r="go">● ' + (f > 0 && f < 0.99 ? "Go on recording" : "Start recording") + '</button><button type="button" class="ab-b" data-r="here">● From the marked sentence</button></div>' + (s.length ? '<div class="ab-row"><button type="button" class="ab-b ab-b--sm" data-r="play">▶ Listen</button><button type="button" class="ab-b ab-b--sm" data-r="undo">Delete the last take</button><button type="button" class="ab-b ab-b--sm" data-r="del">Delete all of this chapter</button></div>' : "") + '<p class="ab-note">The sentence to read is lit up. Press <b>Next</b> (or Space) after each one: that is how the words can light up later when you listen. Made a mistake? Press <b>Again</b> and read the sentence once more. Recordings stay in this browser; Save puts them in your book file or MP3.</p>'; $("p-re")._end = end; $("p-re")._mic = micPick($("rmic"));
+			$("p-re").innerHTML = "<b>Read “" + esc(ch.title) + "” yourself</b>" + (rec && rec.saving ? '<p class="ab-note">Saving your recording…</p>' : "") + '<div class="ab-mk"><i style="width:' + f * 100 + '%"></i></div><p class="ab-note">' + (f > 0.99 ? "This chapter is complete." : f ? Math.round(f * 100) + "% recorded." : "Not started yet. About " + B.human(B.secs(ch.text.length)) + ".") + '</p><label class="ab-l">Microphone<select class="ab-in" id="ab-rmic"></select></label><div class="ab-row" style="margin:10px 0"><button type="button" class="ab-b ab-b--go" data-r="go">● ' + (f > 0 && f < 0.99 ? "Go on recording" : "Start recording") + '</button><button type="button" class="ab-b" data-r="here">● From the marked sentence</button></div>' + (s.length ? '<div class="ab-row"><button type="button" class="ab-b ab-b--sm" data-r="play">▶ Listen</button><button type="button" class="ab-b ab-b--sm" data-r="del">Delete all of this chapter</button></div>' + takeList(t, ch) : "") + '<p class="ab-note">The sentence to read is lit up. Press <b>Next</b> (or Space) after each one: that is how the words can light up later when you listen. <b>Pause</b> (P) stops the clock while you cough, drink or answer the door: the pause is not in the recording. Made a mistake? <b>Again</b> (A) reads the sentence once more, <b>Back</b> (←) also the one before. Every stop makes a part of its own that you can hear, read again or delete, and the others stay as they are. Recordings stay in this browser; Save puts them in your book file or MP3.</p>'; $("p-re")._end = end; $("p-re")._mic = micPick($("rmic"));
 		});
+	}
+	// the parts of this chapter in the order of the text. A newer part covers an older one; deleting it brings the older one back
+	function takeList(t, ch) {
+		var l = B.takes(t).sort(function (a, b) { return a.from - b.from || a.t - b.t; }), heard = {}; t.segs.forEach(function (s) { heard[s.t] = 1; });
+		return "<h3>Parts</h3>" + l.map(function (s, i) { var q = ch.text.slice(s.from, s.from + 60).replace(/\s+/g, " ").trim().replace(/^[“”"‘’']+\s*/, ""), n = i + 1; return '<div class="ab-tk"><b>' + n + '</b><button type="button" class="ab-mg" data-r="tplay" data-o="' + s.from + '" title="Listen from here"><span>“' + esc(q) + '…”</span><small>' + B.clock(s.dur) + (heard[s.t] ? "" : " · covered by a newer part") + '</small></button><button type="button" class="ab-b ab-b--sm" data-r="tagain" data-o="' + s.from + '" title="Read this part again" aria-label="Read part ' + n + ' again">↺</button><button type="button" class="ab-b ab-b--sm" data-r="tdel" data-t="' + s.t + '" title="Delete this part" aria-label="Delete part ' + n + '">✕</button></div>'; }).join("");
 	}
 	on("p-re", "click", function (e) {
 		var b = e.target.closest("[data-r]"); if (!b) return; var r = b.dataset.r, c = bk.pos.c, k = S.tkey(bk.id, c, "rec"), end = $("p-re")._end;
 		if (r === "go") startRec(end >= bk.chapters[c].text.length - 3 ? 0 : end); if (r === "here") startRec(bk.pos.o); if (r === "play") { setVoice("rec"); P.go({ c: c, o: 0 }); P.play(); }
-		if (r === "undo" || r === "del") { if (r === "del" && !window.confirm("Delete your recording of this chapter?")) return; S.get("tracks", k).then(function (t) { var gone = r === "del" ? t.segs : [t.segs.slice().sort(function (a, b) { return b.t - a.t; })[0]], left = t.segs.filter(function (s) { return gone.indexOf(s) < 0; }); return Promise.all(gone.map(function (s) { return S.del("blobs", s.blob); })).then(function () { return left.length ? S.put("tracks", k, { segs: left }) : S.del("tracks", k); }); }).then(afterRec); }
+		if (r === "tplay") { setVoice("rec"); P.go({ c: c, o: +b.dataset.o }); P.play(); } if (r === "tagain") startRec(+b.dataset.o);
+		if ((r === "tdel" && window.confirm("Delete this part? The other parts stay.")) || (r === "del" && window.confirm("Delete your recording of this chapter?"))) { P.pause(); S.get("tracks", k).then(function (t) { var left = r === "del" ? null : B.dropTake(t, +b.dataset.t), keepB = {}; B.takes(left).forEach(function (s) { keepB[s.blob] = 1; }); return (left ? S.put("tracks", k, left) : S.del("tracks", k)).then(function () { return Promise.all(B.takes(t).filter(function (s) { return !keepB[s.blob]; }).map(function (s) { return S.del("blobs", s.blob); })); }); }).then(afterRec); }
 	});
 	function afterRec() { return loadRecs().then(function () { if (!bk) return; recPane(); spine(); if (!Object.keys(recs).length && bk.voice === "rec") pickDefault(); changed(); }); }
 	function startRec(from) {
@@ -662,17 +887,28 @@
 			rec = { s: s, ac: ac, an: an, ps: ps, i: i, first: i, c: bk.pos.c, l: [], marks: [[0, ps[i].a]], t0: 0, id: bk.id }; rec.m = new MediaRecorder(s, { audioBitsPerSecond: 96000 }); rec.m.ondataavailable = function (e) { rec.l.push(e.data); }; rec.m.start(1000); rec.t0 = performance.now(); rec.iv = setInterval(level, 100); tele();
 		}).catch(function (e) { rec = null; toast(/NotAllowed/.test(e.name) ? "The microphone is not allowed for this page. Allow it in the address bar and try again." : "No microphone was found.", true); });
 	}
-	function tele() { var t = bk.chapters[rec.c].text, q = rec.ps, a = q[rec.i]; $("tele").hidden = false; $("view").classList.add("is-taking"); $("tele").innerHTML = '<div class="ab-row"><span class="ab-rec">● Recording <span id="ab-rt">0:00</span></span><span class="ab-lvl"><i id="ab-rl"></i></span><small>' + (rec.i + 1) + " / " + q.length + '</small></div><div class="ab-now">' + (rec.i ? "<span>" + esc(t.slice(q[rec.i - 1].a, a.a)) + "</span><br>" : "") + "<b>" + esc(t.slice(a.a, a.b)) + "</b> <br><span>" + esc(t.slice(a.b, (q[rec.i + 2] || a).b)) + '</span></div><div class="ab-row"><button type="button" class="ab-b ab-b--go" data-n="next">' + (rec.i < q.length - 1 ? "Next ▸" : "✓ Finished") + '</button><button type="button" class="ab-b" data-n="again">↺ Again</button><button type="button" class="ab-b" data-n="stop">■ Stop and keep</button><button type="button" class="ab-b" data-n="drop">Throw away</button></div>'; }
-	function level() { if (!rec || !rec.an) return; var d = new Uint8Array(rec.an.fftSize), m = 0; rec.an.getByteTimeDomainData(d); d.forEach(function (x) { m = Math.max(m, Math.abs(x - 128)); }); if ($("rl")) { $("rl").style.width = Math.min(100, m / 1.1) + "%"; $("rt").textContent = B.clock((performance.now() - rec.t0) / 1000); } }
-	function recNext() { var t = (performance.now() - rec.t0) / 1000; if (rec.i >= rec.ps.length - 1) return stopRec(false, true); if (t - rec.marks[0][0] > 600) { var c = rec.i + 1; stopRec(false, true); setTimeout(function again() { if (rec) return setTimeout(again, 200); startRec(B.pieces(bk.chapters[bk.pos.c].text)[c].a); }, 200); return toast("Saved the first 10 minutes. Going on in a moment…"); } rec.i++; rec.marks.push([t, rec.ps[rec.i].a]); tele(); }
-	on("tele", "click", function (e) { var b = e.target.closest("[data-n]"); if (!b || !rec) return; b.blur(); var n = b.dataset.n; if (n === "next") recNext(); if (n === "again") recAgain(); if (n === "stop") stopRec(false, true); if (n === "drop" && window.confirm("Throw this take away?")) stopRec(true); });
-	// "Again": what was said since the last Next is cut out later
-	function recAgain() { var t = (performance.now() - rec.t0) / 1000, m = rec.marks[rec.marks.length - 1]; rec.cut = (rec.cut || []).concat([[m[0], t]]); m[0] = t; toast("Read the sentence again."); }
+	function now() { return ((rec.pz || performance.now()) - rec.t0) / 1000; }   // seconds in the recording: stands still in a pause
+	function tele() {
+		var t = bk.chapters[rec.c].text, q = rec.ps, a = q[rec.i], pz = !!rec.pz; $("tele").hidden = false; $("view").classList.add("is-taking"); $("tele").classList.toggle("is-pz", pz);
+		$("tele").innerHTML = '<div class="ab-row"><span class="ab-rec">' + (pz ? "❚❚ Paused" : "● Recording") + ' <span id="ab-rt">' + B.clock(now()) + '</span></span><span class="ab-lvl"><i id="ab-rl"></i></span><small>' + (rec.i + 1) + " / " + q.length + '</small></div><div class="ab-now">' + (rec.i ? "<span>" + esc(t.slice(q[rec.i - 1].a, a.a)) + "</span><br>" : "") + "<b>" + esc(t.slice(a.a, a.b)) + "</b> <br><span>" + esc(t.slice(a.b, (q[rec.i + 2] || a).b)) + '</span></div><div class="ab-row">' +
+			(pz ? '<button type="button" class="ab-b ab-b--go" data-n="pause">● Go on</button>' : '<button type="button" class="ab-b ab-b--go" data-n="next">' + (rec.i < q.length - 1 ? "Next ▸" : "✓ Finished") + '</button><button type="button" class="ab-b" data-n="pause" title="P">❚❚ Pause</button>') +
+			'<button type="button" class="ab-b" data-n="again" title="This sentence once more (A)">↺ Again</button><button type="button" class="ab-b" data-n="back" title="The sentence before, once more (←)"' + (rec.marks.length > 1 ? "" : " disabled") + '>‹ Back</button><button type="button" class="ab-b" data-n="stop">■ Stop and keep</button><button type="button" class="ab-b" data-n="drop">Throw away</button></div>';
+	}
+	// the last word reaches the recorder 0.1 to 0.2 s late, so the pause begins a moment after the press
+	function recPause() {
+		var r = rec; if (!r || r.saving || r.wait) return; if (r.pz) { r.m.resume(); r.t0 += performance.now() - r.pz; r.pz = 0; return tele(); }
+		r.wait = true; setTimeout(function () { r.wait = false; if (rec !== r || r.saving || r.m.state !== "recording") return; r.m.pause(); r.pz = performance.now(); tele(); }, 220);
+	}
+	function level() { if (!rec || !rec.an) return; var d = new Uint8Array(rec.an.fftSize), m = 0; rec.an.getByteTimeDomainData(d); d.forEach(function (x) { m = Math.max(m, Math.abs(x - 128)); }); if ($("rl")) { $("rl").style.width = Math.min(100, m / 1.1) + "%"; $("rt").textContent = B.clock(now()); } }
+	function recNext() { if (rec.pz) return recPause(); var t = now(); if (rec.i >= rec.ps.length - 1) return stopRec(false, true); if (t - rec.marks[0][0] > 600) { var c = rec.i + 1; stopRec(false, true); setTimeout(function again() { if (rec) return setTimeout(again, 200); startRec(B.pieces(bk.chapters[bk.pos.c].text)[c].a); }, 200); return toast("Saved the first 10 minutes. Going on in a moment…"); } rec.i++; rec.marks.push([t, rec.ps[rec.i].a]); tele(); }
+	on("tele", "click", function (e) { var b = e.target.closest("[data-n]"); if (!b || !rec) return; b.blur(); var n = b.dataset.n; if (n === "next") recNext(); if (n === "again") recAgain(); if (n === "back") recAgain(true); if (n === "pause") recPause(); if (n === "stop") stopRec(false, true); if (n === "drop" && window.confirm("Throw this take away?")) stopRec(true); });
+	// "Again" / "Back": what was said since that sentence began is cut out later
+	function recAgain(back) { back = back && rec.marks.length > 1; var x = B.again(rec.marks, rec.cut, now(), back); rec.marks = x.marks; rec.cut = x.cut; if (back) rec.i--; tele(); toast(rec.pz ? "Press Go on and read it again." : "Read the sentence again."); }
 	function stopRec(drop, whole) {
 		if (!rec || rec.saving) return Promise.resolve(); var r = rec; clearInterval(r.iv); $("tele").hidden = true; $("view").classList.remove("is-taking"); r.saving = true;
-		return new Promise(function (res) { r.m.onstop = res; r.m.stop(); }).then(function () {
+		return new Promise(function (res) { r.m.onstop = res; setTimeout(function () { r.m.stop(); }, drop || r.pz ? 0 : 220); }).then(function () {
 			r.s.getTracks().forEach(function (t) { t.stop(); }); r.ac.close(); if (drop) return null; toast("Saving your recording…", false, 60000); recPane();
-			return window.ABPlay.recording(new Blob(r.l, { type: r.m.mimeType }), r.marks, function () { /* short */ }, r.cut).then(function (o) { if (o.dur < 0.5) throw new Error("Nothing was recorded."); var key = r.id + "|" + r.c + "|rec|" + Date.now().toString(36), sg = { blob: key, dur: o.dur, from: r.marks[0][1], to: whole ? r.ps[r.i].b + (r.i >= r.ps.length - 1 ? 9 : 1) : r.ps[r.i].a, marks: o.marks, t: Date.now() }; return S.put("blobs", key, o.blob).then(function () { return S.get("tracks", S.tkey(r.id, r.c, "rec")); }).then(function (t) { return S.put("tracks", S.tkey(r.id, r.c, "rec"), B.addSeg(t, sg)); }).then(function () { if (!bk || bk.id !== r.id) return; if (bk.voice !== "rec") setVoice("rec", true); P.go({ c: r.c, o: Math.min(sg.to, bk.chapters[r.c].text.length - 1) }); toast("Saved. Press ▶ Listen to hear yourself."); return afterRec(); }); });
+			return window.ABPlay.recording(new Blob(r.l, { type: r.m.mimeType }), r.marks, function () { /* short */ }, r.cut).then(function (o) { if (o.dur < 0.5) throw new Error("Nothing was recorded."); var key = r.id + "|" + r.c + "|rec|" + Date.now().toString(36), sg = { blob: key, dur: o.dur, from: r.marks[0][1], to: whole ? r.ps[r.i].b + (r.i >= r.ps.length - 1 ? 9 : 1) : r.ps[r.i].a, marks: o.marks, t: Date.now() }; return S.put("blobs", key, o.blob).then(function () { return S.get("tracks", S.tkey(r.id, r.c, "rec")); }).then(function (t) { return S.put("tracks", S.tkey(r.id, r.c, "rec"), B.addTake(t, sg)); }).then(function () { if (!bk || bk.id !== r.id) return; if (bk.voice !== "rec") setVoice("rec", true); P.go({ c: r.c, o: Math.min(sg.to, bk.chapters[r.c].text.length - 1) }); toast("Saved. Press ▶ Listen to hear yourself."); return afterRec(); }); });
 		}).catch(function (e) { toast(e.message, true); }).then(function () { rec = null; if (bk && st.tab === "re") recPane(); });
 	}
 
@@ -698,12 +934,12 @@
 	}
 	function down(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
 	function sound(v) { // [{c, title, parts: [Blob], dur}] of the chapters that exist with this voice
-		var out = []; return bk.chapters.reduce(function (p, ch, c) { return p.then(function () { return S.get("tracks", S.tkey(bk.id, c, v)); }).then(function (t) { if (!t) return; var q = { c: c, title: ch.title, parts: [], dur: 0 }; return t.segs.reduce(function (p2, s) { return p2.then(function () { return S.get("blobs", s.blob); }).then(function (b) { if (!b) return; var n = s.cut ? Math.min(b.size, B.mp3Cut(s.cut)) : b.size; q.parts.push(b.slice(0, n)); q.dur += B.mp3Secs(n); }); }, Promise.resolve()).then(function () { if (q.parts.length) out.push(q); }); }); }, Promise.resolve()).then(function () { return out; });
+		var out = []; return bk.chapters.reduce(function (p, ch, c) { return p.then(function () { return S.get("tracks", S.tkey(bk.id, c, v)); }).then(function (t) { if (!t) return; var q = { c: c, title: ch.title, parts: [], dur: 0 }; return t.segs.reduce(function (p2, s) { return p2.then(function () { return S.get("blobs", s.blob); }).then(function (b) { if (!b) return; var n = s.cut ? Math.min(b.size, B.mp3Cut(s.cut)) : b.size, n0 = Math.min(n, B.startOf(s) ? B.mp3Cut(B.startOf(s)) : 0); q.parts.push(b.slice(n0, n)); q.dur += B.mp3Secs(n - n0); }); }, Promise.resolve()).then(function () { if (q.parts.length) out.push(q); }); }); }, Promise.resolve()).then(function () { return out; });
 	}
-	function pack(b) { var bl = [], tr = {}, o = Object.assign({}, b); ["dirty", "orig", "__mcl", "posT"].forEach(function (k) { delete o[k]; }); o.posT = b.posT; return S.keys("tracks", b.id + "|").then(function (k) { return k.filter(function (x) { return /\|rec$/.test(x); }).reduce(function (p, x) { return p.then(function () { return S.get("tracks", x); }).then(function (t) { var segs = []; return t.segs.reduce(function (p2, s) { return p2.then(function () { return S.get("blobs", s.blob); }).then(function (f) { return f && f.arrayBuffer(); }).then(function (a) { if (a) { segs.push(Object.assign({}, s, { blob: bl.length })); bl.push(new Uint8Array(a)); } }); }, Promise.resolve()).then(function () { tr[x.slice(b.id.length + 1).split("|")[0]] = segs; }); }); }, Promise.resolve()); }).then(function () { return B.pack({ v: 1, book: o, recs: tr }, bl); }); }
+	function pack(b) { var bl = [], tr = {}, o = Object.assign({}, b); ["dirty", "orig", "__mcl", "posT"].forEach(function (k) { delete o[k]; }); o.posT = b.posT; return S.keys("tracks", b.id + "|").then(function (k) { return k.filter(function (x) { return /\|rec$/.test(x); }).reduce(function (p, x) { return p.then(function () { return S.get("tracks", x); }).then(function (t) { var segs = []; return B.takes(t).reduce(function (p2, s) { return p2.then(function () { return S.get("blobs", s.blob); }).then(function (f) { return f && f.arrayBuffer(); }).then(function (a) { if (a) { segs.push(Object.assign({}, s, { blob: bl.length })); bl.push(new Uint8Array(a)); } }); }, Promise.resolve()).then(function () { tr[x.slice(b.id.length + 1).split("|")[0]] = segs; }); }); }, Promise.resolve()); }).then(function () { return B.pack({ v: 1, book: o, recs: tr }, bl); }); }
 	function fromFile(u8) {
 		var f = B.unpack(u8), b = f.head.book; b.marks = b.marks || []; b.gone = b.gone || {}; b.pos = b.pos || { c: 0, o: 0 }; b.id = String(b.id || "").replace(/[^\w-]/g, "") || "b" + Date.now().toString(36);
-		return S.get("books", b.id).then(function (old) { var m = old ? Object.assign(B.merge(old, b), { title: b.title, author: b.author }) : b, p = S.put("books", m.id, m); Object.keys(f.head.recs || {}).forEach(function (c) { p = p.then(function () { return S.get("tracks", S.tkey(m.id, c, "rec")); }).then(function (t) { var have = {}; ((t && t.segs) || []).forEach(function (s) { have[s.t] = 1; }); return f.head.recs[c].filter(function (s) { return !have[s.t] && f.blobs[s.blob]; }).reduce(function (q, s) { return q.then(function (tr) { var k = m.id + "|" + c + "|rec|" + (s.t || 0).toString(36) + s.from, sg = Object.assign({}, s, { blob: k }); return S.put("blobs", k, new Blob([f.blobs[s.blob]], { type: "audio/mpeg" })).then(function () { return B.addSeg(tr, sg); }); }); }, Promise.resolve(t)).then(function (tr) { return tr && S.put("tracks", S.tkey(m.id, c, "rec"), tr); }); }); }); return p.then(function () { return m; }); });
+		return S.get("books", b.id).then(function (old) { var m = old ? Object.assign(B.merge(old, b), { title: b.title, author: b.author }) : b, p = S.put("books", m.id, m); Object.keys(f.head.recs || {}).forEach(function (c) { p = p.then(function () { return S.get("tracks", S.tkey(m.id, c, "rec")); }).then(function (t) { var have = {}; B.takes(t).forEach(function (s) { have[s.t] = 1; }); return f.head.recs[c].filter(function (s) { return !have[s.t] && f.blobs[s.blob]; }).reduce(function (q, s) { return q.then(function (tr) { var k = m.id + "|" + c + "|rec|" + (s.t || 0).toString(36) + s.from, sg = Object.assign({}, s, { blob: k }); return S.put("blobs", k, new Blob([f.blobs[s.blob]], { type: "audio/mpeg" })).then(function () { return B.addTake(tr, sg); }); }); }, Promise.resolve(t)).then(function (tr) { return tr && S.put("tracks", S.tkey(m.id, c, "rec"), tr); }); }); }); return p.then(function () { return m; }); });
 	}
 	on("p-sa", "click", function (e) {
 		var b = e.target.closest("[data-s]"); if (!b) return; var s = b.dataset.s, v = bk.voice, nm = B.fileName(bk.title), all = function () { return bk.chapters.map(function (c, i) { return "## " + c.title + "\n\n" + c.text; }).join("\n\n"); };
@@ -737,12 +973,12 @@
 	function setRate(x) { st.rate = x; $("rate").value = x; save(); P.rate(x); if (bk) { showPlace({ c: bk.pos.c, o: bk.pos.o, n: 0 }); chapters(); } } on("rate", "change", function () { setRate(+this.value); });
 	function setSleep(v) { if (sleep) clearInterval(sleep.iv); sleep = null; P.volume(1); $("sleep").value = v; $("sleep").options[0].textContent = "off"; if (!v) return; if (v === "ch") { sleep = { ch: true }; return; } sleep = { end: Date.now() + v * 60000 }; sleep.iv = setInterval(function () { var l = (sleep.end - Date.now()) / 1000; if (l <= 0) { P.pause(); setSleep(""); toast("Good night. Your place is kept.", false, 6000); return; } if (l < 20) P.volume(Math.max(0.05, l / 20)); $("sleep").selectedOptions[0].textContent = l > 90 ? Math.ceil(l / 60) + " min left" : Math.ceil(l) + " s left"; }, 1000); }
 	on("sleep", "change", function () { var v = this.value; Array.prototype.forEach.call(this.options, function (o) { if (+o.value) o.textContent = +o.value === 60 ? "1 hour" : o.value + " min"; }); setSleep(v); if (v) toast(v === "ch" ? "Stops at the end of this chapter." : "Stops in " + v + " minutes and gets quieter at the end."); });
-	function size(d) { st.fs = Math.max(0.7, Math.min(2.4, Math.round((st.fs + d) * 10) / 10)); save(); $("text").style.setProperty("--fs", st.fs); $("tele").style.setProperty("--fs", st.fs); } on("sm", "click", function () { size(-0.1); }); on("bg", "click", function () { size(0.1); }); $("tele").style.setProperty("--fs", st.fs);
+	function size(d) { st.fs = Math.max(0.7, Math.min(2.4, Math.round((st.fs + d) * 10) / 10)); save(); $("text").style.setProperty("--fs", st.fs); $("tele").style.setProperty("--fs", st.fs); again(); } on("sm", "click", function () { size(-0.1); }); on("bg", "click", function () { size(0.1); }); $("tele").style.setProperty("--fs", st.fs);
 	function bare(x) { $("view").classList.toggle("is-bare", x); $("show").hidden = !x; var b = $("showb"); if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "ab-showb"; b.className = "ab-b ab-showb"; b.textContent = "Show controls"; b.addEventListener("click", function () { bare(false); }); $("show").after(b); } b.hidden = !x; } on("hide", "click", function () { bare(true); });
 	document.addEventListener("keydown", function (e) {
 		if (!bk || $("view").hidden || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest("input:not([type=range]), textarea, select, [contenteditable], dialog, [aria-modal=true]"))) return; var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-		if (rec && !rec.saving) { if (k === " " || k === "ArrowRight") { e.preventDefault(); recNext(); } return; }
-		if (k === " ") { if (e.target.closest && e.target.closest("button")) e.target.blur(); e.preventDefault(); toggle(); } else if (k === "ArrowLeft" || k === "ArrowRight") { if (e.target.id === "ab-seek") return; e.preventDefault(); var d = k === "ArrowLeft" ? -1 : 1; if (e.shiftKey) chap(d); else { userScroll = 0; P.skip(d); } } else if (k === "b") bookmark(); else if (k === "h") bare(!$("view").classList.contains("is-bare")); else if (k === "+" || k === "=" || k === "-") { var o = Array.prototype.map.call($("rate").options, function (x) { return +x.value; }), i = o.indexOf(st.rate) + (k === "-" ? -1 : 1); if (o[i]) setRate(o[i]); }
+		if (rec && !rec.saving) { if (k === " " || k === "ArrowRight") { e.preventDefault(); recNext(); } else if (k === "p" || k === "F4") { e.preventDefault(); recPause(); } else if (k === "a") recAgain(); else if (k === "ArrowLeft") { e.preventDefault(); recAgain(true); } return; }
+		if (k === " ") { if (e.target.closest && e.target.closest("button")) e.target.blur(); e.preventDefault(); toggle(); } else if (k === "ArrowLeft" || k === "ArrowRight") { if (e.target.id === "ab-seek") return; e.preventDefault(); var d = k === "ArrowLeft" ? -1 : 1; if (e.shiftKey) chap(d); else { userScroll = 0; P.skip(d); } } else if (two && (k === "PageDown" || k === "PageUp")) { e.preventDefault(); turn(k === "PageDown" ? 1 : -1); } else if (k === "b") bookmark(); else if (k === "h") bare(!$("view").classList.contains("is-bare")); else if (k === "+" || k === "=" || k === "-") { var o = Array.prototype.map.call($("rate").options, function (x) { return +x.value; }), i = o.indexOf(st.rate) + (k === "-" ? -1 : 1); if (o[i]) setRate(o[i]); }
 	});
 	document.addEventListener("keyup", function (e) { if (e.key === " " && bk && e.target.closest && e.target.closest("#ab-view button")) e.preventDefault(); });
 	function media() { if (!("mediaSession" in navigator) || !bk || !window.MediaMetadata) return; var M = navigator.mediaSession; M.metadata = new window.MediaMetadata({ title: bk.chapters[bk.pos.c].title, artist: bk.author || "", album: bk.title, artwork: [{ src: bk.cover || "/audiobook/img/logo.png" }] }); [["play", function () { P.play(); }], ["pause", function () { P.pause(); }], ["previoustrack", function () { chap(-1); }], ["nexttrack", function () { chap(1); }], ["seekbackward", function () { P.skip(-1); }], ["seekforward", function () { P.skip(1); }]].forEach(function (h) { try { M.setActionHandler(h[0], h[1]); } catch (e) { /* not known here */ } }); }
@@ -756,5 +992,5 @@
 	/* a file from /pdf, /docx, /text ..., ?book=alice, ?free=1, ?url= */
 	var qs = new URLSearchParams(location.search), LO = window.MESLinkOpen;
 	shelf().then(function () { if (qs.get("book") && SAMPLES.some(function (x) { return x[0] === qs.get("book"); })) return sample(qs.get("book")); if (qs.has("free")) $("free").click(); if (LO) return LO.receive().then(function (f) { if (f) return openFiles([f]); if (LO.fromQuery()) { $("ptext").value = LO.fromQuery(); $("pastebox").hidden = false; $("pgo").click(); } }); }).catch(err);
-	window.MESAudiobookDebug = { B: B, S: S, st: st, book: function () { return bk; }, play: function () { return P; }, open: openFiles, sample: sample, pack: pack, fromFile: fromFile, voices: function () { return voices; }, rec: function () { return rec; }, sound: sound, voice: setVoice };
+	window.MESAudiobookDebug = { B: B, S: S, st: st, book: function () { return bk; }, play: function () { return P; }, open: openFiles, sample: sample, pack: pack, fromFile: fromFile, voices: function () { return voices; }, rec: function () { return rec; }, two: function () { return { on: two, pages: pages }; }, sound: sound, voice: setVoice };
 })();

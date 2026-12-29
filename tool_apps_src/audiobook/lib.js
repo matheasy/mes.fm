@@ -116,8 +116,26 @@
 	B.timeAt = function (seg, o) { var m = seg.marks || [], t = 0; if (!m.length) return seg.to > seg.from ? (seg.dur || 0) * Math.max(0, Math.min(1, (o - seg.from) / (seg.to - seg.from))) : 0; for (var i = 0; i < m.length && m[i][1] <= o; i++) t = m[i][0]; return t; };
 	B.segAt = function (track, o) { var s = (track && track.segs) || []; for (var i = 0; i < s.length; i++) if (o >= s[i].from && o < s[i].to) return i; return -1; };
 	B.recorded = function (track, len) { return Math.min(1, ((track && track.segs) || []).reduce(function (n, s) { return n + Math.max(0, s.to - s.from); }, 0) / (len || 1)); };
-	// a new take replaces the older takes where they overlap: a take that is only half covered keeps its first part
-	B.addSeg = function (track, seg) { var l = ((track && track.segs) || []).filter(function (s) { return s.from < seg.from || s.from >= seg.to; }).map(function (s) { return s.from < seg.from && s.to > seg.from ? Object.assign({}, s, { cut: B.timeAt(s, seg.from), to: seg.from }) : s; }); l.push(seg); l.sort(function (a, b) { return a.from - b.from; }); return { segs: l }; };
+	// a new take covers the older ones where they overlap: what an older take has before and after it stays (two parts of the same file)
+	B.addSeg = function (track, seg) {
+		var l = []; ((track && track.segs) || []).forEach(function (s) {
+			if (s.to <= seg.from || s.from >= seg.to) return l.push(s);
+			if (s.from < seg.from) l.push(Object.assign({}, s, { cut: B.timeAt(s, seg.from), to: seg.from }));
+			var m = s.to > seg.to && (s.marks || []).filter(function (x) { return x[1] >= seg.to - 1 && x[1] > s.from && x[1] < s.to; })[0]; if (m) l.push(Object.assign({}, s, { from: m[1] }));
+		});
+		l.push(seg); l.sort(function (a, b) { return a.from - b.from; }); return { segs: l };
+	};
+	// takes = every recording as it was made; segs = what is heard, worked out from them. So deleting a take brings back what it covered
+	B.takes = function (track) { return ((track && (track.takes || track.segs)) || []).slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); }); };
+	B.build = function (takes) { return takes.length ? { segs: takes.reduce(function (x, s) { return B.addSeg(x, s); }, null).segs, takes: takes } : null; };
+	B.addTake = function (track, seg) { return B.build(B.takes(track).concat([seg])); };
+	B.dropTake = function (track, t) { return B.build(B.takes(track).filter(function (s) { return s.t !== t; })); };
+	B.startOf = function (s) { var m = s.marks || []; return m.length && s.from > m[0][1] ? B.timeAt(s, s.from) : 0; };   // seconds into the file where this part begins
+	// while recording: read the sentence once more (back = also the one before). marks = [[seconds, letter]], cut = what is left out later, t = now
+	B.again = function (marks, cut, t, back) {
+		marks = marks.map(function (m) { return m.slice(); }); if (back && marks.length > 1) marks.pop(); var m = marks[marks.length - 1], from = m[0]; m[0] = t;
+		return { marks: marks, cut: (cut || []).filter(function (c) { return c[0] < from; }).concat(t > from ? [[from, t]] : []) };
+	};
 
 	/* ---------- bookmarks ---------- */
 	B.mark = function (c, o, note, kind) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), c: c, o: Math.round(o), note: String(note || "").slice(0, 400), kind: kind || "me", t: Date.now() }; };

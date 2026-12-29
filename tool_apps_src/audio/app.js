@@ -888,7 +888,7 @@
 		{ id: "win", name: T("Fill window"), keys: ["F"], fn: toggleWin }, { id: "fs", name: T("Full screen"), keys: ["Shift+F"], fn: toggleFs },
 		{ id: "help", name: T("Keyboard shortcuts"), keys: ["?"], fn: function () { showHelp(); } }
 	];
-	var FIXED = [["Space", T("Play / pause")], ["← / →", T("Move 1 s (Shift = extend selection)")], ["Delete", T("Delete selection")], ["Backspace", T("Start the recording over")], ["Esc", T("Clear selection / close")]];
+	var FIXED = [["Space", T("Play / pause")], ["← / →", T("Move 1 s (Shift = extend selection)")], ["Delete", T("Delete selection")], ["Backspace", T("While recording: this section again")], ["F4", T("While recording: pause or go on")], ["F3", T("While recording: new section")], ["Esc", T("Clear selection / close")]];
 	var FIXEDK = /^(Shift\+)?(Space|ArrowLeft|ArrowRight|Delete|Backspace|Escape|Tab)$/;
 	var ownKeys = store("keys") || {}, KMAP = {}, capturing = null;
 	function actById(id) { for (var i = 0; i < KEYACTS.length; i++) if (KEYACTS[i].id === id) return KEYACTS[i]; return null; }
@@ -959,8 +959,8 @@
 	function micSet(id) { micId = id || ""; store("mic", micId); micPicks.forEach(function (p) { if (p.value() !== micId) p.set(micId); }); }
 	function micSwitch() {
 		// switch the microphone in the middle of a recording: the take keeps going on the new mic
-		if (!rec || rec.native) return;
-		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
+		if (!rec || rec.native || rec.ending) return;
+		micOpen().then(function (st) { if (!rec || rec.ending) { st.getTracks().forEach(function (t) { t.stop(); }); return; } rec.c.swap(st); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
 	}
 	(function () {
 		if (window.MESAudioNative && window.MESAudioNative.rec) {   // the phone app records with its own recorder: no picker (also when mic-pick.js is not in the app)
@@ -975,58 +975,41 @@
 		});
 	})();
 	function toggleRec() { if (rec) return stopRec(); startRec(); }
+	/* Recording in sections (rec-sections/sections.js): pause, new section, one section again or deleted. The phone app records natively (keeps going
+	   with the screen off); window.MESAudioNative.rec = { start(), stop() -> { buf: ArrayBuffer }, level() -> { db } }: one file per stretch there */
+	var recWait = false;
 	function startRec() {
-		if (window.MESAudioNative && window.MESAudioNative.rec) return startNativeRec();
-		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(T("Recording needs a secure (https) page and a microphone"));
-		stopAll(); actx();
-		micOpen().then(function (stream) {
-			var src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), chunks = [], zero = ctx.createGain(); zero.gain.value = 0;
-			sp.onaudioprocess = function (e) { var d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d); rec.n += d.length; var pk = 0; for (var i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); rec.pk = pk; };
-			src.connect(sp); sp.connect(zero); zero.connect(ctx.destination);
-			rec = { stream: stream, src: src, sp: sp, chunks: chunks, n: 0, pk: 0, rate: ctx.sampleRate, at: S.sel ? S.sel.a : S.cursor, t0: Date.now() };
-			$("au-recbar").hidden = false; $("au-rec").setAttribute("aria-pressed", "true"); $("au-empty").hidden = true;
-			(function loopRec() { if (!rec) return; var s = (Date.now() - rec.t0) / 1000; $("au-rect").textContent = A.fmtTime(s, 0); var c = $("au-recmeter"), g = c.getContext("2d"), db = rec.pk > 0 ? 20 * Math.log10(rec.pk) : -90, f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * c.width, c.height - 4); requestAnimationFrame(loopRec); })();
-		}).catch(function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
-	}
-	// Start over: throw away what was recorded so far and keep recording from the same spot
-	function redoRec() {
-		if (rec && rec.native) { var NR = window.MESAudioNative.rec; NR.stop().then(function (r) { if (r && r.discard) r.discard(); return NR.start(); }).then(function () { rec.t0 = Date.now(); toast(T("Take thrown away. Recording again from the start.")); }).catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); return; }
-		if (!rec) return; rec.chunks.length = 0; rec.n = 0; rec.pk = 0; rec.t0 = Date.now(); toast(T("Take thrown away. Recording again from the start."));
-	}
-	function stopRec() {
-		if (rec && rec.native) return stopNativeRec();
-		if (!rec) return; var r = rec; rec = null; try { r.sp.disconnect(); r.src.disconnect(); } catch (e) {} r.stream.getTracks().forEach(function (t) { t.stop(); });
-		$("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false");
-		if (!r.n) { updateEmpty(); return; }
-		var x = new Float32Array(r.n), p = 0; r.chunks.forEach(function (c) { x.set(c, p); p += c.length; });
-		if (r.rate !== S.sr && D) x = D.resample(x, r.rate, S.sr);
-		var first = !S.tracks.length; addTrackFrom([x], T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), r.at, true);
-		if (first) { S.name = T("Recording"); zoomFit(); }
-		commit(T("Record")); toast(T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(x.length, 1) }));
-	}
-
-	/* the phone app records natively (keeps going with the screen off); window.MESAudioNative.rec = { start(), stop() -> { buf: ArrayBuffer }, level() -> { db } } */
-	function startNativeRec() {
-		var NR = window.MESAudioNative.rec; stopAll();
-		NR.start().then(function () {
-			rec = { native: true, pk: 0, at: S.sel ? S.sel.a : S.cursor, t0: Date.now() };
+		var NR = window.MESAudioNative && window.MESAudioNative.rec, at; if (recWait) return;
+		if (!NR && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) return toast(T("Recording needs a secure (https) page and a microphone"));
+		stopAll(); at = S.sel ? S.sel.a : S.cursor; recWait = true;
+		(NR ? MESSections.pieces(NR, { rate: S.sr, decode: function (b) { return decode(b).then(function (ab) { return abToCh(ab)[0]; }); } }) : (actx(), micOpen().then(function (st) { return MESSections.mic(st, { ctx: ctx }); }))).then(function (c) {
+			var was = false; $("au-recst").textContent = T("Recording"); recWait = false; rec = { c: c, native: !!NR, at: at };
 			$("au-recbar").hidden = false; $("au-rec").setAttribute("aria-pressed", "true"); $("au-empty").hidden = true; simpleSync();
+			MESSections.bar($("au-recsec"), c, { fail: function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }, text: { pause: T("❚❚ Pause"), resume: T("● Go on"), next: T("⚑ New section"), redo: T("↺ Section again"), undo: T("Undo"), again: T("Record section {n} again"), del: T("Delete section {n}"), tip: T("Made a mistake? Press ↺: only this section is recorded again."), keys: T("F4 pauses, F3 starts a new section"), list: T("Sections") } });
 			(function loopRec() {
-				if (!rec || !rec.native) return; var s = (Date.now() - rec.t0) / 1000; $("au-rect").textContent = A.fmtTime(s, 0); simpleSync();
-				NR.level().then(function (l) { if (!rec) return; var db = l && isFinite(l.db) ? l.db : -90, c = $("au-recmeter"), g = c.getContext("2d"), f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * c.width, c.height - 4); }).catch(function () {});
-				setTimeout(loopRec, 150);
+				if (!rec || rec.c !== c || c.over) return; $("au-rect").textContent = A.fmtTime(c.secs(), 0); if ($("au-recbar").classList.toggle("is-paused", c.paused) !== was) { was = c.paused; $("au-recst").textContent = was ? T("Paused") : T("Recording"); } if (NR) simpleSync();
+				(NR ? (c.paused ? Promise.resolve(null) : NR.level()).then(function (l) { return l && isFinite(l.db) ? l.db : -90; }) : Promise.resolve(c.level() > 0 ? 20 * Math.log10(c.level()) : -90)).then(function (db) { if (!rec) return; var m = $("au-recmeter"), g = m.getContext("2d"), f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, m.width, m.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * m.width, m.height - 4); }).catch(function () {});
+				setTimeout(loopRec, NR ? 150 : 60);
 			})();
-		}).catch(function (e) { toast(T("No microphone access: {why}", { why: e.message || e })); });
+		}).catch(function (e) { recWait = false; toast(T("No microphone access: {why}", { why: e.message || e.name || e })); });
 	}
-	function stopNativeRec() {
-		var r = rec; rec = null; $("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false"); simpleSync();
-		var bz = busy(T("Saving the recording"));
-		window.MESAudioNative.rec.stop().then(function (o) { if (!o || !o.buf) throw new Error(T("nothing was recorded")); return decode(o.buf).then(function (ab) { if (o.discard) o.discard(); return ab; }); }).then(function (ab) {
-			bz.done(); var ch = abToCh(ab), first = !S.tracks.length;
-			addTrackFrom(ch, T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), r.at, true);
+	// Start over: throw away everything recorded so far and keep recording from the same spot. Backspace: only the section that is running
+	function redoRec() { if (rec && !rec.ending) rec.c.clear().then(function (y) { if (y) toast(T("Take thrown away. Recording again from the start.")); }).catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); }
+	function redoSec() { if (rec && !rec.ending) rec.c.redo().catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); }
+	function stopRec() {
+		if (!rec || rec.ending) return; var r = rec, bz = r.native ? busy(T("Saving the recording")) : null; r.ending = true;
+		function off() { rec = null; if (bz) bz.done(); $("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false"); simpleSync(); }
+		r.c.stop().then(function (o) {
+			off(); if (!o.pcm.length) { updateEmpty(); return; }
+			// every section becomes a clip of its own on one track, with a marker where it starts
+			var x = o.pcm, k = S.sr / o.rate; if (k !== 1 && D) x = D.resample(x, o.rate, S.sr); else k = 1;
+			var n = o.secs.length, cut = o.secs.map(function (q, i) { return [i ? Math.round(q.from * k) : 0, i === n - 1 ? x.length : Math.min(x.length, Math.round(q.to * k))]; }).filter(function (q) { return q[1] > q[0]; });
+			var first = !S.tracks.length, name = T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+			S.tracks.unshift(A.track({ name: name, nch: 1, clips: cut.map(function (q) { return A.clip(r.at + q[0], [n > 1 ? x.slice(q[0], q[1]) : x]); }) }));
+			if (n > 1) { cut.forEach(function (q, i) { S.markers.push({ id: A.uid("m"), t: r.at + q[0], name: T("Section {n}", { n: i + 1 }) }); }); S.markers.sort(function (a, b) { return a.t - b.t; }); }
 			if (first) { S.name = T("Recording"); zoomFit(); }
-			commit(T("Record")); toast(T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(ch[0].length, 1) }));
-		}).catch(function (e) { bz.done(); updateEmpty(); toast(T("Could not read the recording: {why}", { why: e.message || e })); });
+			commit(T("Record")); toast(n > 1 ? T("Recorded {len} in {n} sections. Each one is a clip you can move or delete.", { len: fmt(x.length, 1), n: n }) : T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(x.length, 1) }));
+		}).catch(function (e) { off(); updateEmpty(); toast(T("Could not read the recording: {why}", { why: e.message || e })); });
 	}
 
 	/* ---------------- simple mode (phones, <= 600px): record / open / trim / clean / compare / save, the full editor one tap away ---------------- */
@@ -1041,7 +1024,7 @@
 		if (!simpleOn) return; var has = S.tracks.length > 0; root.classList.toggle("au-s-empty", !has && !rec); $("aus-tone").hidden = has; var pe = projEnd(); if (pe !== simpleLen) { simpleLen = pe; if (has) setTimeout(zoomFit, 40); }
 		$("aus-tools").hidden = !has; $("aus-undo").disabled = !H.canUndo(); $("aus-trim").disabled = $("aus-del").disabled = !S.sel;
 		var rb = $("aus-rec"); rb.setAttribute("aria-pressed", rec ? "true" : "false");
-		$("aus-rect").textContent = rec ? T("Stop") + "  " + A.fmtTime((Date.now() - rec.t0) / 1000, 0) : (has ? T("Record more") : T("Record"));
+		$("aus-rect").textContent = rec ? T("Stop") + "  " + A.fmtTime(rec.c.secs(), 0) : (has ? T("Record more") : T("Record"));
 		$("aus-play").textContent = playing ? "⏸" : "▶"; $("aus-play").setAttribute("aria-label", playing ? T("Pause") : T("Play"));
 		$("aus-hint").textContent = S.sel ? T("Selected {len}. Effects apply to the selection; tap outside it to clear.", { len: fmt(S.sel.b - S.sel.a, 1) }) : T("Drag across the waveform to select a part, then keep it or delete it. Effects apply to everything.");
 		var t = playing ? playPos() : S.cursor; $("aus-time").textContent = fmt(t, 1) + " / " + fmt(projEnd(), 1);
@@ -1335,7 +1318,7 @@
 		if (k === " ") { e.preventDefault(); togglePlay(); return; }
 		if (!mod && !e.altKey) {
 			switch (k) {
-				case "Delete": case "Backspace": e.preventDefault(); if (rec && k === "Backspace") redoRec(); else doDelete(); return;
+				case "Delete": case "Backspace": e.preventDefault(); if (rec && k === "Backspace") redoSec(); else doDelete(); return;
 				case "Escape": if (root.classList.contains("au-win") && !S.sel && !panel) toggleWin(); else if (panel) closePanel(); else { S.sel = null; afterSel(); } return;
 				case "ArrowRight": case "ArrowLeft": e.preventDefault(); var d = (k === "ArrowRight" ? 1 : -1) * S.sr;
 					if (e.shiftKey) { var a0 = S.sel ? S.sel.a : S.cursor, b0 = S.sel ? S.sel.b : S.cursor; b0 = Math.max(a0, b0 + d); S.sel = b0 > a0 ? { a: a0, b: b0 } : null; if (!S.selT.length) S.selT = S.tracks.map(function (t) { return t.id; }); afterSel(); }

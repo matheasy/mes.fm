@@ -159,17 +159,17 @@
 		}).then(function (st) { if (micPick) micPick.refresh(); return st; });
 	}
 	$("nr-upload").onchange = function () { if (this.files[0]) gotSample(this.files[0]); this.value = ""; };
+	// the sample is recorded in sections (rec-sections/sections.js): a slip costs one sentence, not the whole sample
 	$("nr-rec").onclick = function () {
-		var b = this;
-		if (rec) { rec.stop(); return; }
-		if (!navigator.mediaDevices || !window.MediaRecorder) return toast("This browser cannot record here: upload a clip instead.");
-		micGet().then(function (st) {
-			var chunks = [], t0 = Date.now(), tm;
-			rec = new MediaRecorder(st); rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-			rec.onstop = function () { clearInterval(tm); st.getTracks().forEach(function (t) { t.stop(); }); rec = null; b.textContent = "● Record again"; b.classList.remove("is-rec"); gotSample(new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" })); };
-			rec.start(); b.textContent = "■ Stop"; b.classList.add("is-rec");
-			tm = setInterval(function () { var s = (Date.now() - t0) / 1000; $("nr-rect").textContent = "Recording… " + s.toFixed(0) + " s" + (s < 10 ? " (keep going to about 15 s)" : s < 20 ? " (good: stop whenever you like)" : ""); if (s >= 25 && rec) rec.stop(); }, 250);
-		}, function () { toast("The microphone was not allowed: allow it in the address bar, or upload a clip."); });
+		var b = this, tm; if (b.disabled) return;
+		if (rec) { b.disabled = true; rec.stop().then(function (r) { gotRec(r); }, function (e) { gotRec(null); $("nr-rect").textContent = e.message; }); return; }
+		if (!navigator.mediaDevices || !window.MESSections) return toast("This browser cannot record here: upload a clip instead.");
+		function gotRec(r) { clearInterval(b._tm); rec = null; b.disabled = false; b.textContent = "● Record again"; b.classList.remove("is-rec"); if (r) { if (r.pcm.length) gotSample(new Blob([N.wav(r.pcm, r.rate)], { type: "audio/wav" })); else $("nr-rect").textContent = "Nothing was recorded."; } }
+		b.disabled = true;
+		micGet().then(function (st) { return MESSections.mic(st, { max: 25, onMax: function () { if (rec) $("nr-rec").click(); } }); }).then(function (c) {
+			rec = c; b.disabled = false; $("nr-sample").hidden = true; MESSections.bar($("nr-sec"), c); b.textContent = "■ Stop"; b.classList.add("is-rec");
+			b._tm = tm = setInterval(function () { if (rec !== c) return clearInterval(tm); var s = c.secs(); $("nr-rect").textContent = (c.paused ? "Paused at " : "Recording… ") + s.toFixed(0) + " s" + (s < 10 ? " (keep going to about 15 s)" : s < 20 ? " (good: stop whenever you like)" : ""); }, 250);
+		}, function () { b.disabled = false; toast("The microphone was not allowed: allow it in the address bar, or upload a clip."); });
 	};
 	$("nr-vsave").onclick = function () {
 		if (!sample) return; if (!$("nr-consent").checked) { toast("Tick the box to confirm it is your own voice (or that you have permission)."); $("nr-consent").focus(); return; }

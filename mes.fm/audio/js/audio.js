@@ -1164,6 +1164,173 @@
 	window.MESConvEngine = { probe: probe, convert: convert, extractAudio: extractAudio, ffmpeg: ffmpeg, loadScript: loadScript, Reader: Reader };
 })();
 
+/* Recording in sections (window.MESSections): pause, "New section", record one section again, delete one, undo. Sound only.
+ * A js_parts file of audio, narration, audiobook and video (the picture recorders /notes and /record have their own: notes/recs.js).
+ * Tests: node tool_apps_src/rec-sections-tests.js. Notes: claude-notes/rec-sections.md.
+ *  - take(rate)        the pure part: every section keeps its own pieces of sound, so changing one can never touch another
+ *  - mic(source, o)    records from a MediaStream or an AudioNode (AudioWorklet, else ScriptProcessor) -> Promise of a controller
+ *  - pieces(NR, o)     the same controller for a recorder that can only start and stop (the phone app): one file per stretch
+ *  - bar(el, C, o)     the buttons and the list of sections for a controller
+ * Controller: pause() resume() toggle() next() redo(i) drop(i) clear() undo() stop() -> Promise of take.result(); paused, secs(), level(), on(fn) */
+(function (root) {
+	"use strict";
+	var TAIL = 200;   // ms: sound reaches the page 0.1 to 0.2 s late, so a press acts a moment later and the last word stays whole
+
+	/* ---------- the pure part ---------- */
+	function take(rate) {
+		var T = { rate: rate, secs: [fresh()], at: 0, gone: null };
+		function fresh() { return { ch: [], n: 0, pz: [] }; }
+		function last() { return T.secs.length - 1; }
+		function toEnd() { if (T.secs[last()].n) T.secs.push(fresh()); T.at = last(); }
+		// x = a Float32Array, or {n, ...} for a stretch that is still in a file (see pieces)
+		T.push = function (x) { var s = T.secs[T.at], n = x.n || x.length || 0; if (!n) return; s.ch.push(x); s.n += n; };
+		T.len = function () { return T.secs.reduce(function (n, s) { return n + s.n; }, 0); };
+		T.before = function (i) { return T.secs.slice(0, i).reduce(function (n, s) { return n + s.n; }, 0); };
+		T.pause = function () { var s = T.secs[T.at]; if (s.n && s.pz[s.pz.length - 1] !== s.n) s.pz.push(s.n); };
+		T.next = function () { if (!T.secs[T.at].n && T.at === last()) return false; toEnd(); return true; };
+		// record section i again: it is emptied and the sound goes there until the next "New section"
+		T.redo = function (i) { if (i == null) i = T.at; var s = T.secs[i]; if (!s || !s.n) return false; T.gone = { k: "redo", s: s }; T.secs[i] = fresh(); T.gone.now = T.secs[i]; T.at = i; return true; };
+		T.drop = function (i) {
+			var s = T.secs[i]; if (!s || !s.n) return false; var here = i === T.at; T.gone = { k: "drop", s: s, i: i }; T.secs.splice(i, 1);
+			if (here || !T.secs.length) { if (!T.secs.length) T.secs.push(fresh()); toEnd(); } else if (i < T.at) T.at--;
+			return true;
+		};
+		// everything away, back to an empty first section (undo works here too)
+		T.clear = function () { if (!T.len()) return false; T.gone = { k: "all", secs: T.secs }; T.secs = [fresh()]; T.at = 0; return true; };
+		// brings back what the last redo / delete took away; after a redo the two versions change places
+		T.undo = function () {
+			var g = T.gone, i; if (!g) return false; T.gone = null;
+			if (g.k === "all") { var nw = T.secs; T.secs = g.secs; if (nw.some(function (x) { return x.n; })) T.gone = { k: "all", secs: nw }; toEnd(); return true; }
+			if (g.k === "drop") { i = Math.min(g.i, T.secs.length); T.secs.splice(i, 0, g.s); if (i <= T.at) T.at++; return true; }
+			i = T.secs.indexOf(g.now); if (i < 0) { T.secs.splice(T.at, 0, g.s); T.at++; return true; }
+			T.secs[i] = g.s; if (g.now.n) T.gone = { k: "redo", s: g.now, now: g.s }; if (T.at === i) toEnd(); return true;
+		};
+		// -> {pcm, rate, secs: [{from, to}], pz: [..]} in samples; empty sections are left out
+		T.result = function () {
+			var pcm = new Float32Array(T.len()), at = 0, secs = [], pz = [];
+			T.secs.forEach(function (s) { if (!s.n) return; var a = at; s.ch.forEach(function (c) { pcm.set(c, at); at += c.length; }); s.pz.forEach(function (p) { if (p < s.n) pz.push(a + p); }); secs.push({ from: a, to: at }); });
+			return { pcm: pcm, rate: T.rate, secs: secs, pz: pz };
+		};
+		return T;
+	}
+
+	/* ---------- the controllers ---------- */
+	function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+	function control(T, o) {
+		var C = { take: T, paused: false, over: false }, fns = [], chain = Promise.resolve();
+		C.on = function (f) { fns.push(f); return C; };
+		C.emit = function (what) { fns.forEach(function (f) { try { f(what); } catch (e) { setTimeout(function () { throw e; }, 0); } }); };
+		// one thing at a time, in the order of the presses
+		C.go = function (fn, what) { chain = chain.then(function () { if (!C.over) return fn(); }).then(function (r) { C.emit(what); return r; }); var p = chain; chain = chain.catch(function () { /* told to the caller */ }); return p; };
+		C.toggle = function () { return C.paused ? C.resume() : C.pause(); };
+		C.secs = function () { return T.len() / T.rate; };
+		C.level = function () { return 0; };
+		if (o && o.on) C.on(o.on);
+		return C;
+	}
+	var WORK = "class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0];if(c&&c.length){const l=c[0].length;for(let k=0;k<l;k++){let v=0;for(let j=0;j<c.length;j++)v+=c[j][k];this.b[this.n++]=v/c.length;if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('mes-sections',R)";
+	function tap(ctx, got) {   // -> Promise of {node, end}
+		var zero = ctx.createGain(); zero.gain.value = 0; zero.connect(ctx.destination);
+		function old() { var sp = ctx.createScriptProcessor(4096, 1, 1); sp.onaudioprocess = function (e) { got(new Float32Array(e.inputBuffer.getChannelData(0))); }; sp.connect(zero); return { node: sp, end: function () { sp.onaudioprocess = null; sp.disconnect(); zero.disconnect(); } }; }
+		if (!ctx.audioWorklet || !root.AudioWorkletNode) return Promise.resolve(old());
+		var u = URL.createObjectURL(new Blob([WORK], { type: "text/javascript" }));
+		return (ctx.__mesSec ? Promise.resolve() : ctx.audioWorklet.addModule(u).then(function () { ctx.__mesSec = true; })).then(function () {
+			var w = new root.AudioWorkletNode(ctx, "mes-sections", { numberOfInputs: 1, numberOfOutputs: 1 }); w.port.onmessage = function (e) { got(e.data); }; w.connect(zero);
+			return { node: w, end: function () { w.port.onmessage = null; w.disconnect(); zero.disconnect(); } };
+		}).catch(old).then(function (r) { URL.revokeObjectURL(u); return r; });
+	}
+	/* source = MediaStream (its tracks are stopped at the end unless o.keep) or AudioNode. o = {ctx, max (seconds), onMax, on, keep} */
+	function mic(source, o) {
+		o = o || {}; var stream = source.getTracks ? source : null, AC = root.AudioContext || root.webkitAudioContext, ctx = o.ctx || (stream ? new AC() : source.context), mine = !o.ctx && !!stream;
+		if (ctx.state === "suspended") ctx.resume().catch(function () { /* the next press */ });
+		var T = take(ctx.sampleRate), C = control(T, o), pk = 0, full = false, src = stream ? ctx.createMediaStreamSource(stream) : source;
+		function got(d) { var m = 0, i; for (i = 0; i < d.length; i++) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > m) m = v; } pk = m; if (C.paused || C.over) return; T.push(d); if (o.max && !full && C.secs() >= o.max) { full = true; if (o.onMax) o.onMax(); } }
+		function tail() { return C.paused ? null : wait(TAIL); }
+		return tap(ctx, got).then(function (t) {
+			src.connect(t.node);
+			C.level = function () { return pk; };
+			C.pause = function () { return C.go(function () { if (C.paused) return; return wait(TAIL).then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+			C.resume = function () { return C.go(function () { C.paused = false; if (ctx.state === "suspended") return ctx.resume(); }, "resume"); };
+			C.next = function () { return C.go(function () { return Promise.resolve(tail()).then(T.next); }, "next"); };
+			C.redo = function (i) { return C.go(function () { return Promise.resolve(tail()).then(function () { full = false; return T.redo(i); }); }, "redo"); };
+			C.drop = function (i) { return C.go(function () { return Promise.resolve(i === T.at ? tail() : null).then(function () { full = false; return T.drop(i); }); }, "drop"); };
+			C.undo = function () { return C.go(T.undo, "undo"); };
+			C.clear = function () { return C.go(function () { full = false; return T.clear(); }, "clear"); };
+			C.swap = function (s) { try { src.disconnect(t.node); } catch (e) { /* gone */ } if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = s; src = ctx.createMediaStreamSource(s); src.connect(t.node); };
+			function end() { C.over = true; try { src.disconnect(t.node); } catch (e) { /* gone */ } t.end(); if (stream && !o.keep) stream.getTracks().forEach(function (x) { x.stop(); }); if (mine) ctx.close(); }
+			C.stop = function () { return C.go(function () { return Promise.resolve(tail()).then(function () { end(); return T.result(); }); }, "stop"); };
+			C.cancel = function () { if (!C.over) { end(); C.emit("cancel"); } };
+			return C;
+		});
+	}
+	/* NR = {start() -> Promise, stop() -> Promise of {buf, discard()}, level()}: every stretch is one file, joined at the end.
+	   o.decode(buf) -> Promise of Float32Array at o.rate. The files are only removed when all of them could be read */
+	function pieces(NR, o) {
+		var T = take(o.rate), C = control(T, o), t0 = 0, on = false, files = [];
+		function begin() { return NR.start().then(function () { on = true; t0 = Date.now(); }); }
+		function cut() { if (!on) return Promise.resolve(); on = false; var n = Math.max(1, Math.round((Date.now() - t0) / 1000 * o.rate)); return NR.stop().then(function (r) { if (r && r.buf) { files.push(r); T.push({ n: n, buf: r.buf }); } }, function (e) { if (n > o.rate) throw e; }); }   // a stretch under a second may be empty: that is no error
+		function around(fn) { return cut().then(function () { var r = fn(); return C.paused ? r : begin().then(function () { return r; }); }); }
+		C.secs = function () { return T.len() / T.rate + (on ? (Date.now() - t0) / 1000 : 0); };
+		C.running = function () { return on ? (Date.now() - t0) / 1000 : 0; };
+		C.pause = function () { return C.go(function () { if (C.paused) return; return cut().then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+		C.resume = function () { return C.go(function () { if (!C.paused) return; return begin().then(function () { C.paused = false; }); }, "resume"); };
+		C.next = function () { return C.go(function () { return around(T.next); }, "next"); };
+		C.redo = function (i) { return C.go(function () { return around(function () { return T.redo(i); }); }, "redo"); };
+		C.drop = function (i) { return C.go(function () { return i === T.at ? around(function () { return T.drop(i); }) : T.drop(i); }, "drop"); };
+		C.undo = function () { return C.go(function () { return around(T.undo); }, "undo"); };
+		C.clear = function () { return C.go(function () { return around(T.clear); }, "clear"); };
+		C.stop = function () {
+			return C.go(function () {
+				return cut().then(function () {
+					C.over = true; var p = Promise.resolve();
+					T.secs.forEach(function (s) { s.ch.forEach(function (x, i) { p = p.then(function () { return o.decode(x.buf); }).then(function (f) { s.ch[i] = f; }); }); });
+					return p;
+				}).then(function () { T.secs.forEach(function (s) { var was = s.n; s.n = s.ch.reduce(function (n, f) { return n + f.length; }, 0); s.pz = s.pz.map(function (x) { return Math.round(x / (was || 1) * s.n); }); }); files.forEach(function (r) { if (r.discard) r.discard(); }); return T.result(); });
+			}, "stop");
+		};
+		return begin().then(function () { return C; });
+	}
+
+	/* ---------- the buttons ---------- */
+	var EN = { pause: "❚❚ Pause", resume: "● Go on", next: "⚑ New section", redo: "↺ Section again", undo: "Undo", again: "Record section {n} again", del: "Delete section {n}", tip: "Made a mistake? Press ↺: only this section is recorded again.", keys: "F4 pauses, F3 starts a new section", list: "Sections" };
+	var CSS = ".ms-sec.ms-sec.ms-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;line-height:1.25;color:inherit;margin:0}.ms-sec.ms-sec.ms-sec :is(div,span,b,button){color:inherit}" +
+		".ms-sec.ms-sec.ms-sec button{font:inherit;font-weight:600;min-height:36px;padding:4px 11px;border-radius:9px;border:1px solid rgba(128,128,128,.55);background:rgba(128,128,128,.16);cursor:pointer;white-space:nowrap}.ms-sec.ms-sec.ms-sec button:hover{border-color:currentColor}.ms-sec.ms-sec.ms-sec button:disabled{opacity:.45;cursor:default}" +
+		".ms-sec.ms-sec.ms-sec button.ms-go{background:#c62828;border-color:#c62828;color:#fff}.ms-sec .ms-l{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;max-height:132px;overflow:auto}" +
+		".ms-sec .ms-c{display:inline-flex;align-items:center;gap:1px;border:1px solid rgba(128,128,128,.55);border-radius:9px;padding:0 2px 0 9px;font-variant-numeric:tabular-nums;min-height:34px}.ms-sec .ms-c.is-on{border-color:#e5484d;box-shadow:inset 0 0 0 1px #e5484d}.ms-sec .ms-c b{margin-right:6px}" +
+		".ms-sec.ms-sec.ms-sec .ms-c button{border:0;background:none;min-width:32px;min-height:32px;padding:2px}.ms-sec.ms-sec.ms-sec .ms-c button:hover{background:rgba(128,128,128,.25)}";
+	function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	/* o = {text: words, keys: false = no F3 / F4} -> {end()} */
+	function bar(el, C, o) {
+		o = o || {}; var doc = root.document, W = {}, k, sig = ""; for (k in EN) W[k] = (o.text && o.text[k]) || EN[k];
+		if (!doc.getElementById("ms-css")) { var st = doc.createElement("style"); st.id = "ms-css"; st.textContent = CSS; doc.head.appendChild(st); }
+		function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+		var box = doc.createElement("div"); box.className = "ms-sec"; box.setAttribute("role", "group"); box.setAttribute("aria-label", W.list);
+		box.innerHTML = '<button type="button" data-m="toggle"></button><button type="button" data-m="next" title="' + esc(W.keys) + '">' + esc(W.next) + '</button><button type="button" data-m="redo" title="' + esc(W.tip) + '">' + esc(W.redo) + '</button><button type="button" data-m="undo" hidden>' + esc(W.undo) + '</button><span class="ms-l"></span>';
+		el.textContent = ""; el.appendChild(box); el.hidden = false;
+		var B = function (m) { return box.querySelector('[data-m="' + m + '"]'); }, L = box.querySelector(".ms-l"), busy = false;
+		function paint() {
+			var T = C.take, run = C.running ? C.running() : 0, n = 0, s2 = [C.paused, !!T.gone, T.at].join() + T.secs.map(function (s) { return s.n ? 1 : 0; }).join("");
+			if (s2 !== sig) {
+				sig = s2; var t = B("toggle"); t.textContent = C.paused ? W.resume : W.pause; t.classList.toggle("ms-go", C.paused); t.title = W.keys; B("undo").hidden = !T.gone;
+				L.innerHTML = T.secs.map(function (s, i) { var a = function (w) { return esc(w.replace("{n}", i + 1)); }; return '<span class="ms-c' + (i === T.at ? " is-on" : "") + '"><b>' + (i + 1) + '</b><span data-t="' + i + '"></span>' + (s.n ? '<button type="button" data-m="redo" data-i="' + i + '" title="' + a(W.again) + '" aria-label="' + a(W.again) + '">↺</button><button type="button" data-m="drop" data-i="' + i + '" title="' + a(W.del) + '" aria-label="' + a(W.del) + '">✕</button>' : '<span style="width:7px"></span>') + "</span>"; }).join("");
+				var on = L.querySelector(".is-on"); if (on) L.scrollTop = on.offsetTop;
+			}
+			T.secs.forEach(function (s, i) { var e = L.querySelector('[data-t="' + i + '"]'), v = clock(s.n / T.rate + (i === T.at ? run : 0)); if (e && e.textContent !== v) e.textContent = v; n += s.n; });
+			var none = !T.secs[T.at].n && !run; box.querySelector('[data-m="next"]').disabled = box.querySelector('[data-m="redo"]').disabled = busy || none;
+		}
+		function act(m, i) { if (busy || C.over) return; busy = true; var p = m === "redo" || m === "drop" ? C[m](i) : C[m](); paint(); return p.then(null, function (e) { if (o.fail) o.fail(e); }).then(function () { busy = false; if (!C.over) paint(); }); }
+		box.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; e.stopPropagation(); b.blur(); act(b.dataset.m, b.dataset.i == null ? undefined : +b.dataset.i); });
+		function key(e) { if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || (e.key !== "F4" && e.key !== "F3")) return; e.preventDefault(); e.stopPropagation(); act(e.key === "F4" ? "toggle" : "next"); }
+		if (o.keys !== false) doc.addEventListener("keydown", key, true);
+		var iv = setInterval(paint, 200); paint();
+		function end() { clearInterval(iv); doc.removeEventListener("keydown", key, true); box.remove(); el.hidden = true; }
+		C.on(function (w) { if (w === "stop" || w === "cancel") end(); else paint(); });
+		return { end: end, paint: paint, act: act };
+	}
+	var api = { take: take, mic: mic, pieces: pieces, bar: bar, TAIL: TAIL, EN: EN };
+	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESSections = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* MES Audio Editor (mes.fm/audio): multi-track timeline, editing, effects, AI noise removal (window.MESDenoise, /main_js/denoise.js), A/B preview,
  * recording, export (WAV, MP3 via lamejs, M4A via WebCodecs + mp4-muxer), IndexedDB autosave. Pure model + DSP = lib.js (MESAudio). Nothing is uploaded. */
 (function () {
@@ -2054,7 +2221,7 @@
 		{ id: "win", name: T("Fill window"), keys: ["F"], fn: toggleWin }, { id: "fs", name: T("Full screen"), keys: ["Shift+F"], fn: toggleFs },
 		{ id: "help", name: T("Keyboard shortcuts"), keys: ["?"], fn: function () { showHelp(); } }
 	];
-	var FIXED = [["Space", T("Play / pause")], ["← / →", T("Move 1 s (Shift = extend selection)")], ["Delete", T("Delete selection")], ["Backspace", T("Start the recording over")], ["Esc", T("Clear selection / close")]];
+	var FIXED = [["Space", T("Play / pause")], ["← / →", T("Move 1 s (Shift = extend selection)")], ["Delete", T("Delete selection")], ["Backspace", T("While recording: this section again")], ["F4", T("While recording: pause or go on")], ["F3", T("While recording: new section")], ["Esc", T("Clear selection / close")]];
 	var FIXEDK = /^(Shift\+)?(Space|ArrowLeft|ArrowRight|Delete|Backspace|Escape|Tab)$/;
 	var ownKeys = store("keys") || {}, KMAP = {}, capturing = null;
 	function actById(id) { for (var i = 0; i < KEYACTS.length; i++) if (KEYACTS[i].id === id) return KEYACTS[i]; return null; }
@@ -2125,8 +2292,8 @@
 	function micSet(id) { micId = id || ""; store("mic", micId); micPicks.forEach(function (p) { if (p.value() !== micId) p.set(micId); }); }
 	function micSwitch() {
 		// switch the microphone in the middle of a recording: the take keeps going on the new mic
-		if (!rec || rec.native) return;
-		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
+		if (!rec || rec.native || rec.ending) return;
+		micOpen().then(function (st) { if (!rec || rec.ending) { st.getTracks().forEach(function (t) { t.stop(); }); return; } rec.c.swap(st); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
 	}
 	(function () {
 		if (window.MESAudioNative && window.MESAudioNative.rec) {   // the phone app records with its own recorder: no picker (also when mic-pick.js is not in the app)
@@ -2141,58 +2308,41 @@
 		});
 	})();
 	function toggleRec() { if (rec) return stopRec(); startRec(); }
+	/* Recording in sections (rec-sections/sections.js): pause, new section, one section again or deleted. The phone app records natively (keeps going
+	   with the screen off); window.MESAudioNative.rec = { start(), stop() -> { buf: ArrayBuffer }, level() -> { db } }: one file per stretch there */
+	var recWait = false;
 	function startRec() {
-		if (window.MESAudioNative && window.MESAudioNative.rec) return startNativeRec();
-		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(T("Recording needs a secure (https) page and a microphone"));
-		stopAll(); actx();
-		micOpen().then(function (stream) {
-			var src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), chunks = [], zero = ctx.createGain(); zero.gain.value = 0;
-			sp.onaudioprocess = function (e) { var d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d); rec.n += d.length; var pk = 0; for (var i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); rec.pk = pk; };
-			src.connect(sp); sp.connect(zero); zero.connect(ctx.destination);
-			rec = { stream: stream, src: src, sp: sp, chunks: chunks, n: 0, pk: 0, rate: ctx.sampleRate, at: S.sel ? S.sel.a : S.cursor, t0: Date.now() };
-			$("au-recbar").hidden = false; $("au-rec").setAttribute("aria-pressed", "true"); $("au-empty").hidden = true;
-			(function loopRec() { if (!rec) return; var s = (Date.now() - rec.t0) / 1000; $("au-rect").textContent = A.fmtTime(s, 0); var c = $("au-recmeter"), g = c.getContext("2d"), db = rec.pk > 0 ? 20 * Math.log10(rec.pk) : -90, f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * c.width, c.height - 4); requestAnimationFrame(loopRec); })();
-		}).catch(function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
-	}
-	// Start over: throw away what was recorded so far and keep recording from the same spot
-	function redoRec() {
-		if (rec && rec.native) { var NR = window.MESAudioNative.rec; NR.stop().then(function (r) { if (r && r.discard) r.discard(); return NR.start(); }).then(function () { rec.t0 = Date.now(); toast(T("Take thrown away. Recording again from the start.")); }).catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); return; }
-		if (!rec) return; rec.chunks.length = 0; rec.n = 0; rec.pk = 0; rec.t0 = Date.now(); toast(T("Take thrown away. Recording again from the start."));
-	}
-	function stopRec() {
-		if (rec && rec.native) return stopNativeRec();
-		if (!rec) return; var r = rec; rec = null; try { r.sp.disconnect(); r.src.disconnect(); } catch (e) {} r.stream.getTracks().forEach(function (t) { t.stop(); });
-		$("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false");
-		if (!r.n) { updateEmpty(); return; }
-		var x = new Float32Array(r.n), p = 0; r.chunks.forEach(function (c) { x.set(c, p); p += c.length; });
-		if (r.rate !== S.sr && D) x = D.resample(x, r.rate, S.sr);
-		var first = !S.tracks.length; addTrackFrom([x], T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), r.at, true);
-		if (first) { S.name = T("Recording"); zoomFit(); }
-		commit(T("Record")); toast(T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(x.length, 1) }));
-	}
-
-	/* the phone app records natively (keeps going with the screen off); window.MESAudioNative.rec = { start(), stop() -> { buf: ArrayBuffer }, level() -> { db } } */
-	function startNativeRec() {
-		var NR = window.MESAudioNative.rec; stopAll();
-		NR.start().then(function () {
-			rec = { native: true, pk: 0, at: S.sel ? S.sel.a : S.cursor, t0: Date.now() };
+		var NR = window.MESAudioNative && window.MESAudioNative.rec, at; if (recWait) return;
+		if (!NR && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) return toast(T("Recording needs a secure (https) page and a microphone"));
+		stopAll(); at = S.sel ? S.sel.a : S.cursor; recWait = true;
+		(NR ? MESSections.pieces(NR, { rate: S.sr, decode: function (b) { return decode(b).then(function (ab) { return abToCh(ab)[0]; }); } }) : (actx(), micOpen().then(function (st) { return MESSections.mic(st, { ctx: ctx }); }))).then(function (c) {
+			var was = false; $("au-recst").textContent = T("Recording"); recWait = false; rec = { c: c, native: !!NR, at: at };
 			$("au-recbar").hidden = false; $("au-rec").setAttribute("aria-pressed", "true"); $("au-empty").hidden = true; simpleSync();
+			MESSections.bar($("au-recsec"), c, { fail: function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }, text: { pause: T("❚❚ Pause"), resume: T("● Go on"), next: T("⚑ New section"), redo: T("↺ Section again"), undo: T("Undo"), again: T("Record section {n} again"), del: T("Delete section {n}"), tip: T("Made a mistake? Press ↺: only this section is recorded again."), keys: T("F4 pauses, F3 starts a new section"), list: T("Sections") } });
 			(function loopRec() {
-				if (!rec || !rec.native) return; var s = (Date.now() - rec.t0) / 1000; $("au-rect").textContent = A.fmtTime(s, 0); simpleSync();
-				NR.level().then(function (l) { if (!rec) return; var db = l && isFinite(l.db) ? l.db : -90, c = $("au-recmeter"), g = c.getContext("2d"), f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * c.width, c.height - 4); }).catch(function () {});
-				setTimeout(loopRec, 150);
+				if (!rec || rec.c !== c || c.over) return; $("au-rect").textContent = A.fmtTime(c.secs(), 0); if ($("au-recbar").classList.toggle("is-paused", c.paused) !== was) { was = c.paused; $("au-recst").textContent = was ? T("Paused") : T("Recording"); } if (NR) simpleSync();
+				(NR ? (c.paused ? Promise.resolve(null) : NR.level()).then(function (l) { return l && isFinite(l.db) ? l.db : -90; }) : Promise.resolve(c.level() > 0 ? 20 * Math.log10(c.level()) : -90)).then(function (db) { if (!rec) return; var m = $("au-recmeter"), g = m.getContext("2d"), f = Math.max(0, Math.min(1, (db + 60) / 60)); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, m.width, m.height); g.fillStyle = db > -1 ? "#ef4444" : db > -9 ? "#fbbf24" : "#4ade80"; g.fillRect(0, 2, f * m.width, m.height - 4); }).catch(function () {});
+				setTimeout(loopRec, NR ? 150 : 60);
 			})();
-		}).catch(function (e) { toast(T("No microphone access: {why}", { why: e.message || e })); });
+		}).catch(function (e) { recWait = false; toast(T("No microphone access: {why}", { why: e.message || e.name || e })); });
 	}
-	function stopNativeRec() {
-		var r = rec; rec = null; $("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false"); simpleSync();
-		var bz = busy(T("Saving the recording"));
-		window.MESAudioNative.rec.stop().then(function (o) { if (!o || !o.buf) throw new Error(T("nothing was recorded")); return decode(o.buf).then(function (ab) { if (o.discard) o.discard(); return ab; }); }).then(function (ab) {
-			bz.done(); var ch = abToCh(ab), first = !S.tracks.length;
-			addTrackFrom(ch, T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }), r.at, true);
+	// Start over: throw away everything recorded so far and keep recording from the same spot. Backspace: only the section that is running
+	function redoRec() { if (rec && !rec.ending) rec.c.clear().then(function (y) { if (y) toast(T("Take thrown away. Recording again from the start.")); }).catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); }
+	function redoSec() { if (rec && !rec.ending) rec.c.redo().catch(function (e) { toast(T("Could not restart: {why}", { why: e.message || e })); }); }
+	function stopRec() {
+		if (!rec || rec.ending) return; var r = rec, bz = r.native ? busy(T("Saving the recording")) : null; r.ending = true;
+		function off() { rec = null; if (bz) bz.done(); $("au-recbar").hidden = true; $("au-rec").setAttribute("aria-pressed", "false"); simpleSync(); }
+		r.c.stop().then(function (o) {
+			off(); if (!o.pcm.length) { updateEmpty(); return; }
+			// every section becomes a clip of its own on one track, with a marker where it starts
+			var x = o.pcm, k = S.sr / o.rate; if (k !== 1 && D) x = D.resample(x, o.rate, S.sr); else k = 1;
+			var n = o.secs.length, cut = o.secs.map(function (q, i) { return [i ? Math.round(q.from * k) : 0, i === n - 1 ? x.length : Math.min(x.length, Math.round(q.to * k))]; }).filter(function (q) { return q[1] > q[0]; });
+			var first = !S.tracks.length, name = T("Recording {time}", { time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+			S.tracks.unshift(A.track({ name: name, nch: 1, clips: cut.map(function (q) { return A.clip(r.at + q[0], [n > 1 ? x.slice(q[0], q[1]) : x]); }) }));
+			if (n > 1) { cut.forEach(function (q, i) { S.markers.push({ id: A.uid("m"), t: r.at + q[0], name: T("Section {n}", { n: i + 1 }) }); }); S.markers.sort(function (a, b) { return a.t - b.t; }); }
 			if (first) { S.name = T("Recording"); zoomFit(); }
-			commit(T("Record")); toast(T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(ch[0].length, 1) }));
-		}).catch(function (e) { bz.done(); updateEmpty(); toast(T("Could not read the recording: {why}", { why: e.message || e })); });
+			commit(T("Record")); toast(n > 1 ? T("Recorded {len} in {n} sections. Each one is a clip you can move or delete.", { len: fmt(x.length, 1), n: n }) : T("Recorded {len}. Tip: ✨ Remove noise cleans it up.", { len: fmt(x.length, 1) }));
+		}).catch(function (e) { off(); updateEmpty(); toast(T("Could not read the recording: {why}", { why: e.message || e })); });
 	}
 
 	/* ---------------- simple mode (phones, <= 600px): record / open / trim / clean / compare / save, the full editor one tap away ---------------- */
@@ -2207,7 +2357,7 @@
 		if (!simpleOn) return; var has = S.tracks.length > 0; root.classList.toggle("au-s-empty", !has && !rec); $("aus-tone").hidden = has; var pe = projEnd(); if (pe !== simpleLen) { simpleLen = pe; if (has) setTimeout(zoomFit, 40); }
 		$("aus-tools").hidden = !has; $("aus-undo").disabled = !H.canUndo(); $("aus-trim").disabled = $("aus-del").disabled = !S.sel;
 		var rb = $("aus-rec"); rb.setAttribute("aria-pressed", rec ? "true" : "false");
-		$("aus-rect").textContent = rec ? T("Stop") + "  " + A.fmtTime((Date.now() - rec.t0) / 1000, 0) : (has ? T("Record more") : T("Record"));
+		$("aus-rect").textContent = rec ? T("Stop") + "  " + A.fmtTime(rec.c.secs(), 0) : (has ? T("Record more") : T("Record"));
 		$("aus-play").textContent = playing ? "⏸" : "▶"; $("aus-play").setAttribute("aria-label", playing ? T("Pause") : T("Play"));
 		$("aus-hint").textContent = S.sel ? T("Selected {len}. Effects apply to the selection; tap outside it to clear.", { len: fmt(S.sel.b - S.sel.a, 1) }) : T("Drag across the waveform to select a part, then keep it or delete it. Effects apply to everything.");
 		var t = playing ? playPos() : S.cursor; $("aus-time").textContent = fmt(t, 1) + " / " + fmt(projEnd(), 1);
@@ -2501,7 +2651,7 @@
 		if (k === " ") { e.preventDefault(); togglePlay(); return; }
 		if (!mod && !e.altKey) {
 			switch (k) {
-				case "Delete": case "Backspace": e.preventDefault(); if (rec && k === "Backspace") redoRec(); else doDelete(); return;
+				case "Delete": case "Backspace": e.preventDefault(); if (rec && k === "Backspace") redoSec(); else doDelete(); return;
 				case "Escape": if (root.classList.contains("au-win") && !S.sel && !panel) toggleWin(); else if (panel) closePanel(); else { S.sel = null; afterSel(); } return;
 				case "ArrowRight": case "ArrowLeft": e.preventDefault(); var d = (k === "ArrowRight" ? 1 : -1) * S.sr;
 					if (e.shiftKey) { var a0 = S.sel ? S.sel.a : S.cursor, b0 = S.sel ? S.sel.b : S.cursor; b0 = Math.max(a0, b0 + d); S.sel = b0 > a0 ? { a: a0, b: b0 } : null; if (!S.selT.length) S.selT = S.tracks.map(function (t) { return t.id; }); afterSel(); }
