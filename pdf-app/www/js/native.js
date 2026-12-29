@@ -67,8 +67,8 @@
 				var f; try { f = new File([b], x.name || "document.pdf", { type: "application/pdf" }); } catch (e) { f = b; f.name = x.name; }
 				var LO = window.MESLinkOpen;
 				if (list.length > 1) toast("Opened " + (x.name || "the first PDF") + ". To join several PDFs, use Merge.");
-				if (window.PD && window.PD.open && !window.PD.doc) return window.PD.open(f);
-				if (LO) return LO.sendTo("pdf", f, { busy: !!(window.PD && window.PD.doc) });
+				if (window.PD && window.PD.open) return window.PD.open(f);   // with a PDF open it gets a tab of its own; never sendTo's "busy": its new window is about:blank in the phone's browser
+				if (LO) return LO.sendTo("pdf", f);
 			});
 		}).catch(function (e) { toast("Could not open the file: " + ((e && e.message) || e)); });
 	}

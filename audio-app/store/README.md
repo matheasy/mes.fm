@@ -61,3 +61,6 @@ Google Play Console:
 
 After it is in testing: add the app to mes.fm/mobile-apps.html (card) and mes.fm/main_js/android-testers.js (+ the tester note on
 mes.fm/audio), and bump mes.fm/apps/latest.json after each Play release.
+
+## 1.2 (2026-12-29): pause and sections while recording
+- iPhone build 7 submitted (automatic release), Android code 6 sent to Play Alpha. State and what is left: claude-notes/audio.md.

@@ -1,5 +1,8 @@
 # pdf
 
+- **Phone app 1.3: the recent list** (2026-12-29). iPhone build 6 (waiting for review, automatic release), Android code 5 (Play Alpha, sent for review). After Google approves: `latest.json` pdf -> 5 / 1.3. Build with `python3.14 build-www.py` (Pillow).
+  - Fixed in `pdf-app/native.js`: with a PDF open, a second PDF from another app opened an empty Chrome page over the app (`LO.sendTo` opens a new window). It now goes through `PD.open` into its own tab. Checked on Android; not tried on iPhone.
+  - The iPhone file picker takes several files, so it needs a press on "Open" after the choice.
 - **Recent PDFs + "Make MES PDF the Default"** (2026-12-28, /edits 66e8f150f8b2 and dd7d5540b919, pdf js_v 45, desktop 1.2.0).
   - **Page** (`recent.js`, last of the `js_parts`: it wraps `PD.open` / `PD.openHome`): IndexedDB `mes-pdf-recent`, apart from the tabs' `mes-pdf-editor` (that one forgets after 3 days). A copy as opened, 20 PDFs, 150 MB each, 400 MB together; bigger = only the name; opened through a file handle (installed web app) = the handle, no copy. `PDM.recentPrune / recentHit / ago` are tested. The switch "Remember the PDFs I open" = localStorage `mes-pdf-editor:norecent`. The phone app gets the same list with its next build.
   - **Desktop**: `PD.recentHost` (desktop.js) replaces the store; `recent.json` in userData = `{off, list: [{path, time, bm}]}`, 30 PDFs. `bm` = a Mac bookmark made by `src/macos.node`: finds moved / renamed files; in the App Store build it is also the permission. Electron's `startAccessingSecurityScopedResource` refuses a moved file's bookmark, so `find()` in macos.m takes the access itself. The list is never checked with `stat` when shown: that could make macOS ask for access to Documents / Desktop.

@@ -1829,6 +1829,16 @@
 	V.sectionAt = function (sc, s1, s) { var k = 0; (sc || []).forEach(function (x, i) { if (s >= x.t - 1e-3) k = i + 1; }); return { k: k + 1, n: (k ? sc[k - 1].n : s1) || "Section " + (k + 1) }; };
 	/* every section on the shown layers in time order, for the "Sections" list: [{t, k, n, m (media id), clip}]. A clip gives the section it opens
 	 * in and the ones that start inside it; the same section carrying on in the next piece of the same recording is listed once. media(id) -> bin item */
+	// what "Play only this part" highlights: the marked part (I to O), else the section at t, else the selected clips, else 10 s from t
+	V.pickRange = function (p, media, sel, t) {
+		var d = V.duration(p), m = p.marks || {}; if (d < 0.1) return null;
+		if (m.in != null && m.out != null && Math.min(m.out, d) - m.in > 0.05) return { a: m.in, b: Math.min(m.out, d), why: "marks" };
+		var s = V.sectionList(p, media).filter(function (x) { return x.t < d - 0.05; });
+		if (s.length) { var i = -1; s.forEach(function (x, k) { if (x.t <= t + 1e-3) i = k; }); var a = i < 0 ? 0 : s[i].t, b = i + 1 < s.length ? s[i + 1].t : d; if (b - a > 0.05) return { a: a, b: b, why: "section" }; }
+		var c = p.clips.filter(function (x) { return (sel || []).indexOf(x.id) >= 0; });
+		if (c.length) { var lo = Math.min.apply(null, c.map(function (x) { return x.start; })), hi = Math.max.apply(null, c.map(V.end)); if (hi - lo > 0.05) return { a: lo, b: Math.min(hi, d), why: "clips" }; }
+		var st = Math.max(0, Math.min(t, d - 10)); if (d - t > 1) st = t; return { a: st, b: Math.min(d, st + 10), why: "near" };
+	};
 	V.sectionList = function (p, media) {
 		var out = [];
 		p.clips.forEach(function (c) {
@@ -2449,6 +2459,26 @@ var MESNotesRecs = (function () {
 		return sc.length || pz.length ? { pz: pz, sc: sc, s1: r.s1 || "" } : null;
 	};
 
+	/* ---------- the sections inside the video file itself, so they go wherever the file goes ----------
+	 * One last box that players skip: MP4 a "uuid" box, WebM a Void element. It holds MARKID, JSON {v, z: size of the video before it, ms, pz, sc, s1},
+	 * its own whole length (4 bytes) and "MESm", so it is found from the file's end without reading the video. */
+	var MARKID = "MES-recording-v1", MAGIC = "MESm";
+	P.markBox = function (r, size, ext) {
+		var i = P.info(r); if (!i || !/^(mp4|m4v|mov|webm)$/.test(ext)) return null;
+		var enc = new TextEncoder(), web = ext === "webm", js = enc.encode(JSON.stringify({ v: 1, z: size, ms: Math.round(r.ms || 0), pz: i.pz.map(Math.round), sc: i.sc, s1: i.s1 }));
+		var head = web ? 9 : 8, len = head + 16 + js.length + 8, u = new Uint8Array(len), d = new DataView(u.buffer);
+		if (web) { u[0] = 0xEC; u[1] = 1; d.setUint32(5, len - head); } else { d.setUint32(0, len); u.set(enc.encode("uuid"), 4); }
+		u.set(enc.encode(MARKID), head); u.set(js, head + 16); d.setUint32(len - 8, len); u.set(enc.encode(MAGIC), len - 4); return u;
+	};
+	/* the length of that box from the last 8 bytes of a file (0 = none), and what the box says: {z, ms, pz, sc, s1} or null */
+	P.markLen = function (u) { if (!u || u.length < 8) return 0; u = u.slice(u.length - 8); return String.fromCharCode(u[4], u[5], u[6], u[7]) === MAGIC ? new DataView(u.buffer).getUint32(0) : 0; };
+	P.markRead = function (u) {
+		try {
+			var dec = new TextDecoder(), head = [8, 9].filter(function (h) { return dec.decode(u.slice(h, h + 16)) === MARKID; })[0]; if (!head || P.markLen(u) !== u.length) return null;
+			var j = JSON.parse(dec.decode(u.slice(head + 16, u.length - 8))), i = P.info({ sc: j.sc, pz: Array.isArray(j.pz) ? j.pz : [], ms: +j.ms || 0, s1: String(j.s1 || "").slice(0, 80) }); return i ? Object.assign({ z: +j.z || 0, ms: +j.ms || 0 }, i) : null;
+		} catch (e) { return null; }
+	};
+
 	/* ---------- the list ---------- */
 	P.alive = function (list) { return (Array.isArray(list) ? list : []).filter(function (r) { return r && r.id && !r.del; }); };
 	/* op -> a new list. add {rec} (top; a known id is replaced in place) · patch {id, set} · order {ids} (these take the places they already hold,
@@ -2694,6 +2724,23 @@ var MESNotesRecs = (function () {
 	/* throw away a take whose pieces are on disk but which never made the list (a full disk) */
 	A.forget = function (id) { return tx(["kv", "blobs"], "readwrite", function (t) { t.objectStore("kv").delete("rectake:" + id); t.objectStore("blobs").delete(pieces(id)); }); };
 	A.readInfo = function (size) { return idb2("readonly", function (s, set) { var g = s.get(String(size)); g.onsuccess = function () { set(g.result || null); }; }).catch(function () { return null; }); };
+	/* the marks a video file carries (see P.markBox), or null; reads only its last bytes */
+	function bytes(b) { return new Response(b).arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	A.readMarks = function (f) {
+		if (!f || f.size < 64) return Promise.resolve(null);
+		return bytes(f.slice(f.size - 8)).then(function (u) { var n = P.markLen(u); return n < 32 || n > 4194304 || n > f.size ? null : bytes(f.slice(f.size - n)).then(P.markRead); }).catch(function () { return null; });
+	};
+	/* the video with its sections in it, for a copy that leaves this app (nothing is read, the box is only put behind it) */
+	A.marked = function (b, r) { var x = P.markBox(r, b.size, P.ext(r)); return x ? new Blob([b, x], { type: b.type || r.type }) : b; };
+	/* put them into a file that is on the disk already: true when done, false when the file is not that very video (its size tells) */
+	A.markFile = function (h, r, size) {
+		var x = P.markBox(r, size, P.ext(r)); if (!x) return Promise.resolve(false);
+		if (window.MESDesk && h.deskPath) return MESDesk.call("append", h.deskPath, size, x);
+		return h.getFile().then(function (f) {
+			if (f.size !== size) return false;
+			return h.createWritable({ keepExistingData: true }).then(function (w) { return w.write({ type: "write", position: size, data: x }).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); }).then(function () { return true; });
+		});
+	};
 	/* open recordings in the Video Editor, in this order: only their ids travel, /video takes the videos from here one at a time.
 	 * Call it inside the click. onBlocked(url) when the app refuses the new tab. */
 	A.openInVideo = function (list, onBlocked) {
@@ -2705,6 +2752,173 @@ var MESNotesRecs = (function () {
 	return A;
 })();
 if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
+
+/* Recording in sections (window.MESSections): pause, "New section", record one section again, delete one, undo. Sound only.
+ * A js_parts file of audio, narration, audiobook and video (the picture recorders /notes and /record have their own: notes/recs.js).
+ * Tests: node tool_apps_src/rec-sections-tests.js. Notes: claude-notes/rec-sections.md.
+ *  - take(rate)        the pure part: every section keeps its own pieces of sound, so changing one can never touch another
+ *  - mic(source, o)    records from a MediaStream or an AudioNode (AudioWorklet, else ScriptProcessor) -> Promise of a controller
+ *  - pieces(NR, o)     the same controller for a recorder that can only start and stop (the phone app): one file per stretch
+ *  - bar(el, C, o)     the buttons and the list of sections for a controller
+ * Controller: pause() resume() toggle() next() redo(i) drop(i) clear() undo() stop() -> Promise of take.result(); paused, secs(), level(), on(fn) */
+(function (root) {
+	"use strict";
+	var TAIL = 200;   // ms: sound reaches the page 0.1 to 0.2 s late, so a press acts a moment later and the last word stays whole
+
+	/* ---------- the pure part ---------- */
+	function take(rate) {
+		var T = { rate: rate, secs: [fresh()], at: 0, gone: null };
+		function fresh() { return { ch: [], n: 0, pz: [] }; }
+		function last() { return T.secs.length - 1; }
+		function toEnd() { if (T.secs[last()].n) T.secs.push(fresh()); T.at = last(); }
+		// x = a Float32Array, or {n, ...} for a stretch that is still in a file (see pieces)
+		T.push = function (x) { var s = T.secs[T.at], n = x.n || x.length || 0; if (!n) return; s.ch.push(x); s.n += n; };
+		T.len = function () { return T.secs.reduce(function (n, s) { return n + s.n; }, 0); };
+		T.before = function (i) { return T.secs.slice(0, i).reduce(function (n, s) { return n + s.n; }, 0); };
+		T.pause = function () { var s = T.secs[T.at]; if (s.n && s.pz[s.pz.length - 1] !== s.n) s.pz.push(s.n); };
+		T.next = function () { if (!T.secs[T.at].n && T.at === last()) return false; toEnd(); return true; };
+		// record section i again: it is emptied and the sound goes there until the next "New section"
+		T.redo = function (i) { if (i == null) i = T.at; var s = T.secs[i]; if (!s || !s.n) return false; T.gone = { k: "redo", s: s }; T.secs[i] = fresh(); T.gone.now = T.secs[i]; T.at = i; return true; };
+		T.drop = function (i) {
+			var s = T.secs[i]; if (!s || !s.n) return false; var here = i === T.at; T.gone = { k: "drop", s: s, i: i }; T.secs.splice(i, 1);
+			if (here || !T.secs.length) { if (!T.secs.length) T.secs.push(fresh()); toEnd(); } else if (i < T.at) T.at--;
+			return true;
+		};
+		// everything away, back to an empty first section (undo works here too)
+		T.clear = function () { if (!T.len()) return false; T.gone = { k: "all", secs: T.secs }; T.secs = [fresh()]; T.at = 0; return true; };
+		// brings back what the last redo / delete took away; after a redo the two versions change places
+		T.undo = function () {
+			var g = T.gone, i; if (!g) return false; T.gone = null;
+			if (g.k === "all") { var nw = T.secs; T.secs = g.secs; if (nw.some(function (x) { return x.n; })) T.gone = { k: "all", secs: nw }; toEnd(); return true; }
+			if (g.k === "drop") { i = Math.min(g.i, T.secs.length); T.secs.splice(i, 0, g.s); if (i <= T.at) T.at++; return true; }
+			i = T.secs.indexOf(g.now); if (i < 0) { T.secs.splice(T.at, 0, g.s); T.at++; return true; }
+			T.secs[i] = g.s; if (g.now.n) T.gone = { k: "redo", s: g.now, now: g.s }; if (T.at === i) toEnd(); return true;
+		};
+		// -> {pcm, rate, secs: [{from, to}], pz: [..]} in samples; empty sections are left out
+		T.result = function () {
+			var pcm = new Float32Array(T.len()), at = 0, secs = [], pz = [];
+			T.secs.forEach(function (s) { if (!s.n) return; var a = at; s.ch.forEach(function (c) { pcm.set(c, at); at += c.length; }); s.pz.forEach(function (p) { if (p < s.n) pz.push(a + p); }); secs.push({ from: a, to: at }); });
+			return { pcm: pcm, rate: T.rate, secs: secs, pz: pz };
+		};
+		return T;
+	}
+
+	/* ---------- the controllers ---------- */
+	function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+	function control(T, o) {
+		var C = { take: T, paused: false, over: false }, fns = [], chain = Promise.resolve();
+		C.on = function (f) { fns.push(f); return C; };
+		C.emit = function (what) { fns.forEach(function (f) { try { f(what); } catch (e) { setTimeout(function () { throw e; }, 0); } }); };
+		// one thing at a time, in the order of the presses
+		C.go = function (fn, what) { chain = chain.then(function () { if (!C.over) return fn(); }).then(function (r) { C.emit(what); return r; }); var p = chain; chain = chain.catch(function () { /* told to the caller */ }); return p; };
+		C.toggle = function () { return C.paused ? C.resume() : C.pause(); };
+		C.secs = function () { return T.len() / T.rate; };
+		C.level = function () { return 0; };
+		if (o && o.on) C.on(o.on);
+		return C;
+	}
+	var WORK = "class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0];if(c&&c.length){const l=c[0].length;for(let k=0;k<l;k++){let v=0;for(let j=0;j<c.length;j++)v+=c[j][k];this.b[this.n++]=v/c.length;if(this.n===2048){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('mes-sections',R)";
+	function tap(ctx, got) {   // -> Promise of {node, end}
+		var zero = ctx.createGain(); zero.gain.value = 0; zero.connect(ctx.destination);
+		function old() { var sp = ctx.createScriptProcessor(4096, 1, 1); sp.onaudioprocess = function (e) { got(new Float32Array(e.inputBuffer.getChannelData(0))); }; sp.connect(zero); return { node: sp, end: function () { sp.onaudioprocess = null; sp.disconnect(); zero.disconnect(); } }; }
+		if (!ctx.audioWorklet || !root.AudioWorkletNode) return Promise.resolve(old());
+		var u = URL.createObjectURL(new Blob([WORK], { type: "text/javascript" }));
+		return (ctx.__mesSec ? Promise.resolve() : ctx.audioWorklet.addModule(u).then(function () { ctx.__mesSec = true; })).then(function () {
+			var w = new root.AudioWorkletNode(ctx, "mes-sections", { numberOfInputs: 1, numberOfOutputs: 1 }); w.port.onmessage = function (e) { got(e.data); }; w.connect(zero);
+			return { node: w, end: function () { w.port.onmessage = null; w.disconnect(); zero.disconnect(); } };
+		}).catch(old).then(function (r) { URL.revokeObjectURL(u); return r; });
+	}
+	/* source = MediaStream (its tracks are stopped at the end unless o.keep) or AudioNode. o = {ctx, max (seconds), onMax, on, keep} */
+	function mic(source, o) {
+		o = o || {}; var stream = source.getTracks ? source : null, AC = root.AudioContext || root.webkitAudioContext, ctx = o.ctx || (stream ? new AC() : source.context), mine = !o.ctx && !!stream;
+		if (ctx.state === "suspended") ctx.resume().catch(function () { /* the next press */ });
+		var T = take(ctx.sampleRate), C = control(T, o), pk = 0, full = false, src = stream ? ctx.createMediaStreamSource(stream) : source;
+		function got(d) { var m = 0, i; for (i = 0; i < d.length; i++) { var v = d[i] < 0 ? -d[i] : d[i]; if (v > m) m = v; } pk = m; if (C.paused || C.over) return; T.push(d); if (o.max && !full && C.secs() >= o.max) { full = true; if (o.onMax) o.onMax(); } }
+		function tail() { return C.paused ? null : wait(TAIL); }
+		return tap(ctx, got).then(function (t) {
+			src.connect(t.node);
+			C.level = function () { return pk; };
+			C.pause = function () { return C.go(function () { if (C.paused) return; return wait(TAIL).then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+			C.resume = function () { return C.go(function () { C.paused = false; if (ctx.state === "suspended") return ctx.resume(); }, "resume"); };
+			C.next = function () { return C.go(function () { return Promise.resolve(tail()).then(T.next); }, "next"); };
+			C.redo = function (i) { return C.go(function () { return Promise.resolve(tail()).then(function () { full = false; return T.redo(i); }); }, "redo"); };
+			C.drop = function (i) { return C.go(function () { return Promise.resolve(i === T.at ? tail() : null).then(function () { full = false; return T.drop(i); }); }, "drop"); };
+			C.undo = function () { return C.go(T.undo, "undo"); };
+			C.clear = function () { return C.go(function () { full = false; return T.clear(); }, "clear"); };
+			C.swap = function (s) { try { src.disconnect(t.node); } catch (e) { /* gone */ } if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = s; src = ctx.createMediaStreamSource(s); src.connect(t.node); };
+			function end() { C.over = true; try { src.disconnect(t.node); } catch (e) { /* gone */ } t.end(); if (stream && !o.keep) stream.getTracks().forEach(function (x) { x.stop(); }); if (mine) ctx.close(); }
+			C.stop = function () { return C.go(function () { return Promise.resolve(tail()).then(function () { end(); return T.result(); }); }, "stop"); };
+			C.cancel = function () { if (!C.over) { end(); C.emit("cancel"); } };
+			return C;
+		});
+	}
+	/* NR = {start() -> Promise, stop() -> Promise of {buf, discard()}, level()}: every stretch is one file, joined at the end.
+	   o.decode(buf) -> Promise of Float32Array at o.rate. The files are only removed when all of them could be read */
+	function pieces(NR, o) {
+		var T = take(o.rate), C = control(T, o), t0 = 0, on = false, files = [];
+		function begin() { return NR.start().then(function () { on = true; t0 = Date.now(); }); }
+		function cut() { if (!on) return Promise.resolve(); on = false; var n = Math.max(1, Math.round((Date.now() - t0) / 1000 * o.rate)); return NR.stop().then(function (r) { if (r && r.buf) { files.push(r); T.push({ n: n, buf: r.buf }); } }, function (e) { if (n > o.rate) throw e; }); }   // a stretch under a second may be empty: that is no error
+		function around(fn) { return cut().then(function () { var r = fn(); return C.paused ? r : begin().then(function () { return r; }); }); }
+		C.secs = function () { return T.len() / T.rate + (on ? (Date.now() - t0) / 1000 : 0); };
+		C.running = function () { return on ? (Date.now() - t0) / 1000 : 0; };
+		C.pause = function () { return C.go(function () { if (C.paused) return; return cut().then(function () { C.paused = true; T.pause(); }); }, "pause"); };
+		C.resume = function () { return C.go(function () { if (!C.paused) return; return begin().then(function () { C.paused = false; }); }, "resume"); };
+		C.next = function () { return C.go(function () { return around(T.next); }, "next"); };
+		C.redo = function (i) { return C.go(function () { return around(function () { return T.redo(i); }); }, "redo"); };
+		C.drop = function (i) { return C.go(function () { return i === T.at ? around(function () { return T.drop(i); }) : T.drop(i); }, "drop"); };
+		C.undo = function () { return C.go(function () { return around(T.undo); }, "undo"); };
+		C.clear = function () { return C.go(function () { return around(T.clear); }, "clear"); };
+		C.stop = function () {
+			return C.go(function () {
+				return cut().then(function () {
+					C.over = true; var p = Promise.resolve();
+					T.secs.forEach(function (s) { s.ch.forEach(function (x, i) { p = p.then(function () { return o.decode(x.buf); }).then(function (f) { s.ch[i] = f; }); }); });
+					return p;
+				}).then(function () { T.secs.forEach(function (s) { var was = s.n; s.n = s.ch.reduce(function (n, f) { return n + f.length; }, 0); s.pz = s.pz.map(function (x) { return Math.round(x / (was || 1) * s.n); }); }); files.forEach(function (r) { if (r.discard) r.discard(); }); return T.result(); });
+			}, "stop");
+		};
+		return begin().then(function () { return C; });
+	}
+
+	/* ---------- the buttons ---------- */
+	var EN = { pause: "❚❚ Pause", resume: "● Go on", next: "⚑ New section", redo: "↺ Section again", undo: "Undo", again: "Record section {n} again", del: "Delete section {n}", tip: "Made a mistake? Press ↺: only this section is recorded again.", keys: "F4 pauses, F3 starts a new section", list: "Sections" };
+	var CSS = ".ms-sec.ms-sec.ms-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;line-height:1.25;color:inherit;margin:0}.ms-sec.ms-sec.ms-sec :is(div,span,b,button){color:inherit}" +
+		".ms-sec.ms-sec.ms-sec button{font:inherit;font-weight:600;min-height:36px;padding:4px 11px;border-radius:9px;border:1px solid rgba(128,128,128,.55);background:rgba(128,128,128,.16);cursor:pointer;white-space:nowrap}.ms-sec.ms-sec.ms-sec button:hover{border-color:currentColor}.ms-sec.ms-sec.ms-sec button:disabled{opacity:.45;cursor:default}" +
+		".ms-sec.ms-sec.ms-sec button.ms-go{background:#c62828;border-color:#c62828;color:#fff}.ms-sec .ms-l{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;max-height:132px;overflow:auto}" +
+		".ms-sec .ms-c{display:inline-flex;align-items:center;gap:1px;border:1px solid rgba(128,128,128,.55);border-radius:9px;padding:0 2px 0 9px;font-variant-numeric:tabular-nums;min-height:34px}.ms-sec .ms-c.is-on{border-color:#e5484d;box-shadow:inset 0 0 0 1px #e5484d}.ms-sec .ms-c b{margin-right:6px}" +
+		".ms-sec.ms-sec.ms-sec .ms-c button{border:0;background:none;min-width:32px;min-height:32px;padding:2px}.ms-sec.ms-sec.ms-sec .ms-c button:hover{background:rgba(128,128,128,.25)}";
+	function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	/* o = {text: words, keys: false = no F3 / F4} -> {end()} */
+	function bar(el, C, o) {
+		o = o || {}; var doc = root.document, W = {}, k, sig = ""; for (k in EN) W[k] = (o.text && o.text[k]) || EN[k];
+		if (!doc.getElementById("ms-css")) { var st = doc.createElement("style"); st.id = "ms-css"; st.textContent = CSS; doc.head.appendChild(st); }
+		function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+		var box = doc.createElement("div"); box.className = "ms-sec"; box.setAttribute("role", "group"); box.setAttribute("aria-label", W.list);
+		box.innerHTML = '<button type="button" data-m="toggle"></button><button type="button" data-m="next" title="' + esc(W.keys) + '">' + esc(W.next) + '</button><button type="button" data-m="redo" title="' + esc(W.tip) + '">' + esc(W.redo) + '</button><button type="button" data-m="undo" hidden>' + esc(W.undo) + '</button><span class="ms-l"></span>';
+		el.textContent = ""; el.appendChild(box); el.hidden = false;
+		var B = function (m) { return box.querySelector('[data-m="' + m + '"]'); }, L = box.querySelector(".ms-l"), busy = false;
+		function paint() {
+			var T = C.take, run = C.running ? C.running() : 0, n = 0, s2 = [C.paused, !!T.gone, T.at].join() + T.secs.map(function (s) { return s.n ? 1 : 0; }).join("");
+			if (s2 !== sig) {
+				sig = s2; var t = B("toggle"); t.textContent = C.paused ? W.resume : W.pause; t.classList.toggle("ms-go", C.paused); t.title = W.keys; B("undo").hidden = !T.gone;
+				L.innerHTML = T.secs.map(function (s, i) { var a = function (w) { return esc(w.replace("{n}", i + 1)); }; return '<span class="ms-c' + (i === T.at ? " is-on" : "") + '"><b>' + (i + 1) + '</b><span data-t="' + i + '"></span>' + (s.n ? '<button type="button" data-m="redo" data-i="' + i + '" title="' + a(W.again) + '" aria-label="' + a(W.again) + '">↺</button><button type="button" data-m="drop" data-i="' + i + '" title="' + a(W.del) + '" aria-label="' + a(W.del) + '">✕</button>' : '<span style="width:7px"></span>') + "</span>"; }).join("");
+				var on = L.querySelector(".is-on"); if (on) L.scrollTop = on.offsetTop;
+			}
+			T.secs.forEach(function (s, i) { var e = L.querySelector('[data-t="' + i + '"]'), v = clock(s.n / T.rate + (i === T.at ? run : 0)); if (e && e.textContent !== v) e.textContent = v; n += s.n; });
+			var none = !T.secs[T.at].n && !run; box.querySelector('[data-m="next"]').disabled = box.querySelector('[data-m="redo"]').disabled = busy || none;
+		}
+		function act(m, i) { if (busy || C.over) return; busy = true; var p = m === "redo" || m === "drop" ? C[m](i) : C[m](); paint(); return p.then(null, function (e) { if (o.fail) o.fail(e); }).then(function () { busy = false; if (!C.over) paint(); }); }
+		box.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; e.stopPropagation(); b.blur(); act(b.dataset.m, b.dataset.i == null ? undefined : +b.dataset.i); });
+		function key(e) { if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || (e.key !== "F4" && e.key !== "F3")) return; e.preventDefault(); e.stopPropagation(); act(e.key === "F4" ? "toggle" : "next"); }
+		if (o.keys !== false) doc.addEventListener("keydown", key, true);
+		var iv = setInterval(paint, 200); paint();
+		function end() { clearInterval(iv); doc.removeEventListener("keydown", key, true); box.remove(); el.hidden = true; }
+		C.on(function (w) { if (w === "stop" || w === "cancel") end(); else paint(); });
+		return { end: end, paint: paint, act: act };
+	}
+	var api = { take: take, mic: mic, pieces: pieces, bar: bar, TAIL: TAIL, EN: EN };
+	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESSections = api;
+})(typeof window !== "undefined" ? window : globalThis);
 
 /* MES Video Editor, "Old footage": the parts without a page (tests: node tool_apps_src/video-footage-tests.js).
  * Searching the Internet Archive (query, rights, length, which file to use) and cutting a part out of an MP4 while it streams in:
@@ -3206,7 +3420,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function status(m, s, pct) { m.status = s; if (pct != null) m.pct = pct; VE.emit("binItem", m); }
 	// make a media item usable: decode / analyse / convert. fresh = it came from the user just now (store its file)
 	VE.prepare = async function (m, fresh) {
-		var size0 = m.file && m.file.size;   // before a conversion: the recorder kept the cursor data under the size of the file it made
+		var file0 = m.file, size0 = m.file && m.file.size;   // before a conversion: the recorder kept the cursor data under the size of the file it made
 		try {
 			if (m.kind === "image") {
 				var bmp = await createImageBitmap(m.file); m.bitmap = bmp; m.w = bmp.width; m.h = bmp.height; m.dur = Infinity;
@@ -3235,12 +3449,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
-			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksFor(size0).then(function (d) {
-				if (!d || m.pz || m.sc) return; m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksIn(file0).then(function (d) { return d || VE.marksFor(size0); }).then(function (d) {
+				if (!d) { var tw = VE.bin.filter(function (x) { return x !== m && x.size === size0 && x.kind === m.kind && x.name === m.name && (x.sc || x.pz); })[0]; if (tw) d = { pz: tw.pz, sc: tw.sc, s1: tw.s1 || "" }; }   // the same file added again: what the project knows about it
+				if (!d || m.pz || m.sc) return; var same = d.z ? VE.bin.filter(function (x) { return x !== m && !x.sc && x.size === d.z; }) : [];   // the same recording, brought in before its file carried the sections
+				same.forEach(function (x) { x.pz = x.pz || d.pz; x.sc = d.sc; x.s1 = d.s1; x.scOv = false; }); m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
 				VE.emit("notice", (m.origName || m.name) + ": " + (m.sc ? (m.sc.length + 1) + " sections. The violet flags on its clips are where they start: ↑ / ↓ jump to them, right-click a clip > Split at the sections." + (m.pz ? " Its pauses are hidden (❚❚ Pauses above the timeline shows them)." : "")
 					: "no sections marked, only " + m.pz.length + (m.pz.length === 1 ? " pause" : " pauses") + ". ❚❚ Pauses above the timeline shows them, and right-click a clip > Split at the pauses still works."));
 			});
-			if (m.kind === "video" && !m.cur && size0) VE.cursorFor(size0).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
+			if (m.kind === "video" && !m.cur && size0) VE.marksIn(file0).then(function (d) { return VE.cursorFor(d && d.z || size0); }).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
 			if (m.kind === "video" && !m.thumbTimes) VE.makeThumbs(m).catch(function () { /* thumbnails are optional */ });
 			else if (m.kind === "video" && m.thumbTimes) VE.loadThumbs(m);
 			if (m.kind === "video" && m.hasAudio && (!m.peaks || !m.wave || m.wave.r !== V.WAVE_RATE)) VE.makePeaks(m).catch(function () { /* optional */ });
@@ -3251,12 +3467,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	};
 	// cursor data a MES recorder kept for a file of this many bytes (IndexedDB "mes-cursor", written by MES Notes' recorder) -> cleaned data or null
 	// what a MES recorder (/notes, /record) kept for a file of this many bytes (IndexedDB "mes-recinfo"): section marks and pauses, in seconds, or null
+	function marksOf(v) { var pz = V.cleanPauses((v.pz || []).map(function (x) { return x / 1000; })), sc = V.cleanSections((v.sc || []).map(function (x) { return { t: x.t / 1000, n: x.n }; })); return pz || sc ? { pz: pz, sc: sc, s1: String(v.s1 || ""), z: v.z || 0 } : null; }
+	// the same, out of the file itself (recs.js markBox): this works on any computer and in every program
+	VE.marksIn = function (f) { return window.MESNotesRecs && f ? window.MESNotesRecs.readMarks(f).then(function (d) { return d && marksOf(d); }) : Promise.resolve(null); };
 	VE.marksFor = function (size) {
 		return new Promise(function (res) {
 			if (!window.indexedDB) return res(null);
 			var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
 			r.onerror = function () { res(null); };
-			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); var v = g.result || {}, pz = V.cleanPauses((v.pz || []).map(function (x) { return x / 1000; })), sc = V.cleanSections((v.sc || []).map(function (x) { return { t: x.t / 1000, n: x.n }; })); res(pz || sc ? { pz: pz, sc: sc, s1: String(v.s1 || "") } : null); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); res(marksOf(g.result || {})); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
 		});
 	};
 	VE.cursorFor = function (size) {
@@ -3265,6 +3484,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var r = indexedDB.open("mes-cursor", 1); r.onupgradeneeded = function () { r.result.createObjectStore("c"); };
 			r.onerror = function () { res(null); };
 			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("c").objectStore("c").get(String(size)); g.onsuccess = function () { db.close(); res(V.cursorClean(g.result)); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+		});
+	};
+	/* mp4box adds up the lengths of the pictures and reads only the first piece's own start time. Chrome gives the last picture of each piece a
+	   length of 1/30 s, however long it stayed on the screen, so on a still screen the picture ran ahead of the sound, more with every piece. Put
+	   every piece where the file says it starts (tfdt). */
+	VE.pieceTimes = function (mp4, trak) {
+		var ss = trak.samples || [], ts = (ss[0] && ss[0].timescale) || 1, id = trak.tkhd && trak.tkhd.track_id, off = 0;
+		var at = [], all = 0;   // [first sample, start time] of every piece (mp4box's own first_sample_index is really the last one)
+		(mp4.moofs || []).forEach(function (m) { (m.trafs || []).forEach(function (t) { if (!t.tfhd || t.tfhd.track_id !== id || !t.sample_number) return; if (t.tfdt) at.push([all, t.tfdt.baseMediaDecodeTime]); all += t.sample_number; }); });
+		at.forEach(function (x) { x[0] += ss.length - all; });
+		at.forEach(function (x, n) {
+			var i = x[0], s0 = ss[i]; if (!s0) return;
+			var add = x[1] - s0.dts; if (Math.abs(add - off) > ts / 200) off = add;   // less than 5 ms = rounding: leave it
+			var end = n + 1 < at.length ? at[n + 1][0] : ss.length;
+			if (off) for (var k = i; k < end; k++) { ss[k].dts += off; ss[k].cts += off; }
+			if (i > 0 && ss[i].dts > ss[i - 1].dts) ss[i - 1].duration = ss[i].dts - ss[i - 1].dts;
 		});
 	};
 	// mp4box: sample tables of the first video and audio tracks -> { ok, dur, w, h, fps, rot, vt, at } (vt / at hold codec, description, and per-sample arrays in decode order)
@@ -3290,15 +3525,16 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					try { sup = await VideoDecoder.isConfigSupported({ codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description: desc }); } catch (e) { /* ignore */ }
 					if (!sup || !sup.supported) return resolve({ ok: false, why: "the picture format cannot be decoded here" });
 					var dur = (i.duration || vt.movie_duration) / (i.timescale || vt.movie_timescale || 1);
+					if (frag) VE.pieceTimes(mp4, vtr);
 					var V1 = tableOf(vtr.samples || []);
-					var send = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
-					if (frag || !(dur > 0) || send > dur + 0.5) dur = send || dur;   // the samples are the truth when the header has no (or a wrong) length
+					var send = 0, aend = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
 					V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
 					var ds = Array.prototype.slice.call(V1.dur, 0, Math.min(V1.n, 600)).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }), md = ds.length ? ds[ds.length >> 1] : 1 / 30;
+					if (md > 0.15) md = 1 / 30;   // a still screen, a picture now and then: not a film of 1 picture a second
 					var fps = Math.round(1000 / md) / 1000; if (Math.abs(fps - Math.round(fps)) < 0.02) fps = Math.round(fps);
 					var A = null;
 					if (at && window.AudioDecoder) {
-						var atr = mp4.getTrackById(at.id), ad = audioDescOf(atr), as = null;
+						var atr = mp4.getTrackById(at.id); if (frag) VE.pieceTimes(mp4, atr); var ad = audioDescOf(atr), as = null;
 						if (!ad && /^mp4a/.test(at.codec)) { // .mov: the AAC settings hide in a QuickTime "wave" box mp4box skips
 							var ent = atr.mdia.minf.stbl.stsd.entries[0], qa = null;
 							try { if (ent && ent.start >= 0 && ent.size > 0 && ent.size < 65536) qa = V.esdsAac(new Uint8Array(await file.slice(ent.start, ent.start + ent.size).arrayBuffer())); } catch (e) { /* ignore */ }
@@ -3309,6 +3545,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 						if (as && as.supported) { A = tableOf(atr.samples || []); A.codec = at.codec; A.desc = ad; A.rate = at.audio.sample_rate; A.chs = at.audio.channel_count; }
 					}
 					if (at && !A) return resolve({ ok: false, why: "the sound format cannot be decoded here" });
+					// the samples are the truth when the header has no (or a wrong) length. The sound counts too: a recording of a still screen has a
+					// picture only about once a second, and its last words come after the last one (they were cut off before 2026-12-28)
+					if (A) for (var q2 = Math.max(0, A.n - 3); q2 < A.n; q2++) aend = Math.max(aend, A.cts[q2] + A.dur[q2]);
+					if (frag || !(dur > 0) || send > dur + 0.5) dur = Math.max(send, aend) || dur;
 					var rot = rotOf(vt.matrix), w = vt.video.width, h = vt.video.height;
 					if (rot === 90 || rot === 270) { var tmp = w; w = h; h = tmp; }
 					resolve({ ok: true, dur: dur, w: Math.round(w), h: Math.round(h), fps: Math.min(120, Math.max(1, fps)), rot: rot, vt: V1, at: A });
@@ -3997,11 +4237,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
 	/* ---------- clock ---------- */
 	P.time = function () { return P.playing ? P.t0 + (performance.now() - P.p0) / 1000 * P.rate * (P.rev ? -1 : 1) : VE.t; };
-	P.play = function (rate) {
+	/* P.range = {a, b} (only for looking, never saved or exported): Play starts at a and stops at b. free = play on whatever is highlighted (narration) */
+	P.play = function (rate, free) {
 		if (ed) P.endEdit();
 		var d = V.duration(VE.P); if (!d) return;
 		if (VE.t >= d - 1e-3) VE.t = 0;
-		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true;
+		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; P.free = !!free; P.stopAt = P.range && !free && VE.t < P.range.b - 1e-3 ? P.range.b : null;
 		scheduleClean(); VE.emit("play"); loop();
 	};
 	P.reverse = function (rate) { P.pause(); P.rate = rate || 1; P.rev = true; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; muteAll(); VE.emit("play"); loop(); };
@@ -4011,7 +4252,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); });
 		stopClean(); VE.emit("pause"); sync(); draw();
 	};
-	P.toggle = function () { if (P.playing && !P.rev) P.pause(); else P.play(P.speed); };
+	P.toggle = function () {
+		if (P.playing && !P.rev) return P.pause();
+		if (P.range) { P.pause(); if (ed) P.endEdit(); VE.t = Math.min(P.range.a, Math.max(0, V.duration(VE.P) - 1e-3)); VE.emit("time", VE.t); if (VE.tl) VE.tl.reveal(VE.t); }
+		P.play(P.speed);
+	};
+	P.setRange = function (r) {
+		var d = V.duration(VE.P); if (r) { r = { a: Math.max(0, Math.min(r.a, r.b)), b: Math.min(d, Math.max(r.a, r.b)) }; if (r.b - r.a < 0.05) r = null; }
+		P.range = r; P.stopAt = r && P.playing && !P.rev && !P.free && P.time() < r.b - 1e-3 ? r.b : null; VE.emit("range", r); return r;
+	};
 	// preview playback speed (1 frame / s up to 45x): the edit and the export are not changed; video / audio elements keep their pitch at this
 	// speed. Browsers only play media at 1/16x-16x, so outside that the clips are shown by seeking frame after frame, without sound ("jump" mode).
 	P.setSpeed = function (s) {
@@ -4024,7 +4273,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { var r = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); if (n.el) n.el.playbackRate = r; if (n.setRate) n.setRate(r); });
 				else if (cleanNodes.length || V.allClips(VE.P).some(function (c) { return c.clean && c.clean.key; })) scheduleClean();
 				sync();
-			} else { P.pause(); P.play(s); }
+			} else { P.pause(); P.play(s, P.free); }
 		}
 		VE.emit("speed", s);
 	};
@@ -4045,15 +4294,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var was = P.playing && !P.rev; if (P.playing) P.pause();
 		VE.t = Math.max(0, Math.min(t, Math.max(V.duration(VE.P), 0)));
 		VE.emit("time", VE.t); sync(); draw();
-		if (was) P.play(P.rate);
+		if (was) P.play(P.rate, P.free);
 	};
-	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r); } else { sync(); draw(); } };
+	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r, P.free); } else { sync(); draw(); } };
 	function muteAll() { Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); }); stopClean(); }
 	function loop() {
 		cancelAnimationFrame(raf);
 		raf = requestAnimationFrame(function step() {
 			if (!P.playing) return;
-			var t = P.time(), d = V.duration(VE.P);
+			var t = P.time(), d = V.duration(VE.P); if (!P.rev && P.stopAt != null && P.stopAt < d) d = P.stopAt;
 			if ((!P.rev && t >= d) || (P.rev && t <= 0)) { P.t0 = P.rev ? 0 : d; P.p0 = performance.now(); P.pause(); VE.emit("time", VE.t); return; }
 			VE.t = t; sync(); draw(); VE.emit("time", t);
 			raf = requestAnimationFrame(step);
@@ -4641,8 +4890,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var mk = p.marks || {};
 		if (mk.in != null && mk.out != null && mk.out > mk.in) { markEl.hidden = false; markEl.style.left = t2x(mk.in) + "px"; markEl.style.width = (mk.out - mk.in) * VE.pps + "px"; }
 		else markEl.hidden = true;
-		drawRuler(); T.playhead();
+		drawRuler(); T.playhead(); T.range();
 	};
+	var prEl = $("vd-prange"), prZ = $("vd-przone");
+	T.range = function () {
+		var r = VE.preview && VE.preview.range; prEl.hidden = prZ.hidden = !r; if (!r) return;
+		[prEl, prZ].forEach(function (x) { x.style.left = t2x(r.a) + "px"; x.style.width = (r.b - r.a) * VE.pps + "px"; });
+	};
+	VE.on("range", T.range);
 	// a clip whose sound is being cleaned right now: striped overlay + how far it is (VE.cleanBusy[id] = 0..1, kept up to date by app.js)
 	function busyMark(c) { var f = VE.cleanBusy && VE.cleanBusy[c.id]; if (f == null) return ""; var pc = Math.round(f * 100); return '<i class="vd-busy" style="--p:' + pc + '%" title="Removing background noise from this clip"><s></s><b>Removing noise ' + pc + '%</b></i>'; }
 	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
@@ -4853,6 +5108,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}
 		}
 		var clipEl = e.target.closest(".vd-clip"), t = x2t(e.clientX);
+		if (e.target.closest("#vd-prx")) { e.preventDefault(); return; }
+		var prh = e.target.closest("[data-pr]");
+		if (prh || (e.shiftKey && e.target.closest("#vd-rulerwrap"))) {   // highlight the part Play plays: an edge, or Shift + drag for a new one
+			var r0 = VE.preview.range; t = V.clamp(t, 0, V.duration(VE.P)); drag = { mode: "range", from: prh ? (prh.getAttribute("data-pr") === "a" ? r0.b : r0.a) : t, x0: e.clientX, old: r0 };
+			inner.setPointerCapture(e.pointerId); e.preventDefault(); return;
+		}
 		if (e.target.closest("#vd-rulerwrap")) { drag = { mode: "scrub" }; VE.preview.seek(t); inner.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		if (!clipEl) {   // empty space: a click moves the playhead there, a drag draws a box that selects every clip it touches (Camtasia); Shift / Ctrl adds to the selection
 			var ir0 = inner.getBoundingClientRect(), add = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -4916,6 +5177,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	inner.addEventListener("pointermove", function (e) {
 		if (!drag) { var ce = e.target.closest && e.target.closest(".vd-clip"); if (ce) { var r = ce.getBoundingClientRect(); ce.style.cursor = (r.width >= 22 && (e.clientX - r.left < 7 || r.right - e.clientX < 7)) ? "ew-resize" : "grab"; } return; }
 		if (drag.mode === "scrub") { VE.preview.seek(x2t(e.clientX)); return; }
+		if (drag.mode === "range") {
+			if (Math.abs(e.clientX - drag.x0) < 3) return; var rt = V.clamp(x2t(e.clientX), 0, V.duration(VE.P));
+			if (!e.altKey) snapPts([]).forEach(function (q) { if (Math.abs(q - x2t(e.clientX)) * VE.pps < 7) rt = q; });
+			if (Math.abs(rt - drag.from) >= 0.05) VE.preview.setRange({ a: drag.from, b: rt }); return;
+		}
 		if (drag.mode === "pick") {
 			drag.lx = e.clientX; drag.ly = e.clientY;
 			if (!drag.moved && Math.abs(e.clientX - drag.x0 - inner.getBoundingClientRect().left) < 4 && Math.abs(e.clientY - drag.y0 - inner.getBoundingClientRect().top) < 4) return;
@@ -5051,7 +5317,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			else VE.preview.seek(Math.min(V.end(d.c) - 1e-3, d.c.start + d.a.t + d.a.d));   // a click jumps to its end, ready to drag the clip there in the preview
 			return;
 		}
-		if (d.mode === "scrub" || !d.moved) { T.render(); return; }
+		if (d.mode === "scrub" || d.mode === "range" || !d.moved) { T.render(); return; }
 		if (d.bad) { VE.P = JSON.parse(d.snap); T.render(); VE.emit("live"); VE.emit("notice", "There is no room there: clips on one layer cannot overlap (turn on the magnet of a layer to have clips close up instead)."); return; }
 		VE.commit(d.mode === "trim" ? "Trim" : "Move");
 	}
@@ -6041,7 +6307,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			it("Paste at the playhead", K + "V", function () { VE.paste(); }, !cb);
 			it("Duplicate", K + "D", VE.duplicate);
 			sep();
-			it("Split at the playhead", "S", VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			it("Split at the playhead", keyOf("split"), VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			it("Split all layers at the playhead", keyOf("splitAll"), VE.splitAll);
 			if (V.hasSource(c)) it("Start a section at the playhead", "M", function () { VE.sel = [c.id]; VE.emit("select"); VE.addSectionHere(); }, !V.active(c, VE.t));
 			if (VE.media(c.media) && VE.media(c.media).sc) it("Name or delete sections…", "", function () { VE.editSections(); });
 			var scn = VE.media(c.media) && VE.media(c.media).sc ? V.sectionTimes(c, VE.media(c.media).sc).length : 0;
@@ -6231,6 +6498,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!VE.sel.length) VE.sel = newSel.slice();
 		VE.commit("Split");
 	};
+	// every layer at the playhead, whatever is selected (Camtasia's "Split All"); locked layers stay whole
+	VE.splitAll = function () {
+		var t = VE.t, selTr = VE.selected().map(function (c) { return c.track; }), list = VE.P.clips.filter(function (c) { var tr = V.track(VE.P, c.track); return tr && !tr.lock && t > c.start && t < V.end(c); });
+		var made = V.splitAt(VE.P, list.map(function (c) { return c.id; }), t, function () { return V.uid("c"); }, 1 / VE.P.fps);
+		if (!made.length) { toast("Put the playhead inside a clip to split it."); return; }
+		VE.sel = made.filter(function (id) { var c = V.clip(VE.P, id); return c && selTr.indexOf(c.track) >= 0; });   // nothing selected before = nothing now, so Delete can't take every layer
+		VE.commit("Split all layers"); toast("Split " + made.length + (made.length === 1 ? " clip" : " clips") + " at the playhead.");
+	};
 	VE.del = function (ripple) {
 		if (VE.animSel) {   // an animation arrow is selected: Delete removes just that animation, not the clip
 			var ac = VE.selected().filter(function (c) { return (c.anims || []).some(function (a) { return a.id === VE.animSel; }); })[0];
@@ -6343,9 +6618,27 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		VE.commit("Mark " + which);
 	}
 	function marksOk() { var m = VE.P.marks || {}; return m.in != null && m.out != null && m.out - m.in > 1e-3; }
-	$("vd-split").onclick = VE.split; $("vd-split2").onclick = VE.split; $("vd-del").onclick = function () { VE.del(false); }; $("vd-ripple").onclick = function () { VE.del(true); };
+	$("vd-split").onclick = VE.split; $("vd-split2").onclick = VE.split; $("vd-splitall").onclick = $("vd-splitall2").onclick = VE.splitAll; $("vd-del").onclick = function () { VE.del(false); }; $("vd-ripple").onclick = function () { VE.del(true); };
 	$("vd-in").onclick = function () { mark("in"); }; $("vd-out").onclick = function () { mark("out"); };
 	$("vd-clearmarks").onclick = function () { VE.P.marks = { in: null, out: null }; VE.commit("Clear marks"); };
+	/* "Play only a part": a highlight for looking at one part again and again. Not in the project, not in the undo steps, not in the export */
+	var prScope = "";
+	VE.playOnly = function (off) {
+		if (P.range || off === true) { if (P.range) { P.setRange(null); toast("Playing everything again."); } return; }
+		var r = V.pickRange(VE.P, VE.media, VE.sel, VE.t); if (!r) return toast("Add a clip to the timeline first.");
+		prScope = VE.path().join(); P.setRange(r); VE.tl.reveal(r.a);
+		toast({ marks: "The marked part (In to Out)", section: "This section", clips: VE.sel.length > 1 ? "The selected clips" : "The selected clip", near: "10 seconds from here" }[r.why] + ": Play now always starts at its beginning and stops at its end. Drag its blue edges to change it, or Shift + drag on the time ruler for another part. Q or Esc ends it.", 8000);
+	};
+	$("vd-only").onclick = function () { VE.playOnly(); }; $("vd-prx").onclick = function () { VE.playOnly(true); };
+	var ONLYT = "Highlight a part, so Play always starts at its beginning and stops at its end (Q): the part marked with In and Out, else this section, else the selected clips. Or Shift + drag on the time ruler. The export stays the whole video.";
+	function paintOnly() {
+		var r = VE.preview.range, b = $("vd-only"); b.classList.toggle("is-on", !!r); b.setAttribute("aria-pressed", r ? "true" : "false"); $("vd-play").classList.toggle("is-part", !!r);
+		b.innerHTML = r ? "&#9654; Only " + V.short(r.a) + " &ndash; " + V.short(r.b) + " &nbsp;&times;" : "&#9654; Play only a part";
+		b.title = r ? "Play everything again (Q or Esc)" : ONLYT;
+	}
+	VE.on("range", function (r) { if (r) prScope = VE.path().join(); paintOnly(); });
+	$("vd-only").title = ONLYT;
+	VE.on("change", function () { var r = P.range; if (!r) return; var d = V.duration(VE.P); if (prScope !== VE.path().join() || r.a > d - 0.05) P.setRange(null); else if (r.b > d) P.setRange(r); });
 	$("vd-cutrange").onclick = function () { if (!marksOk()) return; var m = VE.P.marks; V.removeRange(VE.P, m.in, m.out, function () { return V.uid("c"); }); VE.P.marks = { in: null, out: null }; VE.preview.seek(m.in); VE.commit("Cut out marked part"); };
 	$("vd-addv").onclick = function () { VE.addTrack("v"); VE.commit("Add layer"); };
 	$("vd-addtitle").onclick = function () { VE.addTitle(); };
@@ -6503,8 +6796,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var p = pct(VE.t) + "%"; fill.style.width = p; th.style.left = p;
 			bar.setAttribute("aria-valuemax", String(Math.round(dur() * 100) / 100)); bar.setAttribute("aria-valuenow", String(Math.round(VE.t * 100) / 100)); bar.setAttribute("aria-valuetext", V.tc(VE.t, VE.P.fps));
 		}
+		var prb = $("vd-seek-pr"); VE.on("range", marks);
 		function marks() {
-			var m = VE.P.marks || {};
+			var m = VE.P.marks || {}, pr = P.range; prb.style.display = pr ? "block" : "none"; if (pr) { prb.style.left = pct(pr.a) + "%"; prb.style.width = (pct(pr.b) - pct(pr.a)) + "%"; }
 			if (m.in != null && m.out != null && m.out > m.in) { mk.style.display = "block"; mk.style.left = pct(m.in) + "%"; mk.style.width = (pct(m.out) - pct(m.in)) + "%"; } else mk.style.display = "none";
 			// thin ticks at clip edges, so you can see where the cuts are
 			var d = dur(), ts = {}; VE.P.clips.forEach(function (c) { var a = c.start, b = c.start + V.dur(c); if (a > 0.01 && a < d - 0.01) ts[a.toFixed(3)] = 1; if (b > 0.01 && b < d - 0.01) ts[b.toFixed(3)] = 1; });
@@ -6519,7 +6813,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			P.seek(tAt(e.clientX)); tipAt(e.clientX);
 		});
 		bar.addEventListener("pointermove", function (e) { if (!dur()) return; tipAt(e.clientX); if (drag) P.seek(tAt(e.clientX)); });
-		function end(e) { if (!drag) return; drag = false; bar.classList.remove("is-drag"); VE.tl.reveal(VE.t); if (wasPlay) P.play(P.rate); if (e.pointerType !== "mouse") tip.hidden = true; }
+		function end(e) { if (!drag) return; drag = false; bar.classList.remove("is-drag"); VE.tl.reveal(VE.t); if (wasPlay) P.play(P.rate, P.free); if (e.pointerType !== "mouse") tip.hidden = true; }
 		bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
 		bar.addEventListener("pointerleave", function () { if (!drag) tip.hidden = true; });
 		bar.addEventListener("keydown", function (e) {
@@ -6598,10 +6892,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		return [
 			["undo", "Undo" + (ul ? " " + ul.toLowerCase() : ""), MK + "Z", !VE.hist.canUndo()], ["redo", "Redo" + (rl ? " " + rl.toLowerCase() : ""), MK + (mac ? "⇧Z" : "Y"), !VE.hist.canRedo()], "-",
 			["cut", "Cut", MK + "X", !has], ["copy", "Copy", MK + "C", !has], ["paste", "Paste at the playhead", MK + "V", !cb], ["dup", "Duplicate", MK + "D", !has], "-",
-			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", "S", !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
+			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", keyOf("split"), !inClip], ["splitall", "Split all layers at the playhead", keyOf("splitAll"), !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
 			["all", "Select all", MK + "A", !VE.P.clips.length], ["track", "Select everything on " + (tr0 ? tr0.name : "this layer"), "", !tr0], ["after", "Select everything after the playhead", "", !VE.P.clips.length], ["none", "Select nothing", "Esc", !has], "-",
 			["up", "Move up a layer", "Alt+↑", !has], ["down", "Move down a layer", "Alt+↓", !has], ["addlayer", "Add a layer", "", false], ["noempty", "Delete empty layers", "", !V.emptyTracks(VE.P).length], ["sep", c0 && VE.canCombine(sel.length > 1 ? sel : [c0]) ? "Combine video and sound into one clip" : "Separate video and audio", MK + "⇧A", !(c0 && (VE.canCombine(sel.length > 1 ? sel : [c0]) || (c0.type === "video" && VE.hasSound(c0))))], ["link", "Link video and sound", "", !V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])], "-",
-			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
+			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["playonly", P.range ? "Play everything again" : "Play only a part", "Q", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
 		];
 	}
 	function renderEdit() {
@@ -6615,7 +6909,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var a = b.getAttribute("data-ea"), sel = VE.selected(), c0 = sel[0];
 		({
 			undo: VE.undo, redo: VE.redo, cut: VE.cut, copy: function () { VE.copy(); }, paste: function () { VE.paste(); }, dup: VE.duplicate,
-			del: function () { VE.del(false); }, ripple: function () { VE.del(true); }, split: VE.split, cutrange: function () { $("vd-cutrange").click(); },
+			del: function () { VE.del(false); }, ripple: function () { VE.del(true); }, split: VE.split, splitall: VE.splitAll, cutrange: function () { $("vd-cutrange").click(); },
 			all: function () { VE.sel = VE.P.clips.map(function (c) { return c.id; }); VE.emit("select"); },
 			track: function () { VE.sel = V.onTrack(VE.P, c0.track).map(function (c) { return c.id; }); VE.emit("select"); },
 			after: function () { VE.sel = VE.P.clips.filter(function (c) { return V.end(c) > VE.t + 1e-6; }).map(function (c) { return c.id; }); VE.emit("select"); },
@@ -6623,7 +6917,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			up: function () { VE.moveRow(-1); }, down: function () { VE.moveRow(1); }, addlayer: function () { VE.addTrack("v", c0 ? V.track(VE.P, c0.track) : null, "above"); VE.commit("Add layer"); }, noempty: VE.deleteEmptyTracks,
 			link: function () { VE.linkBack(V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])); },
 			sep: function () { var cs = sel.length > 1 ? sel : [c0]; if (VE.canCombine(cs)) VE.combine(cs); else VE.separate(sel); },
-			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, secadd: VE.addSectionHere, secedit: VE.editSections, goto: function () { tin.focus(); },
+			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, playonly: function () { VE.playOnly(); }, secadd: VE.addSectionHere, secedit: VE.editSections, goto: function () { tin.focus(); },
 		})[a]();
 	});
 	/* ---------- project file: like the Photo Editor, a project opened from or saved to a file stays linked to it, so Ctrl+S writes
@@ -8051,7 +8345,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		["secPrev", "Previous section", "Playback", ["{"]], ["secNext", "Next section", "Playback", ["}"]],
 		["prevSpeed", "Back to the previous speed", "Preview speed", []], ["captions", "Show / hide the captions (like YouTube)", "View", ["C"]], ["keys", "Show / hide this list of keys", "View", ["?"]],
 		["presetDown", "Previous speed in the list", "Preview speed", ["<"]], ["presetUp", "Next speed in the list", "Preview speed", [">"]],
-		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]],
+		["split", "Split the selected clips at the playhead (nothing selected: every layer)", "Editing", ["S", "Shift+T"]], ["splitAll", "Split all layers at the playhead", "Editing", ["Shift+S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]], ["playOnly", "Play only a part (again: everything)", "Playback", ["Q"]],
 		["title", "Add a title", "Editing", ["T"]], ["narrate", "Narration pane", "Editing", ["N"]], ["record", "Record narration (again: stop)", "Editing", ["R"]],
 		["fill", "Preview fills the window", "View", ["F"]], ["fullscreen", "Preview full screen", "View", ["Shift+F"]], ["win", "Whole editor fills the window", "View", ["W"]],
 		["guides", "Safe-area guides", "View", ["G"]], ["hand", "Hand tool (move the preview)", "View", ["H"]], ["bar", "Size of the bars", "View", ["B"]],
@@ -8067,7 +8361,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		slower: function () { P.nudgeSpeed(-1); }, faster: function () { P.nudgeSpeed(1); },
 		speed1: function () { VE.speedKey(1); }, speed2: function () { VE.speedKey(2); }, prevSpeed: function () { VE.prevSpeed(); }, captions: function () { VE.toggleCaps(); }, keys: function () { VE.toggleKeys(); },
 		presetDown: function () { P.stepSpeed(-1); }, presetUp: function () { P.stepSpeed(1); },
-		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
+		split: function (e) { if (!e.repeat) VE.split(); }, splitAll: function (e) { if (!e.repeat) VE.splitAll(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, playOnly: function (e) { if (!e.repeat) VE.playOnly(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
 		title: function () { VE.addTitle(); }, narrate: function () { openNarrate(); }, record: function () { VE.recToggle(); },
 		fill: function () { setPv(!app.classList.contains("vd-pvfill")); }, fullscreen: function () { $("vd-fs").click(); }, win: function () { setWin(!UI.win); },
 		guides: function () { $("vd-vzguide").click(); }, hand: function () { P.setHand(!P.hand); }, bar: function () { VE.cycleBar(); },
@@ -8080,7 +8374,18 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function kKeys(a) { return kCustom[a] ? kCustom[a].slice() : kDef(a)[3].slice(); }
 	function kChanged(a) { return !!kCustom[a] && kCustom[a].join("|") !== kDef(a)[3].join("|"); }
 	function kSet(a, list) { if (list.join("|") === kDef(a)[3].join("|")) delete kCustom[a]; else kCustom[a] = list; }
-	function kMap() { var m = {}; KACT.forEach(function (d) { kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); return m; }
+	// a key the visitor chose wins over the same key as a default (new defaults may come later)
+	function kMap() { var m = {}; [false, true].forEach(function (own) { KACT.forEach(function (d) { if (!!kCustom[d[0]] === own) kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); }); return m; }
+	function keyOf(a) { return kKeys(a).filter(function (k) { return kMap()[k] === a; }).map(function (k) { return k.replace("Shift+", "\u21e7"); })[0] || ""; }
+	// the Split buttons show the keys they really have (also after Change keys)
+	function kButtons() {
+		var app2 = !!window.MESDesk, T = { split: "Split the selected clips at the playhead; with nothing selected, every layer", splitAll: "Split all layers at the playhead" };
+		[["vd-split", "split"], ["vd-split2", "split"], ["vd-splitall", "splitAll"], ["vd-splitall2", "splitAll"]].forEach(function (x) {
+			var b = $(x[0]), ks = kKeys(x[1]).filter(function (k) { return kMap()[k] === x[1]; }).map(kLabel); if (!b) return;
+			if (app2) ks.push((mac ? "Cmd" : "Ctrl") + (x[1] === "split" ? " + T" : " + Shift + T"));
+			b.title = T[x[1]] + (ks.length ? " (" + ks.join(" or ") + ")" : ""); b.querySelector("kbd").textContent = keyOf(x[1]);
+		});
+	}
 	var kDefaults = {}; KACT.forEach(function (d) { d[3].forEach(function (k) { kDefaults[k] = 1; }); });
 	// a pressed key as a name: letters upper case with "Shift+" when Shift is held, "Space", other keys as the app names them
 	function kName(e) { var k = e.key; if (k === " " || k === "Spacebar") return "Space"; if (/^[a-z]$/i.test(k)) return (e.shiftKey ? "Shift+" : "") + k.toUpperCase(); return k; }
@@ -8092,6 +8397,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		return !!(kDefaults[n] || (plain && kDefaults[plain]));
 	};
 	function kHelpRows() {
+		kButtons();
 		var el = $("vd-keysdyn"); if (!el) return;
 		el.innerHTML = KACT.map(function (d) { var ks = kKeys(d[0]); return "<dt>" + (ks.length ? ks.map(function (k) { return esc(kLabel(k)); }).join(" or ") : "<i>none</i>") + "</dt><dd>" + esc(d[1]) + "</dd>"; }).join("");
 	}
@@ -8168,6 +8474,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (mod && (k === "s" || k === "S")) { e.preventDefault(); saveProject(e.shiftKey); return; }
 		if (mod && (k === "e" || k === "E")) { e.preventDefault(); openExport(); return; }
 		if (mod && (k === "i" || k === "I")) { e.preventDefault(); $("vd-file").click(); return; }
+		if (mod && !e.altKey && (k === "t" || k === "T")) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) VE.splitAll(); else VE.split(); return; }   // Camtasia's own keys on a Mac; a browser keeps them for its tabs, the programs don't
 		if (mod && (k === "d" || k === "D")) { e.preventDefault(); VE.duplicate(); return; }
 		if (mod && (k === "g" || k === "G")) { e.preventDefault(); if (e.shiftKey) VE.ungroupSel(); else VE.groupSel(); return; }
 		if (mod && !e.shiftKey && !e.altKey && /^[cx]$/i.test(k) && !String(window.getSelection && window.getSelection() || "")) { if (VE.selected().length) { e.preventDefault(); if (/x/i.test(k)) VE.cut(); else VE.copy(); } return; }
@@ -8213,7 +8520,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			case "f": case "F": if (e.shiftKey) $("vd-fs").click(); else setPv(!app.classList.contains("vd-pvfill")); break;
 			case "+": case "=": VE.tl.zoom(VE.pps * 1.5); break; case "-": case "_": VE.tl.zoom(VE.pps / 1.5); break;
 			case "w": case "W": setWin(!UI.win); break;
-			case "Escape": if (P.picking()) P.cancelPick(); else if (P.marking) P.setMarking(null); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
+			case "Escape": if (P.picking()) P.cancelPick(); else if (P.marking) P.setMarking(null); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (P.range) VE.playOnly(true); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
 			default: h = false;
 		}
 		if (h) e.preventDefault();
@@ -9317,14 +9624,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	};
 
 	/* recording a voice-over with the microphone */
-	var REC = { stream: null, ac: null, an: null, raf: 0, mr: null, chunks: [], at: 0, t0: 0, timer: 0, counting: 0, wasPlay: false };
+	var REC = { stream: null, ac: null, an: null, raf: 0, mr: null, at: 0, timer: 0, counting: 0, wasPlay: false };
 	["count", "clean", "auto"].forEach(function (k) { var el = $("vd-n" + k); el.checked = !!NS[k]; el.onchange = function () { NS[k] = el.checked; nkeep(); if (k === "clean" && REC.stream && !REC.mr) openMic(); }; });
 	// "While I record, the video: Plays | Plays muted | Stays still" (also switches live during a recording)
 	function nvidMode() { return !NS.play ? "still" : NS.mute ? "mute" : "play"; }
 	function paintNvid() { var m = nvidMode(); [].forEach.call($("vd-nvid").children, function (b) { b.setAttribute("aria-checked", b.dataset.v === m ? "true" : "false"); b.setAttribute("aria-selected", b.dataset.v === m ? "true" : "false"); }); }
 	[].forEach.call($("vd-nvid").children, function (b) { b.onclick = function () {
 		var v = b.dataset.v; NS.play = v !== "still"; NS.mute = v === "mute"; nkeep(); paintNvid();
-		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1); P.sync && P.sync(); }
+		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play || REC.mr.paused) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1, true); P.sync && P.sync(); }
 	}; });
 	paintNvid();
 	var nbo = $("vd-nboost");
@@ -9341,7 +9648,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	listMics();
 	function closeMic() {
 		cancelAnimationFrame(REC.raf); if (REC.stream) REC.stream.getTracks().forEach(function (t) { t.stop(); }); REC.stream = null;
-		if (REC.ac) REC.ac.close().catch(function () { }); REC.ac = null; REC.an = null; REC.gain = null; REC.dest = null; $("vd-nmf").style.width = "0"; $("vd-ntest").textContent = "Test my mic";
+		if (REC.ac) REC.ac.close().catch(function () { }); REC.ac = null; REC.an = null; REC.gain = null; $("vd-nmf").style.width = "0"; $("vd-ntest").textContent = "Test my mic";
 	}
 	function openMic() {
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("This app can't record from a microphone here."));
@@ -9356,7 +9663,6 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			// mic -> boost -> (meter, recorder): the meter shows what is recorded
 			REC.gain = REC.ac.createGain(); REC.gain.gain.value = V.fromDb(+NS.boost || 0);
 			REC.ac.createMediaStreamSource(st).connect(REC.gain); REC.gain.connect(REC.an);
-			REC.dest = REC.ac.createMediaStreamDestination(); REC.gain.connect(REC.dest);
 			var buf = new Float32Array(REC.an.fftSize), peak = 0, clipAt = 0;
 			(function meter() {
 				if (!REC.an) return; REC.an.getFloatTimeDomainData(buf); var m = 0; for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i]); if (v > m) m = v; }
@@ -9372,25 +9678,30 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		}, function (e) { throw new Error(e && e.name === "NotAllowedError" ? "The app was not allowed to use the microphone (check the 🔒 / camera icon in the address bar)." : e && e.name === "NotFoundError" ? "No microphone was found." : "The microphone could not be opened: " + (e && e.message || e)); });
 	}
 	$("vd-ntest").onclick = function () { if (REC.mr || REC.counting) return; if (REC.stream) { closeMic(); $("vd-nmicst").textContent = "Mic test stopped."; return; } openMic().catch(function (e) { $("vd-nmicst").textContent = e.message; }); };
-	function recTime() { if (!REC.mr) return; var s = (performance.now() - REC.t0) / 1000; $("vd-nrt").textContent = "● " + Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) + " recording"; }
-	function recKey(e) { if (e.key === "Backspace" && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) { e.preventDefault(); e.stopPropagation(); recRedo(); return; } if (e.key === "Escape" || e.key === " " || ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || ""))) { e.preventDefault(); e.stopPropagation(); stopRec(); } }
+	function recTime() { if (!REC.mr) return; var s = REC.mr.secs(); $("vd-nrt").textContent = (REC.mr.paused ? "❚❚ " : "● ") + Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) + (REC.mr.paused ? " paused" : " recording"); }
+	// the timeline goes along with the voice: it stands still in a pause and jumps to where the running section belongs after a redo or a delete
+	function recSync() {
+		var c = REC.mr; if (!c || c.over || !NS.play) return; var T = c.take, at = REC.at + (T.before(T.at) + T.secs[T.at].n) / T.rate, end = V.duration(VE.P) - 0.05;
+		if (c.paused && P.playing) P.pause(); if (Math.abs(VE.t - Math.min(at, end)) > 0.12) { P.seek(at); VE.tl && VE.tl.reveal && VE.tl.reveal(at); }
+		if (!c.paused && at < end && !(P.playing && !P.rev)) P.play(1, true);
+	}
+	function recKey(e) { if (e.key === "Backspace" && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) { e.preventDefault(); e.stopPropagation(); if (REC.mr && REC.mr.take.secs.length > 1) REC.mr.redo(); else recRedo(); return; } if (e.key === "Escape" || e.key === " " || ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || ""))) { e.preventDefault(); e.stopPropagation(); stopRec(); } }
 	function startRec() {
 		var canW = ndirReady(), b = $("vd-nrec");
 		Promise.all([REC.stream ? Promise.resolve(REC.stream) : openMic(), canW]).then(function (x) {
 			REC.canWrite = x[1];
 			var go = function () {
 				REC.counting = 0;
-				var types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"], type = ""; for (var i = 0; i < types.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { type = types[i]; break; }
-				var mr; try { if (REC.ac && REC.ac.state === "suspended") REC.ac.resume(); mr = new MediaRecorder(REC.dest ? REC.dest.stream : REC.stream, type ? { mimeType: type, audioBitsPerSecond: 192000 } : undefined); } catch (e) { $("vd-nmicst").textContent = "This app can't record here: " + e.message; b.textContent = "● Record my voice"; return; }
-				REC.mr = mr; REC.chunks = [];
-				mr.ondataavailable = function (e) { if (e.data && e.data.size) REC.chunks.push(e.data); };
-				mr.onstart = function () {
-					REC.t0 = performance.now(); REC.at = VE.t; P.muted = !!NS.mute;
-					if (NS.play && !(P.playing && !P.rev)) { P.play(1); REC.wasPlay = true; } else REC.wasPlay = false;
+				// in sections (rec-sections/sections.js): pause, new section, one section again or deleted
+				window.MESSections.mic(REC.gain, { ctx: REC.ac }).then(function (c) {
+					REC.mr = c; REC.at = VE.t; P.muted = !!NS.mute;
+					if (NS.play && !(P.playing && !P.rev)) P.play(1, true);
+					c.on(function (w) { if (w !== "stop" && w !== "cancel") { recTime(); recSync(); } });
+					window.MESSections.bar($("vd-nsec"), c, { fail: function (e) { toast(e.message, 6000); } });
+					var pane = $("vd-nsec").closest(".vd-pane"); if (pane) { var low = $("vd-nsec").getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom + 48; if (low > 0) pane.scrollTop += low; }   // the buttons stay in view on a low window
 					REC.timer = setInterval(recTime, 250); recTime();
-				};
-				mr.onstop = function () { recDone(); };
-				mr.start(1000); $("vd-nredo").hidden = false; b.textContent = "■ Stop"; b.classList.add("is-on"); $("vd-trrec").classList.add("is-on"); $("vd-trrec").setAttribute("aria-label", "Stop recording"); document.addEventListener("keydown", recKey, true);
+					$("vd-nredo").hidden = false; b.textContent = "■ Stop"; b.classList.add("is-on"); $("vd-trrec").classList.add("is-on"); $("vd-trrec").setAttribute("aria-label", "Stop recording"); document.addEventListener("keydown", recKey, true);
+				}, function (e) { $("vd-nmicst").textContent = "This app can't record here: " + e.message; b.textContent = "● Record my voice"; });
 			};
 			if (NS.count) {
 				var n = 3; REC.counting = 1; $("vd-nredo").hidden = false; b.textContent = "■ Cancel"; $("vd-nrt").textContent = "Starting in 3…";
@@ -9398,28 +9709,33 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			} else go();
 		}).catch(function (e) { $("vd-nmicst").textContent = e.message; toast(e.message, 7000); });
 	}
+	var recTail = 0;
 	function stopRec() {
 		if (REC.counting) { REC.counting = 0; clearInterval(REC.cd); $("vd-nrt").textContent = ""; $("vd-nrec").textContent = "● Record my voice"; $("vd-nredo").hidden = !REC.last; return; }
-		if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop();
+		if (!REC.mr || recTail) return;
+		if (REC.redo) { REC.mr.cancel(); recDone(null); return; }
+		recTail = 1; REC.mr.stop().then(function (r) { recTail = 0; recDone(r); }, function (e) { recTail = 0; recDone(null, e); });   // stop() waits a moment: the last word is still on its way from the microphone (0.1 to 0.2 s)
 	}
-	function recDone() {
-		var mr = REC.mr, at = REC.at, dur = (performance.now() - REC.t0) / 1000; REC.mr = null; clearInterval(REC.timer); document.removeEventListener("keydown", recKey, true);
+	function recDone(r, err) {
+		var at = REC.at, dur = r ? r.pcm.length / r.rate : 0; REC.mr = null; clearInterval(REC.timer); document.removeEventListener("keydown", recKey, true);
 		if (P.playing) P.pause(); P.muted = false; P.sync && P.sync();
 		var b = $("vd-nrec"); b.textContent = "● Record my voice"; b.classList.remove("is-on"); $("vd-trrec").classList.remove("is-on"); $("vd-trrec").setAttribute("aria-label", "Record narration"); b.disabled = true; $("vd-nrt").textContent = "Saving " + dur.toFixed(1) + " s…";
 		if (REC.redo) {   // Start over: throw this take away, go back to where it began and record again
-			REC.redo = false; REC.chunks = []; b.disabled = false; $("vd-nrt").textContent = "Take thrown away. Starting again…";
+			REC.redo = false; b.disabled = false; $("vd-nrt").textContent = "Take thrown away. Starting again…";
 			P.seek(at); VE.tl && VE.tl.reveal && VE.tl.reveal(at); setTimeout(startRec, 150); return;
 		}
-		var blob = new Blob(REC.chunks, { type: (mr && mr.mimeType) || "audio/webm" }); REC.chunks = [];
-		Promise.all([loadNarrate(), blob.arrayBuffer()]).then(function (x) {
-			var N = x[0], AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-			return ac.decodeAudioData(x[1]).then(function (ab) {
-				ac.close(); var n = ab.length, m = new Float32Array(n);
-				for (var c = 0; c < ab.numberOfChannels; c++) { var d = ab.getChannelData(c); for (var i = 0; i < n; i++) m[i] += d[i] / ab.numberOfChannels; }
-				if (NS.auto) { var L = V.lufs([m], ab.sampleRate), pk = 0; for (var j = 0; j < n; j++) { var a = m[j] < 0 ? -m[j] : m[j]; if (a > pk) pk = a; } var g = V.normalizeGain(L, pk, -16, -1); if (g !== 1) for (var k = 0; k < n; k++) m[k] *= g; }
-				return finishNarration(N, m, ab.sampleRate, "Voice recording " + stamp(), at, REC.canWrite).then(function (c) { REC.last = c ? { id: c.id, at: at } : null; return c; });
-			}, function () { ac.close(); throw new Error("The recording could not be read back."); });
-		}).then(function () { $("vd-nrt").textContent = "Added (" + dur.toFixed(1) + " s). Record again to add another take, or Start over to replace it."; }, function (e) { $("vd-nrt").textContent = "Could not add it: " + e.message; })
+		(err || dur < 0.05 ? Promise.reject(err || new Error("nothing was recorded.")) : loadNarrate()).then(function (N) {
+			var m = r.pcm, n = m.length;
+			if (NS.auto) { var L = V.lufs([m], r.rate), pk = 0; for (var j = 0; j < n; j++) { var a = m[j] < 0 ? -m[j] : m[j]; if (a > pk) pk = a; } var g = V.normalizeGain(L, pk, -16, -1); if (g !== 1) for (var k = 0; k < n; k++) m[k] *= g; }
+			return finishNarration(N, m, r.rate, "Voice recording " + stamp(), at, REC.canWrite).then(function (c) {
+				REC.last = c ? { id: c.id, at: at } : null; var md = c && VE.media(c.media);
+				if (md) {   // its sections and pauses, like those of a MES recording: flags on the clip, the Sections list, Split at the sections
+					md.sc = V.cleanSections(r.secs.slice(1).map(function (x) { return { t: x.from / r.rate, n: "" }; })); md.pz = V.cleanPauses(r.pz.map(function (x) { return x / r.rate; })); md.scOv = false;
+					VE.syncSections(); VE.emit("binItem", md); VE.emit("recmarks", md); VE.save && VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+				}
+				return r.secs.length;
+			});
+		}).then(function (n) { $("vd-nrt").textContent = "Added (" + dur.toFixed(1) + " s" + (n > 1 ? ", " + n + " sections" : "") + "). Record again to add another take, or Start over to replace it."; }, function (e) { $("vd-nrt").textContent = "Could not add it: " + e.message; })
 			.then(function () { b.disabled = false; $("vd-nredo").hidden = !REC.last; });
 	}
 	function recToggle() { if (REC.mr || REC.counting) stopRec(); else startRec(); }

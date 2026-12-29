@@ -37,6 +37,9 @@ Private by design: everything happens on your phone. Your files are never upload
 
 Made by Math Easy Solutions (mes.fm). The same tools work in any browser at mes.fm/pdf-tools.
 
+## What's new in 1.3
+Recent PDFs: the PDFs you opened are listed on the editor's start screen and in the ... menu, kept only on this device. You can remove one, clear the list or switch it off. A PDF opened from another app while you are editing now gets its own tab.
+
 ## What's new (1.0)
 First release: edit, sign, fill, merge, split, organize, convert and compress PDFs on your phone, offline. Open PDFs from other apps with Share or Open in.
 

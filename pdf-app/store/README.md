@@ -43,3 +43,6 @@ Re-run build-www.py after changing the web editor or tools (build_tool_apps.py -
   team store profile is Xcode managed, so manual signing refuses it). Android: code 4, `bundleRelease`.
 - Tested in the Android emulator and the iPhone simulator: the button, the save sheet, and the website opening in the browser.
 - After Play shows 1.2: mes.fm/apps/latest.json pdf -> android 4, name 1.2.
+
+## 1.3 (2026-12-29): recently opened PDFs
+- iPhone build 6 submitted (automatic release), Android code 5 sent to Play Alpha. After Play shows 1.3: mes.fm/apps/latest.json pdf -> android 5, name 1.3.

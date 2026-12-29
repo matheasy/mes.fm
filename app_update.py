@@ -14,8 +14,13 @@ def tag(app_dir, www, key, ios_id, android_pkg):
     g = (app_dir / "android" / "app" / "build.gradle").read_text(encoding="utf-8")
     code = re.search(r"versionCode\s+(\d+)", g).group(1)
     name = re.search(r"versionName\s+['\"]([^'\"]+)", g).group(1)
-    pbx = (app_dir / "ios" / "App" / "App.xcodeproj" / "project.pbxproj").read_text(encoding="utf-8")
-    vios = re.search(r"MARKETING_VERSION = \"?([\d.]+)", pbx).group(1)
+    # the .pbxproj is written from project.yml by xcodegen, often only after this script (then a new version took itself for the old
+    # one and offered itself as an update); a few apps raise the number only in the .pbxproj. So: the higher of the two
+    ios = app_dir / "ios" / "App"
+    found = re.findall(r"MARKETING_VERSION = \"?([\d.]+)", (ios / "App.xcodeproj" / "project.pbxproj").read_text(encoding="utf-8"))
+    if (ios / "project.yml").exists():
+        found += re.findall(r"MARKETING_VERSION:\s*['\"]?([\d.]+)", (ios / "project.yml").read_text(encoding="utf-8"))
+    vios = max(found, key=lambda v: [int(n) for n in v.split(".")])
     (www / "js").mkdir(parents=True, exist_ok=True)
     shutil.copy(SRC, www / "js" / "app-update.js")
     return ('<script src="js/app-update.js" data-app="%s" data-ios="%s" data-android="%s" data-v-ios="%s" '

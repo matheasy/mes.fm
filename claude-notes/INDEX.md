@@ -14,7 +14,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `art.md`: Allen Forrest: Art on Hive; Cell Phones and Masks filters
 - `ascii.md`: MES ASCII Camera
-- `audio.md`: Pause and sections while recording; Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
+- `audio.md`: 1.2 for phones, 1.1.0 for computers: pause and sections; Pause and sections while recording; Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
 - `audiobook.md`: Text width and safer recordings; MES Audiobook
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
@@ -57,7 +57,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: Update notice in every program and every kind of copy; Versions released only for the update notice; GitHub releases for many programs in one go; "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; Names in a folder; MES Notes 1.0.8; M...
+- `desktop-shell.md`: Audio 1.1.0 and Video 1.1.0; Update notice in every program and every kind of copy; Versions released only for the update notice; GitHub releases for many programs in one go; "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; Names in...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -155,7 +155,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste
-- `pdf.md`: Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
+- `pdf.md`: Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
 - `photo-draw-apps.md`: Draw 1.0.1 for phones, 1.0.2 for computers; Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
@@ -253,7 +253,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
-- `shared-mobile-apps.md`: A page's CSS in the app builds; Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offlin...
+- `shared-mobile-apps.md`: Version in the update notice; `build-www.py` needs Pillow; A page's CSS in the app builds; Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Phot...
 - `shared-page-scripts.md`: `main_js/eq-view.js`; Symbol window; `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the brow...
 - `shared-ride-kit.md`: `tool_apps_src/ride-kit/scene.js`
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
@@ -287,7 +287,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass; Phone app without its page's CSS, fixed; Mac 1.0.0 rejected
 - `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
 - `vatcalculator.md`: VAT Calculator 2.0
-- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
+- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version; 1...
 - `video.md`: Narration recorded in sections; The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the oppos...
 - `watch.md`: Quality; MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade after 3 s of playing
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %

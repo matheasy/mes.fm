@@ -39,7 +39,7 @@ Made by Math Easy Solutions (mes.fm). The same editor works in a browser at mes.
 
 ## News
 
-Split is a large button now, with Split all layers beside it. Screen recordings keep their last words, and picture and voice stay together.
+Record your voice in sections: pause, start a new section, and record a section that went wrong again without touching the others. The timeline waits while you pause.
 
 ## Review notes
 

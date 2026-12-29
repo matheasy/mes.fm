@@ -31,7 +31,7 @@ SRC = SITE / "audio"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
-VERSION = "1.1"
+VERSION = "1.2"
 ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/"
 VENDOR = {
     "ort.all.min.js": ORT + "ort.all.min.js",

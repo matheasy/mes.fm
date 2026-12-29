@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -468,6 +470,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 /* recording */
 .au-recbar { display: flex; gap: 10px; align-items: center; padding: 7px 10px; background: #3b0d0d; border-bottom: 1px solid var(--au-rec); }
 .au-recbar[hidden] { display: none; }
+.au-recbar { flex-wrap: wrap; }
+.au-recsec { flex: 1 1 100%; min-width: 0; color: #fff; }
+#au .au-recbar.is-paused { background: #4a3200; border-bottom-color: #f5b301; }
+.au-recbar.is-paused .au-recdot { animation: none; background: #f5b301; }
 .au-recdot { width: 12px; height: 12px; border-radius: 50%; background: var(--au-rec); animation: au-blink 1s infinite; }
 @keyframes au-blink { 50% { opacity: .3; } }
 
@@ -785,6 +791,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-time{background:#404c63}
 	body.dark-mode .au-meter{background:#404c63}
 	body.dark-mode .au-busy{background:rgba(63,75,100,0.72)}
+	body.dark-mode #au .au-recbar.is-paused{border-bottom-color:#feba01}
 	body.dark-mode .au-toast{background:#404c63}
 	body.dark-mode #au .au-help button.au-kbb.is-own{border-color:#c47e08}
 	body.dark-mode .au-cmpcv{background:#404c63}
@@ -922,7 +929,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 			<span class="au-vsep"></span>
 			<span class="au-vol"><span aria-hidden="true">🔊</span><input type="range" id="au-vol" min="0" max="1.5" step="0.01" value="1" aria-label="Playback volume"><canvas class="au-meter" id="au-meter" width="120" height="14" role="img" aria-label="Playback level meter" title="Playback level: how loud the sound is while it plays (green fine, yellow loud, red too loud)"></canvas></span>
 		</div>
-		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw this take away and start recording again (Backspace)">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button></div>
+		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b id="au-recst">Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw everything away and start recording again">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button><div class="au-recsec" id="au-recsec" hidden></div></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
 		<div class="au-qbar" id="au-qbar" hidden></div>
 		<div class="au-main">
@@ -957,12 +964,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 		<div class="au-status"><span id="au-st-len">No audio</span><span id="au-st-rate"></span><span id="au-st-sel"></span><span class="au-hint" id="au-hint">Space = play · drag = select · Ctrl+wheel = zoom · ? = shortcuts</span></div>
 		<input type="file" id="au-file" accept="audio/*,video/*,.mesaudio,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.mp4,.mov,.m4v,.mkv,.avi,.wmv,.asf,.flv,.mpg,.mpeg,.ts,.mts,.m2ts,.3gp,.vob,.aif,.aiff,.caf" multiple hidden>
 	</div>
+
+		<div class="mes-deskcard" data-desktop-app="audio" data-name="MES Audio" hidden>The same editor as a program: open recordings with a double-click, record, clean and export without the internet, and keep several windows open. Your sound stays on your computer.</div>
 </main>
 <div id="app-foot">
   <p><strong>Recording keeps going with the screen off.</strong> Start recording, lock the phone or switch apps, and come back to stop it. Allow the microphone when asked.</p>
   <p><strong>Your audio stays on this device.</strong> Recording, editing, the AI noise removal (DeepFilterNet 3, MIT / Apache-2.0) and saving all happen on your phone. Nothing is uploaded. No accounts, no ads, no tracking.</p>
   <p><a href="https://mes.fm/privacy-policy#audio-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/audio" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
 <script src="js/denoise.js"></script>
@@ -982,6 +991,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
   document.body.classList.add("dark-mode");
 })();
 </script>
-<script src="js/app-update.js" data-app="audio" data-ios="6837411404" data-android="fm.mes.audio" data-v-ios="1.1" data-v-android="1.1" data-code-android="5"></script>
+<script src="js/app-update.js" data-app="audio" data-ios="6837411404" data-android="fm.mes.audio" data-v-ios="1.2" data-v-android="1.2" data-code-android="6"></script>
 </body>
 </html>

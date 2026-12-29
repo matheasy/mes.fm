@@ -66,7 +66,9 @@
 			};
 			var row = document.createElement("div"); row.className = "ph-xrow"; row.id = "ph-xrow";
 			row.appendChild(mk(android ? "Save to gallery" : "Save to Photos", "save", " vd-primary")); row.appendChild(mk("Share…", "share")); row.appendChild(mk(android ? "Save to…" : "Save to Files", "files"));
-			box.appendChild(row); var v = document.createElement("video"); v.controls = true; v.playsInline = true; v.className = "vd-xvid"; try { v.poster = H.still(480); } catch (e) { /* no picture */ } box.appendChild(v);
+			box.appendChild(row); var v = document.createElement("video"); v.controls = true; v.playsInline = true; v.className = "vd-xvid"; box.appendChild(v);
+			// the picture before Play: a clean frame, not a copy of the preview (that has the handles of the chosen clip on it)
+			window.VE.snapshot("image/jpeg", 0.65).then(function (b) { var r = new FileReader(); r.onload = function () { v.poster = r.result; }; r.readAsDataURL(b); }).catch(function () { /* no picture */ });
 			handle.getFile().then(function (f) { var u = URL.createObjectURL(new File([f], name, { type: "video/mp4" })); v.src = u; var mo = new MutationObserver(function () { if (!v.isConnected) { mo.disconnect(); v.removeAttribute("src"); URL.revokeObjectURL(u); } }); mo.observe(document.getElementById("vd-dlg"), { childList: true, subtree: true }); });
 		}
 	};

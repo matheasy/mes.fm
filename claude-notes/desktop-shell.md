@@ -1,5 +1,6 @@
 # desktop-shell
 
+- **Audio 1.1.0 and Video 1.1.0** (2026-12-29): on GitHub, links and `latest-desktop.json` done; .pkg of both uploaded to Apple and waiting for 1.0.0 (see `audio.md`, `video-app.md`); .msix not sent. After a release also change `release=` in `build_desktop_apps.py` ("all files" link) and run `build_redirects_index.py --apply`.
 - **Update notice in every program and every kind of copy** (2026-12-28, /edits fa66b880a9f6). Before, 21 programs and all store copies showed nothing.
   - `main.js` puts `src/update-ui.js` (card + yellow button) into every window on `dom-ready`; a program's own page no longer has to load anything.
   - `src/update.js`: copies from mes.fm as before (download, SHA-256, install). Store copies (`process.mas` / `process.windowsStore`) ask their own store every 6 hours for its newest version (Apple: itunes lookup with `entity=desktopSoftware`; Microsoft: `displaycatalog.mp.microsoft.com/v7.0/products/<id>`, version in `PackageFullName`) and the button opens the store page. They never download anything: both stores forbid that. Ids: `src/stores.json`; a new store id goes there, or that copy stays silent.

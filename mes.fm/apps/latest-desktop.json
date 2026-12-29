@@ -37,12 +37,12 @@
   }
  },
  "video": {
-  "v": "1.0.3",
-  "what": "Split is a large button now, with Split all layers beside it, and screen recordings keep their last words.",
+  "v": "1.1.0",
+  "what": "Record your voice in sections: pause, and record one section again without touching the others.",
   "sha": {
-   "mac": "f0665fe45b42768eff92f49f872eb1f0fe15c4db763b4e8c44c6be89a3cb1a58",
-   "mac-intel": "4879c4020380d93d4ff060899913b470a679dc821e700164527fc47384dcc4b2",
-   "windows": "4596b684e46fdf09f42d9613da8f9c9f51dc853bcb2b690835a77a39b6a8506a"
+   "mac": "bbcf565a20998e7c5e5345f6497db7615dc7e3f3f66f78db82383e14fb5785e8",
+   "mac-intel": "4646de6c87d17f51fb5525ae951f061153f170c8c08fd7164343f613e33e4592",
+   "windows": "6b8281c89930a9cb6ab5273c880a4e1441abc8322874f59e774c0156657397d4"
   }
  },
  "recorder": {
@@ -181,12 +181,12 @@
   }
  },
  "audio": {
-  "v": "1.0.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.1.0",
+  "what": "Pause while you record, and record in sections: one that went wrong can be recorded again or deleted.",
   "sha": {
-   "mac": "e12bc955e379596ae3e3911273906fa1520445c15eb52340613f57d449541792",
-   "windows": "a3bdf53897e28d6fa25b37b9fd46b99ce4fc17ca0559bb96d5368086ad4c1c00",
-   "mac-intel": "a21e99ba32599de8bffbb0917dee801fbcdec9f2fbba736f15e524edf7983a08"
+   "mac": "4b4098f8470f0578b1fcd7f2d1bdcf7f2b4a9d197e4d5d1ce485a91d48254617",
+   "mac-intel": "38b02811116fdd96c97e1564efb6e56809788c2b15c1622ddcf8534cc29c0c05",
+   "windows": "06c6a5b02063d08f490f00b7c110a4d857ce15afcae6cb95b3f44f578688dfa6"
   }
  },
  "loudness": {

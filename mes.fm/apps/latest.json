@@ -31,7 +31,7 @@
   "docx": { "android": 2, "name": "1.0" },
   "text": { "android": 3, "name": "1.0" },
   "music": { "android": 1, "name": "1.0" },
-  "video": { "android": 2, "name": "1.0" },
+  "video": { "android": 3, "name": "1.1" },
   "calendar": { "android": 1, "name": "1.0" },
   "photo": { "android": 1, "name": "1.0" },
   "draw": { "android": 1, "name": "1.0" },

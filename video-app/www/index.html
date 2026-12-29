@@ -461,6 +461,16 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* red with a white edge and a dark one outside it, so it shows on white slides, dark video, the green waveform and red / orange clips alike */
 	#vd .vd-playhead, html body.dark-mode #vd .vd-playhead {position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff1744;box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,0.75),0 0 7px 2px rgba(255,23,68,0.55);z-index:8;pointer-events:none;}
 	#vd .vd-playhead i, html body.dark-mode #vd .vd-playhead i {position:absolute;top:0;left:50%;width:18px;height:17px;margin-left:-9px;border:0;background:#ff1744;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
+	#vd .vd-prange {position:absolute;top:0;height:26px;background:rgba(6,182,212,0.38);box-shadow:inset 0 -3px 0 #06b6d4;pointer-events:none;z-index:2;}
+	#vd .vd-prange i {position:absolute;top:0;bottom:0;width:18px;pointer-events:auto;cursor:ew-resize;touch-action:none;}
+	#vd .vd-prange i::after {content:"";position:absolute;top:2px;bottom:0;width:6px;border-radius:3px;background:#06b6d4;border:1px solid #083344;}
+	#vd .vd-prange i[data-pr="a"] {left:-14px;} #vd .vd-prange i[data-pr="a"]::after {right:4px;} #vd .vd-prange i[data-pr="b"] {right:-14px;} #vd .vd-prange i[data-pr="b"]::after {left:4px;}
+	#vd .vd-prange button {position:absolute;left:calc(100% + 16px);top:2px;width:26px;height:22px;padding:0;border:0;border-radius:5px;background:#0e7490;color:#fff;font:700 15px/22px Arial,sans-serif;cursor:pointer;pointer-events:auto;}
+	#vd .vd-prange button:hover {background:#155e75;} #vd .vd-prange[hidden], #vd .vd-przone[hidden] {display:none;}
+	#vd .vd-przone {position:absolute;top:26px;bottom:0;background:rgba(6,182,212,0.13);border-left:1px solid #06b6d4;border-right:1px solid #06b6d4;pointer-events:none;z-index:3;}
+	#vd .vd-seek-pr {position:absolute;top:-4px;bottom:-4px;background:rgba(6,182,212,0.5);border-radius:2px;display:none;}
+	#vd #vd-only.is-on, html body.dark-mode #vd #vd-only.is-on {background:#0e7490;color:#fff;border-color:#06b6d4;}
+	#vd #vd-play.is-part {box-shadow:0 0 0 2px #06b6d4;}
 	#vd .vd-markzone {position:absolute;top:26px;bottom:0;background:rgba(250,204,21,0.12);border-left:1px solid #facc15;border-right:1px solid #facc15;pointer-events:none;z-index:3;}
 	#vd .vd-dropline {position:absolute;top:0;bottom:0;width:2px;background:var(--vd-sel);z-index:9;pointer-events:none;}
 	#vd .vd-status {font-size:0.78em;color:var(--vd-dim);padding:0.25em 0.6em;background:var(--vd-panel);border-top:1px solid var(--vd-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -620,7 +630,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd.vd-bar1 .vd-time {font-size:0.82em;} #vd .vd.vd-bar1 #vd-tin {padding:0.05em 0.25em;min-height:0;}
 	#vd .vd.vd-bar1 .vd-tools .vd-xt {display:none;} #vd .vd.vd-bar1 .vd-div {height:16px;} #vd .vd.vd-bar1 .vd-chk {font-size:0.82em;}
 	#vd .vd.vd-bar1 #vd-zoom {width:6em;}
-	#vd #vd-split2 {display:none;} #vd .vd.vd-bar2 #vd-split2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
+	/* Split is the button used most: solid colour, scissors and its key; "all layers" beside it in outline */
+	#vd .vd-split {display:inline-flex;align-items:center;gap:0.35em;font-weight:700;white-space:nowrap;background:var(--vd-acc);border-color:var(--vd-acc);color:#fff;padding-left:0.7em;padding-right:0.6em;}
+	#vd .vd-split:hover:not(:disabled) {background:#be123c;border-color:#be123c;color:#fff;}
+	#vd .vd-split.vd-splitall {background:transparent;color:var(--vd-fg);} #vd .vd-split.vd-splitall:hover:not(:disabled) {background:var(--vd-acc);color:#fff;}
+	#vd .vd-scis {width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+	#vd .vd-split kbd {font:inherit;font-size:0.82em;line-height:1.35;padding:0 0.4em;border-radius:0.3em;background:rgba(0,0,0,0.28);color:inherit;border:0;} #vd .vd-split kbd:empty {display:none;}
+	#vd .vd.vd-bar1 .vd-tools .vd-split {padding:0.1em 0.65em;font-size:0.86em;}
+	@media (pointer:coarse) {#vd .vd-split kbd {display:none;}}
+	#vd #vd-split2, #vd #vd-splitall2 {display:none;} #vd .vd.vd-bar2 #vd-split2, #vd .vd.vd-bar2 #vd-splitall2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
 	#vd .vd.vd-bar2 .vd-tools {height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden;} /* kept in the grid so the rows below don't shift */
 	#vd .vd.vd-pvfill .vd-seek {order:-1;flex:1 0 100%;} #vd .vd.vd-pvfill .vd-transport {flex-wrap:wrap;}
 	/* Compact with room to spare: words back, still one row (fitBars in app.js decides) */
@@ -686,6 +704,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-nlab output {color:var(--vd-dim);}
 	#vd .vd-link {background:none;border:0;padding:0;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;}
 	#vd .vd-narr a {color:#93c5fd;}
+	#vd .vd-nsec { margin: 6px 0; }
 	#vd .vd-nmeter {height:10px;background:#1f2937;border-radius:5px;overflow:hidden;} #vd .vd-nmeter i {display:block;height:100%;width:0;background:#22c55e;transition:width .06s linear;}
 	#vd .vd-nvid {margin-top:0.5em;} #vd .vd-nvlab {display:block;font-size:0.85em;color:var(--vd-dim);margin-bottom:0.15em;} #vd .vd-nvid .vd-nseg {margin:0;} #vd .vd-nvid .vd-nseg button {font-size:0.8em;padding:0.3em 0.25em;}
 	#vd .vd-ncol {flex-direction:column;gap:0.1em;} #vd .vd-ncol label {min-height:28px;}
@@ -904,6 +923,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #vd .vd-job .vd-bar {background:rgba(255,255,255,0.18);} html body.dark-mode #vd .vd-job .vd-bar i {background:#e879f9;}
 	html body.dark-mode #vd .vd-busy {background:repeating-linear-gradient(135deg,rgba(192,132,252,0.32) 0 8px,rgba(76,29,149,0.32) 8px 16px);background-size:23px 23px;outline-color:#e879f9;} html body.dark-mode #vd .vd-busy s {background:rgba(232,121,249,0.35);}
 	html body.dark-mode #vd .vd-rail button.is-busy::after {background:#c026d3;color:#fff;}
+	/* the picture that explains recording in sections (same block in notes, video and screen-recorder) */
+	html body .tu-seo .rsx {max-width:760px;margin:1em 0 1.3em;}
+	html body .tu-seo .rsx .rsx-h {margin:0.9em 0 0.35em;font-weight:600;font-size:15px;line-height:1.35;}
+	html body .tu-seo .rsx-r {display:flex;align-items:stretch;gap:3px;}
+	html body .tu-seo .rsx-r span {min-width:0;background:#6d3fc4;color:#fff !important;border-radius:7px;padding:8px 7px;font-size:13px;line-height:1.25;overflow-wrap:break-word;}
+	html body .tu-seo .rsx-r span b {color:#fff !important;margin-right:2px;}
+	html body .tu-seo .rsx-r i {font-style:normal;font-size:12px;align-self:center;flex:none;padding:0 2px;color:#b7791f !important;}
+	html body .tu-seo .rsx-r u {text-decoration:none;font-size:15px;align-self:center;flex:none;color:#8b5cf6 !important;}
+	html body .tu-seo .rsx-r .rsx-x {background:#b42318;}
+	html body .tu-seo .rsx-r .rsx-g {background:none;border:2px dashed #b42318;color:inherit !important;opacity:0.75;}
+	html body .tu-seo .rsx-r .rsx-g b {color:inherit !important;}
+	html body .tu-seo .rsx-ok span {background:#15803d;}
+	@media (max-width:560px) {html body .tu-seo .rsx .rsx-r {gap:2px;} html body .tu-seo .rsx .rsx-r span {font-size:12px;padding:6px 4px;} html body .tu-seo .rsx .rsx-r span b {display:block;}}
 
 
 	@media print {
@@ -1063,6 +1095,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-fade--in{background:linear-gradient(to bottom right,rgba(82,82,82,0.55) 50%,transparent 50%)}
 	body.dark-mode #vd .vd-fade--out{background:linear-gradient(to bottom left,rgba(82,82,82,0.55) 50%,transparent 50%)}
 	body.dark-mode #vd .vd-xf{background:repeating-linear-gradient(45deg,rgba(26,26,26,0.25) 0 4px,transparent 4px 8px)}
+	body.dark-mode #vd .vd-prange i::after{border:1px solid #1babe4}
+	body.dark-mode #vd .vd-przone{border-left:1px solid #07d5f8;border-right:1px solid #07d5f8}
+	body.dark-mode #vd #vd-only.is-on{border-color:#07d5f8}
 	body.dark-mode #vd .vd-markzone{border-left:1px solid #c8a004;border-right:1px solid #c8a004}
 	body.dark-mode #vd .vd-modal{background:rgba(82,82,82,0.60)}
 	body.dark-mode #vd .vd-xvid{background:#525252}
@@ -1087,6 +1122,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-msync.is-in{color:#75e69e}
 	body.dark-mode #vd .vd-msync.is-warn{color:#fcd05f}
 	body.dark-mode #vd .vd-monly{border:1px solid #c89104}
+	body.dark-mode #vd .vd-split:hover:not(:disabled){border-color:#e9164a}
+	body.dark-mode #vd .vd-split kbd{background:rgba(82,82,82,0.28)}
 	body.dark-mode #vd .vd-dlg .vd-cmp-dn{border:1px solid #3e495b}
 	body.dark-mode #vd .vd-dlg .vd-cmp-rbtn.vd-primary{border-color:#f88807}
 	body.dark-mode #vd .vd-dlg .vd-q{background:#3d4b66}
@@ -1199,7 +1236,7 @@ html.ph-l #vd .vd-dlg{width:min(34em,100%);margin:0 auto;max-height:100%} html.p
 #as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;background:#343944;color:#e9ecf1} #as-box button.p{background:#e11d48;color:#fff}
 @media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#menu a,#menu button.r{padding:.5em 1.1em}}
 /* one row of playback buttons: the time, five steps, full screen */
-html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
+html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,#vd-splitall2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
 html.ph #vd .vd-time{flex:0 0 auto;font-size:.74em;display:flex;align-items:center;gap:.3em} html.ph #vd #vd-tin{width:5.6em;min-width:0;padding:.2em;text-align:center;font-size:1em!important;min-height:32px} html.ph #vd .vd-time{order:-1}
 html.ph #vd .vd-tbtns button{min-width:25px} html.ph #vd .vd-tbtns{flex-wrap:nowrap}
 html.ph #vd .vd-toast{bottom:calc(var(--sb) + 64px);width:max-content} html.ph-l #vd .vd-toast{bottom:10px}
@@ -1287,7 +1324,8 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 						<div class="vd-nbox" id="vd-nr-type">
 							<p class="vd-hint">Type what you'll say, then record yourself reading it and it lands at the playhead as a sound clip.</p>
 							<textarea id="vd-nt" rows="7" class="vd-ta" spellcheck="true" placeholder="Type or paste your script&hellip;" aria-label="Narration script"></textarea>
-							<div class="vd-row vd-nrecrow" id="vd-nr-rec"><button type="button" class="vd-btn vd-rec" id="vd-nrec" title="Record your voice from the playhead (R; Space or Esc stops)">&#9679; Record my voice</button><button type="button" class="vd-btn vd-nredo" id="vd-nredo" hidden title="Throw this take away and record again from the same spot (Backspace while recording)">&#8634; Start over</button><span class="vd-nrt" id="vd-nrt" aria-live="polite"></span></div>
+							<div class="vd-row vd-nrecrow" id="vd-nr-rec"><button type="button" class="vd-btn vd-rec" id="vd-nrec" title="Record your voice from the playhead (R; Space or Esc stops)">&#9679; Record my voice</button><button type="button" class="vd-btn vd-nredo" id="vd-nredo" hidden title="Throw this take away and record again from the same spot (Backspace while recording; with several sections Backspace records only the running one again)">&#8634; Start over</button><span class="vd-nrt" id="vd-nrt" aria-live="polite"></span></div>
+							<div class="vd-nsec" id="vd-nsec" hidden></div>
 							<label class="vd-nlab vd-nmicl">&#127908; Microphone<select id="vd-nmic" aria-label="Microphone"><option value="">Device default microphone</option></select></label>
 							<div class="vd-nmeter" aria-hidden="true"><i id="vd-nmf"></i></div>
 							<div class="vd-nboost"><label class="vd-nlab" for="vd-nboost">Mic boost <output id="vd-nboostv">+0 dB</output></label><input type="range" id="vd-nboost" min="0" max="24" step="1" value="0" aria-describedby="vd-nboosth">
@@ -1301,6 +1339,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 									<label><input type="checkbox" id="vd-nclean"> Clean up the sound (noise / echo / auto level)</label>
 								</div>
 								<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ntest">Test my mic</button></div>
+								<p class="vd-hint">While you record: <b>F4</b> pauses (the video waits too), <b>F3</b> starts a new section, and &#8634; records one section again without touching the others.</p>
 								<p class="vd-hint">Tip: headphones keep the video's sound out of the recording. The red &#9679; next to Play records too.</p>
 							</details>
 							<p class="vd-hint" id="vd-novoice">Want a computer voice? Make it on <a href="https://mes.fm/narration" target="_blank" rel="noopener">mes.fm/narration</a>, save the sound file and import it here.</p>
@@ -1395,7 +1434,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 						</div>
 					</div>
 					<div class="vd-transport" role="toolbar" aria-label="Playback"><button type="button" class="vd-btn vd-ico vd-tpgrip" id="vd-tpgrip" title="Drag to move this bar anywhere on the screen (double-tap: back to the bottom)" aria-label="Move the playback bar">&#10303;</button><button type="button" class="vd-btn vd-sm vd-tpreset" id="vd-tpreset" hidden title="Put this bar back at the bottom">&#10515; <span class="vd-lbl">Bottom</span></button>
-						<div class="vd-seek" id="vd-seek" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00;00" title="Drag to move through the video (arrow keys: a frame, Shift: 1 s, Page Up / Down: 10 s)"><div class="vd-seek-tr"><i class="vd-seek-mk" id="vd-seek-mk"></i><i class="vd-seek-fill" id="vd-seek-fill"></i><span class="vd-seek-ticks" id="vd-seek-ticks"></span></div><b class="vd-seek-th" id="vd-seek-th"></b><span class="vd-seek-tip" id="vd-seek-tip" hidden></span></div>
+						<div class="vd-seek" id="vd-seek" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00;00" title="Drag to move through the video (arrow keys: a frame, Shift: 1 s, Page Up / Down: 10 s)"><div class="vd-seek-tr"><i class="vd-seek-mk" id="vd-seek-mk"></i><i class="vd-seek-pr" id="vd-seek-pr"></i><i class="vd-seek-fill" id="vd-seek-fill"></i><span class="vd-seek-ticks" id="vd-seek-ticks"></span></div><b class="vd-seek-th" id="vd-seek-th"></b><span class="vd-seek-tip" id="vd-seek-tip" hidden></span></div>
 						<button type="button" class="vd-btn vd-ico vd-jbtn" id="vd-jback" disabled title="Back to where you were before the last jump (Alt+&larr;): after clicking the timeline, start / end, Home / End or typing a time" aria-label="Back to where you were">&#10229;<span class="vd-lbl"> Back</span></button><button type="button" class="vd-btn vd-ico vd-jbtn" id="vd-jfwd" hidden title="Forward again (Alt+&rarr;)" aria-label="Forward again">&#10230;</button>
 						<button type="button" class="vd-btn vd-ico" data-tp="start" title="To the start (Home)" aria-label="To the start"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10"/><path d="M9 3v10L4.5 8zM14 3v10L9.5 8z"/></svg></button>
 						<button type="button" class="vd-btn vd-ico" data-tp="prevclip" title="Previous clip edge (Up arrow, or Ctrl+Alt+Left as in Camtasia)" aria-label="Previous clip edge"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="1.8" height="10"/><path d="M12.5 3v10L6.5 8z"/></svg></button>
@@ -1412,7 +1451,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 						<span class="vd-time" id="vd-time"><input type="text" id="vd-tin" value="0:00;00" spellcheck="false" autocomplete="off" inputmode="text" aria-label="Playhead time: type a time and press Enter to go there" title="Type a time and press Enter to go there: 4:23;13, 1:02:03, 263, 2m30s, +10 or -5 (from here). Ctrl+G jumps here."> / <span id="vd-tdur">0:00;00</span><span id="vd-tleft" title="How long it takes to watch the rest, from the playhead to the end, at this preview speed"></span></span>
 						<span class="vd-sp"></span>
 						<button type="button" class="vd-btn vd-sm vd-ico" id="vd-undo2" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-redo2" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
-						<button type="button" class="vd-btn vd-sm" id="vd-split2" title="Split at the playhead (S)">&#9986; <span class="vd-lbl">Split</span></button>
+						<button type="button" class="vd-btn vd-sm vd-split" id="vd-split2"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split <kbd>S</kbd></button><button type="button" class="vd-btn vd-sm vd-split vd-splitall" id="vd-splitall2"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>All <kbd>&#8679;S</kbd></button>
 						<span class="vd-bz" role="group" aria-label="Preview zoom"><button type="button" class="vd-btn vd-sm" id="vd-bzfit" title="Fit the whole frame in the preview">Fit</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzout" title="Zoom the preview out 1% (hold to keep going)" aria-label="Zoom the preview out 1%">&minus;</button><span class="vd-vzbox"><input type="text" id="vd-bzpct" class="vd-vzpct" value="100%" spellcheck="false" autocomplete="off" inputmode="decimal" aria-label="Preview zoom in percent: type a number and press Enter"><select id="vd-bzsel" aria-label="Preview zoom presets" title="Preview zoom presets"></select></span><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzin" title="Zoom the preview in 1% (hold to keep going)" aria-label="Zoom the preview in 1%">+</button></span>
 						<span class="vd-menu vd-snapwrap"><button type="button" class="vd-btn vd-sm" id="vd-snap" title="Save this frame as a picture (PNG, JPEG or WebP: choose with the arrow)"><span class="vd-ic1" aria-hidden="true">&#128247;</span><span class="vd-lbl" id="vd-snaplbl">PNG</span></button><button type="button" class="vd-btn vd-sm vd-snapdd" id="vd-snapdd" aria-haspopup="true" aria-expanded="false" title="Picture type for saved frames" aria-label="Picture type for saved frames">&#9662;</button><div class="vd-pop vd-snappop" id="vd-snappop" hidden><div class="vd-snaphd">Save frames as</div><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="png"> <b>PNG</b> <small>exact, biggest files</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="jpg"> <b>JPEG</b> <small>about 5-10&times; smaller</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="webp"> <b>WebP</b> <small>smallest, newer apps</small></label><label class="vd-snapq" id="vd-snapqrow">Quality <input type="range" id="vd-snapq" min="50" max="100" step="1"> <span id="vd-snapqv">90</span></label><div class="vd-snapnote" id="vd-snapnote"></div></div></span>
 						<button type="button" class="vd-btn vd-sm" id="vd-pvwin" aria-pressed="false" title="Play the preview filling the app window (F; Esc leaves)">&#10530; <span class="vd-lbl">Fill window</span></button>
@@ -1426,7 +1465,8 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 			</div>
 			<div class="vd-hgrip" id="vd-tlgrip" role="separator" aria-orientation="horizontal" aria-label="Timeline height" tabindex="0" title="Drag to make the preview or the timeline bigger (double-tap: normal)"><i></i></div>
 			<div class="vd-tools" role="toolbar" aria-label="Timeline tools">
-				<button type="button" class="vd-btn vd-sm" id="ph-edit" aria-pressed="false" title="Size, sound, speed, effects of the picked clip">&#9881; Adjust</button><button type="button" class="vd-btn vd-sm" id="vd-split" title="Split at the playhead (S)">&#9986; Split</button>
+				<button type="button" class="vd-btn vd-sm" id="ph-edit" aria-pressed="false" title="Size, sound, speed, effects of the picked clip">&#9881; Adjust</button><button type="button" class="vd-btn vd-sm vd-split" id="vd-split"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split <kbd>S</kbd></button>
+				<button type="button" class="vd-btn vd-sm vd-split vd-splitall" id="vd-splitall"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split all layers <kbd>&#8679;S</kbd></button>
 				<button type="button" class="vd-btn vd-sm" id="vd-del" title="Delete (Delete)">Delete</button>
 				<button type="button" class="vd-btn vd-sm" id="vd-ripple" title="Delete and close the gap (Shift+Delete)">Ripple delete</button>
 				<span class="vd-div"></span>
@@ -1434,6 +1474,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 				<button type="button" class="vd-btn vd-sm" id="vd-out" title="Mark out (O)">Out ]</button>
 				<button type="button" class="vd-btn vd-sm" id="vd-cutrange" title="Cut out the marked part on every track and close the gap" disabled>Cut out marked</button>
 				<button type="button" class="vd-btn vd-sm" id="vd-clearmarks" title="Clear the marks" disabled>&times;</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-only" aria-pressed="false">&#9654; Play only a part</button>
 				<span class="vd-div"></span>
 				<span class="vd-recmarks" id="vd-recmarks"><button type="button" class="vd-btn vd-sm" id="vd-secadd" title="Start a section at the playhead (M): a flag you can jump to, without splitting the clip">&#9873; + Section</button><button type="button" class="vd-btn vd-sm" id="vd-secprev" title="Previous section ({)" aria-label="Previous section" hidden>&#9664;</button><span id="vd-secwrap"><select id="vd-seclist" aria-label="Sections" title="Where the sections start: pick one to go there, name or delete them"></select></span><button type="button" class="vd-btn vd-sm" id="vd-secnext" title="Next section (})" aria-label="Next section" hidden>&#9654;</button><button type="button" class="vd-btn vd-sm" id="vd-pauses" aria-pressed="false" title="Show where the recordings were paused (amber dashed lines). Sections are always shown.">&#10074;&#10074; Pauses</button><span class="vd-div"></span></span>
 				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-addv" title="Add a layer at the top. Any layer can hold video, pictures, titles and sound; higher layers show on top.">+ Layer</button>
@@ -1450,9 +1491,9 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 			<div class="vd-tl" id="vd-tl">
 				<div class="vd-tlscroll" id="vd-tlscroll">
 					<div class="vd-tlinner" id="vd-tlinner">
-						<div class="vd-rulerwrap" id="vd-rulerwrap"><canvas id="vd-ruler"></canvas></div>
+						<div class="vd-rulerwrap" id="vd-rulerwrap"><canvas id="vd-ruler"></canvas><div class="vd-prange" id="vd-prange" hidden><i data-pr="a" title="Drag: where Play starts"></i><i data-pr="b" title="Drag: where Play stops"></i><button type="button" id="vd-prx" title="Stop highlighting: play everything again (Esc)" aria-label="Stop highlighting this part">&times;</button></div></div>
 						<div id="vd-rows"></div>
-						<div class="vd-markzone" id="vd-markzone" hidden></div>
+						<div class="vd-markzone" id="vd-markzone" hidden></div><div class="vd-przone" id="vd-przone" hidden></div>
 						<div class="vd-playhead" id="vd-playhead"><i></i></div>
 						<div class="vd-dropline" id="vd-dropline" hidden></div>
 					</div>
@@ -1465,7 +1506,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 				<dl id="vd-keysdyn"></dl>
 				<b class="vd-keyssub">Always these keys</b>
 				<dl>
-					<dt>&larr; &rarr;</dt><dd>One frame (hold to keep stepping; Shift: 1 second)</dd><dt>&uarr; &darr;, Ctrl+Alt+&larr; &rarr;</dt><dd>Previous / next clip edge (start or end of a clip, or a mark), as in Camtasia</dd><dt>Home / End</dt><dd>Start / end</dd><dt>Alt+&larr; / Alt+&rarr;</dt><dd>Back to where you were before a big jump (clicking the timeline, start / end, Home / End, typing a time) / forward again</dd><dt>Ctrl+G</dt><dd>Type a time to go to (also click the time under the preview)</dd>
+					<dt>Shift + drag on the time ruler</dt><dd>Highlight a part: Play always starts at its beginning and stops at its end (Esc or &times; ends that; the video and the export do not change)</dd><dt>&larr; &rarr;</dt><dd>One frame (hold to keep stepping; Shift: 1 second)</dd><dt>&uarr; &darr;, Ctrl+Alt+&larr; &rarr;</dt><dd>Previous / next clip edge (start or end of a clip, or a mark), as in Camtasia</dd><dt>Home / End</dt><dd>Start / end</dd><dt>Alt+&larr; / Alt+&rarr;</dt><dd>Back to where you were before a big jump (clicking the timeline, start / end, Home / End, typing a time) / forward again</dd><dt>Ctrl+G</dt><dd>Type a time to go to (also click the time under the preview)</dd>
 					<dt>Delete</dt><dd>Delete; Shift+Delete closes the gap</dd>
 					
 					<dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo / redo</dd><dt>Ctrl+X / C / V</dt><dd>Cut / copy / paste clips (paste goes to the playhead; right-click a track for &ldquo;Paste here&rdquo;)</dd><dt>Ctrl+D</dt><dd>Duplicate</dd><dt>Arrows after clicking the preview</dt><dd>Move the selected picture or title 1 pixel (Shift: 10); click the timeline to get the frame-stepping arrows back</dd><dt>Alt+&uarr; / &darr;</dt><dd>Move the selected clips up / down a track (or drag them; several clips move together)</dd><dt>Right-click</dt><dd>Menu for a clip, an empty spot or a track</dd>
@@ -1500,7 +1541,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
   <p><b>Your videos stay on this device.</b> They are cut and exported here; nothing is uploaded. No account, no ads, no tracking. Free music, sounds, pictures and old films, and the speech model for captions, come from the internet when you ask for them.</p>
 </nav>
 
-<script>window.MESAPP={name:"MES Video Editor",folder:"MES Video Editor",open:function(l){return MESVideoApp.open(l)},back:function(){return MESVideoApp.back()}};window.MESDeskApp={"id": "video", "name": "MES Video Editor", "docs": "library", "types": [], "anyFile": true, "never": null, "defExt": "mesvideo", "bigFiles": null};</script>
+<script>window.MESAPP={name:"MES Video Editor",folder:"MES Video Editor",open:function(l){return MESVideoApp.open(l)},back:function(){return MESVideoApp.back()}};window.MESDeskApp={"id": "video", "name": "MES Video Editor", "docs": "library", "types": [], "anyFile": true, "never": null, "defExt": "mesvideo", "bigFiles": null, "recorder": null};</script>
 <script src="/js/native.js"></script>
 <script src="/js/host.js"></script>
 <script src="/js/convert.js"></script>
@@ -1511,5 +1552,5 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 <script src="/js/shader-art.js"></script>
 <script src="/js/video.js"></script>
 <script src="/js/page.js"></script>
-<script src="js/app-update.js" data-app="video" data-ios="6851840033" data-android="fm.mes.video" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="video" data-ios="6851840033" data-android="fm.mes.video" data-v-ios="1.2" data-v-android="1.2" data-code-android="4"></script>
 </body></html>

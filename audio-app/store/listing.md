@@ -31,6 +31,9 @@ Private by design: no account, no ads, no tracking. Nothing you record is upload
 
 Made by Math Easy Solutions (mes.fm). The same editor runs in any browser at mes.fm/audio.
 
+## What's new in 1.2
+Pause while you record, and record in sections: tap New section, and a part that went wrong can be recorded again or deleted without touching the others. Each section becomes its own clip with a marker.
+
 ## What's new (1.0)
 First release: recorder that keeps going with the screen off, AI noise removal that works offline, trim, compare, save and share.
 

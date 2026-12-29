@@ -503,6 +503,19 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 /* the desktop downloads under the editor: the editor's own button reset had made them white on white */
 #pd-dlrow a.tu-btn {display:inline-block;padding:0.55em 1em;border-radius:0.35em;background:#c02f35;border-color:#c02f35;color:#fff !important;text-decoration:none !important;font-weight:700;margin:0 0.3em 0.4em 0;} #pd-dlrow a.tu-btn:hover {background:#9c2329;border-color:#9c2329;}
 html body.dark-mode p#pd-dlrow a.tu-btn {background:#c02f35;border-color:#c02f35;color:#fff !important;}
+/* recent PDFs: the list on the start screen and the Recent button's menu (recent.js) */
+.pd-empty {overflow:auto;} .pd-empty-in {margin:auto;width:100%;min-width:0;}
+.pd-recent {width:100%;max-width:30em;box-sizing:border-box;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;}
+.pd-recmenu {position:absolute;z-index:60;box-sizing:border-box;display:flex;flex-direction:column;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;box-shadow:0 12px 34px rgba(0,0,0,0.5);} .pd-recmenu[hidden], .pd-recent[hidden] {display:none;}
+.pd .pd-rec-h {font-weight:700;color:var(--pd-text);padding:0 0.3em 0.35em;}
+.pd .pd-rec-q {width:100%;box-sizing:border-box;margin:0 0 0.4em;padding:0.5em 0.65em;border-radius:7px;border:1px solid var(--pd-line);background:var(--pd-field);color:var(--pd-text);font:inherit;} .pd .pd-rec-q:focus {outline:2px solid var(--pd-on);outline-offset:0;}
+.pd-rec-l {overflow:auto;overscroll-behavior:contain;} .pd-recent .pd-rec-l {max-height:15.5em;} .pd-recmenu .pd-rec-l {flex:1 1 auto;min-height:3em;}
+.pd-rec {display:flex;align-items:center;border-radius:7px;} .pd-rec[hidden] {display:none;} .pd-rec:hover, .pd-rec:focus-within {background:var(--pd-hover);}
+.pd .pd-rec-o {flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:7px;padding:0.42em 0.5em;color:var(--pd-text);font:inherit;cursor:pointer;} .pd .pd-rec-o b, .pd .pd-rec-o small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pd .pd-rec-o b {font-weight:600;color:var(--pd-text);} .pd .pd-rec-o small {color:var(--pd-dim);font-size:0.84em;}
+.pd .pd-rec-x {flex:none;width:2.4em;height:2.4em;background:none;border:0;border-radius:7px;color:var(--pd-dim);font:inherit;cursor:pointer;} .pd .pd-rec-x:hover {background:var(--pd-panel2);color:var(--pd-text);}
+.pd .pd-rec-o:focus-visible, .pd .pd-rec-x:focus-visible, .pd .pd-rec-c:focus-visible {outline:2px solid #8ec5ff;outline-offset:-2px;}
+.pd .pd-rec-f, .pd .pd-rec-none {color:var(--pd-dim);font-size:0.88em;padding:0.45em 0.5em 0;} .pd .pd-rec-c {background:none;border:0;padding:0.3em;color:#8ec5ff;font:inherit;text-decoration:underline;cursor:pointer;}
+.pd-reckeep {display:flex;gap:0.5em;align-items:center;justify-content:center;cursor:pointer;} .pd-reckeep input {margin:0;accent-color:var(--pd-on);}
 
 
 	@media print {
@@ -640,6 +653,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #pd .pd-bmr-tools .pd-bmr-del:hover{border-color:#b20e00}
 	body.dark-mode #pd-dlrow a.tu-btn{border-color:#cd3239}
 	body.dark-mode #pd-dlrow a.tu-btn:hover{border-color:#d02f37}
+	body.dark-mode .pd .pd-rec-o:focus-visible,body.dark-mode .pd .pd-rec-x:focus-visible,body.dark-mode .pd .pd-rec-c:focus-visible{outline:2px solid #0050a4}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -744,6 +758,7 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
 		<div class="pd-top">
 			<div class="pd-top-l">
 				<button type="button" class="pd-btn" id="pd-open" title="Open a PDF (Ctrl+O)"><span class="pd-ico" aria-hidden="true">&#128194;</span><span class="pd-lbl"> Open PDF</span></button>
+				<button type="button" class="pd-btn pd-x" id="pd-recbtn" aria-haspopup="true" aria-expanded="false" title="PDFs you opened before">Recent &#9662;</button>
 				<button type="button" class="pd-btn pd-x" id="pd-openlink" hidden style="display:none" title="Open a PDF from a web link (or just paste a link anywhere on the page)">&#128279; From link</button>
 				<span class="pd-fname" id="pd-name">No file open</span>
 				<div class="pd-doctabs" id="pd-doctabs" role="tablist" aria-label="Open PDFs" hidden></div>
@@ -765,6 +780,7 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-darkbtn" aria-pressed="false" title="Dark pages: show the PDF pages light-on-dark, easier on the eyes at night. Your downloads and prints are not changed (D)">&#9680; Dark pages</button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-winbtn" aria-pressed="false" title="Fill the browser window (F)">&#10530; Full window</button>
 				<button type="button" class="pd-btn pd-x" id="pd-read" title="Read the PDF aloud, with each word highlighted on the page. Starts at the page you are on (Alt+Shift+R)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Read aloud</button>
+				<button type="button" class="pd-btn pd-x" id="pd-book" title="Open the text of this PDF in MES Audiobook: natural voices, bookmarks, MP3">&#127911; Audiobook</button>
 				<button type="button" class="pd-btn pd-x" id="pd-openin" title="Open this PDF in the MES PDF app on this device">&#8599; Open in app</button>
 				<button type="button" class="pd-btn pd-x" id="pd-print" title="Print the edited PDF">Print</button>
 				<button type="button" class="pd-ib pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-morebar" title="More: open from a link, cloud, page list, dark pages, read aloud, print">&#8943;</button>
@@ -772,6 +788,7 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
 			</div>
 		</div>
 		<div class="pd-morebar" id="pd-morebar" hidden></div>
+		<div class="pd-recmenu" id="pd-recmenu" role="dialog" aria-label="Recent PDFs" hidden></div>
 		<div class="pd-findwrap" id="pd-findwrap" hidden></div>
 		<div class="pd-opts" id="pd-opts" aria-label="Tool options"></div>
 		<div class="pd-main">
@@ -785,9 +802,11 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
 						<div class="pd-empty-t">Free PDF editor and signer</div>
 						<div class="pd-empty-s">Sign, fill in, annotate, highlight, redact and edit text. Everything happens on this phone: your PDF is never uploaded.</div>
 						<div class="pd-empty-b"><button type="button" class="pd-btn pd-btn--primary pd-big" id="pd-e-open">Open a PDF</button> <button type="button" class="pd-btn pd-big" id="pd-e-blank">Start a blank page</button></div>
+						<div class="pd-recent" id="pd-recent" hidden></div>
 						<form class="pd-linkform" hidden style="display:none" id="pd-linkform" autocomplete="off"><input type="url" id="pd-link" class="pd-link" placeholder="&hellip;or paste a link to a PDF (https://&hellip;)" aria-label="Link to a PDF" spellcheck="false"><button type="submit" class="pd-btn" id="pd-linkgo">Open link</button></form>
 						<div class="pd-empty-s pd-linknote" id="pd-linknote" hidden></div>
 						<div class="pd-empty-s">Or open a PDF from another app (Files, Mail, WhatsApp...) with <b>Share</b> or <b>Open in</b> &rarr; MES PDF. Password-protected files work too.</div>
+						<label class="pd-empty-s pd-reckeep"><input type="checkbox" id="pd-reckeep" checked> Remember the PDFs I open (on this device only)</label>
 						<div class="pd-empty-s">More PDF tools: <a href="merge.html">Merge</a> &middot; <a href="split.html">Split</a> &middot; <a href="organize.html">Organize pages</a> &middot; <a href="jpg-to-pdf.html">Images to PDF</a> &middot; <a href="pdf-to-jpg.html">PDF to images</a> &middot; <a href="compress.html">Compress</a></div>
 					</div>
 				</div>
@@ -807,7 +826,7 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
 <div id="app-foot">
   <p><strong>Your files stay on this phone.</strong> Every PDF is opened, changed and saved on the phone itself. Nothing is uploaded. No accounts, no ads, no tracking.</p>
   <p><a href="https://mes.fm/privacy-policy#pdf-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/pdf-tools" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.3 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
 <script src="js/link-open.js"></script>
@@ -843,6 +862,6 @@ body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
   if(window.MESLinkOpen){ var P=window.MESLinkOpen.PAGE; P.pdf="edit.html"; delete P.docx; delete P.text; }
 })();
 </script>
-<script src="js/app-update.js" data-app="pdf" data-ios="6840862916" data-android="fm.mes.pdf" data-v-ios="1.1" data-v-android="1.2" data-code-android="4"></script>
+<script src="js/app-update.js" data-app="pdf" data-ios="6840862916" data-android="fm.mes.pdf" data-v-ios="1.3" data-v-android="1.3" data-code-android="5"></script>
 </body>
 </html>
