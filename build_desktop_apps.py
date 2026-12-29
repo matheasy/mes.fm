@@ -130,10 +130,10 @@ APPS = [
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
          release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.1.1", cat="photo tools"),
-    dict(id="pdf", name="MES PDF", color="#d9363e", icon="/pdf/img/logo.png", web="/pdf", version="1.1.1", new=True,
+    dict(id="pdf", name="MES PDF", color="#d9363e", icon="/pdf/img/logo.png", web="/pdf", version="1.2.0", new=True,
          desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
          mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows", msstore="https://apps.microsoft.com/detail/9NVN1FD0MVVB",
-         release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.1.1", cat="docs"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.2.0", cat="docs"),
     dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.2", new=True,
          desc="Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.",
          mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows", msstore="https://apps.microsoft.com/detail/9ND2P06VBHL9",
@@ -168,8 +168,10 @@ HELP = """
 		<details class="dk-help" id="pdf-default">
 			<summary>How to open every PDF with MES PDF</summary>
 			<ol>
-				<li><b>Mac:</b> in Finder, click any PDF once and press <b>Cmd+I</b>. Under <b>Open with</b> choose <b>MES PDF</b>, press <b>Change All&hellip;</b>, then <b>Continue</b>.</li>
+				<li><b>Mac, the short way</b> (version 1.2 or newer): in the program, choose <b>MES PDF &rsaquo; Make MES PDF the Default</b> in the menu at the top of the screen, and confirm the question macOS asks.</li>
+				<li><b>Mac, by hand:</b> in Finder, click any PDF once and press <b>Cmd+I</b>. Under <b>Open with</b> choose <b>MES PDF</b>, press <b>Change All&hellip;</b>, then <b>Continue</b>.</li>
 				<li><b>Windows:</b> right-click any PDF &rsaquo; <b>Open with</b> &rsaquo; <b>Choose another app</b> &rsaquo; <b>MES PDF</b> &rsaquo; <b>Always</b>. Or: Settings &rsaquo; Apps &rsaquo; Default apps &rsaquo; <b>MES PDF</b> &rsaquo; <b>.pdf</b>.</li>
+				<li>The box <b>Always Open With</b> in Finder's <b>Open With &rsaquo; Other&hellip;</b> changes only that one PDF, not the others.</li>
 				<li>To go back, do the same and choose Preview (Mac) or Microsoft Edge (Windows).</li>
 			</ol>
 		</details>

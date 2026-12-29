@@ -31,5 +31,14 @@ eq(C.fitBounds({ x: 10, y: 30, width: 900, height: 700 }, A), { x: 10, y: 30, wi
 	msg = ""; await C.writeSafely(broken, f, pdf("three"), t).catch(e => { msg = e.code; }); eq(msg, "ENOSPC", "disk full is reported"); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "disk full: the old PDF is put back");
 	fs.chmodSync(f, 0o444); msg = ""; if (process.getuid && process.getuid() !== 0) { await C.writeSafely(F, f, pdf("four"), t).catch(e => { msg = e.code; }); eq(msg, "EACCES", "read-only file"); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "read-only file untouched"); }
 	fs.rmSync(d, { recursive: true, force: true });
+	/* recent PDFs */
+	const mk = (p, t) => ({ path: p, time: t });
+	let l = C.pushRecent([mk("/a/x.pdf", 1), mk("/a/y.pdf", 2)], mk("/A/X.pdf", 3), "darwin"); eq(l.map(x => x.path), ["/A/X.pdf", "/a/y.pdf"], "opened again: one line, on top (a Mac ignores capitals)");
+	eq(C.pushRecent([mk("/a/x.pdf", 1)], mk("/a/X.pdf", 2), "linux").length, 2, "Linux does not"); eq(C.pushRecent(Array.from({ length: 40 }, (_, i) => mk("/f" + i + ".pdf", i)), mk("/n.pdf", 99), "darwin").length, 30, "30 at most");
+	eq(C.dropRecent([mk("C:\\D\\x.pdf"), mk("C:\\y.pdf")], "c:/d/X.PDF", "win32").map(x => x.path), ["C:\\y.pdf"], "taken off the list");
+	eq([C.readRecent("broken"), C.readRecent("null"), C.readRecent('{"off":true,"list":[{"path":"/a.pdf","time":5,"bm":"QQ=="},{"path":"/etc/hosts"},null]}')], [{ off: false, list: [] }, { off: false, list: [] }, { off: true, list: [{ path: "/a.pdf", time: 5, bm: "QQ==" }] }], "a damaged list, and only PDFs");
+	eq(C.recentLabels([mk("/t/2025/form.pdf"), mk("/t/2026/Form.pdf"), mk("/t/A & B.pdf")], require("path").posix), ["form.pdf \u2013 2025", "Form.pdf \u2013 2026", "A && B.pdf"], "menu lines");
+	eq([/not there any more/.test(C.recentTrouble("ENOENT", "x.pdf", true).message), /did not let/.test(C.recentTrouble("EPERM", "x.pdf", true).message)], [true, true], "moved, or no permission");
+	eq([C.strayApp("/Volumes/MES PDF 1.2.0-arm64/MES PDF.app/x"), C.strayApp("/private/var/folders/a/AppTranslocation/B/d/MES PDF.app/x"), C.strayApp("/Applications/MES PDF.app/x"), C.strayApp("C:\\x.exe")], [true, true, false, false], "started from the download");
 	console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);
 })();

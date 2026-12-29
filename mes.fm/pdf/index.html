@@ -500,6 +500,19 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 /* the desktop downloads under the editor: the editor's own button reset had made them white on white */
 #pd-dlrow a.tu-btn {display:inline-block;padding:0.55em 1em;border-radius:0.35em;background:#c02f35;border-color:#c02f35;color:#fff !important;text-decoration:none !important;font-weight:700;margin:0 0.3em 0.4em 0;} #pd-dlrow a.tu-btn:hover {background:#9c2329;border-color:#9c2329;}
 html body.dark-mode p#pd-dlrow a.tu-btn {background:#c02f35;border-color:#c02f35;color:#fff !important;}
+/* recent PDFs: the list on the start screen and the Recent button's menu (recent.js) */
+.pd-empty {overflow:auto;} .pd-empty-in {margin:auto;width:100%;min-width:0;}
+.pd-recent {width:100%;max-width:30em;box-sizing:border-box;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;}
+.pd-recmenu {position:absolute;z-index:60;box-sizing:border-box;display:flex;flex-direction:column;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;box-shadow:0 12px 34px rgba(0,0,0,0.5);} .pd-recmenu[hidden], .pd-recent[hidden] {display:none;}
+.pd .pd-rec-h {font-weight:700;color:var(--pd-text);padding:0 0.3em 0.35em;}
+.pd .pd-rec-q {width:100%;box-sizing:border-box;margin:0 0 0.4em;padding:0.5em 0.65em;border-radius:7px;border:1px solid var(--pd-line);background:var(--pd-field);color:var(--pd-text);font:inherit;} .pd .pd-rec-q:focus {outline:2px solid var(--pd-on);outline-offset:0;}
+.pd-rec-l {overflow:auto;overscroll-behavior:contain;} .pd-recent .pd-rec-l {max-height:15.5em;} .pd-recmenu .pd-rec-l {flex:1 1 auto;min-height:3em;}
+.pd-rec {display:flex;align-items:center;border-radius:7px;} .pd-rec[hidden] {display:none;} .pd-rec:hover, .pd-rec:focus-within {background:var(--pd-hover);}
+.pd .pd-rec-o {flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:7px;padding:0.42em 0.5em;color:var(--pd-text);font:inherit;cursor:pointer;} .pd .pd-rec-o b, .pd .pd-rec-o small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pd .pd-rec-o b {font-weight:600;color:var(--pd-text);} .pd .pd-rec-o small {color:var(--pd-dim);font-size:0.84em;}
+.pd .pd-rec-x {flex:none;width:2.4em;height:2.4em;background:none;border:0;border-radius:7px;color:var(--pd-dim);font:inherit;cursor:pointer;} .pd .pd-rec-x:hover {background:var(--pd-panel2);color:var(--pd-text);}
+.pd .pd-rec-o:focus-visible, .pd .pd-rec-x:focus-visible, .pd .pd-rec-c:focus-visible {outline:2px solid #8ec5ff;outline-offset:-2px;}
+.pd .pd-rec-f, .pd .pd-rec-none {color:var(--pd-dim);font-size:0.88em;padding:0.45em 0.5em 0;} .pd .pd-rec-c {background:none;border:0;padding:0.3em;color:#8ec5ff;font:inherit;text-decoration:underline;cursor:pointer;}
+.pd-reckeep {display:flex;gap:0.5em;align-items:center;justify-content:center;cursor:pointer;} .pd-reckeep input {margin:0;accent-color:var(--pd-on);}
 
 
 	@media print {
@@ -637,6 +650,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #pd .pd-bmr-tools .pd-bmr-del:hover{border-color:#b20e00}
 	body.dark-mode #pd-dlrow a.tu-btn{border-color:#cd3239}
 	body.dark-mode #pd-dlrow a.tu-btn:hover{border-color:#d02f37}
+	body.dark-mode .pd .pd-rec-o:focus-visible,body.dark-mode .pd .pd-rec-x:focus-visible,body.dark-mode .pd .pd-rec-c:focus-visible{outline:2px solid #0050a4}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -845,6 +859,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="pd-top">
 			<div class="pd-top-l">
 				<button type="button" class="pd-btn" id="pd-open" title="Open a PDF (Ctrl+O)"><span class="pd-ico" aria-hidden="true">&#128194;</span><span class="pd-lbl"> Open PDF</span></button>
+				<button type="button" class="pd-btn pd-x" id="pd-recbtn" aria-haspopup="true" aria-expanded="false" title="PDFs you opened before">Recent &#9662;</button>
 				<button type="button" class="pd-btn pd-x" id="pd-openlink" title="Open a PDF from a web link (or just paste a link anywhere on the page)">&#128279; From link</button>
 				<span class="pd-fname" id="pd-name">No file open</span>
 				<div class="pd-doctabs" id="pd-doctabs" role="tablist" aria-label="Open PDFs" hidden></div>
@@ -874,6 +889,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</div>
 		<div class="pd-morebar" id="pd-morebar" hidden></div>
+		<div class="pd-recmenu" id="pd-recmenu" role="dialog" aria-label="Recent PDFs" hidden></div>
 		<div class="pd-findwrap" id="pd-findwrap" hidden></div>
 		<div class="pd-opts" id="pd-opts" aria-label="Tool options"></div>
 		<div class="pd-main">
@@ -887,9 +903,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<div class="pd-empty-t">Free PDF editor and signer</div>
 						<div class="pd-empty-s">Sign, fill in, annotate, highlight, redact and edit text. Everything happens in your browser: your PDF is never uploaded.</div>
 						<div class="pd-empty-b"><button type="button" class="pd-btn pd-btn--primary pd-big" id="pd-e-open">Open a PDF</button> <button type="button" class="pd-btn pd-big" id="pd-e-blank">Start a blank page</button></div>
+						<div class="pd-recent" id="pd-recent" hidden></div>
 						<form class="pd-linkform" id="pd-linkform" autocomplete="off"><input type="url" id="pd-link" class="pd-link" placeholder="&hellip;or paste a link to a PDF (https://&hellip;)" aria-label="Link to a PDF" spellcheck="false"><button type="submit" class="pd-btn" id="pd-linkgo">Open link</button></form>
 						<div class="pd-empty-s pd-linknote" id="pd-linknote" hidden></div>
 						<div class="pd-empty-s">&hellip;or drop a PDF anywhere here. Password-protected files work too. Google Docs, Google Drive and Dropbox links work if the file is shared publicly.</div>
+						<label class="pd-empty-s pd-reckeep"><input type="checkbox" id="pd-reckeep" checked> Remember the PDFs I open (on this device only)</label>
 						<div class="pd-empty-s">More PDF tools: <a href="/merge-pdf">Merge</a> &middot; <a href="/split-pdf">Split</a> &middot; <a href="/organize-pdf">Organize pages</a> &middot; <a href="/jpg-to-pdf">Images to PDF</a> &middot; <a href="/pdf-to-jpg">PDF to images</a> &middot; <a href="/compress-pdf">Compress</a></div>
 						<div class="pd-empty-s">Have a Word document? Open it in the <a href="/docx">Word Viewer</a> and save it as a PDF first.</div>
 					</div>
@@ -918,6 +936,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<ul>
 			<li><b>Mac:</b> click any PDF once in Finder, press <b>Cmd+I</b>, choose <b>MES PDF</b> under <b>Open with</b>, then press <b>Change All&hellip;</b> and <b>Continue</b>.</li>
 			<li><b>Windows:</b> right-click any PDF &rsaquo; <b>Open with</b> &rsaquo; <b>Choose another app</b> &rsaquo; <b>MES PDF</b> &rsaquo; <b>Always</b> (on Windows 10 tick <b>Always use this app</b>, then <b>OK</b>).</li>
+			<li><b>Still opens in Preview?</b> The box <b>Always Open With</b> in Finder's <b>Open With &rsaquo; Other&hellip;</b> only changes that one PDF. <b>Change All&hellip;</b> changes every PDF. In the program (version 1.2 or newer) the menu <b>MES PDF &rsaquo; Make MES PDF the Default</b> does it for you.</li>
 			<li><b>To go back:</b> do the same and choose Preview (Mac) or Microsoft Edge (Windows).</li>
 		</ul>
 		<details class="pd-pwa">
@@ -927,7 +946,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</details>
 		<h2>Free online PDF editor: sign, fill, annotate and redact</h2>
 		<p>Open a PDF and add what you need: a <b>typed, drawn or uploaded signature</b>, text boxes to <b>fill in forms</b>, <b>pen scribbles</b> and a <b>highlighter</b>, shapes and arrows, <b>comments</b>, pictures, check marks and dates. You can also <b>edit the text already in a PDF</b>, <b>black out (redact)</b> private details, and <b>rotate, delete, reorder and add pages</b>. When you are done, press <i>Download PDF</i>.</p>
-		<p><b>Private by design:</b> the file is opened and edited entirely inside your browser, using pdf.js and pdf-lib. Nothing is uploaded to any server, so it is safe for contracts, tax forms and IDs. Your saved signatures stay in this browser only.</p>
+		<p><b>Private by design:</b> the file is opened and edited entirely inside your browser, using pdf.js and pdf-lib. Nothing is uploaded to any server, so it is safe for contracts, tax forms and IDs. Your saved signatures stay in this browser only, and so does the list of <b>recent PDFs</b>: it keeps a copy of the PDFs you opened on this device, so one press opens them again. Take one off with &#10005;, press <b>Clear all</b>, or untick <b>Remember the PDFs I open</b> to keep nothing (best on a shared computer).</p>
 		<h2>How to sign a PDF</h2>
 		<ol>
 			<li>Open the PDF (or drop it on the page).</li>
@@ -948,6 +967,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<dt>Can it make bookmarks (a table of contents) for a PDF?</dt><dd>Yes. Tap <b>&#128278; Bookmarks</b>: the PDF's own bookmarks show up, and <b>Make bookmarks</b> builds them from the book's table of contents (matching the printed page numbers to the real pages) or, if it has none, from its headings. Scanned books are read with OCR first. Rename, indent, reorder or delete them, and they are saved into the PDF when you download it, so other PDF readers show them too. It all runs in your browser.</dd>
 			<dt>Can I move a PDF between this page and the MES PDF app?</dt><dd>Yes. <b>&#8599; Open in app</b> opens the PDF you are looking at in the MES PDF app on your computer or phone, with what you added. In the app, <b>Open on mes.fm</b> brings you back here. The PDF goes straight from one to the other on your device; it is never uploaded.</dd>
 			<dt>How far can I zoom in?</dt><dd>Up to 6400% (very long PDFs a little less). Text and drawings are redrawn at every step, so they stay sharp for screenshots. Pictures and scans inside a PDF can only be as sharp as they were saved.</dd>
+			<dt>Where are my recent PDFs kept?</dt><dd>On your device, in this browser's own storage; nothing is uploaded. The page keeps a copy of each PDF as you opened it (the 20 newest; over 150 MB only the name), so edits you did not download are not in it. The Mac and Windows program keeps only where the file is, and opens the file itself.</dd>
 			<dt>Does it work on a phone or tablet?</dt><dd>Yes, with touch and pen support. On a phone the buttons fit in one short row (the rest are behind &#8943;), the page list is off until you want it, and you can drag the bar under the editor to make it taller, or use Full window. A larger screen is more comfortable for detailed work.</dd>
 			<dt>What happens to my work if I close the tab?</dt><dd>It is not saved on any server. The page warns you before you leave with unsaved edits, so download the PDF when you are done. If you opened the PDF with the installed MES PDF app, Ctrl+S (Cmd+S) saves it into the same file.</dd>
 		</dl>
@@ -1021,7 +1041,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=44" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=45" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -191,3 +191,16 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 /* the desktop downloads under the editor: the editor's own button reset had made them white on white */
 #pd-dlrow a.tu-btn {display:inline-block;padding:0.55em 1em;border-radius:0.35em;background:#c02f35;border-color:#c02f35;color:#fff !important;text-decoration:none !important;font-weight:700;margin:0 0.3em 0.4em 0;} #pd-dlrow a.tu-btn:hover {background:#9c2329;border-color:#9c2329;}
 html body.dark-mode p#pd-dlrow a.tu-btn {background:#c02f35;border-color:#c02f35;color:#fff !important;}
+/* recent PDFs: the list on the start screen and the Recent button's menu (recent.js) */
+.pd-empty {overflow:auto;} .pd-empty-in {margin:auto;width:100%;min-width:0;}
+.pd-recent {width:100%;max-width:30em;box-sizing:border-box;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;}
+.pd-recmenu {position:absolute;z-index:60;box-sizing:border-box;display:flex;flex-direction:column;text-align:left;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;padding:0.6em 0.7em;box-shadow:0 12px 34px rgba(0,0,0,0.5);} .pd-recmenu[hidden], .pd-recent[hidden] {display:none;}
+.pd .pd-rec-h {font-weight:700;color:var(--pd-text);padding:0 0.3em 0.35em;}
+.pd .pd-rec-q {width:100%;box-sizing:border-box;margin:0 0 0.4em;padding:0.5em 0.65em;border-radius:7px;border:1px solid var(--pd-line);background:var(--pd-field);color:var(--pd-text);font:inherit;} .pd .pd-rec-q:focus {outline:2px solid var(--pd-on);outline-offset:0;}
+.pd-rec-l {overflow:auto;overscroll-behavior:contain;} .pd-recent .pd-rec-l {max-height:15.5em;} .pd-recmenu .pd-rec-l {flex:1 1 auto;min-height:3em;}
+.pd-rec {display:flex;align-items:center;border-radius:7px;} .pd-rec[hidden] {display:none;} .pd-rec:hover, .pd-rec:focus-within {background:var(--pd-hover);}
+.pd .pd-rec-o {flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:7px;padding:0.42em 0.5em;color:var(--pd-text);font:inherit;cursor:pointer;} .pd .pd-rec-o b, .pd .pd-rec-o small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pd .pd-rec-o b {font-weight:600;color:var(--pd-text);} .pd .pd-rec-o small {color:var(--pd-dim);font-size:0.84em;}
+.pd .pd-rec-x {flex:none;width:2.4em;height:2.4em;background:none;border:0;border-radius:7px;color:var(--pd-dim);font:inherit;cursor:pointer;} .pd .pd-rec-x:hover {background:var(--pd-panel2);color:var(--pd-text);}
+.pd .pd-rec-o:focus-visible, .pd .pd-rec-x:focus-visible, .pd .pd-rec-c:focus-visible {outline:2px solid #8ec5ff;outline-offset:-2px;}
+.pd .pd-rec-f, .pd .pd-rec-none {color:var(--pd-dim);font-size:0.88em;padding:0.45em 0.5em 0;} .pd .pd-rec-c {background:none;border:0;padding:0.3em;color:#8ec5ff;font:inherit;text-decoration:underline;cursor:pointer;}
+.pd-reckeep {display:flex;gap:0.5em;align-items:center;justify-content:center;cursor:pointer;} .pd-reckeep input {margin:0;accent-color:var(--pd-on);}

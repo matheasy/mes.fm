@@ -1,10 +1,12 @@
-// asc-submit.mjs -- sends MES PDF for Mac 1.1.0 to App Review as soon as Apple has finished with 1.0.0 (no new version can be created before that).
+// asc-submit.mjs -- sends MES PDF for Mac 1.2.0 to App Review as soon as Apple has finished with 1.0.0 (no new version can be created before that).
 // node pdf-desktop/asc-submit.mjs          = only say where it stands
 // node pdf-desktop/asc-submit.mjs --apply  = create the version, attach the uploaded build, write "What's new", submit (safe to run again)
 // Key: ~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8 (never commit it). For a later version change VER and NEWS, upload the .pkg first (README of pdf-desktop / CLAUDE.md).
 import crypto from 'crypto';import fs from 'fs';import os from 'os';
-const APP='6850415378', VER='1.1.0', APPLY=process.argv.includes('--apply');
-const NEWS=`• Zoom up to 6400%, sharp at every size
+const APP='6850415378', VER='1.2.0', APPLY=process.argv.includes('--apply');
+const NEWS=`• Recent PDFs: a list on the start screen, a Recent button and File > Open Recent. Moved or renamed files are found again, and you can take PDFs off the list or turn it off
+• "Make MES PDF the Default" now sets it for every PDF: choose it and confirm the question macOS asks
+• Zoom up to 6400%, sharp at every size
 • Open a PDF from mes.fm/pdf in the app with its "Open in app" button, and send one back with "Open on mes.fm"`;
 const kid='PAZX29S7Z3', iss='48353edb-bcf4-474b-9942-58d13d645de4';
 const b=o=>Buffer.from(JSON.stringify(o)).toString('base64url'), now=Math.floor(Date.now()/1e3);

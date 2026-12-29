@@ -155,7 +155,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste
-- `pdf.md`: Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
+- `pdf.md`: Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
 - `photo-draw-apps.md`: Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...

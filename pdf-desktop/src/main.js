@@ -37,8 +37,38 @@ function openPaths(list) {
 function flush() {
 	if (!pageReady || !win || !queue.length) return; const list = queue; queue = [];
 	const ok = list.filter(allow), bad = list.filter(p => !ok.includes(p));
-	if (ok.length) { win.webContents.send("open", ok); if (!process.mas) ok.forEach(p => { try { app.addRecentDocument(p); } catch (e) {} }); }
+	if (ok.length) { win.webContents.send("open", ok); addRecent(ok); }
 	if (bad.length) dialog.showMessageBox(win, { type: "warning", message: "Could not open " + bad.map(p => path.basename(p)).join(", "), detail: "The file is not there any more, or it can't be read." });
+}
+
+/* ---------- recent PDFs: where they are, not what is in them (recent.json); also handed to the system's own list (Dock, Apple menu, Windows taskbar) ---------- */
+let mac = null; if (IS_MAC) { try { mac = require("./macos.node"); } catch (e) { console.error("macos.node: " + e.message); } }
+const REC = () => path.join(app.getPath("userData"), "recent.json"), HIDDEN = !!process.env.MES_PDF_HIDDEN;
+let R = null;
+function rec() { if (!R) { let t = ""; try { t = fs.readFileSync(REC(), "utf8"); } catch (e) {} R = C.readRecent(t); } return R; }
+function recSave() { try { fs.mkdirSync(app.getPath("userData"), { recursive: true }); fs.writeFileSync(REC(), JSON.stringify(R)); } catch (e) { console.error("recent: " + e.message); } if (app.isReady()) remenu(); if (win && pageReady) win.webContents.send("recent"); }
+function sysRecent(list) { if (process.mas || HIDDEN) return; list.forEach(p => { try { app.addRecentDocument(p); } catch (e) {} }); }
+function addRecent(list) {
+	if (rec().off) return;
+	list.forEach(p => { let bm; try { bm = mac ? mac.bookmark(p) : undefined; } catch (e) {} R.list = C.pushRecent(R.list, { path: p, time: Date.now(), bm }, process.platform); });
+	recSave(); sysRecent(list);
+}
+function forgetRecent(p) {
+	rec().list = p ? C.dropRecent(R.list, p, process.platform) : []; recSave(); if (HIDDEN) return;
+	app.clearRecentDocuments(); sysRecent(R.list.map(x => x.path).reverse());   // one line can't be taken out of the system's list: it is made again
+}
+async function openRecent(p) {
+	const x = rec().list.find(r => key(r.path) === key(p)); if (!x) return; showMain(); let f = x.path, code = "";
+	let now; if (process.mas && mac && x.bm) { try { now = mac.find(x.bm); } catch (e) {} }   // also the permission to open it
+	const look = async q => { const h = await fs.promises.open(q, "r"); await h.close(); };
+	try { await look(f); } catch (e) {
+		code = e.code || "ENOENT"; try { now = now || (mac && x.bm ? mac.find(x.bm) : undefined); } catch (e2) {}   // moved or renamed: the Mac still finds it
+		if (now && now !== f && C.isPdf(now) && !/\/\.Trash(es)?\//.test(now)) { try { await look(now); R.list = C.dropRecent(R.list, f, process.platform); f = now; code = ""; } catch (e2) {} }
+	}
+	if (!code) return openPaths([f]);
+	const q = C.recentTrouble(code, path.basename(x.path), IS_MAC); if (HIDDEN) throw new Error(q.message);   /* tests */
+	const a = await dialog.showMessageBox(win, Object.assign({ type: "warning", buttons: ["Choose the PDF\u2026", "Take It off the List", "Cancel"], defaultId: 0, cancelId: 2, noLink: true }, q));
+	if (a.response === 1) forgetRecent(x.path); else if (a.response === 0 && await openDialog(path.dirname(x.path)) && code !== "EPERM" && code !== "EACCES") forgetRecent(x.path);
 }
 
 /* "Open in app" on mes.fm/pdf: wait for the PDF the page is just saving to Downloads, then open it */
@@ -111,7 +141,7 @@ on("pdf:grant", p => allow(p));
 on("pdf:read", async p => { const a = known(p), bytes = await fs.promises.readFile(a.file); a.stamp = C.stamp(await fs.promises.stat(a.file)); return { name: path.basename(a.file), bytes: new Uint8Array(bytes) }; });
 on("pdf:same", (a, b) => { if (key(a) === key(b)) return true; try { const x = fs.statSync(a), y = fs.statSync(b); return !!x.ino && x.ino === y.ino && x.dev === y.dev; } catch (e) { return false; } });
 on("pdf:changed", async p => { const a = known(p); try { return C.stamp(await fs.promises.stat(a.file)) !== a.stamp; } catch (e) { return false; } });
-on("pdf:write", async (p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, path.join(app.getPath("userData"), "saving")); a.stamp = C.stamp(await fs.promises.stat(a.file)); });
+on("pdf:write", async (p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, path.join(app.getPath("userData"), "saving")); a.stamp = C.stamp(await fs.promises.stat(a.file)); addRecent([a.file]); });
 async function pick(name, near) {
 	const r = await dialog.showSaveDialog(win, { defaultPath: path.join(near ? path.dirname(near) : app.getPath("documents"), C.safeName(name)), filters: [{ name: "PDF", extensions: ["pdf"] }] });
 	return r.canceled || !r.filePath ? null : C.isPdf(r.filePath) ? r.filePath : r.filePath + ".pdf";
@@ -129,7 +159,12 @@ on("pdf:web", async p => {
 	if (p) { shell.showItemInFolder(known(p).file); await new Promise(r => setTimeout(r, 700)); }
 	await shell.openExternal(url);
 });
-on("pdf:help", () => defaultHelp());
+on("pdf:help", () => makeDefault());
+on("pdf:isDefault", () => isDefault());
+on("pdf:recent", () => { const home = app.getPath("home"); return rec().list.map(x => { const d = path.dirname(x.path); return { path: x.path, name: path.basename(x.path), dir: d === home || d.startsWith(home + path.sep) ? "~" + d.slice(home.length) : d, time: x.time }; }); });
+on("pdf:openRecent", p => openRecent(String(p)));
+on("pdf:forgetRecent", p => forgetRecent(p ? String(p) : ""));
+on("pdf:keepRecent", v => { if (v !== undefined) { rec().off = !v; if (!v) forgetRecent(""); else recSave(); } return !rec().off; });
 on("pdf:print", (bytes, name) => printPdf(bytes, name));
 ipcMain.on("pdf:state", (e, s) => {
 	if (!win || e.sender !== win.webContents || !s) return;
@@ -139,9 +174,9 @@ ipcMain.on("pdf:state", (e, s) => {
 });
 ipcMain.on("pdf:savedAll", (e, ok) => { if (!win || e.sender !== win.webContents) return; if (ok) { closeOk = true; finishClose(); } else stayOpen(); });
 
-async function openDialog() {
-	const r = await dialog.showOpenDialog(win, { properties: ["openFile", "multiSelections"], filters: [{ name: "PDF", extensions: ["pdf"] }] });
-	if (!r.canceled) { openPaths(r.filePaths); showMain(); }
+async function openDialog(dir) {
+	const r = await dialog.showOpenDialog(win, { defaultPath: dir || undefined, properties: ["openFile", "multiSelections"], filters: [{ name: "PDF", extensions: ["pdf"] }] });
+	if (!r.canceled) { openPaths(r.filePaths); showMain(); } return !r.canceled;
 }
 /* printing: Chromium's own PDF viewer in a hidden window opens the system's print dialog, so text stays sharp */
 async function printPdf(bytes, name) {
@@ -154,25 +189,41 @@ async function printPdf(bytes, name) {
 	} finally { if (!w.isDestroyed()) w.destroy(); fs.rm(f, { force: true }, () => {}); }
 }
 
-/* ---------- "make this the default" ---------- */
-async function defaultHelp() {
+/* ---------- "make this the default" ----------
+   Mac: the program asks macOS (src/macos.node), macOS asks the person. The tick box "Always Open With" in Finder's Open With > Other only
+   changes that one file, which is why people think they did it. Windows lets no program do it: its settings page is opened with the steps. */
+const PDF = "com.adobe.pdf", ME = "fm.mes.pdfdesktop";
+function isDefault() { try { return mac ? mac.opener(PDF) === ME : null; } catch (e) { return null; } }
+async function makeDefault() {
+	if (HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), "make default\n"); return; }   /* tests never touch the real setting */
+	showMain(); if (!mac) return defaultHelp(); const say = (message, detail) => dialog.showMessageBox(win, { type: "info", message, detail, buttons: ["OK"] });
+	const YES = "A double-click on a PDF opens it here.\n\nIf one PDF still opens in another program, that file has its own setting: click it in Finder, press Cmd+I and choose MES PDF under \u201cOpen with\u201d.";
+	if (isDefault()) return say("MES PDF already opens your PDFs", YES);
+	if (C.strayApp(process.execPath)) return say("Move MES PDF to your Applications folder first", "It is running from the download. Quit it, drag MES PDF into Applications in Finder, open it from there and choose this again.");
+	const err = await new Promise(r => { try { mac.makeOpener(PDF, r); } catch (e) { r(e.message); } });
+	for (let i = 0; i < 10 && !err && !isDefault(); i++) await new Promise(r => setTimeout(r, 200));
+	if (isDefault()) return say("Done: MES PDF now opens your PDFs", YES);
+	return defaultHelp("Nothing was changed. ");
+}
+async function defaultHelp(first) {
 	if (IS_WIN) {
 		const r = await dialog.showMessageBox(win, { type: "info", message: "Open every PDF with MES PDF", buttons: ["Open Windows Settings", "Close"], defaultId: 0, cancelId: 1, noLink: true,
-			detail: "1. In Settings › Apps › Default apps, pick MES PDF.\n2. Click .pdf, choose MES PDF and press Set default.\n\nOr: right-click any PDF › Open with › Choose another app › MES PDF › Always." });
-		if (r.response === 0) shell.openExternal("ms-settings:defaultapps?registeredAppUser=MES%20PDF"); return;
+			detail: "Windows lets only you change this:\n\n1. In Settings › Apps › Default apps, pick MES PDF.\n2. Click .pdf, choose MES PDF and press Set default.\n\nOr: right-click any PDF › Open with › Choose another app › MES PDF › Always." });
+		if (r.response === 0) shell.openExternal("ms-settings:defaultapps" + (process.windowsStore ? "" : "?registeredAppUser=MES%20PDF")); return;
 	}
 	await dialog.showMessageBox(win, { type: "info", message: "Open every PDF with MES PDF", buttons: ["OK"],
-		detail: "1. In Finder, click any PDF once and press Cmd+I (Get Info).\n2. Under “Open with”, choose MES PDF.\n3. Press “Change All…”, then “Continue”.\n\nFrom then on, a double-click on any PDF opens it here. To go back, do the same and choose Preview." });
+		detail: (first || "") + "You can do it in Finder:\n\n1. In Finder, click any PDF once and press Cmd+I (Get Info).\n2. Under “Open with”, choose MES PDF.\n3. Press “Change All…”, then “Continue”.\n\nFrom then on, a double-click on any PDF opens it here. (The box “Always Open With” in Finder's “Open With” list only changes that one PDF.) To go back, do the same and choose Preview." });
 }
 
 /* ---------- menu ---------- */
 function buildMenu() {
-	const c = id => () => send(id), sep = { type: "separator" }, t = [];
-	if (IS_MAC) t.push({ label: "MES PDF", submenu: [{ role: "about" }, { label: "Make MES PDF the Default…", click: defaultHelp }, sep, { role: "services" }, sep, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, sep, { role: "quit" }] });
+	const c = id => () => send(id), sep = { type: "separator" }, t = [], list = rec().list.slice(0, 15), names = C.recentLabels(list);
+	const recent = list.length ? list.map((x, i) => ({ label: names[i], click: () => openRecent(x.path).catch(e => console.error(e)) })).concat([sep, { label: "Clear This List", click: () => forgetRecent("") }]) : [{ label: rec().off ? "Not remembered (see the start screen)" : "No recent PDFs", enabled: false }];
+	if (IS_MAC) t.push({ label: "MES PDF", submenu: [{ role: "about" }, { label: "Make MES PDF the Default…", click: makeDefault }, sep, { role: "services" }, sep, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, sep, { role: "quit" }] });
 	t.push({ label: "File", submenu: [
 		{ label: "New Blank PDF", accelerator: "CmdOrCtrl+N", click: () => { showMain(); if (pageReady) send("new"); } },
 		{ label: "Open…", accelerator: "CmdOrCtrl+O", click: () => { showMain(); openDialog(); } }
-	].concat(IS_MAC ? [{ label: "Open Recent", role: "recentDocuments", submenu: [{ role: "clearRecentDocuments" }] }] : [], [sep,
+	].concat([{ label: "Open Recent", submenu: recent }], [sep,
 		{ id: "save", label: "Save", accelerator: "CmdOrCtrl+S", enabled: false, click: c("save") }, { id: "saveas", label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", enabled: false, click: c("save-as") },
 		{ id: "copyas", label: "Save a Copy, Flattened…", enabled: false, click: c("export") }, sep,
 		{ id: "print", label: "Print…", accelerator: "CmdOrCtrl+P", enabled: false, click: c("print") },
@@ -186,7 +237,7 @@ function buildMenu() {
 		{ label: "Next PDF", accelerator: "Ctrl+Tab", click: c("next-tab") }, { label: "Previous PDF", accelerator: "Ctrl+Shift+Tab", click: c("prev-tab") }, sep, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
 	t.push({ label: "Tools", submenu: TOOLS.map(x => ({ label: x[1] + "…", click: () => openTool(ORIGIN + "/" + x[0] + ".html") })) });
 	if (IS_MAC) t.push({ role: "windowMenu" });
-	t.push({ role: "help", submenu: [{ label: "Make MES PDF the Default…", click: defaultHelp }, ...(upd ? upd.menu() : []), { label: "MES PDF Website", click: () => shell.openExternal("https://mes.fm/pdf") }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES PDF desktop app " + app.getVersion())) }] });
+	t.push({ role: "help", submenu: [{ label: "Make MES PDF the Default…", click: makeDefault }, ...(upd ? upd.menu() : []), { label: "MES PDF Website", click: () => shell.openExternal("https://mes.fm/pdf") }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES PDF desktop app " + app.getVersion())) }] });
 	return Menu.buildFromTemplate(t);
 }
 

@@ -17,6 +17,13 @@ contextBridge.exposeInMainWorld("MESPdfDesk", {
 	web: p => call("pdf:web", p),
 	open: () => call("pdf:open"),
 	help: () => call("pdf:help"),
+	/* is this the program that opens PDFs? true / false, null = can't be known here */
+	isDefault: () => call("pdf:isDefault"),
+	recent: () => call("pdf:recent"),
+	openRecent: p => call("pdf:openRecent", p),
+	forgetRecent: p => call("pdf:forgetRecent", p),
+	keepRecent: v => call("pdf:keepRecent", v),
+	onRecent: cb => ipcRenderer.on("recent", () => cb()),
 	state: s => ipcRenderer.send("pdf:state", s),
 	savedAll: ok => ipcRenderer.send("pdf:savedAll", !!ok),
 	onOpen: cb => ipcRenderer.on("open", (e, list) => cb(list)),

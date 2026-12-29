@@ -24,6 +24,8 @@
 		return (s._key = "f|" + n + "|" + (h >>> 0).toString(36) + "|" + String(s.name || "").slice(0, 80));
 	}
 
+	PD.srcKey = srcKey;
+
 	/* ---------- this browser tab's list (sessionStorage) ---------- */
 	function readMeta() { try { return JSON.parse(sessionStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
 	function writeMeta() {
