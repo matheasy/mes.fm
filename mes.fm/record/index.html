@@ -500,6 +500,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* the site reset paints key names #333 on the black key */
 	#sr kbd {color:#fff;background:#333a44;border:1px solid #5b6572;border-radius:0.3em;padding:0.05em 0.4em;box-shadow:none;}
 	html body #sr .sr-empty :is(span, p, b, div) {color:inherit;}
+	/* the picture that explains recording in sections (same block in notes, video and screen-recorder) */
+	html body .tu-seo .rsx {max-width:760px;margin:1em 0 1.3em;}
+	html body .tu-seo .rsx .rsx-h {margin:0.9em 0 0.35em;font-weight:600;font-size:15px;line-height:1.35;}
+	html body .tu-seo .rsx-r {display:flex;align-items:stretch;gap:3px;}
+	html body .tu-seo .rsx-r span {min-width:0;background:#6d3fc4;color:#fff !important;border-radius:7px;padding:8px 7px;font-size:13px;line-height:1.25;overflow-wrap:break-word;}
+	html body .tu-seo .rsx-r span b {color:#fff !important;margin-right:2px;}
+	html body .tu-seo .rsx-r i {font-style:normal;font-size:12px;align-self:center;flex:none;padding:0 2px;color:#b7791f !important;}
+	html body .tu-seo .rsx-r u {text-decoration:none;font-size:15px;align-self:center;flex:none;color:#8b5cf6 !important;}
+	html body .tu-seo .rsx-r .rsx-x {background:#b42318;}
+	html body .tu-seo .rsx-r .rsx-g {background:none;border:2px dashed #b42318;color:inherit !important;opacity:0.75;}
+	html body .tu-seo .rsx-r .rsx-g b {color:inherit !important;}
+	html body .tu-seo .rsx-ok span {background:#15803d;}
+	@media (max-width:560px) {html body .tu-seo .rsx .rsx-r {gap:2px;} html body .tu-seo .rsx .rsx-r span {font-size:12px;padding:6px 4px;} html body .tu-seo .rsx .rsx-r span b {display:block;}}
 
 
 	@media print {
@@ -685,15 +698,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/record" />            <meta property="og:title" content="MES Screen Recorder | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/record/img/logo-big.png" />
-        <meta property="og:description" content="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded." />
+        <meta property="og:description" content="Free online screen recorder: record screen, window or tab with camera and mic, pause, mark sections, save MP4. No install, no watermark, nothing uploaded." />
 
-        <meta name="description" content="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free online screen recorder: record screen, window or tab with camera and mic, pause, mark sections, save MP4. No install, no watermark, nothing uploaded.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Screen Recorder">
-        <meta name="twitter:description" content="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.">
+        <meta name="twitter:description" content="Free online screen recorder: record screen, window or tab with camera and mic, pause, mark sections, save MP4. No install, no watermark, nothing uploaded.">
         <meta name="twitter:image" content="https://mes.fm/record/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Screen Recorder">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Screen Recorder", "url": "https://mes.fm/record", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Screen Recorder", "url": "https://mes.fm/record", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Pause any time and mark sections, so a mistake never means starting over. Mix the sound, take screenshots, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -880,7 +893,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Free Screen Recorder: Record Your Screen, Camera and Voice Online</h1>                                        <p class="page-description">Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Free Screen Recorder: Record Your Screen, Camera and Voice Online</h1>                                        <p class="page-description">Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Pause any time and mark sections, so a mistake never means starting over. Mix the sound, take screenshots, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu sr" id="sr">
 		<div class="tu-card sr-add">
@@ -989,6 +1002,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2>A free screen recorder in your browser</h2>
 			<p>MES Screen Recorder records your screen, a window or a browser tab, your camera and your microphone, all at once, straight from this page. There is nothing to install, no account, no watermark and no time limit, and <b>nothing is uploaded</b>: the video is made on your own computer and you save it yourself.</p>
 			<p>Just need a picture of the screen? <a href="/screenshot">MES Screenshot</a> takes one, then lets you crop it, draw arrows and boxes, add text and numbered steps and blur private parts.</p>
+			<h2>Pause, go on, and never start over</h2>
+			<p><b>❚❚ Pause</b> for as long as you like: the pause is not in the video, and it goes on in the same file. Press <b>⚑ New section</b> (F3) when a new part begins, or when you slip and want to say a part again. What you recorded before stays as it is.</p>
+			<div class="rsx" role="img" aria-label="A recording with a pause and four sections. Section 2 has a slip and was recorded again as section 3. In the Video Editor section 2 is deleted, and the finished video has three clean parts.">
+				<p class="rsx-h">1. You record. The door rings: pause. You slip: new section, say it again.</p>
+				<div class="rsx-r"><span style="flex:3"><b>1</b> Hello</span><i>❚❚</i><span style="flex:3">there</span><u>⚑</u><span class="rsx-x" style="flex:4"><b>2</b> Example… oops</span><u>⚑</u><span style="flex:5"><b>3</b> Example, again</span><u>⚑</u><span style="flex:3"><b>4</b> The end</span></div>
+				<p class="rsx-h">2. In the Video Editor: split at all the flags, delete number 2.</p>
+				<div class="rsx-r"><span style="flex:5"><b>1</b> Hello there</span><span class="rsx-g" style="flex:4"><b>2</b> ✕</span><span style="flex:5"><b>3</b> Example</span><span style="flex:3"><b>4</b> The end</span></div>
+				<p class="rsx-h">3. Your video: no waiting, no slip, no starting over.</p>
+				<div class="rsx-r rsx-ok" style="max-width:80%"><span style="flex:5">Hello there</span><span style="flex:5">Example</span><span style="flex:3">The end</span></div>
+			</div>
+			<p>The marks are saved with the video. Press <b>Open in Video Editor</b> afterwards: in the <a href="/video">MES Video Editor</a> they are flags on the clip, and one click splits the video at all of them.</p>
 			<h3>What you can do</h3>
 			<ul>
 				<li><b>Several captures on one picture.</b> Add two screens, a window and the camera: each is a box you can drag and resize on the picture, like picture-in-picture. Layouts put them side by side or in a grid in one click.</li>
@@ -1011,6 +1035,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is my recording uploaded anywhere?</dt><dd>No. The video and sound are recorded and stored in your browser on your device. Nothing is sent to mes.fm or anyone else.</dd>
+				<dt>I made a mistake. Do I have to record everything again?</dt><dd>No. Press ⚑ New section and say that part again. In the Video Editor split the video at the sections and delete the bad one.</dd>
 				<dt>How long can I record?</dt><dd>As long as you like. For long recordings choose "Straight into a folder" so the video is written to your disk as you go (Chrome, Edge and Opera; in Brave turn on brave://flags/#file-system-access-api). Otherwise the recording is kept in memory until you download it.</dd>
 				<dt>Why is there an extra window in the share dialog?</dt><dd>That is your browser's own picker: choose a whole screen, one window or one tab. The browser shows a "sharing" bar while it records; "Stop sharing" there removes that capture.</dd>
 				<dt>Can I record a video call?</dt><dd>Yes: share the call's tab or window with its sound and add your microphone. Ask everyone in the call before you record.</dd>

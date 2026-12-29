@@ -485,3 +485,16 @@
 	#nt.nt-inking.nt-mtype .nt-page {cursor:auto; touch-action:auto;}
 	#nt.nt-inking.nt-mtype .nt-blk, #nt.nt-inking.nt-mtype .nt-head {pointer-events:auto;}
 	html body #nt button u, html body #nt button s, html body #nt button i {color:inherit;}
+	/* the picture that explains recording in sections (same block in notes, video and screen-recorder) */
+	html body .tu-seo .rsx {max-width:760px;margin:1em 0 1.3em;}
+	html body .tu-seo .rsx .rsx-h {margin:0.9em 0 0.35em;font-weight:600;font-size:15px;line-height:1.35;}
+	html body .tu-seo .rsx-r {display:flex;align-items:stretch;gap:3px;}
+	html body .tu-seo .rsx-r span {min-width:0;background:#6d3fc4;color:#fff !important;border-radius:7px;padding:8px 7px;font-size:13px;line-height:1.25;overflow-wrap:break-word;}
+	html body .tu-seo .rsx-r span b {color:#fff !important;margin-right:2px;}
+	html body .tu-seo .rsx-r i {font-style:normal;font-size:12px;align-self:center;flex:none;padding:0 2px;color:#b7791f !important;}
+	html body .tu-seo .rsx-r u {text-decoration:none;font-size:15px;align-self:center;flex:none;color:#8b5cf6 !important;}
+	html body .tu-seo .rsx-r .rsx-x {background:#b42318;}
+	html body .tu-seo .rsx-r .rsx-g {background:none;border:2px dashed #b42318;color:inherit !important;opacity:0.75;}
+	html body .tu-seo .rsx-r .rsx-g b {color:inherit !important;}
+	html body .tu-seo .rsx-ok span {background:#15803d;}
+	@media (max-width:560px) {html body .tu-seo .rsx .rsx-r {gap:2px;} html body .tu-seo .rsx .rsx-r span {font-size:12px;padding:6px 4px;} html body .tu-seo .rsx .rsx-r span b {display:block;}}
