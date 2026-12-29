@@ -45,3 +45,6 @@ First release: draw with a finger or a pen, shapes, text, templates and colourin
 
 ## Privacy answers (both stores)
 No data collected, no data shared. Play: no ads, 13+, all content questions No, no advertising id, no sign-in.
+
+## What's new in 1.0.1
+Drawing with a pen is steadier: the eraser on a pen button lets go when you release the button, the page stays still when you change tools, and a hand on the screen right after a stroke no longer moves the drawing.
