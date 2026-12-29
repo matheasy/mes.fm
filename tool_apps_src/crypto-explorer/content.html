@@ -14,6 +14,15 @@
 
 		<section class="tu-card cx-card" id="cx-out" hidden aria-live="polite"></section>
 
+		<section class="tu-card cx-card" id="cx-rich">
+			<h2 class="cx-h">Leaderboards: the biggest holders</h2>
+			<p class="cx-small">Who has the most of each coin, and how much of all there is. Tap a row to open that account.</p>
+			<div class="cx-pick" id="cx-rc" role="group" aria-label="Leaderboard of which blockchain"></div>
+			<div class="cx-pick" id="cx-rk" role="group" aria-label="Which coin"></div>
+			<div class="cx-pick" id="cx-rt" hidden><label for="cx-rs">Tokens on the XRP Ledger:</label><select class="tu-input" id="cx-rs"><option value="">Loading the tokens…</option></select></div>
+			<div id="cx-rb"></div>
+		</section>
+
 		<section class="tu-card cx-card" id="cx-live">
 			<h2 class="cx-h">Live blocks</h2>
 			<p class="cx-small">Each square is one new block (XRP calls it a ledger), as it is made. Tap one to look inside.</p>
@@ -34,12 +43,15 @@
 				<dt>A Steem or Blurt name</dt><dd>The two older relatives of Hive, with the same kind of page. The same name on two chains can belong to two different people.</dd>
 				<dt>A Litecoin address (starts with L, M or ltc1)</dt><dd>Works like Bitcoin. For an old Litecoin address that starts with 3, pick Litecoin first, because Bitcoin uses the same letter.</dd>
 				<dt>A Bitcoin address (starts with 1, 3 or bc1)</dt><dd>Balance, total received and sent, and each payment with the change taken out, so you see what was really paid.</dd>
+				<dt>The biggest holders of a coin</dt><dd>Leaderboards for XRP and 200 tokens of the XRP Ledger (RLUSD, SOLO and others), Bitcoin, Litecoin, HIVE, HBD and Hive Power, PIXA, PXS and Pixa Power, STEEM, SBD and Steem Power: up to 1,000 accounts each, with their share of the supply, a pie chart, bars and the date of the data. Blurt has none, because no free public server gives out such a list.</dd>
 				<dt>A transaction or a block number</dt><dd>Paste the long code of a transaction or type a number. When the same number exists on several chains you can switch between them.</dd>
 			</dl>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is it free? Do I need an account?</dt><dd>It is free and there is nothing to sign up for.</dd>
-				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, api.pixagram.com and other Pixa nodes, api.steemit.com and other Steem nodes, two Blurt nodes, mempool.space and blockstream.info for Bitcoin, litecoinspace.org for Litecoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only.</dd>
+				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, api.pixagram.com and other Pixa nodes, api.steemit.com and other Steem nodes, two Blurt nodes, mempool.space and blockstream.info for Bitcoin, litecoinspace.org for Litecoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only. Only the leaderboards come through mes.fm, which is told which coin you picked and nothing else.</dd>
+				<dt>Where do the leaderboards come from, and how new are they?</dt><dd>XRP and its tokens from XRPSCAN, Hive from its own balance service, Steem from SteemWorld, Pixa by reading all its accounts, Bitcoin and Litecoin from Blockchair's list, which is made once a day. The date is above each list. If a source does not answer you see that, never old numbers. A label is a name that the source gives or that was widely reported, and it can be wrong or out of date.</dd>
+				<dt>Does the biggest address belong to the richest person?</dt><dd>Mostly not. The top addresses are often exchanges, which keep the coins of many customers, or funds and companies. One person can also have many addresses.</dd>
 				<dt>Who owns an address?</dt><dd>XRP, Bitcoin and Litecoin addresses have no names in the chain. Some XRP accounts write a website into their settings, which is shown here, but anybody can write anything there. Only trust it when that website also names the address.</dd>
 				<dt>Why is Ethereum or Solana missing?</dt><dd>They have no free public server with full account histories that a web page may ask without a key. A chain is added here only when it has one.</dd>
 				<dt>Can a wrong payment be taken back?</dt><dd>No. Nobody can reverse a confirmed payment on these chains, and people who say they can are scammers. If you forgot a destination tag or memo for an exchange, contact the exchange with the transaction code.</dd>
@@ -50,3 +62,4 @@
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
+	<script src="/main_js/select-search.js?v=2"></script>

@@ -176,5 +176,68 @@
 	}
 	function csv(rows) { var q = function (s) { s = s == null ? "" : String(s); if (/^[=+@\-]/.test(s) && !/^-?[\d.]+$/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 		return ["Time (UTC),Type,Direction,Amount,Currency,From,To,Memo,Block,Transaction"].concat(rows.map(function (r) { return [r.t ? new Date(r.t).toISOString().slice(0, 19).replace("T", " ") : "waiting", r.label, r.dir, r.amt == null ? "" : r.amt, r.amt == null ? "" : r.cur, r.from, r.to, r.memo || "", r.block || "", r.id].map(q).join(","); })).join("\r\n"); }
-	return { CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
+	/* ---------- leaderboards: the biggest holders. A row is [account, amount, label, locked part]; the same code runs in api/crypto-rich.js ---------- */
+	/* div = how many of the smallest units make one coin. staked = the board has a "staked" part that no liquid holder has */
+	var BOARDS = {
+		"xrp:XRP": { c: "xrp", cur: "XRP", name: "XRP" }, "btc:BTC": { c: "btc", cur: "BTC", name: "Bitcoin" }, "ltc:LTC": { c: "ltc", cur: "LTC", name: "Litecoin" },
+		"hive:HIVE": { c: "hive", cur: "HIVE", name: "HIVE (not staked)" }, "hive:HBD": { c: "hive", cur: "HBD", name: "HBD (Hive Dollars)" }, "hive:HP": { c: "hive", cur: "HP", name: "Hive Power (staked)" },
+		"pixa:PIXA": { c: "pixa", cur: "PIXA", name: "PIXA (not staked)" }, "pixa:PXS": { c: "pixa", cur: "PXS", name: "PXS" }, "pixa:PXP": { c: "pixa", cur: "PXP", name: "Pixa Power (staked)" },
+		"steem:STEEM": { c: "steem", cur: "STEEM", name: "STEEM (not staked)" }, "steem:SBD": { c: "steem", cur: "SBD", name: "SBD (Steem Dollars)" }, "steem:SP": { c: "steem", cur: "SP", name: "Steem Power (staked)" }
+	};
+	var NOBOARD = { blurt: "There is no leaderboard for Blurt: no free public server hands out a list of its biggest holders, and the two Blurt servers would have to be asked for all 1.4 million accounts one after the other. We show nothing here rather than old or guessed numbers. You can still look up any Blurt name above." };
+	/* "xrp:RLUSD.rMxC..." (a token of the XRP Ledger) or one of BOARDS -> the board, else null */
+	function board(id) {
+		if (Object.prototype.hasOwnProperty.call(BOARDS, id)) return BOARDS[id];
+		var m = String(id || "").match(/^xrp:([A-Za-z0-9?!@#$%^&*<>(){}\[\]|]{3}|[0-9A-Fa-f]{40})\.(r[1-9A-HJ-NP-Za-km-z]{24,34})$/); if (!m || m[1] === "XRP") return null;
+		return { c: "xrp", cur: curName(m[1]), name: curName(m[1]), token: m[1] + "." + m[2], issuer: m[2] };
+	}
+	/* names that the owners published or that were widely reported; never a guess from the look of a name */
+	var KNOWN = {
+		btc: { bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97: "Bitfinex", bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2: "Robinhood", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo": "Binance", "3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6": "Binance", bc1qm34lsc65zpw79lxes69zkqmk6ee3ewf0j77s3h: "Binance", "39884E3j6KZj82FK4vcCrkUvWYL5MQaS3v": "Binance", bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4: "Tether", bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt: "Bitfinex hack, recovered", "1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF": "Mt. Gox theft, 2011" },
+		hive: { "hive.fund": "Hive's community fund", "null": "Destroyed coins", "cold.dunamu": "Upbit (exchange)", upbitshotwallet1: "Upbit (exchange)", upbitshotwallet2: "Upbit (exchange)", "binance-hot2": "Binance (exchange)", "binance-hivehw": "Binance (exchange)", bithumbsend4: "Bithumb (exchange)", mxchive: "MEXC (exchange)" },
+		steem: { "steem.dao": "Steem's community fund", "null": "Destroyed coins", "cold.dunamu": "Upbit (exchange)", upbitshotwallet2: "Upbit (exchange)", "binance-hot2": "Binance (exchange)", gateiodeposit: "Gate (exchange)", steemit: "Steemit, the company", misterdelegation: "Steemit, the company" },
+		pixa: { "pixa.omnibus": "Pixa's community fund", "null": "Destroyed coins" }
+	};
+	function known(c, a) { var k = KNOWN[c]; return k && Object.prototype.hasOwnProperty.call(k, a) ? k[a] : ""; }
+	function big(rows, max) { return rows.filter(function (r) { return r[0] && r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, max || 1000); }
+	/* one reader for each source */
+	function richHive(j, c, f) { return big((j.holders_result || []).map(function (h) { return [h.account, +h.value * f, known(c, h.account)]; })); }
+	function richSds(j, f) { if (!j || j.code !== 0 || !j.result) throw new Error("unexpected answer"); var n = j.result.cols.name, k = Object.keys(j.result.cols).filter(function (x) { return x !== "name"; })[0], v = j.result.cols[k]; return big(j.result.rows.map(function (r) { return [r[n], r[v] * f, known("steem", r[n])]; })); }
+	function nai(x) { return x ? +x.amount / Math.pow(10, x.precision) : 0; }
+	function richPixa(list, cur, hp) { return big(list.map(function (a) { return [a.name, cur === "PXP" ? nai(a.vesting_shares) * hp : cur === "PXS" ? nai(a.pxs_balance) + nai(a.savings_pxs_balance) : nai(a.balance) + nai(a.savings_balance), known("pixa", a.name)]; })); }
+	function xname(n) { return n && n.name ? String(n.name).slice(0, 60) : ""; }
+	function richXrp(list) { return big(list.map(function (a) { return [a.account, a.supply / 1e6, xname(a.name), (a.escrow || 0) / 1e6]; })); }
+	function richTok(list, names) { return big(list.map(function (a) { return [a.account, -a.balance, xname(names[a.account])]; })); }
+	/* the first lines of a list "address <tab> satoshis" that is sorted already; the last line can be cut in half */
+	function richTsv(text, c) { var L = text.split("\n"); L.pop(); return big(L.map(function (l) { var p = l.split("\t"); return /^\d+$/.test(p[1] || "") ? [p[0], p[1] / 1e8, known(c, p[0])] : ["", 0]; })); }
+	/* coins made until a block height: 50 per block, half as much after every 210,000 (Litecoin: 840,000) blocks */
+	function mined(c, h) { var step = c === "ltc" ? 840000 : 210000, left = h + 1, sat = 50e8, s = 0; while (left > 0 && sat >= 1) { s += Math.min(left, step) * sat; left -= step; sat = Math.floor(sat / 2); } return s / 1e8; }
+	/* the parts of a pie: the first n holders, the others of the list, the staked coins, everyone else. Adds up to the supply.
+	   k = what a part is, slot = its colour (follows the holder, not what is switched on) */
+	function parts(d, n) {
+		var R = d.rows, sum = 0, P = R.slice(0, n).map(function (r, i) { sum += r[1]; return { id: r[0], k: "acct", v: r[1], label: r[2] || "", from: i + 1, to: i + 1, slot: i + 1 }; });
+		[[n, 100], [Math.max(n, 100), 1000]].forEach(function (g, i) { var L = R.slice(g[0], g[1]), v = L.reduce(function (a, r) { return a + r[1]; }, 0); if (L.length) { sum += v; P.push({ id: "~" + i, k: "group", v: v, from: g[0] + 1, to: g[0] + L.length, slot: 0 }); } });
+		if (d.staked > 0) { sum += d.staked; P.push({ id: "~s", k: "staked", v: d.staked, slot: 0 }); }
+		if (d.supply - sum > d.supply * 1e-9) P.push({ id: "~r", k: "rest", v: d.supply - sum, slot: 0 });
+		return P;
+	}
+	/* how much of the supply the first 1, 10, 50, 100, 500 and 1,000 hold together */
+	function conc(d) { var a = 0, out = []; d.rows.forEach(function (r, i) { a += r[1]; if ([1, 10, 50, 100, 500, 1000].indexOf(i + 1) >= 0 || (i === d.rows.length - 1 && i > 0)) out.push({ n: i + 1, v: a, p: a / d.supply }); }); return out; }
+	/* rows of the table after search and sorting; the rank stays the place in the whole list */
+	function rank(rows, q, key, up) {
+		q = String(q || "").trim().toLowerCase().replace(/^@/, ""); var L = rows.map(function (r, i) { return { i: i, a: r[0], v: r[1], l: r[2] || "", x: r[3] || 0 }; }).filter(function (r) { return !q || r.a.toLowerCase().indexOf(q) >= 0 || r.l.toLowerCase().indexOf(q) >= 0; });
+		L.sort(function (a, b) { var d = key === "a" ? (a.a.toLowerCase() < b.a.toLowerCase() ? -1 : 1) : key === "l" ? (!a.l - !b.l) || a.l.localeCompare(b.l) || a.i - b.i : a.i - b.i; return up === false && !(key === "l" && !a.l !== !b.l) ? -d : d; }); return L;
+	}
+	function pct(p) { p *= 100; return !isFinite(p) ? "?" : p === 0 ? "0%" : p < 0.001 ? "under 0.001%" : (p >= 10 ? p.toFixed(1) : p >= 0.1 ? p.toFixed(2) : p.toFixed(3)) + "%"; }
+	function brief(n) { var a = Math.abs(n), u = [[1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e4, "K"]]; for (var i = 0; i < u.length; i++) if (a >= u[i][0]) { var x = n / (u[i][1] === "K" ? 1e3 : u[i][0]); return num(x, Math.abs(x) >= 100 ? 0 : 1) + u[i][1]; } return num(n, a >= 100 ? 0 : 2); }
+	/* a ring segment from share a to share b (0..1, clockwise from the top) */
+	function arc(cx, cy, R, r, a, b) {
+		if (b - a > 0.99999) b = a + 0.99999; var p = function (q, t) { t = t * 2 * Math.PI - Math.PI / 2; return (cx + q * Math.cos(t)).toFixed(2) + " " + (cy + q * Math.sin(t)).toFixed(2); }, l = b - a > 0.5 ? 1 : 0;
+		return "M" + p(R, a) + "A" + R + " " + R + " 0 " + l + " 1 " + p(R, b) + "L" + p(r, b) + "A" + r + " " + r + " 0 " + l + " 0 " + p(r, a) + "Z";
+	}
+	/* zoom of the transfer picture around a point; the view is {k, x, y}: shown = k * point + (x, y) */
+	function zoomAt(v, f, px, py) { var k = Math.max(0.4, Math.min(6, v.k * f)), g = k / v.k; return { k: k, x: px - (px - v.x) * g, y: py - (py - v.y) * g }; }
+	function richCsv(d) { var q = function (s) { s = String(s == null ? "" : s); if (/^[=+@\-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return ["Rank,Account,Label,Balance (" + d.cur + "),Share of supply (%),Data from"].concat(d.rows.map(function (r, i) { return [i + 1, q(r[0]), q(r[2]), r[1], (100 * r[1] / d.supply).toFixed(6), d.at].join(","); })).join("\r\n"); }
+	return { BOARDS: BOARDS, NOBOARD: NOBOARD, board: board, known: known, richHive: richHive, richSds: richSds, richPixa: richPixa, richXrp: richXrp, richTok: richTok, richTsv: richTsv, mined: mined, parts: parts, conc: conc, rank: rank, pct: pct, brief: brief, arc: arc, zoomAt: zoomAt, richCsv: richCsv,
+		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
 }));
