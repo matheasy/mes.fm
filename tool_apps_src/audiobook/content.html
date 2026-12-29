@@ -57,6 +57,7 @@
 					<div class="ab-pane" id="ab-p-sa" hidden></div>
 				</div>
 				<div class="ab-text" id="ab-text" tabindex="0"></div>
+				<div class="ab-pg" id="ab-pg" hidden><button type="button" class="ab-b ab-b--sm" id="ab-pgp" title="Pages before (Page Up)" aria-label="Pages before">‹</button><span id="ab-pgt"></span><button type="button" class="ab-b ab-b--sm" id="ab-pgn" title="Next pages (Page Down)" aria-label="Next pages">›</button></div>
 				<div class="ab-tele" id="ab-tele" hidden></div>
 			</div>
 			<div class="ab-bar" id="ab-bar">
@@ -70,6 +71,7 @@
 					<label class="ab-ck">Speed <select id="ab-rate" class="ab-in" data-native></select></label>
 					<label class="ab-ck">Sleep <select id="ab-sleep" class="ab-in" data-native><option value="">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="ch">end of chapter</option></select></label>
 					<button type="button" class="ab-i" id="ab-bm" title="Bookmark this place (B)" aria-label="Bookmark this place">🔖</button>
+					<label class="ab-ck ab-twl" id="ab-twl" title="How wide the lines of the book are">Text <select id="ab-tw" class="ab-in" data-native><option value="full">full width</option><option value="comfy">comfortable</option><option value="two">two pages</option></select></label>
 					<span class="ab-sz"><button type="button" class="ab-i" id="ab-sm" aria-label="Smaller text">A−</button><button type="button" class="ab-i" id="ab-bg" aria-label="Bigger text">A+</button></span>
 					<button type="button" class="ab-b ab-vchip" id="ab-vchip" title="Choose a voice"></button>
 				</div>
@@ -89,8 +91,11 @@
 				<li><b>Your own voice, copied:</b> record 10 to 20 seconds and the computer reads the whole book in a voice like yours. It needs a one-time download of about 1.5 GB and a computer with a good graphics chip. It speaks a little slower than it plays, so make a chapter first (Save tab) and listen then. Only your own voice, please.</li>
 				<li><b>You, for real:</b> record yourself chapter by chapter. The text runs along like on a teleprompter, and later the words light up while you listen to yourself.</li>
 			</ul>
+			<h3>Record a book without starting over</h3>
+			<p>Reading a chapter aloud takes time, and nobody reads it without a slip. So press <b>Pause</b> when you need a moment (the pause is not in the recording), <b>Again</b> to read a sentence once more, or <b>Back</b> for the one before. The bad try is left out for you. Every time you stop, the chapter gets a new part: listen to it, read it again or delete it, and all the other parts stay. If you delete a newer part, the older reading under it comes back.</p>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How wide is the text?</dt><dd>You choose, next to the letter size: <b>full width</b> uses the whole window, <b>comfortable</b> keeps the lines short, and <b>two pages</b> shows the book open in front of you and turns the pages while it is read (on a wide window). The page remembers your choice.</dd>
 				<dt>Can I play my Audible or Apple books?</dt><dd>Not the protected files. Books from Audible (.aax) and most from Apple are locked to the shop's own app, and going around that lock is not allowed. Audiobooks without a lock work: MP3, M4B and M4A from LibriVox, Libro.fm, Downpour, Humble Bundle or your own CDs.</dd>
 				<dt>Can I pick a famous person's voice?</dt><dd>No. A voice belongs to the person. You can copy your own.</dd>
 				<dt>How do I get MP3 files?</dt><dd>Open <b>Save</b> and press “Make this chapter” or “Make the whole book”. Then download one file per chapter, or one long file with chapters. The voices of your device can't be saved: browsers don't allow it.</dd>

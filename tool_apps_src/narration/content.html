@@ -32,6 +32,7 @@
 						<label class="tu-btn tu-btn--ghost nr-file">Upload a clip<input type="file" id="nr-upload" accept="audio/*,video/*" hidden></label>
 						<span class="nr-rect" id="nr-rect" aria-live="polite"></span>
 					</div>
+					<div class="nr-sec" id="nr-sec" hidden></div>
 					<div class="nr-sample" id="nr-sample" hidden>
 						<audio id="nr-sampleplay" controls></audio>
 						<div class="nr-row">
@@ -85,6 +86,7 @@
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is my voice uploaded anywhere?</dt><dd>No. The recording is kept in this browser (IndexedDB) and the voice model runs here. Delete a voice with its × button.</dd>
+				<dt>I stumbled over a word. Must I record the whole sample again?</dt><dd>No. Press <b>⚑ New section</b> (F3) after each sentence. If one goes wrong, press ↺ and only that sentence is recorded again; the others stay. <b>❚❚ Pause</b> (F4) gives you time to breathe or look at the text, and the pause is not in the sample. Undo brings back the last thing you threw away.</dd>
 				<dt>How do I get a better copy of my voice?</dt><dd>Use a clean, close recording with no echo or music, 10 to 20 seconds long, spoken in the style you want. Try a few samples and keep the best one.</dd>
 				<dt>Can I use someone else's voice?</dt><dd>Only with their permission. Copying a person's voice without consent to mislead people is wrong and in many places illegal.</dd>
 				<dt>Which languages work?</dt><dd>English. Other languages are read with English pronunciation.</dd>

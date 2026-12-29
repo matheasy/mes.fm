@@ -467,6 +467,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 /* recording */
 .au-recbar { display: flex; gap: 10px; align-items: center; padding: 7px 10px; background: #3b0d0d; border-bottom: 1px solid var(--au-rec); }
 .au-recbar[hidden] { display: none; }
+.au-recbar { flex-wrap: wrap; }
+.au-recsec { flex: 1 1 100%; min-width: 0; color: #fff; }
+#au .au-recbar.is-paused { background: #4a3200; border-bottom-color: #f5b301; }
+.au-recbar.is-paused .au-recdot { animation: none; background: #f5b301; }
 .au-recdot { width: 12px; height: 12px; border-radius: 50%; background: var(--au-rec); animation: au-blink 1s infinite; }
 @keyframes au-blink { 50% { opacity: .3; } }
 
@@ -784,6 +788,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-time{background:#404c63}
 	body.dark-mode .au-meter{background:#404c63}
 	body.dark-mode .au-busy{background:rgba(63,75,100,0.72)}
+	body.dark-mode #au .au-recbar.is-paused{border-bottom-color:#feba01}
 	body.dark-mode .au-toast{background:#404c63}
 	body.dark-mode #au .au-help button.au-kbb.is-own{border-color:#c47e08}
 	body.dark-mode .au-cmpcv{background:#404c63}
@@ -1074,7 +1079,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<span class="au-vsep"></span>
 			<span class="au-vol"><span aria-hidden="true">🔊</span><input type="range" id="au-vol" min="0" max="1.5" step="0.01" value="1" aria-label="Playback volume"><canvas class="au-meter" id="au-meter" width="120" height="14" role="img" aria-label="Playback level meter" title="Playback level: how loud the sound is while it plays (green fine, yellow loud, red too loud)"></canvas></span>
 		</div>
-		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw this take away and start recording again (Backspace)">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button></div>
+		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b id="au-recst">Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw everything away and start recording again">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button><div class="au-recsec" id="au-recsec" hidden></div></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
 		<div class="au-qbar" id="au-qbar" hidden></div>
 		<div class="au-main">
@@ -1121,6 +1126,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<p>The cleaned sound is only in the file you export. In Camtasia, Premiere, CapCut or another video editor the video clip still carries its own (noisy) sound: mute or delete that track and use the exported file instead, otherwise you hear both. Mains hum is the low 50 Hz (Europe, Asia, Africa, Australia) or 60 Hz (North America) buzz from the electricity; turn on "Mains hum" in the noise removal or use Hum removal if you hear one.</p>
 		<h3>Questions</h3>
 		<dl>
+			<dt>Can I pause a recording, or record just one part again?</dt><dd>Yes. <b>Pause</b> stops the recording and <b>Go on</b> carries on in the same one, without a gap. <b>New section</b> marks where a new part starts. If you slip, press <b>↺</b>: only that section is recorded again and all the others stay. You can delete a section too, and Undo brings it back. When you stop, every section is a clip of its own on the track, with a marker where it starts. Keys: F4 pauses, F3 starts a new section.</dd>
 			<dt>Which files can I open?</dt><dd>Anything your browser can decode: MP3, WAV, M4A / AAC, OGG / Opus, FLAC and the audio track of MP4, MOV and WebM videos. The sound of AVI, MKV, WMV, FLV, MPG and other videos the browser cannot read is pulled out by the <a href="/convert-video">Video Converter</a>'s engine: AVI with MP3, PCM or AAC sound directly, anything else with ffmpeg in the page (a one-time download of about 31 MB). Several files open as separate tracks you can line up.</dd>
 			<dt>How do I make my audio the right loudness for YouTube or a podcast?</dt><dd>Effects → Normalize / loudness → choose −14 LUFS (YouTube, Spotify) or −16 LUFS (podcasts, Apple) with a −1 dBTP true-peak ceiling. The meter shows the integrated loudness, loudness range and true peak before and after. The export dialog can also do it on the way out.</dd>
 			<dt>What does "Enhance speech" do?</dt><dd>One click for a voice recording: AI noise removal, a low cut for rumble, a voice-clarity EQ, a gentle compressor and loudness to −16 LUFS. Each step can be switched off.</dd>
@@ -1197,7 +1203,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/audio/js/audio.js?v=37" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/audio/js/audio.js?v=38" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

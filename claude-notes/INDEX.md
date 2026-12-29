@@ -14,8 +14,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `art.md`: Allen Forrest: Art on Hive; Cell Phones and Masks filters
 - `ascii.md`: MES ASCII Camera
-- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
-- `audiobook.md`: MES Audiobook
+- `audio.md`: Pause and sections while recording; Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
+- `audiobook.md`: Text width and safer recordings; MES Audiobook
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `basketball.md`: MES Basketball; `lib.js`
@@ -147,7 +147,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in t...
+- `notes.md`: Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Picture...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -172,6 +172,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
 - `random-generators.md`: MES Random Generators; Source; Add a generator; Links are the seed
+- `rec-sections.md`: Recording in sections, shared by the sound recorders; Two kinds of sections, do not mix them up in texts; The picture that explains it; Where it was left out, and why; Narration page
 - `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; 1.0.1; First and last second; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app
@@ -286,7 +287,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
-- `video.md`: The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source...
+- `video.md`: Narration recorded in sections; The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the oppos...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade after 3 s of playing
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1

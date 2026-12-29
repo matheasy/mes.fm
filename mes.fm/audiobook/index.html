@@ -352,22 +352,26 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ab .ab-spine u {position:relative;display:block;height:14px;margin-top:9px;background:var(--line);border-radius:4px;overflow:hidden;min-width:2px;text-decoration:none;} #ab .ab-spine u i {position:absolute;left:0;top:0;bottom:0;background:var(--acct);} #ab .ab-spine u.is-rec {box-shadow:inset 0 -4px 0 #2e9e5b;}
 	#ab .ab-spine s {position:absolute;top:0;width:8px;height:12px;margin-left:-4px;background:#d63b2f;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);text-decoration:none;} #ab .ab-spine s.is-smart {background:#d59a14;}
 	#ab .ab-body {flex:1 1 0;min-height:0;display:flex;gap:10px;position:relative;}
-	#ab .ab-side {flex:0 0 320px;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);padding-right:10px;}
+	#ab .ab-side {flex:0 0 320px;min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);padding-right:10px;}
 	#ab .ab-tabs {display:flex;gap:3px;flex:none;} #ab .ab-tabs button {flex:1 1 0;min-width:0;font:inherit;font-size:17px;line-height:1.2;padding:5px 1px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink);cursor:pointer;} #ab .ab-tabs span {display:block;font-size:11.5px;font-weight:600;} #ab .ab-tabs button[aria-selected=true] {border-bottom-color:var(--acct);} #ab .ab-tabs button[aria-selected=true] span {color:var(--acct);}
 	#ab .ab-pane {flex:1 1 0;min-height:0;overflow:auto;padding:10px 2px 4px 0;overscroll-behavior:contain;}
 	#ab .ab-pane h3, #ab .ab-h {font-weight:700;} #ab .ab-ck select {max-width:104px;} #ab .ab-pane h3 {font-size:15px;margin:14px 0 6px;border:0;} #ab .ab-pane .ab-in {width:100%;} #ab .ab-pane .ab-row .ab-in {width:auto;}
 	#ab .ab-c {display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:9px 6px;cursor:pointer;align-items:baseline;line-height:1.3;} #ab .ab-c span:first-child {flex:1;} #ab .ab-c small {color:var(--sub);white-space:nowrap;} #ab .ab-c.is-on {background:var(--hls);font-weight:700;border-radius:8px;} #ab .ab-c.is-done span:first-child {color:var(--sub);}
-	#ab .ab-text {flex:1 1 0;min-width:0;overflow:auto;background:var(--page);border-radius:10px;padding:20px clamp(12px,5%,64px) 0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:calc(19px * var(--fs,1));line-height:1.65;outline-offset:-2px;overscroll-behavior:contain;box-sizing:border-box;}
+	#ab .ab-text {flex:1 1 0;min-width:0;overflow:auto;background:var(--page);border-radius:10px;padding:20px clamp(12px,2%,30px) 0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:calc(19px * var(--fs,1));line-height:1.65;outline-offset:-2px;overscroll-behavior:contain;box-sizing:border-box;}
 	#ab .ab-text::after {content:"";display:block;height:45vh;} #ab .ab-text p, #ab .ab-text q, #ab .ab-text mark {font-family:inherit;}
-	#ab .ab-text h2 {font-family:inherit;font-size:1.35em;margin:0 0 0.8em;border:0;color:var(--acct);line-height:1.25;} #ab .ab-text p {margin:0 0 0.95em;max-width:44em;font-size:1em;line-height:inherit;white-space:pre-line;}
+	#ab .ab-text h2 {font-family:inherit;font-size:1.35em;margin:0 0 0.8em;border:0;color:var(--acct);line-height:1.25;} #ab .ab-text p {margin:0 0 0.95em;max-width:none;font-size:1em;line-height:inherit;white-space:pre-line;}
 	#ab .ab-text q {quotes:none;cursor:pointer;border-radius:4px;} #ab .ab-text q::before, #ab .ab-text q::after {content:none;} #ab .ab-text q:hover {background:var(--hls);} #ab .ab-text q.is-on {background:var(--hls);box-shadow:0 0 0 3px var(--hls);} #ab .ab-text mark {background:var(--hl);color:inherit;border-radius:3px;box-shadow:0 0 0 2px var(--hl);} #ab .ab-text q.is-bm {border-left:4px solid #d63b2f;padding-left:5px;}
+	#ab .ab-text.is-comfy > p, #ab .ab-text.is-comfy > h2 {max-width:calc(720px * var(--fs,1));margin-left:auto;margin-right:auto;}
+	#ab .ab-text.is-two {column-count:2;column-gap:88px;column-fill:auto;padding:20px 44px 48px;overflow:hidden;background-image:linear-gradient(var(--line),var(--line));background-size:1px calc(100% - 60px);background-position:50% 20px;background-repeat:no-repeat;orphans:2;widows:2;}
+	#ab .ab-text.is-two::after {display:none;} #ab .ab-text.is-two.is-odd::after {display:block;height:1px;break-before:column;} #ab .ab-text.is-two h2 {break-after:avoid;}
+	#ab .ab-pg {position:absolute;right:14px;bottom:6px;z-index:2;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;} #ab .ab-pg .ab-b--sm {min-width:44px;} #ab .ab-view.is-bare .ab-pg {right:auto;left:14px;}
 	#ab .ab-acov {display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;font-family:inherit;} #ab .ab-acov .ab-cov {width:min(230px,60%);} #ab .ab-acov canvas {width:min(420px,96%);height:70px;}
 	/* player bar */
 	#ab .ab-bar {flex:none;border-top:1px solid var(--line);padding-top:7px;}
 	#ab .ab-time {display:flex;gap:9px;align-items:center;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--sub);} #ab .ab-time input {flex:1;min-width:0;accent-color:var(--acct);height:24px;}
 	#ab .ab-ctl {display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;}
 	#ab .ab-i {min-width:42px;padding:4px 8px;font-size:17px;} #ab .ab-play {width:58px;height:58px;border-radius:50%;background:var(--acc);border-color:var(--acc);color:#fff;font-size:23px;} #ab .ab-play.is-load {animation:abp 1s ease-in-out infinite;} @keyframes abp {50% {opacity:0.55;}}
-	#ab .ab-ck {display:inline-flex;gap:5px;align-items:center;font-size:14px;} #ab .ab-ck select {padding:4px 6px;} #ab .ab-sz {display:inline-flex;gap:3px;} #ab .ab-sz .ab-i {font-size:14px;}
+	#ab .ab-ck {display:inline-flex;gap:5px;align-items:center;font-size:14px;} #ab .ab-ck select {padding:4px 6px;} #ab .ab-twl select {min-width:128px;} #ab .ab-sz {display:inline-flex;gap:3px;} #ab .ab-sz .ab-i {font-size:14px;}
 	#ab .ab-vchip {max-width:230px;overflow:hidden;white-space:nowrap;} #ab .ab-dot {width:26px;height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;}
 	#ab .ab-toast {position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#1d2733;color:#fff;border-radius:12px;padding:9px 15px;font-size:15px;max-width:86%;opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:9;text-align:center;} #ab .ab-toast.is-on {opacity:1;} #ab .ab-toast.is-bad {background:#8c1d18;}
 	#ab .ab-view.is-bare .ab-side, #ab .ab-view.is-bare .ab-bar, #ab .ab-view.is-bare .ab-spine, #ab .ab-view.is-bare .ab-top {display:none;}
@@ -375,27 +379,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* voices */
 	#ab .ab-v {display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0;} #ab .ab-v.is-on {border-color:var(--acct);background:var(--hls);} #ab .ab-v button.ab-vb {flex:1;min-width:0;display:flex;align-items:center;gap:9px;font:inherit;font-size:15px;color:inherit;border:0;background:none;text-align:left;cursor:pointer;padding:3px 0;line-height:1.25;} #ab .ab-v small {display:block;color:var(--sub);font-size:12.5px;} #ab .ab-v .ab-vt {min-width:0;overflow:hidden;text-overflow:ellipsis;}
 	#ab .ab-v .ab-dot {width:34px;height:34px;}
-	#ab .ab-box {border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;font-size:15px;line-height:1.45;} #ab .ab-box blockquote {margin:8px 0;padding:8px 10px;background:var(--cell);border-left:4px solid var(--acct);border-radius:6px;font-style:normal;color:inherit;} #ab label.ab-tick {display:flex;gap:8px;align-items:flex-start;margin:8px 0;} #ab .ab-tick input {margin-top:4px;}
+	#ab .ab-box {border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;font-size:15px;line-height:1.45;} #ab .ab-box blockquote {margin:8px 0;padding:8px 10px;background:var(--cell);border-left:4px solid var(--acct);border-radius:6px;font-style:normal;color:inherit;} #ab label.ab-tick {display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px;font-weight:400;line-height:1.4;} #ab label.ab-tick span {font-size:inherit;line-height:inherit;} #ab .ab-tick input {margin-top:4px;}
 	/* bookmarks */
 	#ab .ab-smart {border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;} #ab .ab-smart > b {display:block;margin-bottom:7px;font-size:15px;} #ab .ab-recap {background:var(--cell);border-radius:10px;padding:10px;font-size:15px;line-height:1.5;margin-top:8px;}
 	#ab .ab-m {border-bottom:1px solid var(--line);padding:9px 0 9px 14px;position:relative;font-size:15px;line-height:1.4;} #ab .ab-m::before {content:"";position:absolute;left:0;top:11px;width:8px;height:14px;background:#d63b2f;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);} #ab .ab-m.is-smart::before {background:#d59a14;}
 	#ab .ab-m .ab-mg {font:inherit;color:inherit;background:none;border:0;text-align:left;padding:0;cursor:pointer;display:block;width:100%;} #ab .ab-m small {color:var(--sub);display:block;} #ab .ab-m em {display:block;color:var(--sub);font-family:Georgia,serif;}
 	/* recording */
 	#ab .ab-tele {position:absolute;inset:0;z-index:5;background:var(--page);border-radius:10px;display:flex;flex-direction:column;padding:14px clamp(12px,5%,50px);box-sizing:border-box;gap:10px;}
-	#ab .ab-tele .ab-now {flex:1 1 0;min-height:0;overflow:auto;font-family:Georgia,serif;font-size:calc(25px * var(--fs,1));line-height:1.5;} #ab .ab-tele .ab-now b {font-weight:400;background:var(--hl);border-radius:5px;box-shadow:0 0 0 4px var(--hl);} #ab .ab-tele .ab-now span {color:var(--sub);font-size:0.8em;}
+	#ab .ab-tele .ab-now {flex:1 1 0;min-height:0;overflow:auto;font-family:Georgia,serif;font-size:calc(25px * var(--fs,1));line-height:1.5;} #ab .ab-tele .ab-now b, #ab .ab-tele .ab-now span {font-family:inherit;} #ab .ab-tele .ab-now b {font-weight:400;background:var(--hl);border-radius:5px;box-shadow:0 0 0 4px var(--hl);} #ab .ab-tele .ab-now span {color:var(--sub);font-size:0.8em;}
 	#ab .ab-lvl {height:9px;border-radius:6px;background:var(--line);overflow:hidden;flex:1 1 100px;} #ab .ab-lvl i {display:block;height:100%;width:0;background:#2e9e5b;} #ab .ab-rec {color:#d63b2f;font-weight:700;} html body.dark-mode #ab .ab-rec {color:#ff938a;}
+	#ab .ab-tele.is-pz {box-shadow:inset 0 0 0 4px #c98a12;} #ab .ab-tele.is-pz .ab-now {opacity:0.75;} #ab .ab-tele.is-pz .ab-rec {color:#8a5a00;} html body.dark-mode #ab .ab-tele.is-pz .ab-rec {color:#ffcf70;}
+	#ab .ab-tk {display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px;line-height:1.3;} #ab .ab-tk .ab-mg {flex:1;min-width:0;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;padding:2px;} #ab .ab-tk .ab-mg span {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;} #ab .ab-tk small {color:var(--sub);}
 	#ab .ab-mk {height:9px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0;} #ab .ab-mk i {display:block;height:100%;background:var(--acct);width:0;}
 	#ab .ab-view.is-taking .ab-bar, #ab .ab-view.is-taking .ab-spine, #ab .ab-view.is-taking .ab-topr {display:none;}
 	@media (max-width: 760px) {
 		#ab .ab-view {height:calc(100vh - 90px);height:calc(100dvh - 90px);padding:8px;} #ab .ab-view.mes-pfill {padding:8px !important;height:auto;}
 		#ab .ab-side {position:absolute;inset:0;z-index:4;background:var(--card);border:0;padding:0;flex:none;} #ab .ab-side:not(.is-open) {position:static;flex:0 0 auto;height:auto;} #ab .ab-body {flex-direction:column;gap:4px;} #ab .ab-side:not(.is-open) .ab-pane {display:none;}
-		#ab .ab-tt {flex:1 1 120px;} #ab .ab-text {padding:14px 12px 0;} #ab .ab-ctl {gap:4px;} #ab .ab-vchip {max-width:180px;} #ab .ab-shelf {grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+		#ab .ab-tt {flex:1 1 120px;} #ab .ab-text {padding:14px 12px 0;} #ab .ab-ctl {gap:4px;} #ab .ab-twl {display:none;} #ab .ab-vchip {max-width:180px;} #ab .ab-shelf {grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
 		#ab .ab-topr {width:100%;flex-wrap:wrap;gap:5px;justify-content:space-between;} #ab .ab-cloudw {display:flex;flex-wrap:nowrap;align-items:center;gap:5px;white-space:nowrap;} #ab .ab-topr .ab-b {min-height:36px;padding:3px 8px;font-size:13px;white-space:nowrap;} #ab .ab-topr .mes-pbtn {font-size:12.5px;padding:0 8px;min-height:30px;} #ab #ab-pbar, #ab #ab-pbar > span, #ab #ab-pbar > div {white-space:nowrap;display:flex;flex-wrap:nowrap;gap:4px;align-items:center;} #ab .ab-lg {display:none;} #ab .ab-i {min-width:39px;padding:4px 6px;} #ab .ab-play {width:52px;height:52px;}
 	}
 	@media (max-height: 480px) and (orientation: landscape) {
 		#ab .ab-view {height:96vh;min-height:300px;gap:4px;padding:6px;} #ab .ab-view.mes-pfill {min-height:0;padding:6px !important;} #ab .ab-tt {flex:1 1 90px;} #ab .ab-top {flex-wrap:nowrap;} #ab .ab-topr {width:auto;flex-wrap:nowrap;} #ab .ab-topr .ab-b, #ab .ab-top > .ab-b {min-height:32px;padding:2px 8px;font-size:13px;white-space:nowrap;} #ab .ab-spine {height:16px;} #ab .ab-spine u {height:8px;margin-top:6px;}
 		#ab .ab-b, #ab .ab-i {min-height:36px;} #ab .ab-play {width:44px;height:44px;font-size:18px;} #ab .ab-ctl {flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;} #ab .ab-ctl > * {flex:none;} #ab .ab-time {height:20px;}
-		#ab .ab-body {flex-direction:row;} #ab .ab-side, #ab .ab-side:not(.is-open) {position:static;flex:0 0 250px;padding-right:6px;border-right:1px solid var(--line);} #ab .ab-side:not(.is-open) .ab-pane:not([hidden]) {display:block;} #ab .ab-tabs span {display:none;} #ab .ab-text {padding:10px 14px 0;} #ab .ab-tele .ab-now {font-size:calc(20px * var(--fs,1));}
+		#ab .ab-body {flex-direction:row;} #ab .ab-side, #ab .ab-side:not(.is-open) {position:static;flex:0 0 250px;padding-right:6px;border-right:1px solid var(--line);} #ab .ab-side:not(.is-open) .ab-pane:not([hidden]) {display:block;} #ab .ab-tabs span {display:none;} #ab .ab-twl {display:none;} #ab .ab-text {padding:10px 14px 0;} #ab .ab-tele .ab-now {font-size:calc(20px * var(--fs,1));}
 	}
 /* end of app css */
 
@@ -528,6 +534,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ab .ab-text q.is-bm{border-left:4px solid #aa2b22}
 	body.dark-mode #ab .ab-toast{background:#3b5068}
 	body.dark-mode #ab .ab-rec{color:#e47f77}
+	body.dark-mode #ab .ab-tele.is-pz .ab-rec{color:#ffc65c}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -789,6 +796,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="ab-pane" id="ab-p-sa" hidden></div>
 				</div>
 				<div class="ab-text" id="ab-text" tabindex="0"></div>
+				<div class="ab-pg" id="ab-pg" hidden><button type="button" class="ab-b ab-b--sm" id="ab-pgp" title="Pages before (Page Up)" aria-label="Pages before">‹</button><span id="ab-pgt"></span><button type="button" class="ab-b ab-b--sm" id="ab-pgn" title="Next pages (Page Down)" aria-label="Next pages">›</button></div>
 				<div class="ab-tele" id="ab-tele" hidden></div>
 			</div>
 			<div class="ab-bar" id="ab-bar">
@@ -802,6 +810,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<label class="ab-ck">Speed <select id="ab-rate" class="ab-in" data-native></select></label>
 					<label class="ab-ck">Sleep <select id="ab-sleep" class="ab-in" data-native><option value="">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="ch">end of chapter</option></select></label>
 					<button type="button" class="ab-i" id="ab-bm" title="Bookmark this place (B)" aria-label="Bookmark this place">🔖</button>
+					<label class="ab-ck ab-twl" id="ab-twl" title="How wide the lines of the book are">Text <select id="ab-tw" class="ab-in" data-native><option value="full">full width</option><option value="comfy">comfortable</option><option value="two">two pages</option></select></label>
 					<span class="ab-sz"><button type="button" class="ab-i" id="ab-sm" aria-label="Smaller text">A−</button><button type="button" class="ab-i" id="ab-bg" aria-label="Bigger text">A+</button></span>
 					<button type="button" class="ab-b ab-vchip" id="ab-vchip" title="Choose a voice"></button>
 				</div>
@@ -821,8 +830,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><b>Your own voice, copied:</b> record 10 to 20 seconds and the computer reads the whole book in a voice like yours. It needs a one-time download of about 1.5 GB and a computer with a good graphics chip. It speaks a little slower than it plays, so make a chapter first (Save tab) and listen then. Only your own voice, please.</li>
 				<li><b>You, for real:</b> record yourself chapter by chapter. The text runs along like on a teleprompter, and later the words light up while you listen to yourself.</li>
 			</ul>
+			<h3>Record a book without starting over</h3>
+			<p>Reading a chapter aloud takes time, and nobody reads it without a slip. So press <b>Pause</b> when you need a moment (the pause is not in the recording), <b>Again</b> to read a sentence once more, or <b>Back</b> for the one before. The bad try is left out for you. Every time you stop, the chapter gets a new part: listen to it, read it again or delete it, and all the other parts stay. If you delete a newer part, the older reading under it comes back.</p>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How wide is the text?</dt><dd>You choose, next to the letter size: <b>full width</b> uses the whole window, <b>comfortable</b> keeps the lines short, and <b>two pages</b> shows the book open in front of you and turns the pages while it is read (on a wide window). The page remembers your choice.</dd>
 				<dt>Can I play my Audible or Apple books?</dt><dd>Not the protected files. Books from Audible (.aax) and most from Apple are locked to the shop's own app, and going around that lock is not allowed. Audiobooks without a lock work: MP3, M4B and M4A from LibriVox, Libro.fm, Downpour, Humble Bundle or your own CDs.</dd>
 				<dt>Can I pick a famous person's voice?</dt><dd>No. A voice belongs to the person. You can copy your own.</dd>
 				<dt>How do I get MP3 files?</dt><dd>Open <b>Save</b> and press “Make this chapter” or “Make the whole book”. Then download one file per chapter, or one long file with chapters. The voices of your device can't be saved: browsers don't allow it.</dd>
@@ -900,7 +912,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js?v=2" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=6" defer></script><script src="/main_js/narrate.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audiobook/js/audiobook.js?v=1" defer></script>
+	<script src="/main_js/panel-view.js?v=2" defer></script><script src="/main_js/link-open.js?v=3" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=6" defer></script><script src="/main_js/narrate.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audiobook/js/audiobook.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

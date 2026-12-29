@@ -391,6 +391,7 @@
 	#vd .vd-nlab output {color:var(--vd-dim);}
 	#vd .vd-link {background:none;border:0;padding:0;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;}
 	#vd .vd-narr a {color:#93c5fd;}
+	#vd .vd-nsec { margin: 6px 0; }
 	#vd .vd-nmeter {height:10px;background:#1f2937;border-radius:5px;overflow:hidden;} #vd .vd-nmeter i {display:block;height:100%;width:0;background:#22c55e;transition:width .06s linear;}
 	#vd .vd-nvid {margin-top:0.5em;} #vd .vd-nvlab {display:block;font-size:0.85em;color:var(--vd-dim);margin-bottom:0.15em;} #vd .vd-nvid .vd-nseg {margin:0;} #vd .vd-nvid .vd-nseg button {font-size:0.8em;padding:0.3em 0.25em;}
 	#vd .vd-ncol {flex-direction:column;gap:0.1em;} #vd .vd-ncol label {min-height:28px;}
@@ -609,3 +610,16 @@
 	html body.dark-mode #vd .vd-job .vd-bar {background:rgba(255,255,255,0.18);} html body.dark-mode #vd .vd-job .vd-bar i {background:#e879f9;}
 	html body.dark-mode #vd .vd-busy {background:repeating-linear-gradient(135deg,rgba(192,132,252,0.32) 0 8px,rgba(76,29,149,0.32) 8px 16px);background-size:23px 23px;outline-color:#e879f9;} html body.dark-mode #vd .vd-busy s {background:rgba(232,121,249,0.35);}
 	html body.dark-mode #vd .vd-rail button.is-busy::after {background:#c026d3;color:#fff;}
+	/* the picture that explains recording in sections (same block in notes, video and screen-recorder) */
+	html body .tu-seo .rsx {max-width:760px;margin:1em 0 1.3em;}
+	html body .tu-seo .rsx .rsx-h {margin:0.9em 0 0.35em;font-weight:600;font-size:15px;line-height:1.35;}
+	html body .tu-seo .rsx-r {display:flex;align-items:stretch;gap:3px;}
+	html body .tu-seo .rsx-r span {min-width:0;background:#6d3fc4;color:#fff !important;border-radius:7px;padding:8px 7px;font-size:13px;line-height:1.25;overflow-wrap:break-word;}
+	html body .tu-seo .rsx-r span b {color:#fff !important;margin-right:2px;}
+	html body .tu-seo .rsx-r i {font-style:normal;font-size:12px;align-self:center;flex:none;padding:0 2px;color:#b7791f !important;}
+	html body .tu-seo .rsx-r u {text-decoration:none;font-size:15px;align-self:center;flex:none;color:#8b5cf6 !important;}
+	html body .tu-seo .rsx-r .rsx-x {background:#b42318;}
+	html body .tu-seo .rsx-r .rsx-g {background:none;border:2px dashed #b42318;color:inherit !important;opacity:0.75;}
+	html body .tu-seo .rsx-r .rsx-g b {color:inherit !important;}
+	html body .tu-seo .rsx-ok span {background:#15803d;}
+	@media (max-width:560px) {html body .tu-seo .rsx .rsx-r {gap:2px;} html body .tu-seo .rsx .rsx-r span {font-size:12px;padding:6px 4px;} html body .tu-seo .rsx .rsx-r span b {display:block;}}
