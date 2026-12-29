@@ -12,9 +12,9 @@ input[type=password],input[type=text],input[type=search]{width:100%;padding:.6em
 <h1>🗝️ MES Keys offline reader</h1><p class="m">Opens a MES Keys vault on this computer, with no website and no internet. This page is not allowed to connect to anything, so nothing can leave it. Best used with the internet switched off.</p>
 <noscript><p class="e">This page needs JavaScript. Open the file in Chrome, Edge, Brave, Firefox or Safari (a file preview does not run it).</p></noscript>
 <div class="c" id="pick"><p id="which"></p><div class="r"><button id="open">📂 Open a vault file</button><button id="scan">▦ Read photos of the paper codes</button></div><input type="file" id="f" hidden><input type="file" id="ph" accept="image/*" multiple hidden></div>
-<form class="c" id="lock" hidden><label for="pw">Password</label><div class="r"><input type="password" id="pw" autocomplete="off" spellcheck="false"><button class="p">Open</button></div><p class="m"><label><input type="checkbox" id="see"> Show what I type</label></p></form>
+<form class="c" id="lock" hidden><div id="kf" hidden><label id="kfl">Key file</label><div class="r"><button type="button" id="kfb">📎 Choose the key file</button><span id="kfn" class="m"></span></div></div><input type="file" id="kff" hidden><label for="pw">Password</label><div class="r"><input type="password" id="pw" autocomplete="off" spellcheck="false"><button class="p">Open</button></div><p class="m"><label><input type="checkbox" id="see"> Show what I type</label></p></form>
 <p id="msg" role="status" aria-live="polite"></p>
 <div class="c" id="list" hidden><div class="r"><input type="search" id="q" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false"><button id="close">🔒 Lock</button></div><div id="items"></div></div>
-<p class="m">Vault format version 1: AES-256-GCM, passwords through Argon2id. How it works in detail: mes.fm/keys.</p>
+<p class="m">Vault format versions 1 and 2: AES-256-GCM, passwords (and the key file, if there is one) through Argon2id. How it works in detail: mes.fm/keys.</p>
 </main><!--VAULT-->
 <script>@@SCRIPT@@</script></body></html>

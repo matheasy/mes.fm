@@ -12,7 +12,7 @@ FIRST = ["desk-keys.js"]
 LAZY = ["/main_js/photo-prep.js"]
 DROP = ["/main_js/hub-theatre.js", "/main_js/lazysizes.min.js", "/main_js/jquery-1.11.3.min.js"] + ["/keys/js/" + f.name for f in (KEYS / "js").glob("shell-*.js")]
 JS = [
-    ('"/keys/js/reader-html.js?v=1"', '"/js/reader-html.js"'), ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
+    ('"/keys/js/reader-html.js?v=2"', '"/js/reader-html.js"'), ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
     ("Vaults in this browser", "Vaults in this program"), ("USB, paper, this browser, cloud", "USB, paper, this computer"), ('"In this browser"', '"In this program"'),
     ("could not be stored in this browser", "could not be stored in this program"), ("This browser has a <b>newer</b>", "This program has a <b>newer</b>"), ("replaces the newer copy in this browser.", "replaces the newer copy in this program."),
     ("no backup outside this browser yet. If the browser's data is cleared,", "no backup outside this program yet. If this computer breaks,"),

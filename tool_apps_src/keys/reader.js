@@ -1,13 +1,15 @@
 /* the page part of the MES Keys offline reader (built into one file by build-reader.js) */
 (function () {
 	"use strict";
-	var S = MESVault, $ = function (i) { return document.getElementById(i); }, file = null, v = null, urls = [], idle = Date.now(), codes = {};
+	var S = MESVault, $ = function (i) { return document.getElementById(i); }, file = null, v = null, urls = [], idle = Date.now(), codes = {}, kfs = [];
 	S.argon2 = hashwasm.argon2id;
 	function msg(t, bad) { $("msg").textContent = t || ""; $("msg").className = bad ? "e" : ""; }
 	function el(t, x, c) { var e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }
-	function got(f, name) { file = f; lock(); $("which").textContent = "Vault: " + (name || "inside this file") + ", saved " + f.rev + (f.rev === 1 ? " time." : " times."); $("lock").hidden = false; msg(""); $("pw").focus(); }
-	function lock() { v = null; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; $("items").textContent = ""; $("list").hidden = true; $("q").value = ""; $("pw").value = ""; if (file) $("lock").hidden = false; }
-	function read(f) { return f.arrayBuffer().then(function (b) { return S.parse(new Uint8Array(b)); }).then(function (x) { got(x, f.name); }).catch(function (e) { msg(e.message, true); }); }
+	function got(f, name) { file = f; lock(); $("which").textContent = "Vault: " + (name || "inside this file") + ", saved " + f.rev + (f.rev === 1 ? " time." : " times."); $("kf").hidden = !S.keyFiles(f).length; $("kfl").textContent = S.fileOnly(f) ? "Key file" : "Key file (if your password goes with one)"; $("lock").hidden = false; msg(""); $("pw").focus(); }
+	function lock() { v = null; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; $("items").textContent = ""; $("list").hidden = true; $("q").value = ""; $("pw").value = ""; kfs.forEach(function (k) { S.wipe(k.key); }); kfs = []; $("kfn").textContent = ""; if (file) $("lock").hidden = false; }
+	function read(f) { return f.arrayBuffer().then(function (b) { b = new Uint8Array(b); var k = S.readKeyFile(b); if (k) return key(k); return S.parse(b).then(function (x) { got(x, f.name); }); }).catch(function (e) { msg(e.message, true); }); }
+	function key(k) { if (!file || S.keyFiles(file).indexOf(k.id) < 0) return msg(file ? "That key file belongs to another vault." : "That is a key file. Open the vault first.", true); kfs = [k].concat(kfs); $("kfn").textContent = "✓ The key file is here"; msg(""); $("pw").focus(); }
+	$("kfb").onclick = function () { $("kff").click(); }; $("kff").onchange = function () { var f = this.files[0]; this.value = ""; if (f) f.arrayBuffer().then(function (b) { var k = S.readKeyFile(new Uint8Array(b)); if (!k) throw new Error("That is not a MES Keys key file. Its name starts with \"MES key file\"."); key(k); }).catch(function (e) { msg(e.message, true); }); };
 	$("open").onclick = function () { $("f").click(); }; $("f").onchange = function () { if (this.files[0]) read(this.files[0]); this.value = ""; };
 	document.addEventListener("dragover", function (e) { e.preventDefault(); }); document.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); });
 	$("scan").onclick = function () { $("ph").click(); };
@@ -23,7 +25,7 @@
 	$("see").onchange = function () { $("pw").type = this.checked ? "text" : "password"; };
 	$("lock").onsubmit = function (e) {
 		e.preventDefault(); var p = $("pw").value; msg("Opening… (this takes a moment on purpose)");
-		setTimeout(function () { S.open(file, p).then(function (x) { idle = Date.now(); v = x; $("pw").value = ""; $("lock").hidden = true; $("list").hidden = false; msg(x.warnings.map(function (w) { return "⚠ " + w.msg; }).join(" "), true); draw(); }, function (e) { msg(e.message, true); $("pw").select(); }); }, 30);
+		setTimeout(function () { S.open(file, p, kfs).then(function (x) { idle = Date.now(); v = x; $("pw").value = ""; $("lock").hidden = true; $("list").hidden = false; msg(x.warnings.map(function (w) { return "⚠ " + w.msg; }).join(" "), true); draw(); }, function (e) { msg(e.message, true); $("pw").select(); }); }, 30);
 	};
 	$("close").onclick = function () { lock(); msg("Locked."); }; $("q").oninput = draw;
 	function draw() {

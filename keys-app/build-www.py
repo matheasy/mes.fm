@@ -37,7 +37,7 @@ def main():
     js = (O.SITE / "keys" / "js" / "keys.js").read_text(encoding="utf-8")
     js = O.patch(js, [
         ('gzip: true', 'gzip: false'),
-        ('"/keys/js/reader-html.js?v=1"', '"js/reader-html.js"'),
+        ('"/keys/js/reader-html.js?v=2"', '"js/reader-html.js"'),
         ('href="/privacy-policy#keys"', 'href="https://mes.fm/privacy-policy#keys"'),
         ('Vaults in this browser', 'Vaults in this app'), ('USB, paper, this browser, cloud', 'USB, paper, this phone, cloud'), ('"In this browser"', '"In this app"'),
         ('could not be stored in this browser', 'could not be stored in this app'), ('This browser has a <b>newer</b>', 'This app has a <b>newer</b>'), ('replaces the newer copy in this browser.', 'replaces the newer copy in this app.'),

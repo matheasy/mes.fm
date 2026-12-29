@@ -12,6 +12,11 @@
    KEYS: one random 256-bit vault key per vault. AES-256-GCM (fresh random 96-bit iv every time) seals the index and the blobs with it.
      Each password goes through Argon2id (its own salt) to a 256-bit key that seals a copy of the vault key: a "lock". So several
      passwords open one vault, and one can be added or removed without touching the items.
+   KEY FILE (since MES Keys 1.1): a lock may need a file as well as its password: {"kdf": "argon2id+file", "file": <id of the key file>, ...}.
+     The file's 32 random bytes go into the same Argon2id as its "secret" input (RFC 9106, K), so without the file not one password can
+     even be tried. A vault with such a lock says "v": 2, so MES Keys 1.0 answers "made by a newer MES Keys"; nothing else changes and
+     the seals keep saying 1. The key file is a small text file (keyFileText below). A stranger can see that a vault wants a key file,
+     and with the file in hand that the two belong together.
    NOTHING CAN BE SWAPPED: every seal is bound (GCM additional data) to its place: vault id, purpose, lock id + settings, blob id, rev.
      A blob gets a new id whenever it is saved and the index lists the ids, so an old blob cannot be put back unnoticed. Only a whole
      older copy of the file can stand in for a newer one; rev and the date inside show that.
@@ -20,8 +25,8 @@
    "sum" is no protection against a person (anyone can recompute it); it finds copying errors before a password is asked for. */
 (function (root) {
 	"use strict";
-	var S = {}, FORMAT = "mes-keys-vault", V = 1;
-	S.FORMAT = FORMAT; S.VERSION = V; S.EXT = ".meskeys";
+	var S = {}, FORMAT = "mes-keys-vault", V = 1, KF = "argon2id+file";
+	S.FORMAT = FORMAT; S.VERSION = 2; S.EXT = ".meskeys";
 	S.KDF = { m: 65536, t: 3, p: 4 };                       // RFC 9106's second recommended setting: 64 MiB, 3 passes, 4 lanes
 	S.LIMIT = { m: 1048576, t: 24, p: 16, locks: 12 };      // a file asking for more is refused, not tried (it could hang the computer)
 	S.argon2 = null;                                        // set by the page: hashwasm.argon2id
@@ -68,28 +73,52 @@
 	function aesKey(raw) { return root.crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]); }
 	function seal(key, plain, aad) { var iv = rnd(12); return root.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: utf8(aad) }, key, plain).then(function (ct) { return { iv: b64(iv), ct: b64(new Uint8Array(ct)) }; }); }
 	function unseal(key, box, aad) { return Promise.resolve().then(function () { return root.crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv), additionalData: utf8(aad) }, key, unb64(box.ct)); }).then(function (b) { return new Uint8Array(b); }, function () { throw fail("seal", "This part of the vault does not match its seal."); }); }
-	function kdfOk(l) { return l.kdf === "argon2id" ? [["m", 8192], ["t", 1], ["p", 1]].every(function (x) { return Number.isInteger(l[x[0]]) && l[x[0]] >= x[1] && l[x[0]] <= S.LIMIT[x[0]]; }) : l.kdf === "hkdf-sha256"; }
-	function passKey(l, secret) {
+	/* ---------- the key file: 32 random bytes in a text file that can be checked by itself ---------- */
+	function keyFileId(key) { return hex(S.sha256(utf8("mes-keys key file id|" + hex(key)))).slice(0, 16); }
+	S.newKeyFile = function () { var k = rnd(32); return { id: keyFileId(k), key: k }; };
+	S.keyFileText = function (kf) { return "MES-KEYS-KEY-FILE 1\r\nid " + kf.id + "\r\nkey " + hex(kf.key) + "\r\n\r\nThis file and a password together open a MES Keys vault. Do not change it.\r\nKeep it away from the vault and from the password, and keep a second copy.\r\n"; };
+	/* bytes or text -> {id, key}; null = something else; throws if it is a key file but a damaged one (the id is also its check) */
+	S.readKeyFile = function (b) {
+		if (b instanceof Uint8Array) { if (b.length > 4096) return null; try { b = text(b); } catch (e) { return null; } }
+		b = String(b).replace(/^\uFEFF/, ""); if (b.indexOf("MES-KEYS-KEY-FILE") !== 0) return null;
+		if (!/^MES-KEYS-KEY-FILE 1\s/.test(b)) throw fail("newer", "This key file was made by a newer MES Keys. Reload the page or update the app.");
+		var i = /^id ([0-9a-f]{16})\s*$/m.exec(b), k = /^key ([0-9a-f]{64})\s*$/m.exec(b), key = k && Uint8Array.from(k[1].match(/../g), function (x) { return parseInt(x, 16); });
+		if (!i || !k || keyFileId(key) !== i[1]) throw fail("keyfile", "This key file is damaged. Use its second copy."); return { id: i[1], key: key };
+	};
+	/* which key files a vault asks for, and whether some password opens it alone */
+	S.keyFiles = function (f) { return f.locks.filter(function (l) { return l.kdf === KF; }).map(function (l) { return l.file; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); };
+	S.lockFile = function (f, id) { var l = f.locks.filter(function (x) { return x.id === id; })[0]; return (l && l.kdf === KF && l.file) || ""; };
+	S.fileOnly = function (f) { return f.locks.every(function (l) { return l.kdf !== "argon2id"; }); };
+
+	function isPass(l) { return l.kdf === "argon2id" || l.kdf === KF; }
+	function kdfOk(l) { if (l.kdf === KF && !/^[0-9a-f]{16}$/.test(l.file)) return false; return isPass(l) ? [["m", 8192], ["t", 1], ["p", 1]].every(function (x) { return Number.isInteger(l[x[0]]) && l[x[0]] >= x[1] && l[x[0]] <= S.LIMIT[x[0]]; }) : l.kdf === "hkdf-sha256"; }
+	function passKey(l, secret, kf) {
 		if (l.kdf === "hkdf-sha256") {
 			return root.crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]).then(function (k) { return root.crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: unb64(l.salt), info: utf8("mes-keys device lock") }, k, 256); }).then(function (b) { return aesKey(b); });
 		}
 		if (!S.argon2) return Promise.reject(fail("noargon", "This browser can't run the password lock (Argon2). It needs WebAssembly, which may be switched off here."));
-		return Promise.resolve(S.argon2({ password: utf8(S.normPass(secret)), salt: unb64(l.salt), memorySize: l.m, iterations: l.t, parallelism: l.p, hashLength: 32, outputType: "binary" })).then(function (raw) { return aesKey(raw).then(function (k) { wipe(raw); return k; }); });
+		var a = { password: utf8(S.normPass(secret)), salt: unb64(l.salt), memorySize: l.m, iterations: l.t, parallelism: l.p, hashLength: 32, outputType: "binary" };
+		if (l.kdf === KF) { if (!kf || kf.key.length !== 32) return Promise.reject(fail("needfile", "The key file is missing.")); a.secret = kf.key; }
+		return Promise.resolve(S.argon2(a)).then(function (raw) { return aesKey(raw).then(function (k) { wipe(raw); return k; }); });
 	}
-	function lockAad(vid, l) { return [FORMAT, V, vid, "lock", l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt].join("|"); }
-	function makeLock(vid, raw, secret, kdf) {
+	function lockAad(vid, l) { return [FORMAT, V, vid, "lock", l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt].concat(l.kdf === KF ? [l.file] : []).join("|"); }
+	function makeLock(vid, raw, secret, kdf, kf) {
 		var l = secret instanceof Uint8Array ? { id: newId(), kdf: "hkdf-sha256", salt: b64(rnd(16)) } : { id: newId(), kdf: "argon2id", m: (kdf || S.KDF).m, t: (kdf || S.KDF).t, p: (kdf || S.KDF).p, salt: b64(rnd(16)) };
-		return passKey(l, secret).then(function (k) { return seal(k, raw, lockAad(vid, l)); }).then(function (x) { l.iv = x.iv; l.key = x.ct; return l; });
+		if (kf && !(secret instanceof Uint8Array)) { l.kdf = KF; l.file = kf.id; }
+		return passKey(l, secret, kf).then(function (k) { return seal(k, raw, lockAad(vid, l)); }).then(function (x) { l.iv = x.iv; l.key = x.ct; return l; });
 	}
-	/* the vault key itself, from one password (or device key). Tried on every lock of that kind, one after the other. */
-	function findKey(file, secret) {
-		var dev = secret instanceof Uint8Array, ls = file.locks.filter(function (l) { return (l.kdf === "hkdf-sha256") === dev; }), i = 0;
+	/* the vault key itself, from one password (or device key). Tried on every lock of that kind, one after the other. kfs = the key files at
+	   hand: a lock that wants one is tried only with its own file. */
+	function findKey(file, secret, kfs) {
+		var dev = secret instanceof Uint8Array, all = file.locks.filter(function (l) { return isPass(l) !== dev; }), i = 0; kfs = kfs || [];
+		function kfOf(l) { return kfs.filter(function (k) { return k.id === l.file; })[0]; }
+		var ls = all.filter(function (l) { return l.kdf !== KF || kfOf(l); }), missing = ls.length < all.length;
 		if (!dev && (typeof secret !== "string" || !secret)) return Promise.reject(fail("wrong", "Type the password first."));
 		function next() {
-			if (i >= ls.length) return Promise.reject(fail("wrong", "That password does not open this vault."));
-			var l = ls[i++];
-			return passKey(l, secret).then(function (k) { return unseal(k, { iv: l.iv, ct: l.key }, lockAad(file.id, l)); }).then(function (raw) {
-				if (raw.length !== 32) throw fail("tampered", "This vault file has been changed or damaged."); return { raw: raw, lock: l.id };
+			if (i >= ls.length) return Promise.reject(!missing ? fail("wrong", "That password does not open this vault.") : !ls.length ? fail("needfile", kfs.length ? "That key file belongs to another vault. Choose the right one." : "This vault also needs its key file. Choose the file first.") : fail("needfile", "That password does not open this vault by itself. If it goes with a key file, choose that file too."));
+			var l = ls[i++], kf = l.kdf === KF ? kfOf(l) : null;
+			return passKey(l, secret, kf).then(function (k) { return unseal(k, { iv: l.iv, ct: l.key }, lockAad(file.id, l)); }).then(function (raw) {
+				if (raw.length !== 32) throw fail("tampered", "This vault file has been changed or damaged."); return { raw: raw, lock: l.id, kf: kf };
 			}, function (e) { if (e.code !== "seal") throw e; return next(); });
 		}
 		return next();
@@ -108,7 +137,7 @@
 	}
 
 	/* ---------- the file ---------- */
-	function canon(f) { return JSON.stringify([f.format, f.v, f.id, f.rev, f.locks.map(function (l) { return [l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt, l.iv, l.key]; }), f.index.iv, f.index.ct, Object.keys(f.blobs).sort().map(function (k) { return [k, f.blobs[k].iv, f.blobs[k].ct]; })]); }
+	function canon(f) { return JSON.stringify([f.format, f.v, f.id, f.rev, f.locks.map(function (l) { return [l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt, l.iv, l.key].concat(l.kdf === KF ? [l.file] : []); }), f.index.iv, f.index.ct, Object.keys(f.blobs).sort().map(function (k) { return [k, f.blobs[k].iv, f.blobs[k].ct]; })]); }
 	function sum(f) { return root.crypto.subtle.digest("SHA-256", utf8(canon(f))).then(function (d) { return hex(new Uint8Array(d)); }); }
 	S.sum = sum;
 	S.stringify = function (f) { return JSON.stringify(f); };
@@ -121,10 +150,10 @@
 			if (emb) s = emb[1].trim();
 			try { f = JSON.parse(s); } catch (e) { throw fail("format", s.indexOf(FORMAT) >= 0 ? "This vault file is cut off or damaged. Try another copy." : "This is not a MES Keys vault file."); }
 			if (!f || f.format !== FORMAT) throw fail("format", "This is not a MES Keys vault file.");
-			if (f.v !== V) throw fail("newer", "This vault was made by a newer MES Keys. Reload the page or update the app, then open it again.");
+			if (f.v !== 1 && f.v !== 2) throw fail("newer", "This vault was made by a newer MES Keys. Reload the page or update the app, then open it again.");
 			var str = function (x) { return typeof x === "string"; }, bad = function () { throw fail("format", "This vault file is damaged. Try another copy."); };
 			if (!str(f.id) || !Number.isInteger(f.rev) || !Array.isArray(f.locks) || !f.locks.length || f.locks.length > S.LIMIT.locks || !f.index || !str(f.index.iv) || !str(f.index.ct) || !f.blobs || typeof f.blobs !== "object") bad();
-			f.locks.forEach(function (l) { if (!l || !str(l.id) || !str(l.salt) || !str(l.iv) || !str(l.key)) bad(); if (!kdfOk(l)) throw fail("format", "This vault asks for password settings MES Keys does not accept."); });
+			f.locks.forEach(function (l) { if (!l || !str(l.id) || !str(l.salt) || !str(l.iv) || !str(l.key)) bad(); if (!kdfOk(l)) throw fail("format", "This vault asks for password settings MES Keys does not accept."); if (l.kdf === KF && f.v !== 2) bad(); });
 			Object.keys(f.blobs).forEach(function (k) { if (!/^[0-9a-f]{16}$/.test(k) || !f.blobs[k] || !str(f.blobs[k].iv) || !str(f.blobs[k].ct)) bad(); });
 			return sum(f).then(function (x) { if (x !== f.sum) throw fail("damaged", "This vault file is damaged or was changed: its check does not match. Try another copy."); return f; });
 		});
@@ -137,6 +166,7 @@
 	/* seals the index again and returns a new file object; the old file object stays valid until then */
 	function commit(s) {
 		var f = Object.assign({}, s.file, { rev: s.file.rev + 1, locks: s.file.locks.slice(), blobs: {} }), used = {};
+		f.v = f.locks.some(function (l) { return l.kdf === KF; }) ? 2 : 1;
 		s.index.saved = Date.now();
 		s.index.items.forEach(function (it) { if (it.blob && s.file.blobs[it.blob]) used[it.blob] = 1; });
 		Object.keys(used).forEach(function (k) { f.blobs[k] = s.file.blobs[k]; });
@@ -151,9 +181,9 @@
 			return aesKey(raw);
 		}).then(function (k) { wipe(raw); s.vk = k; return commit(s); }).then(function () { return s; });
 	};
-	S.open = function (file, secret) {
+	S.open = function (file, secret, kfs) {
 		var s = { file: file, warnings: [] };
-		return findKey(file, secret).then(function (r) { s.lock = r.lock; return aesKey(r.raw).then(function (k) { wipe(r.raw); s.vk = k; }); }).then(function () { return readIndex(s); });
+		return findKey(file, secret, kfs).then(function (r) { s.lock = r.lock; return aesKey(r.raw).then(function (k) { wipe(r.raw); s.vk = k; }); }).then(function () { return readIndex(s); });
 	};
 	/* another copy of a vault that is open already (saved by another tab or another device): the same vault key opens it */
 	S.openWith = function (file, session) { return readIndex({ file: file, warnings: [], vk: session.vk, lock: session.lock }); };
@@ -168,7 +198,7 @@
 				return s;
 			});
 	}
-	S.check = function (file, pass) { return findKey(file, pass).then(function (r) { wipe(r.raw); return r.lock; }); };
+	S.check = function (file, pass, kfs) { return findKey(file, pass, kfs).then(function (r) { wipe(r.raw); return r.lock; }); };
 
 	/* ---------- items: body = {head: {secret, user, url, notes, fname, mime}, data: bytes} ---------- */
 	S.getItem = function (s, id, pass) {
@@ -197,24 +227,26 @@
 	S.removeItem = function (s, id) { (s.index.gone = s.index.gone || {})[id] = Date.now(); s.index.items = s.index.items.filter(function (x) { return x.id !== id; }); };
 
 	/* ---------- passwords ---------- */
-	S.addLock = function (s, current, secret, label) {
+	/* o.kfs = key files at hand (for the current password), o.kf = the new password needs this key file too */
+	S.addLock = function (s, current, secret, label, o) {
+		o = o || {};
 		if (s.file.locks.length >= S.LIMIT.locks) return Promise.reject(fail("many", "A vault can have up to " + S.LIMIT.locks + " passwords."));
-		return findKey(s.file, current).then(function (r) { return makeLock(s.file.id, r.raw, secret).then(function (l) { wipe(r.raw); return l; }); }).then(function (l) {
+		return findKey(s.file, current, o.kfs).then(function (r) { return makeLock(s.file.id, r.raw, secret, null, o.kf).then(function (l) { wipe(r.raw); return l; }); }).then(function (l) {
 			s.file = Object.assign({}, s.file, { locks: s.file.locks.concat([l]) });
 			s.index.locks.push({ id: l.id, label: label || "Password", made: Date.now(), kind: secret instanceof Uint8Array ? "device" : "pass" }); s.index.locksAt = Date.now(); return l.id;
 		});
 	};
 	S.removeLock = function (s, id) {
 		var left = s.file.locks.filter(function (l) { return l.id !== id; });
-		if (!left.some(function (l) { return l.kdf === "argon2id"; })) throw fail("last", "The last password can't be removed: nothing would open the vault any more.");
+		if (!left.some(isPass)) throw fail("last", "The last password can't be removed: nothing would open the vault any more.");
 		s.index.locksAt = Date.now(); s.file = Object.assign({}, s.file, { locks: left }); s.index.locks = s.index.locks.filter(function (l) { return l.id !== id; });
 	};
 	/* a new vault key: every item is sealed again and only this one password is left. For when a removed password may be known to
 	   somebody who also has an older copy of the file (they could have taken the old vault key out of it). */
-	S.rekey = function (s, pass) {
-		return S.check(s.file, pass).then(function (lid) {
-			var raw = rnd(32), n = { file: { format: FORMAT, v: V, id: s.file.id, rev: s.file.rev, locks: [], index: null, blobs: {} }, index: JSON.parse(JSON.stringify(s.index)), warnings: [] }, old = s.index.locks.filter(function (l) { return l.id === lid; })[0];
-			return makeLock(n.file.id, raw, pass).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks = [{ id: l.id, label: (old && old.label) || "Main password", made: Date.now(), kind: "pass" }]; return aesKey(raw); }).then(function (k) {
+	S.rekey = function (s, pass, kfs) {
+		return S.check(s.file, pass, kfs).then(function (lid) {
+			var kf = (kfs || []).filter(function (k) { return k.id === S.lockFile(s.file, lid); })[0], raw = rnd(32), n = { file: { format: FORMAT, v: V, id: s.file.id, rev: s.file.rev, locks: [], index: null, blobs: {} }, index: JSON.parse(JSON.stringify(s.index)), warnings: [] }, old = s.index.locks.filter(function (l) { return l.id === lid; })[0];
+			return makeLock(n.file.id, raw, pass, null, kf).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks = [{ id: l.id, label: (old && old.label) || "Main password", made: Date.now(), kind: "pass" }]; return aesKey(raw); }).then(function (k) {
 				wipe(raw); n.vk = k;
 				return n.index.items.reduce(function (p, it) { return p.then(function () { return move(s, n, it, it.id); }); }, Promise.resolve());
 			}).then(function () { return commit(n); }).then(function () { return n; });
@@ -225,12 +257,12 @@
 		var bid = newId();
 		return unseal(a.vk, a.file.blobs[it.blob] || {}, blobAad(a.file.id, it.blob)).then(function (x) { return seal(b.vk, x, blobAad(b.file.id, bid)); }).then(function (x) { b.file.blobs[bid] = x; it.blob = bid; it.id = id; });
 	}
-	/* a small vault with only some items, for paper or Hive. Same vault id, so items with their own password still open. */
+	/* a small vault with only some items, for paper or Hive (o.kf: this copy needs the key file too). Same vault id, so items with their own password still open. */
 	S.extract = function (s, ids, pass, o) {
 		o = o || {};
 		return S.create(pass, { name: o.name || s.index.name, label: "Password of this copy" }).then(function (n) {
 			n.file = Object.assign({}, n.file, { id: s.file.id, blobs: {} }); var raw = rnd(32);
-			return makeLock(n.file.id, raw, pass).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks[0].id = l.id; return aesKey(raw); }).then(function (k) {
+			return makeLock(n.file.id, raw, pass, null, o.kf).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks[0].id = l.id; return aesKey(raw); }).then(function (k) {
 				wipe(raw); n.vk = k; n.index.items = s.index.items.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return JSON.parse(JSON.stringify(x)); });
 				return n.index.items.reduce(function (p, it) { return p.then(function () { return move(s, n, it, it.id); }); }, Promise.resolve());
 			}).then(function () { return commit(n); }).then(function () { return n; });

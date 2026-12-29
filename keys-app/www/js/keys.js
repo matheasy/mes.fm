@@ -223,6 +223,11 @@
    KEYS: one random 256-bit vault key per vault. AES-256-GCM (fresh random 96-bit iv every time) seals the index and the blobs with it.
      Each password goes through Argon2id (its own salt) to a 256-bit key that seals a copy of the vault key: a "lock". So several
      passwords open one vault, and one can be added or removed without touching the items.
+   KEY FILE (since MES Keys 1.1): a lock may need a file as well as its password: {"kdf": "argon2id+file", "file": <id of the key file>, ...}.
+     The file's 32 random bytes go into the same Argon2id as its "secret" input (RFC 9106, K), so without the file not one password can
+     even be tried. A vault with such a lock says "v": 2, so MES Keys 1.0 answers "made by a newer MES Keys"; nothing else changes and
+     the seals keep saying 1. The key file is a small text file (keyFileText below). A stranger can see that a vault wants a key file,
+     and with the file in hand that the two belong together.
    NOTHING CAN BE SWAPPED: every seal is bound (GCM additional data) to its place: vault id, purpose, lock id + settings, blob id, rev.
      A blob gets a new id whenever it is saved and the index lists the ids, so an old blob cannot be put back unnoticed. Only a whole
      older copy of the file can stand in for a newer one; rev and the date inside show that.
@@ -231,8 +236,8 @@
    "sum" is no protection against a person (anyone can recompute it); it finds copying errors before a password is asked for. */
 (function (root) {
 	"use strict";
-	var S = {}, FORMAT = "mes-keys-vault", V = 1;
-	S.FORMAT = FORMAT; S.VERSION = V; S.EXT = ".meskeys";
+	var S = {}, FORMAT = "mes-keys-vault", V = 1, KF = "argon2id+file";
+	S.FORMAT = FORMAT; S.VERSION = 2; S.EXT = ".meskeys";
 	S.KDF = { m: 65536, t: 3, p: 4 };                       // RFC 9106's second recommended setting: 64 MiB, 3 passes, 4 lanes
 	S.LIMIT = { m: 1048576, t: 24, p: 16, locks: 12 };      // a file asking for more is refused, not tried (it could hang the computer)
 	S.argon2 = null;                                        // set by the page: hashwasm.argon2id
@@ -279,28 +284,52 @@
 	function aesKey(raw) { return root.crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]); }
 	function seal(key, plain, aad) { var iv = rnd(12); return root.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: utf8(aad) }, key, plain).then(function (ct) { return { iv: b64(iv), ct: b64(new Uint8Array(ct)) }; }); }
 	function unseal(key, box, aad) { return Promise.resolve().then(function () { return root.crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv), additionalData: utf8(aad) }, key, unb64(box.ct)); }).then(function (b) { return new Uint8Array(b); }, function () { throw fail("seal", "This part of the vault does not match its seal."); }); }
-	function kdfOk(l) { return l.kdf === "argon2id" ? [["m", 8192], ["t", 1], ["p", 1]].every(function (x) { return Number.isInteger(l[x[0]]) && l[x[0]] >= x[1] && l[x[0]] <= S.LIMIT[x[0]]; }) : l.kdf === "hkdf-sha256"; }
-	function passKey(l, secret) {
+	/* ---------- the key file: 32 random bytes in a text file that can be checked by itself ---------- */
+	function keyFileId(key) { return hex(S.sha256(utf8("mes-keys key file id|" + hex(key)))).slice(0, 16); }
+	S.newKeyFile = function () { var k = rnd(32); return { id: keyFileId(k), key: k }; };
+	S.keyFileText = function (kf) { return "MES-KEYS-KEY-FILE 1\r\nid " + kf.id + "\r\nkey " + hex(kf.key) + "\r\n\r\nThis file and a password together open a MES Keys vault. Do not change it.\r\nKeep it away from the vault and from the password, and keep a second copy.\r\n"; };
+	/* bytes or text -> {id, key}; null = something else; throws if it is a key file but a damaged one (the id is also its check) */
+	S.readKeyFile = function (b) {
+		if (b instanceof Uint8Array) { if (b.length > 4096) return null; try { b = text(b); } catch (e) { return null; } }
+		b = String(b).replace(/^\uFEFF/, ""); if (b.indexOf("MES-KEYS-KEY-FILE") !== 0) return null;
+		if (!/^MES-KEYS-KEY-FILE 1\s/.test(b)) throw fail("newer", "This key file was made by a newer MES Keys. Reload the page or update the app.");
+		var i = /^id ([0-9a-f]{16})\s*$/m.exec(b), k = /^key ([0-9a-f]{64})\s*$/m.exec(b), key = k && Uint8Array.from(k[1].match(/../g), function (x) { return parseInt(x, 16); });
+		if (!i || !k || keyFileId(key) !== i[1]) throw fail("keyfile", "This key file is damaged. Use its second copy."); return { id: i[1], key: key };
+	};
+	/* which key files a vault asks for, and whether some password opens it alone */
+	S.keyFiles = function (f) { return f.locks.filter(function (l) { return l.kdf === KF; }).map(function (l) { return l.file; }).filter(function (x, i, a) { return a.indexOf(x) === i; }); };
+	S.lockFile = function (f, id) { var l = f.locks.filter(function (x) { return x.id === id; })[0]; return (l && l.kdf === KF && l.file) || ""; };
+	S.fileOnly = function (f) { return f.locks.every(function (l) { return l.kdf !== "argon2id"; }); };
+
+	function isPass(l) { return l.kdf === "argon2id" || l.kdf === KF; }
+	function kdfOk(l) { if (l.kdf === KF && !/^[0-9a-f]{16}$/.test(l.file)) return false; return isPass(l) ? [["m", 8192], ["t", 1], ["p", 1]].every(function (x) { return Number.isInteger(l[x[0]]) && l[x[0]] >= x[1] && l[x[0]] <= S.LIMIT[x[0]]; }) : l.kdf === "hkdf-sha256"; }
+	function passKey(l, secret, kf) {
 		if (l.kdf === "hkdf-sha256") {
 			return root.crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]).then(function (k) { return root.crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: unb64(l.salt), info: utf8("mes-keys device lock") }, k, 256); }).then(function (b) { return aesKey(b); });
 		}
 		if (!S.argon2) return Promise.reject(fail("noargon", "This browser can't run the password lock (Argon2). It needs WebAssembly, which may be switched off here."));
-		return Promise.resolve(S.argon2({ password: utf8(S.normPass(secret)), salt: unb64(l.salt), memorySize: l.m, iterations: l.t, parallelism: l.p, hashLength: 32, outputType: "binary" })).then(function (raw) { return aesKey(raw).then(function (k) { wipe(raw); return k; }); });
+		var a = { password: utf8(S.normPass(secret)), salt: unb64(l.salt), memorySize: l.m, iterations: l.t, parallelism: l.p, hashLength: 32, outputType: "binary" };
+		if (l.kdf === KF) { if (!kf || kf.key.length !== 32) return Promise.reject(fail("needfile", "The key file is missing.")); a.secret = kf.key; }
+		return Promise.resolve(S.argon2(a)).then(function (raw) { return aesKey(raw).then(function (k) { wipe(raw); return k; }); });
 	}
-	function lockAad(vid, l) { return [FORMAT, V, vid, "lock", l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt].join("|"); }
-	function makeLock(vid, raw, secret, kdf) {
+	function lockAad(vid, l) { return [FORMAT, V, vid, "lock", l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt].concat(l.kdf === KF ? [l.file] : []).join("|"); }
+	function makeLock(vid, raw, secret, kdf, kf) {
 		var l = secret instanceof Uint8Array ? { id: newId(), kdf: "hkdf-sha256", salt: b64(rnd(16)) } : { id: newId(), kdf: "argon2id", m: (kdf || S.KDF).m, t: (kdf || S.KDF).t, p: (kdf || S.KDF).p, salt: b64(rnd(16)) };
-		return passKey(l, secret).then(function (k) { return seal(k, raw, lockAad(vid, l)); }).then(function (x) { l.iv = x.iv; l.key = x.ct; return l; });
+		if (kf && !(secret instanceof Uint8Array)) { l.kdf = KF; l.file = kf.id; }
+		return passKey(l, secret, kf).then(function (k) { return seal(k, raw, lockAad(vid, l)); }).then(function (x) { l.iv = x.iv; l.key = x.ct; return l; });
 	}
-	/* the vault key itself, from one password (or device key). Tried on every lock of that kind, one after the other. */
-	function findKey(file, secret) {
-		var dev = secret instanceof Uint8Array, ls = file.locks.filter(function (l) { return (l.kdf === "hkdf-sha256") === dev; }), i = 0;
+	/* the vault key itself, from one password (or device key). Tried on every lock of that kind, one after the other. kfs = the key files at
+	   hand: a lock that wants one is tried only with its own file. */
+	function findKey(file, secret, kfs) {
+		var dev = secret instanceof Uint8Array, all = file.locks.filter(function (l) { return isPass(l) !== dev; }), i = 0; kfs = kfs || [];
+		function kfOf(l) { return kfs.filter(function (k) { return k.id === l.file; })[0]; }
+		var ls = all.filter(function (l) { return l.kdf !== KF || kfOf(l); }), missing = ls.length < all.length;
 		if (!dev && (typeof secret !== "string" || !secret)) return Promise.reject(fail("wrong", "Type the password first."));
 		function next() {
-			if (i >= ls.length) return Promise.reject(fail("wrong", "That password does not open this vault."));
-			var l = ls[i++];
-			return passKey(l, secret).then(function (k) { return unseal(k, { iv: l.iv, ct: l.key }, lockAad(file.id, l)); }).then(function (raw) {
-				if (raw.length !== 32) throw fail("tampered", "This vault file has been changed or damaged."); return { raw: raw, lock: l.id };
+			if (i >= ls.length) return Promise.reject(!missing ? fail("wrong", "That password does not open this vault.") : !ls.length ? fail("needfile", kfs.length ? "That key file belongs to another vault. Choose the right one." : "This vault also needs its key file. Choose the file first.") : fail("needfile", "That password does not open this vault by itself. If it goes with a key file, choose that file too."));
+			var l = ls[i++], kf = l.kdf === KF ? kfOf(l) : null;
+			return passKey(l, secret, kf).then(function (k) { return unseal(k, { iv: l.iv, ct: l.key }, lockAad(file.id, l)); }).then(function (raw) {
+				if (raw.length !== 32) throw fail("tampered", "This vault file has been changed or damaged."); return { raw: raw, lock: l.id, kf: kf };
 			}, function (e) { if (e.code !== "seal") throw e; return next(); });
 		}
 		return next();
@@ -319,7 +348,7 @@
 	}
 
 	/* ---------- the file ---------- */
-	function canon(f) { return JSON.stringify([f.format, f.v, f.id, f.rev, f.locks.map(function (l) { return [l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt, l.iv, l.key]; }), f.index.iv, f.index.ct, Object.keys(f.blobs).sort().map(function (k) { return [k, f.blobs[k].iv, f.blobs[k].ct]; })]); }
+	function canon(f) { return JSON.stringify([f.format, f.v, f.id, f.rev, f.locks.map(function (l) { return [l.id, l.kdf, l.m || 0, l.t || 0, l.p || 0, l.salt, l.iv, l.key].concat(l.kdf === KF ? [l.file] : []); }), f.index.iv, f.index.ct, Object.keys(f.blobs).sort().map(function (k) { return [k, f.blobs[k].iv, f.blobs[k].ct]; })]); }
 	function sum(f) { return root.crypto.subtle.digest("SHA-256", utf8(canon(f))).then(function (d) { return hex(new Uint8Array(d)); }); }
 	S.sum = sum;
 	S.stringify = function (f) { return JSON.stringify(f); };
@@ -332,10 +361,10 @@
 			if (emb) s = emb[1].trim();
 			try { f = JSON.parse(s); } catch (e) { throw fail("format", s.indexOf(FORMAT) >= 0 ? "This vault file is cut off or damaged. Try another copy." : "This is not a MES Keys vault file."); }
 			if (!f || f.format !== FORMAT) throw fail("format", "This is not a MES Keys vault file.");
-			if (f.v !== V) throw fail("newer", "This vault was made by a newer MES Keys. Reload the page or update the app, then open it again.");
+			if (f.v !== 1 && f.v !== 2) throw fail("newer", "This vault was made by a newer MES Keys. Reload the page or update the app, then open it again.");
 			var str = function (x) { return typeof x === "string"; }, bad = function () { throw fail("format", "This vault file is damaged. Try another copy."); };
 			if (!str(f.id) || !Number.isInteger(f.rev) || !Array.isArray(f.locks) || !f.locks.length || f.locks.length > S.LIMIT.locks || !f.index || !str(f.index.iv) || !str(f.index.ct) || !f.blobs || typeof f.blobs !== "object") bad();
-			f.locks.forEach(function (l) { if (!l || !str(l.id) || !str(l.salt) || !str(l.iv) || !str(l.key)) bad(); if (!kdfOk(l)) throw fail("format", "This vault asks for password settings MES Keys does not accept."); });
+			f.locks.forEach(function (l) { if (!l || !str(l.id) || !str(l.salt) || !str(l.iv) || !str(l.key)) bad(); if (!kdfOk(l)) throw fail("format", "This vault asks for password settings MES Keys does not accept."); if (l.kdf === KF && f.v !== 2) bad(); });
 			Object.keys(f.blobs).forEach(function (k) { if (!/^[0-9a-f]{16}$/.test(k) || !f.blobs[k] || !str(f.blobs[k].iv) || !str(f.blobs[k].ct)) bad(); });
 			return sum(f).then(function (x) { if (x !== f.sum) throw fail("damaged", "This vault file is damaged or was changed: its check does not match. Try another copy."); return f; });
 		});
@@ -348,6 +377,7 @@
 	/* seals the index again and returns a new file object; the old file object stays valid until then */
 	function commit(s) {
 		var f = Object.assign({}, s.file, { rev: s.file.rev + 1, locks: s.file.locks.slice(), blobs: {} }), used = {};
+		f.v = f.locks.some(function (l) { return l.kdf === KF; }) ? 2 : 1;
 		s.index.saved = Date.now();
 		s.index.items.forEach(function (it) { if (it.blob && s.file.blobs[it.blob]) used[it.blob] = 1; });
 		Object.keys(used).forEach(function (k) { f.blobs[k] = s.file.blobs[k]; });
@@ -362,9 +392,9 @@
 			return aesKey(raw);
 		}).then(function (k) { wipe(raw); s.vk = k; return commit(s); }).then(function () { return s; });
 	};
-	S.open = function (file, secret) {
+	S.open = function (file, secret, kfs) {
 		var s = { file: file, warnings: [] };
-		return findKey(file, secret).then(function (r) { s.lock = r.lock; return aesKey(r.raw).then(function (k) { wipe(r.raw); s.vk = k; }); }).then(function () { return readIndex(s); });
+		return findKey(file, secret, kfs).then(function (r) { s.lock = r.lock; return aesKey(r.raw).then(function (k) { wipe(r.raw); s.vk = k; }); }).then(function () { return readIndex(s); });
 	};
 	/* another copy of a vault that is open already (saved by another tab or another device): the same vault key opens it */
 	S.openWith = function (file, session) { return readIndex({ file: file, warnings: [], vk: session.vk, lock: session.lock }); };
@@ -379,7 +409,7 @@
 				return s;
 			});
 	}
-	S.check = function (file, pass) { return findKey(file, pass).then(function (r) { wipe(r.raw); return r.lock; }); };
+	S.check = function (file, pass, kfs) { return findKey(file, pass, kfs).then(function (r) { wipe(r.raw); return r.lock; }); };
 
 	/* ---------- items: body = {head: {secret, user, url, notes, fname, mime}, data: bytes} ---------- */
 	S.getItem = function (s, id, pass) {
@@ -408,24 +438,26 @@
 	S.removeItem = function (s, id) { (s.index.gone = s.index.gone || {})[id] = Date.now(); s.index.items = s.index.items.filter(function (x) { return x.id !== id; }); };
 
 	/* ---------- passwords ---------- */
-	S.addLock = function (s, current, secret, label) {
+	/* o.kfs = key files at hand (for the current password), o.kf = the new password needs this key file too */
+	S.addLock = function (s, current, secret, label, o) {
+		o = o || {};
 		if (s.file.locks.length >= S.LIMIT.locks) return Promise.reject(fail("many", "A vault can have up to " + S.LIMIT.locks + " passwords."));
-		return findKey(s.file, current).then(function (r) { return makeLock(s.file.id, r.raw, secret).then(function (l) { wipe(r.raw); return l; }); }).then(function (l) {
+		return findKey(s.file, current, o.kfs).then(function (r) { return makeLock(s.file.id, r.raw, secret, null, o.kf).then(function (l) { wipe(r.raw); return l; }); }).then(function (l) {
 			s.file = Object.assign({}, s.file, { locks: s.file.locks.concat([l]) });
 			s.index.locks.push({ id: l.id, label: label || "Password", made: Date.now(), kind: secret instanceof Uint8Array ? "device" : "pass" }); s.index.locksAt = Date.now(); return l.id;
 		});
 	};
 	S.removeLock = function (s, id) {
 		var left = s.file.locks.filter(function (l) { return l.id !== id; });
-		if (!left.some(function (l) { return l.kdf === "argon2id"; })) throw fail("last", "The last password can't be removed: nothing would open the vault any more.");
+		if (!left.some(isPass)) throw fail("last", "The last password can't be removed: nothing would open the vault any more.");
 		s.index.locksAt = Date.now(); s.file = Object.assign({}, s.file, { locks: left }); s.index.locks = s.index.locks.filter(function (l) { return l.id !== id; });
 	};
 	/* a new vault key: every item is sealed again and only this one password is left. For when a removed password may be known to
 	   somebody who also has an older copy of the file (they could have taken the old vault key out of it). */
-	S.rekey = function (s, pass) {
-		return S.check(s.file, pass).then(function (lid) {
-			var raw = rnd(32), n = { file: { format: FORMAT, v: V, id: s.file.id, rev: s.file.rev, locks: [], index: null, blobs: {} }, index: JSON.parse(JSON.stringify(s.index)), warnings: [] }, old = s.index.locks.filter(function (l) { return l.id === lid; })[0];
-			return makeLock(n.file.id, raw, pass).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks = [{ id: l.id, label: (old && old.label) || "Main password", made: Date.now(), kind: "pass" }]; return aesKey(raw); }).then(function (k) {
+	S.rekey = function (s, pass, kfs) {
+		return S.check(s.file, pass, kfs).then(function (lid) {
+			var kf = (kfs || []).filter(function (k) { return k.id === S.lockFile(s.file, lid); })[0], raw = rnd(32), n = { file: { format: FORMAT, v: V, id: s.file.id, rev: s.file.rev, locks: [], index: null, blobs: {} }, index: JSON.parse(JSON.stringify(s.index)), warnings: [] }, old = s.index.locks.filter(function (l) { return l.id === lid; })[0];
+			return makeLock(n.file.id, raw, pass, null, kf).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks = [{ id: l.id, label: (old && old.label) || "Main password", made: Date.now(), kind: "pass" }]; return aesKey(raw); }).then(function (k) {
 				wipe(raw); n.vk = k;
 				return n.index.items.reduce(function (p, it) { return p.then(function () { return move(s, n, it, it.id); }); }, Promise.resolve());
 			}).then(function () { return commit(n); }).then(function () { return n; });
@@ -436,12 +468,12 @@
 		var bid = newId();
 		return unseal(a.vk, a.file.blobs[it.blob] || {}, blobAad(a.file.id, it.blob)).then(function (x) { return seal(b.vk, x, blobAad(b.file.id, bid)); }).then(function (x) { b.file.blobs[bid] = x; it.blob = bid; it.id = id; });
 	}
-	/* a small vault with only some items, for paper or Hive. Same vault id, so items with their own password still open. */
+	/* a small vault with only some items, for paper or Hive (o.kf: this copy needs the key file too). Same vault id, so items with their own password still open. */
 	S.extract = function (s, ids, pass, o) {
 		o = o || {};
 		return S.create(pass, { name: o.name || s.index.name, label: "Password of this copy" }).then(function (n) {
 			n.file = Object.assign({}, n.file, { id: s.file.id, blobs: {} }); var raw = rnd(32);
-			return makeLock(n.file.id, raw, pass).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks[0].id = l.id; return aesKey(raw); }).then(function (k) {
+			return makeLock(n.file.id, raw, pass, null, o.kf).then(function (l) { n.file.locks = [l]; n.lock = l.id; n.index.locks[0].id = l.id; return aesKey(raw); }).then(function (k) {
 				wipe(raw); n.vk = k; n.index.items = s.index.items.filter(function (x) { return ids.indexOf(x.id) >= 0; }).map(function (x) { return JSON.parse(JSON.stringify(x)); });
 				return n.index.items.reduce(function (p, it) { return p.then(function () { return move(s, n, it, it.id); }); }, Promise.resolve());
 			}).then(function () { return commit(n); }).then(function () { return n; });
@@ -825,10 +857,28 @@ var MESBip39 = (
 	function ask(title, html, yes, danger) { return new Promise(function (res) { win({ title: title, html: "<div>" + html + '</div><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button type="button" class="tu-btn tu-btn--primary' + (danger ? " kv-danger" : "") + '" data-a="yes">' + esc(yes) + "</button></div>", act: function (a, b, w) { if (a === "yes") { res(true); w.close(true); } }, close: function (x) { if (!x) res(false); } }); }); }
 	function pwField(id, label, o) { o = o || {}; return '<div class="kv-f"><label for="' + id + '">' + esc(label) + '</label><div class="kv-pw"><input class="tu-input" type="password" id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore' + (o.auto ? " autofocus" : "") + '><button type="button" class="kv-eye" data-eye="' + id + '" aria-label="Show or hide what is typed">Show</button></div></div>'; }
 	R.addEventListener("click", function (e) { var b = e.target.closest("[data-eye]"); if (!b) return; var i = $(b.getAttribute("data-eye")), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; });
-	/* asks for a password; test(pw) -> Promise; resolves with [pw, result] or null */
-	function askPass(title, html, test, yes) {
+	/* ---------- the key file (optional): a password can need a small file as well, see lib.js ----------
+	   KF_LIVE: the button that turns it on. MES Keys 1.0 can't open such a vault, so it stays off until 1.1 is out on every platform
+	   (claude-notes/keys.md, "Release of 1.1"). Opening a vault that has a key file always works. */
+	var KF_LIVE = false, KF_ON = KF_LIVE || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !window.Capacitor && !X.app);
+	var KFS = [];      // key files chosen since the last lock: only in memory, never stored
+	function kfHave(f) { var ids = S.keyFiles(f); return KFS.filter(function (k) { return ids.indexOf(k.id) >= 0; })[0]; }
+	function kfAdd(k) { if (!KFS.some(function (x) { return x.id === k.id; })) KFS.push(k); return k; }
+	function kfForget() { KFS.forEach(function (k) { S.wipe(k.key); }); KFS = []; }
+	function kfPick() { return pickFiles("", false).then(function (f) { if (!f.length) throw S.fail("cancel", ""); return bytesOf(f[0]); }).then(function (b) { var k = S.readKeyFile(b); if (!k) throw new Error("That is not a MES Keys key file. Its name starts with \"MES key file\"."); return k; }); }
+	function kfIn(f) { var h = kfHave(f); return '<b class="kv-lab">Key file' + (h || S.fileOnly(f) ? "" : " (if your password goes with one)") + '</b><div class="kv-row">' + (h ? '<span class="kv-chip is-ok">✓ The key file is here</span>' : '<button type="button" class="tu-btn tu-btn--ghost" data-kfpick>📎 Choose the key file</button>') + "</div>"; }
+	/* the row to choose the key file, only for a vault that has one */
+	function kfField(f) { return f && S.keyFiles(f).length ? '<div class="kv-f kv-kf" data-ids="' + S.keyFiles(f).join(" ") + '">' + kfIn(f) + "</div>" : ""; }
+	function kfTake(k) {
+		var rows = [].filter.call(R.querySelectorAll(".kv-kf"), function (x) { return x.getAttribute("data-ids").split(" ").indexOf(k.id) >= 0; }); if (!rows.length) return toast("That key file belongs to another vault.", true);
+		kfAdd(k); if ($("kv-ue")) $("kv-ue").textContent = ""; rows.forEach(function (x) { x.innerHTML = '<b class="kv-lab">Key file</b><div class="kv-row"><span class="kv-chip is-ok">✓ The key file is here</span></div>'; });
+	}
+	R.addEventListener("click", function (e) { if (e.target.closest("[data-kfpick]")) kfPick().then(kfTake).catch(oops); });
+
+	/* asks for a password (and the key file, if the vault file f has one); test(pw) -> Promise; resolves with [pw, result] or null */
+	function askPass(title, html, test, yes, f) {
 		return new Promise(function (res) {
-			win({ title: title, html: "<form>" + (html || "") + pwField("kv-ap", "Password", { auto: true }) + '<p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + esc(yes || "Open") + "</button></div></form>",
+			win({ title: title, html: "<form>" + (html || "") + kfField(f) + pwField("kv-ap", "Password", { auto: true }) + '<p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + esc(yes || "Open") + "</button></div></form>",
 				act: function (a, b, w) { if (a !== "ok") return; var i = w.find("#kv-ap"), er = w.find(".kv-err"), p = i.value, go = w.find(".tu-btn--primary"); if (!p) return; er.textContent = ""; go.disabled = true; go.textContent = "Checking…"; setTimeout(function () { Promise.resolve(test(p)).then(function (r) { res([p, r]); w.close(true); }, function (e) { go.disabled = false; go.textContent = yes || "Open"; er.textContent = e.message; i.select(); }); }, 30); },
 				close: function (x) { if (!x) res(null); } });
 		});
@@ -912,6 +962,7 @@ var MESBip39 = (
 	/* ---------- lock ---------- */
 	function dropOpen() { ui.open = null; ui.shown = false; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
 	function lock(why, silent) {
+		kfForget();
 		var was = !!v; v = null; dropOpen(); ui.sel = ""; ui.q = ""; while (stack.length) stack[stack.length - 1].close(); stopPrint(); I.forget(); if (demo) { demo = false; D = null; }
 		if (was) { clipClear(); if (X.shield) X.shield(false); } if (!silent) { draw(); if (why) toast(why); }
 	}
@@ -971,13 +1022,13 @@ var MESBip39 = (
 	function how() { return '<div class="kv-how" aria-label="How it works"><div><i>📄</i><b>Your keys</b><span>PDF, photo, text</span></div><em aria-hidden="true">→</em><div><i>🔐</i><b>Locked here</b><span>with your password, on this device</span></div><em aria-hidden="true">→</em><div><i>🗄️</i><b>Kept where you like</b><span>USB, paper, this phone, cloud</span></div></div>'; }
 	function drawLocked() {
 		var f = D.file, dev = f.locks.some(function (l) { return l.kdf === "hkdf-sha256"; });
-		A.innerHTML = '<div class="kv-lock"><div class="kv-safe" aria-hidden="true">🔒</div><h2>' + esc(fileName().replace(/\.meskeys$/, "")) + '</h2><p class="kv-mut">Saved ' + esc(ago(D.at)) + " · " + kb(S.stringify(f).length) + " · " + many(f.rev, "save") + '</p><form id="kv-uf">' + pwField("kv-up", "Password") + '<p class="kv-err" id="kv-ue" role="alert"></p><button class="tu-btn tu-btn--primary kv-wide" id="kv-ub">Unlock</button></form>' +
+		A.innerHTML = '<div class="kv-lock"><div class="kv-safe" aria-hidden="true">🔒</div><h2>' + esc(fileName().replace(/\.meskeys$/, "")) + '</h2><p class="kv-mut">Saved ' + esc(ago(D.at)) + " · " + kb(S.stringify(f).length) + " · " + many(f.rev, "save") + '</p><form id="kv-uf">' + kfField(f) + pwField("kv-up", "Password") + '<p class="kv-err" id="kv-ue" role="alert"></p><button class="tu-btn tu-btn--primary kv-wide" id="kv-ub">Unlock</button></form>' +
 			(dev && X.bio ? '<button type="button" class="tu-btn tu-btn--ghost kv-wide" data-a="bio" id="kv-bio" hidden></button>' : "") + '<div class="kv-row kv-mid">' + net() + btn("other", "Another vault") + btn("forgot", "Forgot the password?") + "</div></div>";
 		if (!phone) $("kv-up").focus({ preventScroll: true });
 		if (dev && X.bio) X.bio.has(f.id).then(function (n) { var b = $("kv-bio"); if (!n || !b) return; b.textContent = "Unlock with " + n; b.hidden = false; if (!D.bioAsked) { D.bioAsked = true; bioOpen(); } }).catch(function () { });
 	}
 	A.addEventListener("submit", function (e) { if (e.target.id !== "kv-uf") return; e.preventDefault(); var p = $("kv-up").value, b = $("kv-ub"); if (!p) return; b.disabled = true; b.textContent = "Opening…"; $("kv-ue").textContent = ""; setTimeout(function () { unlock(p).catch(function (er) { if (!$("kv-ub")) return; $("kv-ub").disabled = false; $("kv-ub").textContent = "Unlock"; $("kv-ue").textContent = er.message; $("kv-up").select(); }); }, 30); });
-	function unlock(secret) { return S.open(D.file, secret).then(function (s) { opened(s); }); }
+	function unlock(secret) { return S.open(D.file, secret, KFS).then(function (s) { opened(s); }); }
 	var pend = null, pendAt = 0;
 	function opened(s) {
 		v = s; last = Date.now(); ui.view = "items"; ui.f = ""; if (X.shield) X.shield(true); draw(); if (cloud && D.__mcl) cloud.check(D); later();
@@ -1068,6 +1119,7 @@ var MESBip39 = (
 		var b = busy("Looking for keys"), rows = [];
 		files.reduce(function (p, f) {
 			return p.then(function () { b.say("Reading " + f.name + "…"); return bytesOf(f); }).then(function (data) {
+				if (data.length < 4096 && (I.asText(data) || "").indexOf("MES-KEYS-KEY-FILE") >= 0) { toast("\"" + f.name + "\" is a key file for a vault. It was left out: a key file inside a vault can't open anything.", true); return; }
 				var r = { name: f.name || "file", mime: f.type || "", data: data, found: [], pages: [] }, t; rows.push(r);
 				if (I.isPdf(f, data)) return I.pdf(data, { say: function (t) { b.say(f.name + ": " + t); }, pass: pdfPass }).then(function (x) { r.pages = x.pics; r.codes = x.codes; r.found = I.collect(x.text, x.codes); r.paper = x.codes.filter(S.readCode); }).catch(function (e) { r.err = e.message; });
 				if (I.isPic(f)) { r.pic = true; return I.toCanvas(f).then(function (c) { r.pages = [c]; return I.qrAll(c); }).then(function (q) { r.codes = q; r.found = I.collect("", q); r.paper = q.filter(S.readCode); }).catch(function (e) { r.err = e.message; }); }
@@ -1156,7 +1208,7 @@ var MESBip39 = (
 	}
 	/* another vault file while one is open: take its items over */
 	function joinVault(f) {
-		return askPass("Take over the items?", "<p>This is " + (f.id === D.file.id ? "another copy of the open vault" : "another vault") + ". Its items can be added to the open one. Type <b>its</b> password.</p>", function (p) { return S.open(f, p); }, "Add its items").then(function (r) { if (!r) return; return S.merge(v, r[1]).then(function (o) { return save(o.added + o.newer ? many(o.added, "new item") + ", " + o.newer + " updated." + (o.skipped.length ? " Not taken over (own password): " + o.skipped.join(", ") : "") : "Nothing new in it: you have everything already."); }); }).catch(oops);
+		return askPass("Take over the items?", "<p>This is " + (f.id === D.file.id ? "another copy of the open vault" : "another vault") + ". Its items can be added to the open one. Type <b>its</b> password.</p>", function (p) { return S.open(f, p, KFS); }, "Add its items", f).then(function (r) { if (!r) return; return S.merge(v, r[1]).then(function (o) { return save(o.added + o.newer ? many(o.added, "new item") + ", " + o.newer + " updated." + (o.skipped.length ? " Not taken over (own password): " + o.skipped.join(", ") : "") : "Nothing new in it: you have everything already."); }); }).catch(oops);
 	}
 
 	/* ---------- where it is kept ---------- */
@@ -1190,11 +1242,11 @@ var MESBip39 = (
 			'<h3>Done so far</h3>' + (v.index.backups.length ? '<ul class="kv-hist">' + v.index.backups.slice(0, 12).map(function (b) { return "<li>" + (b.ok ? "✅" : "⬜") + " <b>" + d8(b.t) + "</b> " + esc(K[b.k] || b.k) + (b.ok ? "" : " (not checked)") + "</li>"; }).join("") + "</ul>" : '<p class="kv-mut">No backup yet.</p>') + '<div class="kv-row">' + btn("remind", "📅 Remind me every year (calendar file)") + "</div>";
 	}
 	function usb() {
-		var f = D.file, name = "My keys " + iso() + ".meskeys", html = "Open my keys " + iso() + ".html", txt = "This folder holds a locked MES Keys vault.\r\n\r\n1. \"" + name + "\" is the vault. It opens at https://mes.fm/keys or with the MES Keys apps.\r\n2. \"" + html + "\" is the same vault with an offline reader. Double-click it: it opens in a browser, without internet.\r\n\r\nBoth need the vault's password. It is not written here on purpose.\r\n";
+		var f = D.file, name = "My keys " + iso() + ".meskeys", html = "Open my keys " + iso() + ".html", txt = "This folder holds a locked MES Keys vault.\r\n\r\n1. \"" + name + "\" is the vault. It opens at https://mes.fm/keys or with the MES Keys apps.\r\n2. \"" + html + "\" is the same vault with an offline reader. Double-click it: it opens in a browser, without internet.\r\n\r\nBoth need the vault's password" + (S.keyFiles(f).length ? " and its key file, which is on another stick" : "") + ". That is not here on purpose.\r\n";
 		if (!window.showDirectoryPicker) return readerHtml(f).then(function (h) { return download(S.utf8(S.stringify(f)), name).then(function () { return new Promise(function (r) { setTimeout(r, 600); }); }).then(function () { return download(S.utf8(h), html); }); }).then(function () { return noteBackup("file", false); }).then(function () { win({ title: "Two files were saved", html: "<ol class=\"kv-ol\"><li>Find <b>" + esc(name) + "</b> and <b>" + esc(html) + "</b> (usually in Downloads).</li><li>Copy both to the USB stick.</li><li>Then press Check a file and choose the copy <b>on the stick</b>.</li></ol><div class=\"kv-row kv-end\">" + btn("check", "Check a file", "tu-btn--primary") + "</div>", act: function (a, b, w) { w.close(); act(a); } }); }).catch(oops);
 		quiet(); var b; window.showDirectoryPicker({ mode: "readwrite", id: "mes-keys-usb" }).then(function (d) {
 			b = busy("Copying and checking"); function put(n, t) { b.say("Writing " + n + "…"); return d.getFileHandle(n, { create: true }).then(function (h) { return h.createWritable().then(function (w) { return w.write(t).then(function () { return w.close(); }); }).then(function () { return h.getFile(); }); }).then(bytesOf); }
-			return readerHtml(f).then(function (h) { return put(name, S.stringify(f)).then(function (x) { b.say("Reading it back…"); return S.parse(x); }).then(function (g) { if (g.sum !== f.sum) throw new Error("The copy is not the same as the vault. Try another stick."); return put(html, h); }).then(function (x) { return S.parse(x); }).then(function (g) { if (g.sum !== f.sum) throw new Error("The reader copy is damaged. Try another stick."); return put("Read me.txt", txt); }); }).then(function () { b.end(); return noteBackup("usb", true); }).then(function () { win({ title: "✅ Copied and checked", html: "<p>Three files are in <b>" + esc(d.name) + "</b>. They were read back and are the same as your vault.</p><ul class=\"kv-ul\"><li>Eject the stick properly before you pull it out.</li><li>Keep it away from the paper with the password.</li><li>Later changes in the vault are not on the stick: copy again after important changes.</li></ul>" }); });
+			return readerHtml(f).then(function (h) { return put(name, S.stringify(f)).then(function (x) { b.say("Reading it back…"); return S.parse(x); }).then(function (g) { if (g.sum !== f.sum) throw new Error("The copy is not the same as the vault. Try another stick."); return put(html, h); }).then(function (x) { return S.parse(x); }).then(function (g) { if (g.sum !== f.sum) throw new Error("The reader copy is damaged. Try another stick."); return put("Read me.txt", txt); }); }).then(function () { b.end(); return noteBackup("usb", true); }).then(function () { win({ title: "✅ Copied and checked", html: "<p>Three files are in <b>" + esc(d.name) + "</b>. They were read back and are the same as your vault.</p><ul class=\"kv-ul\"><li>Eject the stick properly before you pull it out.</li><li>Keep it away from the paper with the password" + (S.keyFiles(f).length ? " <b>and from the key file</b>. The key file was not copied to this stick, on purpose" : "") + ".</li><li>Later changes in the vault are not on the stick: copy again after important changes.</li></ul>" }); });
 		}).catch(function (e) { if (b) b.end(); oops(e); });
 	}
 	function chooser(title, intro, extra, yes, fn, o) {
@@ -1209,10 +1261,10 @@ var MESBip39 = (
 	function codeGrid(cs, id) { return '<div class="p-grid">' + cs.map(function (c, n) { return '<figure><div>' + I.qrSvg(c) + "</div><figcaption>" + (n + 1) + " of " + cs.length + (id ? " · " + id : "") + "</figcaption></figure>"; }).join("") + "</div>"; }
 	var MAXC = 48;
 	function printLocked() {
-		chooser("Print a locked copy", "<p>The ticked items become QR codes that only open with a password. Files need many codes: more than " + MAXC + " codes are not printed.</p>", '<div class="kv-f"><b>Password for this paper</b><p class="kv-hint">Type one of this vault\'s passwords, or a new strong one. Write it down somewhere else, never on the same sheet.</p>' + newPass("kv-pp1", "Password for the paper") + "</div>", "Print", function (ids, w) {
-			var p = $("kv-pp1").value, own = false; return S.check(D.file, p).then(function () { own = true; }, function () { takePass("kv-pp1"); return okWeak(p).then(function (y) { if (!y) throw S.fail("cancel", ""); }); }).then(function () { return I.qrLib(); }).then(function () { return S.extract(v, ids, p); }).then(function (n) { return S.toCodes(n.file); }).then(function (cs) {
+		chooser("Print a locked copy", "<p>The ticked items become QR codes that only open with a password. Files need many codes: more than " + MAXC + " codes are not printed.</p>", '<div class="kv-f"><b>Password for this paper</b><p class="kv-hint">Type one of this vault\'s passwords, or a new strong one. Write it down somewhere else, never on the same sheet.</p>' + newPass("kv-pp1", "Password for the paper") + "</div>" + (kfHave(D.file) ? '<label class="kv-ck"><input type="checkbox" id="kv-pk" checked> The paper needs the key file too</label><p class="kv-hint">Without the tick the password alone opens the paper. That helps if the key file is ever lost, and it helps a thief who knows the password.</p>' : ""), "Print", function (ids, w) {
+			var p = $("kv-pp1").value, own = false, kf = $("kv-pk") && $("kv-pk").checked ? kfHave(D.file) : null; return S.check(D.file, p, KFS).then(function () { own = true; }, function () { takePass("kv-pp1"); return okWeak(p).then(function (y) { if (!y) throw S.fail("cancel", ""); }); }).then(function () { return I.qrLib(); }).then(function () { return S.extract(v, ids, p, { kf: kf }); }).then(function (n) { return S.toCodes(n.file); }).then(function (cs) {
 				if (cs.length > MAXC) throw new Error("That would be " + cs.length + " codes. Untick the big files; put those on a USB stick instead."); var id = S.readCode(cs[0]).set;
-				return print('<h1>MES Keys: locked paper backup</h1><p>Printed ' + d8(Date.now()) + " · " + many(ids.length, "item") + " · " + many(cs.length, "code") + " · sheet " + id + "</p><p><b>To open it:</b> go to <b>mes.fm/keys</b> (or the MES Keys app, or the offline reader), press <b>Scan a paper backup</b> and hold all the codes in front of the camera, in any order. Then type the password. The codes are useless without the password: keep it in another place, not on this sheet.</p>" + codeGrid(cs, id)).then(function () { w.close(true); return noteBackup("paper", false); }).then(function () { printed(); });
+				return print('<h1>MES Keys: locked paper backup</h1><p>Printed ' + d8(Date.now()) + " · " + many(ids.length, "item") + " · " + many(cs.length, "code") + " · sheet " + id + "</p><p><b>To open it:</b> go to <b>mes.fm/keys</b> (or the MES Keys app, or the offline reader), press <b>Scan a paper backup</b> and hold all the codes in front of the camera, in any order. Then " + (kf ? "choose the key file and " : "") + "type the password. The codes are useless without " + (kf ? "both: keep them in other places, not with" : "the password: keep it in another place, not on") + " this sheet.</p>" + codeGrid(cs, id)).then(function () { w.close(true); return noteBackup("paper", false); }).then(function () { printed(); });
 			});
 		});
 	}
@@ -1225,7 +1277,7 @@ var MESBip39 = (
 	}
 	function plainWarn(fn) { ask("Print readable keys?", "<p><b>Whoever sees, finds or photographs this paper has your keys.</b></p><ul class=\"kv-ul\"><li>Use your own printer, with a cable if you can. Shared and office printers can keep a copy.</li><li>Don't choose \"Save as PDF\": that makes an unprotected file.</li><li>Don't take a photo of the sheet.</li><li>Keep it in a safe, a bank box, or another place only you can get to.</li></ul>", "I understand, go on", true).then(function (y) { if (y) fn(); }); }
 	function compare(f, how) {
-		return askPass("Password of this copy", "<p>The file is whole. Now its password, to look inside. This also shows that you still know it.</p>", function (p) { return S.open(f, p); }, "Check").then(function (r) {
+		return askPass("Password of this copy", "<p>The file is whole. Now its password, to look inside. This also shows that you still know it.</p>", function (p) { return S.open(f, p, KFS); }, "Check", f).then(function (r) {
 			if (!r) return; var o = r[1], bad = [], n = 0; return o.index.items.reduce(function (p, i) { return p.then(function () { return S.getItem(o, i.id); }).then(function () { n++; }, function (e) { if (e.code === "itempass") n++; else bad.push(i.title); }); }, Promise.resolve()).then(function () {
 				var same = f.id === D.file.id, miss = same ? v.index.items.filter(function (i) { var x = S.find(o, i.id); return !x || x.edited < i.edited; }) : []; var ok = !bad.length && !o.warnings.length;
 				return (ok && same && !demo ? noteBackup("check", true) : Promise.resolve()).then(function () { win({ title: ok ? "✅ This copy is good" : "⚠️ This copy has a problem", html: "<p>" + many(n, "item") + " can be opened. Saved " + d8(o.index.saved) + ".</p>" + (bad.length ? "<p><b>Damaged:</b> " + esc(bad.join(", ")) + "</p>" : "") + (!same ? "<p>It is not a copy of the open vault but another one.</p>" : miss.length ? "<p><b>Newer or missing here:</b> " + esc(miss.map(function (i) { return i.title; }).slice(0, 12).join(", ")) + (miss.length > 12 ? " and more" : "") + ". " + (how === "paper" ? "That is fine if you only printed some items." : "Make a new backup.") + "</p>" : "<p>It has everything that is in your vault now.</p>") }); });
@@ -1238,16 +1290,64 @@ var MESBip39 = (
 
 	/* ---------- passwords ---------- */
 	function vPass(el) {
-		el.innerHTML = "<p>Each of these opens the whole vault. Give another person their own one, or keep a second one for emergencies.</p><ul class=\"kv-locks\">" + v.index.locks.map(function (l) { return "<li><span>" + (l.kind === "device" ? "📱" : "🔑") + " <b>" + esc(l.label) + "</b><small>" + (l.kind === "device" ? "Face ID or fingerprint, " : "") + "added " + d8(l.made) + (l.id === v.lock ? " · used now" : "") + "</small></span>" + btn("rmlock", "Remove", "tu-btn--ghost kv-red", ' data-id="' + l.id + '"') + "</li>"; }).join("") + '</ul><div class="kv-row">' + btn("addlock", "➕ Add a password", "tu-btn--primary") + btn("chlock", "Change a password") + (X.bio ? btn("bioadd", "📱 Unlock with " + esc(X.bio.name || "Face ID / fingerprint")) : "") + "</div>" +
+		el.innerHTML = "<p>Each of these opens the whole vault. Give another person their own one, or keep a second one for emergencies.</p><ul class=\"kv-locks\">" + v.index.locks.map(function (l) { return "<li><span>" + (l.kind === "device" ? "📱" : "🔑") + " <b>" + esc(l.label) + "</b><small>" + (l.kind === "device" ? "Face ID or fingerprint, " : "") + (S.lockFile(D.file, l.id) ? "password <b>and</b> key file, " : "") + "added " + d8(l.made) + (l.id === v.lock ? " · used now" : "") + "</small></span>" + (S.lockFile(D.file, l.id) ? btn("kfoff", "Without key file", "", ' data-id="' + l.id + '"') : "") + btn("rmlock", "Remove", "tu-btn--ghost kv-red", ' data-id="' + l.id + '"') + "</li>"; }).join("") + "</ul>" + kfAlone() + '<div class="kv-row">' + btn("addlock", "➕ Add a password", "tu-btn--primary") + btn("chlock", "Change a password") + (KF_ON && v.index.locks.some(function (l) { return l.kind !== "device" && !S.lockFile(D.file, l.id); }) ? btn("kfon", "📎 Also ask for a key file") : "") + (X.bio ? btn("bioadd", "📱 Unlock with " + esc(X.bio.name || "Face ID / fingerprint")) : "") + "</div>" +
 			"<details class=\"kv-more\"><summary>Somebody knows a password they should not</summary><p>Removing a password locks this vault for it. But an <b>older copy</b> of the file (on a stick, in a cloud) still opens with the old password, and whoever opened it could have kept its inner key. So: </p><ol class=\"kv-ol\"><li>Start with a new inner key (button below). Every item is locked again, and only the password you type then is left.</li><li>Delete old copies and make new backups.</li><li>If they may have seen the keys themselves, change those keys: no vault can undo that.</li></ol><div class=\"kv-row\">" + btn("rekey", "Lock everything again with a new inner key") + "</div></details>";
 	}
+	/* once one password needs the key file: what still opens the vault without it */
+	function kfAlone() {
+		if (!S.keyFiles(D.file).length) return ""; var a = v.index.locks.filter(function (l) { return !S.lockFile(D.file, l.id); }); if (!a.length) return "";
+		return '<div class="kv-warnbox"><b>' + a.map(function (l) { return esc(l.label); }).join(", ") + "</b> still open" + (a.length === 1 ? "s" : "") + " this vault <b>without</b> the key file. That can be on purpose, as an emergency way in. If not, remove it" + (KF_ON && a.some(function (l) { return l.kind !== "device"; }) ? " or ask for the key file there too" : "") + ".</div>";
+	}
+	/* another inner key: the new session takes the place of the open one */
+	function swapped(n) {
+		v = n; D.seen = D.file.sum; D.file = v.file; D.at = Date.now(); D.cloudSum = ""; return (D.here ? tx("readwrite", function (s) { return s.put(record()); }).then(function () { D.seen = D.file.sum; }) : Promise.resolve()).then(function () { if (cloud && D.__mcl) cloud.changed(D); });
+	}
+	/* the password p now needs the key file kf; the only password of the vault: a new inner key too, so that older copies are no way in */
+	function kfTurn(p, kf) {
+		return S.check(D.file, p, KFS).then(function (old) {
+			if (S.lockFile(D.file, old)) throw new Error("This password asks for the key file already."); var l = v.index.locks.filter(function (x) { return x.id === old; })[0];
+			return S.addLock(v, p, p, (l && l.label) || "Password", { kf: kf, kfs: KFS }).then(function (id) { S.removeLock(v, old); if (v.lock === old) v.lock = id; kfAdd(kf); });
+		}).then(function () { if (v.index.locks.length > 1) return save().then(function () { return false; }); return S.rekey(v, p, KFS).then(swapped).then(function () { draw(); return true; }); });
+	}
+	function kfDone(all) {
+		win({ title: "✅ The key file is turned on", html: '<ul class="kv-ul"><li><b>To open the vault:</b> choose the key file, then type the password. It asks every time after locking.</li><li><b>Take the stick out</b> when the vault is open, and never keep the key file next to the vault: not in the same folder, not in the same cloud.</li><li><b>Older copies</b> of the vault (USB, paper, cloud) still open with the password alone. Make new backups now, then delete the old ones.</li></ul>' + kfAlone() + (all ? "" : "<p>Whoever has an older copy <b>and</b> the password could also get into the new vault. To close that way too, lock everything again with a new inner key. Only one password is left then; add the others again.</p>") + '<div class="kv-row kv-end">' + (all ? "" : btn("rekey", "New inner key")) + btn("backup", "Make a new backup", "tu-btn--primary") + "</div>", act: function (a, b, w) { w.close(); act(a); } });
+	}
+	function kfOn() {
+		if (demo) return toast("This is only a pretend vault.");
+		var intro = "<p>To open the vault you then need two things: your password <b>and</b> a small file that you keep on a USB stick. Somebody who finds out the password still can't get in.</p>";
+		if (S.keyFiles(D.file).length) return askPass("Also ask for the key file", "<p>Type the password that should need the vault's key file from now on.</p>", function (p) { var k = kfHave(D.file); if (!k) throw new Error("Choose the key file first."); return kfTurn(p, k); }, "Turn it on", D.file).then(function (r) { if (r) kfDone(r[1]); }).catch(oops);
+		var kf = S.newKeyFile(), name = "MES key file " + kf.id.slice(0, 4) + ".keyfile", saved = [null, null], ok = [false, false], fs = window.showSaveFilePicker && !X.noFs;
+		function row(n) {
+			return "<section class=\"kv-place kv-copy\"><h3>" + (n ? "2️⃣ The second copy" : "1️⃣ The copy you will use") + "</h3><p>" + (n ? "For the day the first one is lost: another stick, kept in another place." : "On a USB stick" + (X.noFs ? " or somewhere else you can choose files from." : ".")) + '</p><div class="kv-row">' + (ok[n] ? '<span class="kv-chip is-ok">✓ Saved and checked</span>' : btn("save" + n, saved[n] ? "⬇ Save it again" : "⬇ Save it", saved[n] ? "" : "tu-btn--primary") + (fs || !saved[n] ? "" : btn("show" + n, "Check it", "tu-btn--primary"))) + "</div>" + (!fs && saved[n] && !ok[n] ? '<p class="kv-hint">Put it where it should stay, then press Check it and choose it <b>there</b>' + (n ? ", not the first copy" : "") + ".</p>" : "") + "</section>";
+		}
+		function same(b) { var k = S.readKeyFile(b); if (!k || k.id !== kf.id) throw new Error("That is not the key file you just saved. Choose \"" + name + "\"."); }
+		win({ title: "Also ask for a key file", sticky: true, wide: true, html: "<form>" + intro + '<div class="kv-warnbox"><b>If every copy of the file is lost, this way in is gone for good.</b> Nobody can make the file again. That is why you save it twice now, in two different places.</div><p class="kv-hint">All your devices need MES Keys 1.1 or newer to open the vault afterwards.</p><div class="kv-places" id="kv-kc">' + row(0) + row(1) + "</div>" + pwField("kv-kp", "The password that should need the file") + '<p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">Turn it on</button></div></form>',
+			act: function (a, b, w) {
+				var er = w.find(".kv-err"), go = w.find(".kv-end .tu-btn--primary"), m = /^(save|show)([01])$/.exec(a), n = m && +m[2], done = function () { w.find("#kv-kc").innerHTML = row(0) + row(1); quiet(600000); }, bad = function (e) { quiet(600000); if (e.code !== "cancel" && e.name !== "AbortError") er.textContent = e.message; }; er.textContent = ""; quiet(600000);
+				if (m && m[1] === "save") {
+					var bytes = S.utf8(S.keyFileText(kf)); if (!fs) return Promise.resolve(download(bytes, name)).then(function () { saved[n] = true; done(); }).catch(bad);
+					return window.showSaveFilePicker({ suggestedName: name, id: "mes-keys-kf" + n }).then(function (h) {
+						return (saved[1 - n] ? h.isSameEntry(saved[1 - n]) : Promise.resolve(false)).then(function (y) { if (y) throw new Error("That is the same place as the other copy. Choose another stick or folder."); return h.createWritable(); }).then(function (o) { return o.write(bytes).then(function () { return o.close(); }); }).then(function () { return h.getFile(); }).then(bytesOf).then(function (x) { same(x); saved[n] = h; ok[n] = true; done(); });
+					}).catch(bad);
+				}
+				if (m) return pickFiles("", false).then(function (f) { if (f.length) return bytesOf(f[0]).then(function (x) { same(x); ok[n] = true; done(); }); }).catch(bad);
+				if (a !== "ok") return; var p = $("kv-kp").value; if (!ok[0] || !ok[1]) { er.textContent = "First save both copies" + (fs ? "." : " and check them."); return; } if (!p) { er.textContent = "Type the password."; return; }
+				go.disabled = true; go.textContent = "Locking…"; setTimeout(function () { kfTurn(p, kf).then(function (all) { w.close(true); quiet(1); kfDone(all); }, function (e) { go.disabled = false; go.textContent = "Turn it on"; er.textContent = e.message; }); }, 30);
+			} });
+	}
+	function kfOff(id) {
+		var l = v.index.locks.filter(function (x) { return x.id === id; })[0];
+		return askPass("Open without the key file?", "<p>\"" + esc(l.label) + "\" then opens the vault by itself again, without the file.</p>", function (p) {
+			return S.check(D.file, p, KFS).then(function (lid) { if (lid !== id) throw new Error("That is another password of this vault."); return S.addLock(v, p, p, l.label, { kfs: KFS }); }).then(function (n) { S.removeLock(v, id); if (v.lock === id) v.lock = n; return save("The password alone opens it again."); });
+		}, "Without key file", D.file).catch(oops);
+	}
 	function lockWin(change) {
-		var ls = v.index.locks.filter(function (l) { return l.kind !== "device"; });
-		win({ title: change ? "Change a password" : "Add a password", sticky: true, html: "<form>" + (change ? '<div class="kv-f"><label for="kv-wl">Which one</label><select class="tu-select" id="kv-wl">' + ls.map(function (l) { return '<option value="' + l.id + '"' + (l.id === v.lock ? " selected" : "") + ">" + esc(l.label) + "</option>"; }).join("") + "</select></div>" : '<div class="kv-f"><label for="kv-ll">Whose or what for</label><input class="tu-input" id="kv-ll" maxlength="60" autocomplete="off" placeholder="for example: Emergency, in the safe"></div>') + pwField("kv-cur", "A password that works now") + newPass("kv-np", "New password") + '<label class="kv-ck"><input type="checkbox" id="kv-wr"> I wrote the new password on paper</label><p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + (change ? "Change it" : "Add it") + "</button></div></form>",
+		var ls = v.index.locks.filter(function (l) { return l.kind !== "device"; }), hasKf = S.keyFiles(D.file).length;
+		win({ title: change ? "Change a password" : "Add a password", sticky: true, html: "<form>" + (change ? '<div class="kv-f"><label for="kv-wl">Which one</label><select class="tu-select" id="kv-wl">' + ls.map(function (l) { return '<option value="' + l.id + '"' + (l.id === v.lock ? " selected" : "") + ">" + esc(l.label) + "</option>"; }).join("") + "</select></div>" : '<div class="kv-f"><label for="kv-ll">Whose or what for</label><input class="tu-input" id="kv-ll" maxlength="60" autocomplete="off" placeholder="for example: Emergency, in the safe"></div>') + kfField(D.file) + pwField("kv-cur", "A password that works now") + newPass("kv-np", "New password") + (hasKf && !change ? '<label class="kv-ck"><input type="checkbox" id="kv-nk" checked> This password needs the key file too</label>' : "") + '<label class="kv-ck"><input type="checkbox" id="kv-wr"> I wrote the new password on paper</label><p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + (change ? "Change it" : "Add it") + "</button></div></form>",
 			act: function (a, b, w) {
 				if (a !== "ok") return; var er = w.find(".kv-err"), go = w.find(".kv-end .tu-btn--primary"), p; er.textContent = ""; try { p = takePass("kv-np"); if (!$("kv-wr").checked) throw new Error("Write it down first, then tick the box. Nobody can reset it for you."); } catch (e) { er.textContent = e.message; return; }
-				var old = change && $("kv-wl").value, lab = change ? ls.filter(function (l) { return l.id === old; })[0].label : $("kv-ll").value.trim() || "Password " + (ls.length + 1); go.disabled = true;
-				okWeak(p).then(function (y) { if (!y) throw S.fail("cancel", ""); return S.addLock(v, $("kv-cur").value, p, lab); }).then(function (id) { if (old) { S.removeLock(v, old); if (v.lock === old) v.lock = id; } w.close(true); return save(change ? "Password changed. Older copies of the vault still open with the old one." : "Password added."); }).catch(function (e) { go.disabled = false; er.textContent = e.code === "wrong" ? "The password that works now is not right." : e.message; });
+				var old = change && $("kv-wl").value, lab = change ? ls.filter(function (l) { return l.id === old; })[0].label : $("kv-ll").value.trim() || "Password " + (ls.length + 1), want = change ? S.lockFile(D.file, old) : hasKf && $("kv-nk").checked, kf = want ? KFS.filter(function (k) { return want === true || k.id === want; })[0] : null; if (want && !kf) { er.textContent = "Choose the key file first."; return; } go.disabled = true;
+				okWeak(p).then(function (y) { if (!y) throw S.fail("cancel", ""); return S.addLock(v, $("kv-cur").value, p, lab, { kfs: KFS, kf: kf }); }).then(function (id) { if (old) { S.removeLock(v, old); if (v.lock === old) v.lock = id; } w.close(true); return save(change ? "Password changed. Older copies of the vault still open with the old one." : "Password added."); }).catch(function (e) { go.disabled = false; er.textContent = e.code === "wrong" ? "The password that works now is not right." : e.message; });
 			} });
 	}
 	function ownPass() {
@@ -1260,7 +1360,7 @@ var MESBip39 = (
 	function vSet(el) {
 		var opt = function (id, cur, a) { return '<select class="tu-select" id="' + id + '">' + a.map(function (x) { return '<option value="' + x[0] + '"' + (String(cur) === String(x[0]) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>"; };
 		el.innerHTML = '<div class="kv-set"><div class="kv-f"><label for="kv-vn">Name of the vault</label><input class="tu-input" id="kv-vn" maxlength="60" autocomplete="off" value="' + esc(v.index.name) + '"></div><div class="kv-f"><label for="kv-id">Lock by itself after</label>' + opt("kv-id", prefs.idle, [[1, "1 minute"], [2, "2 minutes"], [5, "5 minutes"], [15, "15 minutes"], [60, "1 hour"], [0, "Never (not safe)"]]) + '</div><div class="kv-f"><label for="kv-cl">Clear copied secrets from the clipboard after</label>' + opt("kv-cl", prefs.clip, [[15, "15 seconds"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [0, "Never"]]) + '</div><label class="kv-ck"><input type="checkbox" id="kv-hi"' + (prefs.hide ? " checked" : "") + "> Lock when I leave the app for more than 20 seconds</label>" +
-			'<p class="kv-hint">Some clipboard programs keep a history (Windows + V, or Paste on a new Mac or iPhone). Turn that off, or clear it, if you copy secrets.</p></div><h3>About this vault</h3><p class="kv-mut">Format 1 · AES-256-GCM · Argon2id (64 MB, 3 rounds) · saved ' + many(D.file.rev, "time") + " · made " + d8(v.index.made) + " · " + kb(S.stringify(D.file).length) + '. No outside security company has checked MES Keys. <a href="https://mes.fm/privacy-policy#keys">Privacy</a></p><div class="kv-row">' + btn("wipe", "🗑 Delete the vault from this " + (X.noFs ? "phone" : "browser"), "tu-btn--ghost kv-red") + "</div>";
+			'<p class="kv-hint">Some clipboard programs keep a history (Windows + V, or Paste on a new Mac or iPhone). Turn that off, or clear it, if you copy secrets.</p></div><h3>About this vault</h3><p class="kv-mut">Format ' + D.file.v + ' · AES-256-GCM · Argon2id (64 MB, 3 rounds) · saved ' + many(D.file.rev, "time") + " · made " + d8(v.index.made) + " · " + kb(S.stringify(D.file).length) + '. No outside security company has checked MES Keys. <a href="https://mes.fm/privacy-policy#keys">Privacy</a></p><div class="kv-row">' + btn("wipe", "🗑 Delete the vault from this " + (X.noFs ? "phone" : "browser"), "tu-btn--ghost kv-red") + "</div>";
 	}
 	A.addEventListener("change", function (e) { var t = e.target, i = t.id; if (i === "kv-id") prefs.idle = +t.value; else if (i === "kv-cl") prefs.clip = +t.value; else if (i === "kv-hi") prefs.hide = t.checked; else if (i === "kv-vn" && v) { v.index.name = t.value.trim() || "My vault"; return save("Renamed.").catch(oops); } else return; savePrefs(); toast("Kept."); if (v) drawOpen(); });
 	A.addEventListener("input", function (e) { if (e.target.id === "kv-q") { ui.q = e.target.value; drawList(); } });
@@ -1303,10 +1403,10 @@ var MESBip39 = (
 		var i = ui.sel && v && S.find(v, ui.sel), o = ui.open;
 		switch (a) {
 			case "new": return create(); case "demo": return lookAround(); case "lock": return lock("Locked."); case "bio": return bioOpen();
-			case "openfile": return pickFiles(phone ? "" : ".meskeys,.html", false).then(function (f) { if (f.length) return bytesOf(f[0]).then(S.parse).then(function (x) { return adopt(x, f[0].name); }); }).catch(oops);
+			case "openfile": return pickFiles(phone ? "" : ".meskeys,.html", false).then(function (f) { if (f.length) return openFile(f[0]); }).catch(oops);
 			case "rec": return getRec(b.getAttribute("data-id")).then(fromRec).then(draw).catch(oops);
 			case "other": lock(null, true); D = null; prefs.last = ""; savePrefs(); return draw();
-			case "forgot": return win({ title: "Forgot the password?", html: "<p>It can't be reset. That is what keeps others out too. What can still help:</p><ul class=\"kv-ul\"><li>Look for the paper on which you wrote it.</li><li>Check capital letters, the dashes between words and the keyboard language.</li><li>Another password of the same vault opens it too. Did you give one to somebody?</li><li>A readable paper print needs no password.</li><li>An older copy may still have an older password.</li></ul>" });
+			case "forgot": return win({ title: "Forgot the password?", html: "<p>It can't be reset. That is what keeps others out too. What can still help:</p><ul class=\"kv-ul\"><li>Look for the paper on which you wrote it.</li><li>Check capital letters, the dashes between words and the keyboard language.</li><li>Another password of the same vault opens it too. Did you give one to somebody?</li><li>A readable paper print needs no password.</li><li>An older copy may still have an older password.</li>" + (D && S.keyFiles(D.file).length ? "<li><b>The key file is lost?</b> Its second copy does the same. A password that needs no key file, a paper print or an older copy of the vault can help too.</li>" : "") + "</ul>" });
 			case "cloud": return openCloud(); case "paper": paper = null; return paperWin(); case "offline": return offlineWin();
 			case "places": case "backup": ui.view = a; return draw();
 			case "text": return editText(null, null); case "file": return pickFiles("", true).then(function (f) { if (f.length) intake(f); }); case "photo": return photoWin();
@@ -1322,10 +1422,11 @@ var MESBip39 = (
 			case "here": if (demo) return toast("This is only a pretend vault."); if (!D.here) { D.here = true; D.seen = ""; return keepHere().then(function () { D.loose = false; draw(); }, oops); }
 				return ask("Remove it from here?", "<p>The locked copy in this " + (X.noFs ? "app" : "browser") + " is deleted. " + (D.__mcl ? "The one in " + esc(D.__mcl.name) + " stays." : "<b>No other copy is linked.</b> Make sure you have a checked backup, or everything is lost.") + "</p>", "Remove it", true).then(function (y) { if (!y) return; return tx("readwrite", function (s) { return s.delete(D.file.id); }).then(function () { D.here = false; D.loose = !D.__mcl; prefs.last = ""; savePrefs(); draw(); }); }).catch(oops);
 			case "closev": lock(null, true); D = null; prefs.last = ""; savePrefs(); return draw();
-			case "wipe": if (demo) return toast("This is only a pretend vault."); return askPass("Delete the vault from here?", "<p>This deletes the copy in this " + (X.noFs ? "app" : "browser") + ". Copies on USB, on paper or in a cloud stay. <b>Without such a copy everything is gone.</b> Type the vault's password to go on.</p>", function (p) { return S.check(D.file, p); }, "Delete it").then(function (r) { if (!r) return; return tx("readwrite", function (s) { return s.delete(D.file.id); }).then(function () { if (X.bio) X.bio.remove(D.file.id); D.loose = false; lock(null, true); D = null; prefs.last = ""; savePrefs(); draw(); toast("Deleted from here."); }); }).catch(oops);
+			case "wipe": if (demo) return toast("This is only a pretend vault."); return askPass("Delete the vault from here?", "<p>This deletes the copy in this " + (X.noFs ? "app" : "browser") + ". Copies on USB, on paper or in a cloud stay. <b>Without such a copy everything is gone.</b> Type the vault's password to go on.</p>", function (p) { return S.check(D.file, p, KFS); }, "Delete it", D.file).then(function (r) { if (!r) return; return tx("readwrite", function (s) { return s.delete(D.file.id); }).then(function () { if (X.bio) X.bio.remove(D.file.id); D.loose = false; lock(null, true); D = null; prefs.last = ""; savePrefs(); draw(); toast("Deleted from here."); }); }).catch(oops);
 			case "addlock": return lockWin(false); case "chlock": return lockWin(true); case "rmlock": var id = b.getAttribute("data-id"), l = v.index.locks.filter(function (x) { return x.id === id; })[0]; return ask("Remove \"" + l.label + "\"?", "<p>It no longer opens this vault. Older copies of the vault still open with it.</p>", "Remove it", true).then(function (y) { if (!y || !v) return; S.removeLock(v, id); if (l.kind === "device" && X.bio) X.bio.remove(D.file.id); return save("Removed."); }).catch(oops);
-			case "rekey": return askPass("New inner key", "<p>Everything is locked again with a new inner key. Only the password you type here stays; add the others again afterwards.</p>", function (p) { return S.rekey(v, p); }, "Do it").then(function (r) { if (!r) return; v = r[1]; D.seen = D.file.sum; D.file = v.file; D.cloudSum = ""; if (D.here) return tx("readwrite", function (s) { return s.put(record()); }).then(function () { D.seen = D.file.sum; }); }).then(function () { if (cloud && D.__mcl) cloud.changed(D); if (v) { draw(); toast("Done. Make new backups and delete the old ones."); } }).catch(oops);
-			case "bioadd": return askPass("Unlock with " + (X.bio.name || "Face ID / fingerprint"), "<p>A separate random key is kept in this device's secure storage. Your password is not stored. You can remove it here at any time.</p>", function (p) { return S.check(D.file, p); }, "Turn on").then(function (r) { if (!r) return; var k = S.random(32); return X.bio.save(D.file.id, k).then(function () { return S.addLock(v, r[0], k, X.device || "This device"); }).then(function () { return save("Turned on."); }); }).catch(oops);
+			case "rekey": return askPass("New inner key", "<p>Everything is locked again with a new inner key. Only the password you type here stays; add the others again afterwards.</p>", function (p) { return S.rekey(v, p, KFS); }, "Do it", D.file).then(function (r) { if (!r) return; return swapped(r[1]).then(function () { draw(); toast("Done. Make new backups and delete the old ones."); }); }).catch(oops);
+			case "kfon": return kfOn(); case "kfoff": return kfOff(b.getAttribute("data-id"));
+			case "bioadd": return askPass("Unlock with " + (X.bio.name || "Face ID / fingerprint"), "<p>A separate random key is kept in this device's secure storage. Your password is not stored. You can remove it here at any time.</p>" + (S.keyFiles(D.file).length ? "<p><b>It opens the vault without the key file:</b> this device and your face or finger are then enough.</p>" : ""), function (p) { return S.check(D.file, p, KFS); }, "Turn on", D.file).then(function (r) { if (!r) return; var k = S.random(32); return X.bio.save(D.file.id, k).then(function () { return S.addLock(v, r[0], k, X.device || "This device", { kfs: KFS }); }).then(function () { return save("Turned on."); }); }).catch(oops);
 			case "hive": if (demo) return toast("This is only a pretend vault."); return hiveSave(); case "hiveget": return hiveGet();
 		}
 	}
@@ -1341,7 +1442,8 @@ var MESBip39 = (
 	R.addEventListener("drop", function (e) { var f = e.dataTransfer && [].slice.call(e.dataTransfer.files); over = 0; R.classList.remove("is-drop"); if (!f || !f.length) return; e.preventDefault(); take(f); });
 	/* a file that came while the vault was locked waits (in memory only) until it is open, 5 minutes at most */
 	function later() { var f = pend; pend = null; if (f && Date.now() - pendAt < 300000) setTimeout(function () { if (v && !demo && !stack.length) intake(f); }, 300); }
-	function take(f) { pendAt = Date.now(); if (v) { if (!stack.length) intake(f); return; } bytesOf(f[0]).then(S.parse).then(function (x) { return adopt(x, f[0].name); }).catch(function (e) { if (e.code !== "format") return toast(e.message, true); pend = f; toast(D ? "Unlock the vault, then the file goes in." : "Open or make a vault, then the file goes in."); }); }
+	function openFile(f) { return bytesOf(f).then(function (b) { var k = S.readKeyFile(b); if (!k) return S.parse(b).then(function (x) { return adopt(x, f.name); }); if (D && !v) kfTake(k); else toast("That is a key file, not a vault. Open the vault first, then choose the key file.", true); }); }
+	function take(f) { pendAt = Date.now(); if (v) { if (!stack.length) intake(f); return; } openFile(f[0]).catch(function (e) { if (e.code !== "format") return toast(e.message, true); pend = f; toast(D ? "Unlock the vault, then the file goes in." : "Open or make a vault, then the file goes in."); }); }
 	document.addEventListener("paste", function (e) { if (!v || stack.length || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; var c = e.clipboardData; if (!c) return; if (c.files.length) { e.preventDefault(); return intake([].slice.call(c.files)); } var t = c.getData("text/plain"); if (t && t.trim()) { e.preventDefault(); editText(null, null, t); } });
 	window.KVState = function () { return { has: !!D, open: !!v, demo: demo, loose: !!(D && D.loose), name: D ? fileName() : "" }; };   // nothing secret in it
 	window.KVAct = act; window.KVRedraw = function () { if (!v && !stack.length) draw(); }; window.KVBack = function () { if (stack.length) { stack[stack.length - 1].close(); return true; } if (v && ui.sel && phone) { select(""); return true; } if (v && ui.view !== "items") { ui.view = "items"; draw(); return true; } return false; };
