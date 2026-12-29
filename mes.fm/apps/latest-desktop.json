@@ -118,12 +118,12 @@
   }
  },
  "pdf": {
-  "v": "1.1.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.2.0",
+  "what": "Recent PDFs, and Make MES PDF the Default now sets it for every PDF.",
   "sha": {
-   "mac": "85fe47ac0ace91eb4d1fb2c1b47e5fb69eefdfcbc6669c877e957f9a6710fe53",
-   "mac-intel": "7b36d15e111ef1eb6437abb885038e9ed117fc5a20d7b3291732ac70db9aa416",
-   "windows": "d7db5f525cfa2796489ca24f3c12d52879a8992f5fbafab52dd70a47912de48f"
+   "mac": "f528e5df90f03896cb995fdb87e301858a3e27bce3e5c72a0f90fb24409123c7",
+   "mac-intel": "515c03b856f21ad5bacdf020e97c05e16c5bdb12078af462adc45b981aee1c83",
+   "windows": "311be0f9c9d4ab5f6f285ec0a05c0dda8e2531ca2220f6eb13efd6c59dbb8e09"
   }
  },
  "calculators": {

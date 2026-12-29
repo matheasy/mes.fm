@@ -16,6 +16,9 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 
 `node test/app-test.js "dist/mac-arm64/MES PDF.app/Contents/MacOS/MES PDF"` runs the app test on the finished program.
 
+`./release.sh [mac] [win] [mas]` does all three kinds side by side (builds, notarizes, staples; logs in `dist/*.log`), after `npm run www` and the tests.
+`test/sandbox.sh` = the App Store build in Apple's sandbox. `native/build.sh` makes `src/macos.node` again after a change in `native/macos.m`.
+
 ## Release (1.0.0 uploaded 2026-12-21; same steps for the next version)
 
 1. GitHub release `pdf-v1.0.0` on matheasy/mes.fm with the two DMGs and the .exe.
@@ -25,6 +28,8 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 4. `mes.fm/pdf/desktop.json`: version and the same three links (the page then shows the download buttons; no rebuild).
 
 **1.1.0** (built 2026-12-23): same steps with tag `pdf-v1.1.0` and the 1.1.0 file names. Mac App Store: upload the .pkg, then `node pdf-desktop/asc-submit.mjs --apply` once Apple has finished with 1.0.0.
+
+**1.2.0** (2026-12-28): GitHub `pdf-v1.2.0`, links, `desktop.json` and `latest-desktop.json` done. Mac App Store: the .pkg is uploaded, but 1.0.0 is still waiting for review and Apple takes no second version before that: run `node pdf-desktop/asc-submit.mjs --apply` afterwards. Microsoft: nothing before 2027-01-14; then `./release.sh win` and upload the .msix. Also 5.: `mes.fm/apps/latest-desktop.json` (version + SHA-256 of the three files) makes the installed programs offer the update.
 
 ## Stores (every version goes to both)
 
