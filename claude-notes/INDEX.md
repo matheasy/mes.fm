@@ -29,7 +29,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brick-builder.md`: MES Brick Builder
 - `bridge-builder.md`: My bridges, phone buttons
-- `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots
+- `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots; Dark Mode is in the store
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
 - `calendar.md`: Calendar; MES Calendar, the app; Today is a holiday, dark mode

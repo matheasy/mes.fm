@@ -30,7 +30,11 @@ Make Chrome Yours > Accessibility
 
 English
 
-## Homepage URL
+## Official URL (the link under the name; pick from the list. Its own page is only offered after adding this address in Search Console as a URL-prefix property)
+
+https://mes.fm/text-size
+
+## Homepage URL (shown under Details)
 
 https://mes.fm/text-size
 
