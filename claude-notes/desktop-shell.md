@@ -1,5 +1,7 @@
 # desktop-shell
 
+- **Notes 1.0.10** (2026-12-29): on GitHub, not sent to a store. Writing follows a text changed by a menu, lasso turn by single degrees. The first version with a two-digit last part: `newer()` in `update.js` compares numbers, so 1.0.10 counts as newer than 1.0.9.
+
 - **Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2** (2026-12-29): on GitHub with links and `latest-desktop.json`, not sent to a store. Pen fix (Notes, Draw), 👁 Check (Notes, Recorder), text menu (Notes only; the other two were built before it, so they get it next time). Packaged Mac programs tested; the Windows installers were built, not run. The owner has not yet tried the pen fix with the real Huion.
 
 - **Audio 1.1.0 and Video 1.1.0** (2026-12-29): on GitHub, links and `latest-desktop.json` done; .pkg of both uploaded to Apple and waiting for 1.0.0 (see `audio.md`, `video-app.md`); .msix not sent. After a release also change `release=` in `build_desktop_apps.py` ("all files" link) and run `build_redirects_index.py --apply`.

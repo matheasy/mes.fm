@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.9",
-  "what": "The pen's eraser button no longer types a first \"e\" in another program (Mac), Check plays a recording while it is still running, and right-click offers spelling suggestions.",
+  "v": "1.0.10",
+  "what": "Handwriting also moves with the text when a link is made shorter or longer in its menu, and the lasso turns by single degrees.",
   "sha": {
-   "mac": "a6647f577af0d78cc30b6430d4694df0f9ea3ff34a27eea6bb3eaff665f3dfd6",
-   "mac-intel": "a5838017486b079e87f39a816cde566f6ce8c0b10f01f5e53626701dcb3dc49c",
-   "windows": "21b52d84114d0bacd8f76e96ee1ca4713472584afa83694f26771b5e378ec804"
+   "mac": "6016a90a17cc22504bfb75b0469e4b9d87726d778d8380848ea6735562344a63",
+   "mac-intel": "e5d1822ffd6d713ae5dabe41e4c9f35d7afb6aae5644088ecd955768c1773298",
+   "windows": "af9383421cfb9a542baa606ed09c5c7be028a265b3cb8c11c0532d26f380342f"
   }
  },
  "sheets": {
