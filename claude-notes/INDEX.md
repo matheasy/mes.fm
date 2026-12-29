@@ -148,7 +148,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Lettin...
+- `notes.md`: Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whos...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator

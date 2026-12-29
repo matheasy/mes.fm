@@ -4848,13 +4848,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var last = 0; now2.forEach(function (l) { if (Math.abs(l.d - last) < 0.5) return; last = l.d; var m = N.followMoves(page, hs, id, l.y, l.y, l.d || 1e-9); ["ink", "blocks"].forEach(function (k) { Object.keys(m[k]).forEach(function (i) { all[k][i] = m[k][i]; }); }); all.n++; });
 		shiftBy(all);
 	}
+	/* a change made to a text by this script (a link's menu, an equation): k = keepInk(tx) before it, k() after it */
+	function keepInk(tx) { var el = tx && tx.closest(".nt-blk"), b = el && N.find(page.blocks, el.dataset.id); if (!b || b.r || ui.follow === false) return function () {}; var ls = linesOf(tx), h = el.offsetHeight; return function () { if (el.isConnected && el.offsetHeight !== h) { followWidth(el, ls, h); layout(); } if (cap && cap.tx === tx) capText(tx); }; }
+	/* Cut, Paste ... from a menu come without a key: the box is measured whenever the cursor goes somewhere */
+	document.addEventListener("selectionchange", function () { var a = editing(), r = a && caretRange(); if (r && a.contains(r.startContainer)) capText(a); });
 	var txTimer = 0;
 	blocksEl.addEventListener("input", function (e) { var el = e.target.closest(".nt-t-text"); if (!el) return; clearTimeout(txTimer); txTimer = setTimeout(function () { if (syncText(el)) { touchPage(true); layout(); } }, 500); });
 	blocksEl.addEventListener("paste", function (e) {
 		var tx = e.target.closest(".nt-tx"); if (!tx) return;
 		var cd = e.clipboardData, files = cd && Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
 		if (files && files.length) { e.preventDefault(); picsIn(tx, files); return; }
-		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); drawEqs(tx); }
+		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); drawEqs(tx, true); }
 	});
 	/* a picture pasted while typing goes in the text, at the cursor, as wide as the text box at most (it can be taken out again: right-click it) */
 	function picsIn(tx, files, at) {
@@ -5110,12 +5114,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!v) { toast("That is not a web address."); return; }
 			if (nw === w && v !== u && w.trim() === u) nw = v;   // the words are the address itself: they go along
 			if (v === u && nw === w) return;
-			snap(); a.setAttribute("href", v); if (nw !== w) a.textContent = nw; a.removeAttribute("data-al"); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true);
+			snap(); var k = keepInk(tx); a.setAttribute("href", v); if (nw !== w) a.textContent = nw; a.removeAttribute("data-al"); k(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true);
 		});
 	}
 	function linkMenu(a, at) {
 		var u = a.getAttribute("href") || "", tx = a.closest(".nt-tx"), inside = u[0] === "#";
-		function change(f) { return function () { if (!a.isConnected) return; snap(); f(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true); }; }
+		function change(f) { return function () { if (!a.isConnected) return; snap(); var k = keepInk(tx); f(); k(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true); }; }
 		var it = inside ? [{ head: "Link to a part of this page" }, { t: "Go there", f: function () { jumpTo(decodeURIComponent(u.slice(1))); } }]
 			: [{ head: "Link" }, { note: u.replace(/^mailto:/i, "") }, { t: /^mailto:/i.test(u) ? "Copy address" : "Copy link", f: function () { copyLink(u); } }, { t: "Open link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } }];
 		if (tx && !inside) it.push({ t: "Change the words or address…", f: function () { editLink(a); } });
@@ -5182,6 +5186,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (!(u || "").trim()) return; u = linkUrl(u);
 				if (!u) { toast("That is not a web address."); return; }
 				/* words with an address in them, which has become a link of its own meanwhile: one link takes the place of all of it */
+				capText(tx);
 				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw || rg.cloneContents().querySelector("a") || linkAtRange(rg, tx))) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
 				else document.execCommand("createLink", false, u);
 				syncText(tx.closest(".nt-blk")); touchPage(true);
@@ -5543,16 +5548,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	/* equations inside a text box: <span class="nt-eq" data-tex="...">. The drawing is made here; only the LaTeX is stored (N.cleanHtml) */
 	function eqHtml(tex) { return '<span class="nt-eq" contenteditable="false" data-tex="' + esc(tex) + '">' + esc(tex) + "</span>"; }
-	function drawEqs(tx) {
+	/* mine = just put in or changed by hand: the writing below goes along (when a page opens it is where it belongs already) */
+	function drawEqs(tx, mine) {
 		tx.querySelectorAll(".nt-eq").forEach(function (q) {
 			var t = q.getAttribute("data-tex") || ""; if (q.__tex === t && q.querySelector("svg")) return; q.__tex = t; q.title = "Double-click to change this equation";
-			mathjax().then(function (MJ) { try { var n = MJ.tex2svg(t, { display: /\\(frac|sum|int|prod|lim|begin|oint|iint)/.test(t) }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.removeAttribute("display"); q.innerHTML = ""; q.appendChild(n); layout(); } catch (e) { q.textContent = t; } }).catch(function () { /* the LaTeX stays readable */ });
+			mathjax().then(function (MJ) { try { var n = MJ.tex2svg(t, { display: /\\(frac|sum|int|prod|lim|begin|oint|iint)/.test(t) }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.removeAttribute("display"); var k = mine && q.isConnected && keepInk(tx); q.innerHTML = ""; q.appendChild(n); if (k) k(); layout(); } catch (e) { q.textContent = t; } }).catch(function () { /* the LaTeX stays readable */ });
 		});
 	}
 	function insertEq(tx, r, tex) {
 		if (!tx.isConnected) return false; snap(); tx.focus();
 		if (r && tx.contains(r.startContainer)) { var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
-		capText(tx); document.execCommand("insertHTML", false, eqHtml(tex) + "&nbsp;"); drawEqs(tx); syncText(tx.closest(".nt-blk")); layout(); touchPage(true); return true;
+		capText(tx); document.execCommand("insertHTML", false, eqHtml(tex) + "&nbsp;"); drawEqs(tx, true); syncText(tx.closest(".nt-blk")); layout(); touchPage(true); return true;
 	}
 	/* the window: plain typing or LaTeX, picture buttons (main_js/math-keys.js), a photo, copy as a picture */
 	var mathFor = null, eqFor = null, MK = window.MESMath, mPlain = ui.mplain !== false;
@@ -5576,7 +5582,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("nt-mok").onclick = function () {
 		var t = mTex(); closePop("nt-mathp"); if (!t) return;
 		if (mathFor) { snap(); mathFor.tex = t; var el = blockEl(mathFor.id); if (el) typeset(el.querySelector(".nt-math"), t); touchPage(true); return; }
-		if (eqFor) { var tx = eqFor.closest(".nt-tx"); if (!tx) return; snap(); eqFor.setAttribute("data-tex", t); drawEqs(tx); syncText(tx.closest(".nt-blk")); touchPage(true); return; }
+		if (eqFor) { var tx = eqFor.closest(".nt-tx"); if (!tx) return; snap(); eqFor.setAttribute("data-tex", t); drawEqs(tx, true); syncText(tx.closest(".nt-blk")); touchPage(true); return; }
 		if (mSpot && insertEq(mSpot.tx, mSpot.r, t)) return;   /* where the cursor was in the text */
 		var s = spot(), b = { t: "math", tex: t, x: s.x, y: s.y, w: 420 }, el2 = addBlock(b, true);
 		/* the box is as wide as the equation, so there is no empty space around it */
