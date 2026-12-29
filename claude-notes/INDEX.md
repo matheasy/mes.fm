@@ -119,7 +119,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `iran-war-tracker.md`: MES Iran War Tracker
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
-- `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (owner's question 2026-12-29); Key file, for 1.1...
+- `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (own...
 - `kids.md`: No update notice on purpose; MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `landsnip.md`: 1.1.1; MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Editor rework; Picture to LaTeX

@@ -31,7 +31,7 @@
 	function draw() {
 		var q = $("q").value.toLowerCase(), box = $("items"); if (!v) return; box.textContent = "";
 		v.index.items.filter(function (i) { return !q || [i.title, i.folder, (i.tags || []).join(" "), i.fname].join(" ").toLowerCase().indexOf(q) >= 0; }).forEach(function (i) {
-			var d = el("div", null, "it"), r = el("div", null, "r"), b = el("button", "Show"), out = el("div"); d.appendChild(el("b", i.title)); d.appendChild(el("div", [i.folder, i.fname, new Date(i.edited).toLocaleDateString()].filter(Boolean).join(" · "), "m")); r.appendChild(b); d.appendChild(r); d.appendChild(out); box.appendChild(d);
+			var d = el("div", null, "it"), r = el("div", null, "r"), b = el("button", "Show"), out = el("div"); d.appendChild(el("b", i.title)); d.appendChild(el("div", [i.era === "old" ? "OLD" : i.era === "new" ? "In use" : "", i.folder, i.fname, new Date(i.edited).toLocaleDateString()].filter(Boolean).join(" · "), "m")); r.appendChild(b); d.appendChild(r); d.appendChild(out); box.appendChild(d);
 			b.onclick = function () {
 				if (out.firstChild) { out.textContent = ""; b.textContent = "Show"; return; }
 				var pw = null; if (i.own) { pw = prompt("This item has its own password:"); if (pw == null) return; }
@@ -41,7 +41,7 @@
 		if (!box.firstChild) box.appendChild(el("p", "Nothing found.", "m"));
 	}
 	function show(out, i, x) {
-		var h = x.head, r = el("div", null, "r"); [["Address", h.url], ["User name", h.user], ["", h.secret], ["Notes", h.notes]].forEach(function (f) { if (!f[1]) return; if (f[0]) out.appendChild(el("div", f[0], "m")); var p = el("pre", f[1]); out.appendChild(p); if (!f[0]) { var c = el("button", "Copy"); c.onclick = function () { navigator.clipboard.writeText(f[1]).then(function () { c.textContent = "Copied ✓"; }, function () { var s = getSelection(); s.selectAllChildren(p); msg("Selected: press Ctrl+C (⌘C on a Mac)."); }); }; r.appendChild(c); } });
+		var h = x.head, r = el("div", null, "r"), a = h.about && h.about.of === S.hex(S.sha256(S.utf8(String(h.secret).trim()))).slice(0, 16) ? h.about : {}; if (i.era) out.appendChild(el("div", i.era === "old" ? "Marked as old, replaced" : "Marked as in use", "m")); [["Account", a.account], ["Kind", S.ROLE[a.role] && S.ROLE[a.role].join(": ") + (S.BY[a.by] && a.role !== "ssh" ? " (" + S.BY[a.by] + ")" : "")], ["Public key", a.pub], ["Fingerprint", a.fp], ["Address", h.url], ["User name", h.user], ["", h.secret], ["Notes", h.notes]].forEach(function (f) { if (!f[1]) return; if (f[0]) out.appendChild(el("div", f[0], "m")); var p = el("pre", f[1]); out.appendChild(p); if (!f[0]) { var c = el("button", "Copy"); c.onclick = function () { navigator.clipboard.writeText(f[1]).then(function () { c.textContent = "Copied ✓"; }, function () { var s = getSelection(); s.selectAllChildren(p); msg("Selected: press Ctrl+C (⌘C on a Mac)."); }); }; r.appendChild(c); } });
 		if (x.data.length) {
 			var u = URL.createObjectURL(new Blob([x.data], { type: /^image\/(png|jpeg|webp|gif)$/.test(h.mime) ? h.mime : "application/octet-stream" })); urls.push(u);
 			if (/^image\/(png|jpeg|webp|gif)$/.test(h.mime)) { var im = new Image(); im.src = u; im.alt = i.title; out.appendChild(im); }

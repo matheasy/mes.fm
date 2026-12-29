@@ -405,6 +405,10 @@ html body.dark-mode #kv.kv{--k-bg:#131917;--k-card:#1b2320;--k-ink:#e9f1ee;--k-m
 #kv-print pre{font:13pt/1.5 Menlo,Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all;border:0;margin:2mm 0;padding:0}#kv-print pre span{margin-right:2.2mm;display:inline-block}#kv-print pre.p-long{font-size:8.5pt;line-height:1.35}#kv-print ol{columns:3;list-style:decimal;margin:2mm 0 2mm 8mm;font:13pt/1.7 Menlo,Consolas,monospace}
 #kv-print .p-grid{display:grid;grid-template-columns:repeat(2,78mm);justify-content:space-around;gap:5mm 8mm;margin-top:5mm}#kv-print section .p-grid{grid-template-columns:repeat(auto-fill,52mm);justify-content:start}#kv-print figure{break-inside:avoid;text-align:center;margin:0}#kv-print svg{width:100%;height:auto;display:block}#kv-print figcaption{font-size:9pt;font-weight:700}}
 html body.dark-mode #kv.kv .kv-toast{background:#25352f}html body.dark-mode #kv.kv .kv-toast.is-bad{background:#8a1a14;border-color:#d8736c}
+/* which key is this */
+.kv .kv-who{border:1px solid var(--k-line);border-radius:10px;padding:.7em .9em;margin:.6em 0;background:var(--k-card)}.kv .kv-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:.7em}#kv.kv .kv-okline{color:var(--k-ok);margin:.6em 0 0}.kv .kv-ab{display:grid;gap:.4em;justify-items:start}.kv .kv-ab:empty{display:none}
+.kv .kv-pub{display:flex;gap:.6em;align-items:center;flex-wrap:wrap;max-width:100%}#kv.kv .kv-pub small{color:var(--k-mut)}#kv.kv .kv-pub code,#kv.kv .kv-val code{overflow-wrap:anywhere;min-width:0;max-height:7em;overflow:auto}
+#kv.kv em.kv-era{font-style:normal;font-size:.78em;font-weight:700;border-radius:99px;padding:.15em .65em;white-space:nowrap}#kv.kv em.kv-era.is-new{background:var(--k-oks);color:var(--k-ok)}#kv.kv em.kv-era.is-gone{background:var(--k-warns);color:var(--k-warn)}#kv.kv .kv-it.is-old b{font-weight:400;color:var(--k-mut)}.kv .kv-more{padding:.8em;text-align:center}
 /* the download card: not while the vault fills the window */
 .mes-pfill>.mes-deskcard,.kv:fullscreen>.mes-deskcard{display:none!important}
 /* the key file */

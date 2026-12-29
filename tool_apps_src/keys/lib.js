@@ -398,14 +398,17 @@
 		var h = S.sha256(b), hb = ("0000000" + h[0].toString(2)).slice(-8); return hb.slice(0, cs) === bits.slice(-cs);
 	};
 	var ROLES = [["owner", "Owner key"], ["active", "Active key"], ["posting", "Posting key"], ["memo", "Memo key"], ["signing", "Block-signing key"], ["witness", "Witness key"], ["master", "Master password"]];
+	/* role -> [name, what it can do] */
+	S.ROLE = { owner: ["Owner key", "Can change all the other keys. The most important one: keep it offline."], active: ["Active key", "Moves funds."], posting: ["Posting key", "Posts and votes. Can't move funds."], memo: ["Memo key", "Reads and writes private messages."], master: ["Master password", "All the other keys are made from it: whoever has it has everything."], signing: ["Block-signing key", "Signs blocks on a witness server. Can't move funds."], witness: ["Witness key", "Belongs to a witness server."], ssh: ["SSH private key", "Opens servers that know its public key."] };
+	S.BY = { math: "✓ Proven: calculated again and it fits", pair: "✓ Named in the file, and the public key printed there belongs to it", label: "Only a guess, from a word next to it in the file", place: "Only a guess, from its place on the page" };
+	/* the closest key word before a place in a text: "owner", "active"... or "". Long keys are skipped: their letters mean nothing. */
+	S.roleNear = function (src, at, from) { var before = src.slice(Math.max(from || 0, at - 220), at).replace(/[A-Za-z0-9]{40,}/g, " ").toLowerCase(), best = -1, name = ""; ROLES.forEach(function (r) { var re = new RegExp("(^|[^a-z])" + r[0] + "(?![a-z])", "g"), m; while ((m = re.exec(before))) if (m.index > best) { best = m.index; name = r[0]; } }); return name; };
 	/* text -> [{kind: key | phrase | password | ssh, title, secret, sure: true (built-in check passed) | false (failed) | null (has none), fixed: n letters, note}] */
 	S.findSecrets = function (src, o) {
 		o = o || {}; var out = [], seen = {}, taken = [];
 		src = String(src).replace(/[\u200B-\u200D\u2060\u00AD\uFEFF]/g, "").replace(/\r\n?/g, "\n");
 		function free(a, b) { return !taken.some(function (t) { return a < t[1] && b > t[0]; }); }
-		function role(at) {      // the closest key word before it, on the same or the few lines above
-			var before = src.slice(Math.max(0, at - 160), at).toLowerCase(), best = -1, name = ""; ROLES.forEach(function (r) { var i = before.lastIndexOf(r[0]); if (i > best) { best = i; name = r[1]; } }); return name;
-		}
+		function near(at) { var from = 0; taken.forEach(function (t) { if (t[1] <= at && t[1] > from) from = t[1]; }); return S.roleNear(src, at, from); }      // not further back than the key before it
 		function add(x, a, b) { taken.push([a, b]); if (seen[x.secret]) return; seen[x.secret] = 1; x.at = a; out.push(x); }
 		var m, re = /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?)-----[\s\S]*?-----END \1-----/g;
 		while ((m = re.exec(src))) add({ kind: "ssh", title: /OPENSSH/.test(m[1]) ? "SSH private key" : /PGP/.test(m[1]) ? "PGP private key" : "Private key (" + m[1].replace(/ ?PRIVATE KEY.*/, "").toLowerCase().replace(/^$/, "PEM") + ")", secret: m[0] + "\n", sure: null }, m.index, m.index + m[0].length);
@@ -416,12 +419,12 @@
 			while ((m = K1.re.exec(src))) {
 				var i = m.index; if (/[A-Za-z0-9]/.test(src[i - 1] || "") || !free(i, i + 4)) continue;
 				var r = run(i, K1.len); if (!r) continue; var after = src[r.end] || "";
-				var title = k === "master" ? "Master password" : k === "xprv" ? "Extended private key" : role(i) || (k === "wif" ? "Private key" : "Private key (Bitcoin)");
-				if (K1.ok(r.s)) add({ kind: k === "master" ? "password" : "key", title: title, secret: r.s, sure: true }, i, r.end);
+				var ro = k === "master" ? "master" : k === "wif" ? near(i) : "", title = k === "master" ? "Master password" : k === "xprv" ? "Extended private key" : ro && S.ROLE[ro][0] || (k === "wif" ? "Private key" : "Private key (Bitcoin)");
+				if (K1.ok(r.s)) add({ kind: k === "master" ? "password" : "key", title: title, role: ro, secret: r.s, sure: true }, i, r.end);
 				else if (!/[A-Za-z0-9]/.test(after) && (k !== "wifc" || !/\s/.test(src.slice(i, r.end)))) {
 					var fx = o.repair !== false && S.repair(r.s, K1.ok), n = 0; if (fx) for (var z = 0; z < fx.length; z++) if (fx[z] !== r.s[z]) n++;
-					if (fx) add({ kind: k === "master" ? "password" : "key", title: title, secret: fx, sure: true, fixed: n }, i, r.end);
-					else if (k !== "wifc" || /[0-9]/.test(r.s)) add({ kind: "key", title: title, secret: r.s, sure: false }, i, r.end);
+					if (fx) add({ kind: k === "master" ? "password" : "key", title: title, role: ro, secret: fx, sure: true, fixed: n }, i, r.end);
+					else if (k !== "wifc" || /[0-9]/.test(r.s)) add({ kind: "key", title: title, role: ro, secret: r.s, sure: false }, i, r.end);
 				}
 			}
 		});
@@ -430,7 +433,7 @@
 		re = /(^|[^A-Za-z0-9])(nsec1[02-9ac-hj-np-z]{58})(?![A-Za-z0-9])/g;
 		while ((m = re.exec(src))) { at = m.index + m[1].length; add({ kind: "key", title: "Nostr private key", secret: m[2], sure: null }, at, at + m[2].length); }
 		re = /(^|[^A-Za-z0-9])((?:0x)?[0-9a-fA-F]{64})(?![A-Za-z0-9])/g;
-		while ((m = re.exec(src))) { at = m.index + m[1].length; if (free(at, at + 5) && /priv|secret|key|seed/i.test(src.slice(Math.max(0, at - 80), at))) add({ kind: "key", title: role(at) || "Private key (hex)", secret: m[2], sure: null }, at, at + m[2].length); }
+		while ((m = re.exec(src))) { at = m.index + m[1].length; if (free(at, at + 5) && /priv|secret|key|seed/i.test(src.slice(Math.max(0, at - 80), at))) add({ kind: "key", title: (S.ROLE[near(at)] || ["Private key (hex)"])[0], secret: m[2], sure: null }, at, at + m[2].length); }
 		/* recovery phrases: words from the BIP39 list in a row, numbers and dots between them allowed */
 		var L = root.MESBip39 || S.words;
 		if (L) {
@@ -452,7 +455,7 @@
 	/* one secret -> what it is ({kind, title, sure}), for the Add form */
 	S.classify = function (t) { var f = S.findSecrets(t, { repair: false }), c = String(t).replace(/\s+/g, " ").trim(); if (f.length === 1 && f[0].secret.replace(/\s+/g, " ").trim().toLowerCase() === c.toLowerCase()) return f[0]; return null; };
 	/* must this never go on a public chain? owner / active keys, master passwords, recovery phrases, SSH keys */
-	S.tooPrecious = function (it) { return !!it.has || /^(phrase|ssh)$/.test(it.kind) || /\b(owner|active|master|recovery|seed|signing|witness|private|ssh)\b/i.test(it.title + " " + (it.tags || []).join(" ") + " " + (it.fname || "")); };
+	S.tooPrecious = function (it) { return !!it.has || /^(phrase|ssh)$/.test(it.kind) || /^(owner|active|master|signing|witness)$/.test(it.role || "") || /\b(owner|active|master|recovery|seed|signing|witness|private|ssh)\b/i.test(it.title + " " + (it.tags || []).join(" ") + " " + (it.fname || "")); };
 	S.safeName = function (n) { return String(n || "file").replace(/[\u0000-\u001f\u007f\\/:*?"<>|\u202a-\u202e\u2066-\u2069]+/g, "-").replace(/^\.+/, "").slice(0, 150) || "file"; };
 
 	root.MESVault = S;

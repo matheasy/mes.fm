@@ -95,13 +95,13 @@
 	I.pdf = function (bytes, o) {
 		o = o || {};
 		return I.openPdf(bytes, o).then(function (doc) {
-			var out = { pages: doc.numPages, text: "", codes: [], pics: [] }, n = Math.min(doc.numPages, 40), i = 1;
+			var out = { pages: doc.numPages, text: "", codes: [], pics: [], spots: [] }, n = Math.min(doc.numPages, 40), i = 1;
 			function page() {
 				if (i > n) return Promise.resolve(out);
 				if (o.say) o.say("Reading page " + i + " of " + n + "…");
 				return doc.getPage(i).then(function (p) {
 					return p.getTextContent().then(function (t) {
-						var lastY = null, s = ""; t.items.forEach(function (it) { if (it.str == null) return; var y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) s += "\n"; else if (s && it.hasEOL) s += "\n"; s += it.str; lastY = y; }); out.text += s + "\n\n";
+						var lastY = null, s = "", pw = p.getViewport({ scale: 1 }).width, no = i; t.items.forEach(function (it) { if (it.str && it.str.trim().length > 13) out.spots.push({ p: no, x: it.transform[4], y: it.transform[5], s: it.str, w: pw, sw: it.width || 0 }); }); t.items.forEach(function (it) { if (it.str == null) return; var y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) s += "\n"; else if (s && it.hasEOL) s += "\n"; s += it.str; lastY = y; }); out.text += s + "\n\n";
 						return I.pdfPage(p, 1800).then(function (c) { return I.qrAll(c).then(function (q) { q.forEach(function (x) { if (out.codes.indexOf(x) < 0) out.codes.push(x); }); if (s.replace(/\s/g, "").length < 25 && out.pics.length < 10) out.pics.push(c); }); });
 					});
 				}).then(function () { i++; return page(); });
@@ -123,6 +123,19 @@
 	I.isPic = function (f) { return /^image\/(?!svg)/.test(f.type || "") || /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(f.name || ""); };
 	/* text of a small text-like file, or null */
 	I.asText = function (b) { if (b.length > 400000) return null; var i; for (i = 0; i < b.length; i++) if (b[i] < 9 || (b[i] > 13 && b[i] < 32)) return null; try { return S.text(b); } catch (e) { return null; } };
+	/* the maths for public keys: window.KVEcc. Not there (no connection the first time)? Then the keys are kept without them. */
+	I.eccLib = function () { return load("ecc.js", function () { return !!window.KVEcc; }).catch(function () { }); };
+	/* raw deflate, as in .docx and .xlsx files; stops at max bytes */
+	function inflate(d, max) {
+		if (!window.DecompressionStream) return Promise.reject(new Error("This browser is too old to look inside Word and Excel files."));
+		var r = new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), parts = [], n = 0;
+		return (function next() { return r.read().then(function (x) { if (x.done) { var out = new Uint8Array(n), at = 0; parts.forEach(function (p) { out.set(p, at); at += p.length; }); return out; } n += x.value.length; if (n > max) { r.cancel(); throw new Error("This file is too big to look inside."); } parts.push(x.value); return next(); }); })();
+	}
+	/* text of a Word or Excel file, a table (.csv, .tsv) or a text file -> Promise<text or null> */
+	I.textOf = function (f, b) {
+		if (b[0] === 80 && b[1] === 75) return window.KVRole.office(b, inflate).catch(function (e) { throw new Error(/^This/.test(e.message) ? e.message : "This file could not be read. You can still keep it as a file."); });
+		var t = I.asText(b), g = t && /\.(csv|tsv)$/i.test(f.name || "") && window.KVRole.csv(t); return Promise.resolve(g ? window.KVRole.grid(g) : t);
+	};
 	/* {text, codes} -> secrets found. A QR code's own text counts as a clean reading. */
 	I.collect = function (text, codes, ocr) {
 		var all = [], seen = {};
@@ -131,7 +144,7 @@
 			if (!f.length && clean && !/^https?:\/\//i.test(clean) && clean.length < 3000) f = [{ kind: "note", title: "Text of a QR code", secret: clean, sure: null }];
 			f.forEach(function (x) { x.qr = true; if (!seen[x.secret]) { seen[x.secret] = x; all.push(x); } });
 		});
-		S.findSecrets(text || "").forEach(function (x) { var had = seen[x.secret]; if (had) { if (/^(Private key|Text of a QR code)$/.test(had.title)) had.title = x.title; return; } x.ocr = !!ocr; seen[x.secret] = x; all.push(x); });
+		S.findSecrets(text || "").forEach(function (x) { var had = seen[x.secret]; if (had) { if (/^(Private key|Text of a QR code)$/.test(had.title)) had.title = x.title; if (!had.role) had.role = x.role; return; } x.ocr = !!ocr; seen[x.secret] = x; all.push(x); });
 		return all;
 	};
 	window.KVIn = I;

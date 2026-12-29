@@ -609,14 +609,17 @@
 		var h = S.sha256(b), hb = ("0000000" + h[0].toString(2)).slice(-8); return hb.slice(0, cs) === bits.slice(-cs);
 	};
 	var ROLES = [["owner", "Owner key"], ["active", "Active key"], ["posting", "Posting key"], ["memo", "Memo key"], ["signing", "Block-signing key"], ["witness", "Witness key"], ["master", "Master password"]];
+	/* role -> [name, what it can do] */
+	S.ROLE = { owner: ["Owner key", "Can change all the other keys. The most important one: keep it offline."], active: ["Active key", "Moves funds."], posting: ["Posting key", "Posts and votes. Can't move funds."], memo: ["Memo key", "Reads and writes private messages."], master: ["Master password", "All the other keys are made from it: whoever has it has everything."], signing: ["Block-signing key", "Signs blocks on a witness server. Can't move funds."], witness: ["Witness key", "Belongs to a witness server."], ssh: ["SSH private key", "Opens servers that know its public key."] };
+	S.BY = { math: "✓ Proven: calculated again and it fits", pair: "✓ Named in the file, and the public key printed there belongs to it", label: "Only a guess, from a word next to it in the file", place: "Only a guess, from its place on the page" };
+	/* the closest key word before a place in a text: "owner", "active"... or "". Long keys are skipped: their letters mean nothing. */
+	S.roleNear = function (src, at, from) { var before = src.slice(Math.max(from || 0, at - 220), at).replace(/[A-Za-z0-9]{40,}/g, " ").toLowerCase(), best = -1, name = ""; ROLES.forEach(function (r) { var re = new RegExp("(^|[^a-z])" + r[0] + "(?![a-z])", "g"), m; while ((m = re.exec(before))) if (m.index > best) { best = m.index; name = r[0]; } }); return name; };
 	/* text -> [{kind: key | phrase | password | ssh, title, secret, sure: true (built-in check passed) | false (failed) | null (has none), fixed: n letters, note}] */
 	S.findSecrets = function (src, o) {
 		o = o || {}; var out = [], seen = {}, taken = [];
 		src = String(src).replace(/[\u200B-\u200D\u2060\u00AD\uFEFF]/g, "").replace(/\r\n?/g, "\n");
 		function free(a, b) { return !taken.some(function (t) { return a < t[1] && b > t[0]; }); }
-		function role(at) {      // the closest key word before it, on the same or the few lines above
-			var before = src.slice(Math.max(0, at - 160), at).toLowerCase(), best = -1, name = ""; ROLES.forEach(function (r) { var i = before.lastIndexOf(r[0]); if (i > best) { best = i; name = r[1]; } }); return name;
-		}
+		function near(at) { var from = 0; taken.forEach(function (t) { if (t[1] <= at && t[1] > from) from = t[1]; }); return S.roleNear(src, at, from); }      // not further back than the key before it
 		function add(x, a, b) { taken.push([a, b]); if (seen[x.secret]) return; seen[x.secret] = 1; x.at = a; out.push(x); }
 		var m, re = /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?)-----[\s\S]*?-----END \1-----/g;
 		while ((m = re.exec(src))) add({ kind: "ssh", title: /OPENSSH/.test(m[1]) ? "SSH private key" : /PGP/.test(m[1]) ? "PGP private key" : "Private key (" + m[1].replace(/ ?PRIVATE KEY.*/, "").toLowerCase().replace(/^$/, "PEM") + ")", secret: m[0] + "\n", sure: null }, m.index, m.index + m[0].length);
@@ -627,12 +630,12 @@
 			while ((m = K1.re.exec(src))) {
 				var i = m.index; if (/[A-Za-z0-9]/.test(src[i - 1] || "") || !free(i, i + 4)) continue;
 				var r = run(i, K1.len); if (!r) continue; var after = src[r.end] || "";
-				var title = k === "master" ? "Master password" : k === "xprv" ? "Extended private key" : role(i) || (k === "wif" ? "Private key" : "Private key (Bitcoin)");
-				if (K1.ok(r.s)) add({ kind: k === "master" ? "password" : "key", title: title, secret: r.s, sure: true }, i, r.end);
+				var ro = k === "master" ? "master" : k === "wif" ? near(i) : "", title = k === "master" ? "Master password" : k === "xprv" ? "Extended private key" : ro && S.ROLE[ro][0] || (k === "wif" ? "Private key" : "Private key (Bitcoin)");
+				if (K1.ok(r.s)) add({ kind: k === "master" ? "password" : "key", title: title, role: ro, secret: r.s, sure: true }, i, r.end);
 				else if (!/[A-Za-z0-9]/.test(after) && (k !== "wifc" || !/\s/.test(src.slice(i, r.end)))) {
 					var fx = o.repair !== false && S.repair(r.s, K1.ok), n = 0; if (fx) for (var z = 0; z < fx.length; z++) if (fx[z] !== r.s[z]) n++;
-					if (fx) add({ kind: k === "master" ? "password" : "key", title: title, secret: fx, sure: true, fixed: n }, i, r.end);
-					else if (k !== "wifc" || /[0-9]/.test(r.s)) add({ kind: "key", title: title, secret: r.s, sure: false }, i, r.end);
+					if (fx) add({ kind: k === "master" ? "password" : "key", title: title, role: ro, secret: fx, sure: true, fixed: n }, i, r.end);
+					else if (k !== "wifc" || /[0-9]/.test(r.s)) add({ kind: "key", title: title, role: ro, secret: r.s, sure: false }, i, r.end);
 				}
 			}
 		});
@@ -641,7 +644,7 @@
 		re = /(^|[^A-Za-z0-9])(nsec1[02-9ac-hj-np-z]{58})(?![A-Za-z0-9])/g;
 		while ((m = re.exec(src))) { at = m.index + m[1].length; add({ kind: "key", title: "Nostr private key", secret: m[2], sure: null }, at, at + m[2].length); }
 		re = /(^|[^A-Za-z0-9])((?:0x)?[0-9a-fA-F]{64})(?![A-Za-z0-9])/g;
-		while ((m = re.exec(src))) { at = m.index + m[1].length; if (free(at, at + 5) && /priv|secret|key|seed/i.test(src.slice(Math.max(0, at - 80), at))) add({ kind: "key", title: role(at) || "Private key (hex)", secret: m[2], sure: null }, at, at + m[2].length); }
+		while ((m = re.exec(src))) { at = m.index + m[1].length; if (free(at, at + 5) && /priv|secret|key|seed/i.test(src.slice(Math.max(0, at - 80), at))) add({ kind: "key", title: (S.ROLE[near(at)] || ["Private key (hex)"])[0], secret: m[2], sure: null }, at, at + m[2].length); }
 		/* recovery phrases: words from the BIP39 list in a row, numbers and dots between them allowed */
 		var L = root.MESBip39 || S.words;
 		if (L) {
@@ -663,7 +666,7 @@
 	/* one secret -> what it is ({kind, title, sure}), for the Add form */
 	S.classify = function (t) { var f = S.findSecrets(t, { repair: false }), c = String(t).replace(/\s+/g, " ").trim(); if (f.length === 1 && f[0].secret.replace(/\s+/g, " ").trim().toLowerCase() === c.toLowerCase()) return f[0]; return null; };
 	/* must this never go on a public chain? owner / active keys, master passwords, recovery phrases, SSH keys */
-	S.tooPrecious = function (it) { return !!it.has || /^(phrase|ssh)$/.test(it.kind) || /\b(owner|active|master|recovery|seed|signing|witness|private|ssh)\b/i.test(it.title + " " + (it.tags || []).join(" ") + " " + (it.fname || "")); };
+	S.tooPrecious = function (it) { return !!it.has || /^(phrase|ssh)$/.test(it.kind) || /^(owner|active|master|signing|witness)$/.test(it.role || "") || /\b(owner|active|master|recovery|seed|signing|witness|private|ssh)\b/i.test(it.title + " " + (it.tags || []).join(" ") + " " + (it.fname || "")); };
 	S.safeName = function (n) { return String(n || "file").replace(/[\u0000-\u001f\u007f\\/:*?"<>|\u202a-\u202e\u2066-\u2069]+/g, "-").replace(/^\.+/, "").slice(0, 150) || "file"; };
 
 	root.MESVault = S;
@@ -673,6 +676,145 @@
 /* BIP39 English word list (2,048 words, from the bip39 npm package, ISC / the BIP-39 standard): used to recognise recovery phrases. */
 var MESBip39 = (
 "abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo").split(" ");
+
+/* MES Keys: which key is this? (window.KVRole, pure, runs in node: tests in tool_apps_src/keys-tests.js). Nothing here uses the network.
+   Graphene chains (Hive, Pixagram): private key of a role = sha256(account + role + master key text), so with the master key and the account name a
+   role is PROVEN by calculating it again. Without that: the words next to the key, or its place on the page, both only a guess.
+   by: "math" proven | "pair" named in the file and the public key printed there belongs to it | "label" only a word near it | "place" only its place */
+(function (root) {
+	"use strict";
+	var S = root.MESVault || (typeof require === "function" ? require("./lib.js") : null), R = {}, ROLES = ["owner", "active", "posting", "memo"], pubs = {};
+	var ACC = /^[a-z][a-z0-9-]{2,}(\.[a-z][a-z0-9-]*)*$/;
+	R.CHAINS = { PIX: "Pixagram", STM: "Hive" };
+	R.isAccount = function (a) { return a.length <= 16 && ACC.test(a) && !/-$/.test(a); };
+	function hex(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+	function sha(t) { return S.sha256(S.utf8(t)); }
+	R.id = function (t) { return hex(sha(String(t).trim())).slice(0, 16); };
+	/* private key text (5..., 51 letters) -> its 32 bytes, or null */
+	R.raw = function (t) { t = String(t).trim(); if (!/^5[HJK][1-9A-Za-z]{49}$/.test(t)) return null; var p = S.unb58check(t); return p && p.length === 33 && p[0] === 128 ? p.subarray(1) : null; };
+	R.b58 = function (b) {
+		var A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", d = [], i, j, c, s = ""; for (i = 0; i < b.length; i++) { c = b[i]; for (j = 0; j < d.length; j++) { c += d[j] << 8; d[j] = c % 58; c = c / 58 | 0; } while (c) { d.push(c % 58); c = c / 58 | 0; } }
+		for (i = 0; i < b.length && b[i] === 0; i++) s += "1"; for (i = d.length - 1; i >= 0; i--) s += A[d[i]]; return s;
+	};
+	R.pubText = function (bytes, prefix) { var h = root.KVEcc.ripemd160(bytes), x = new Uint8Array(37); x.set(bytes); x.set(h.subarray(0, 4), 33); return prefix + R.b58(x); };
+	/* private key text -> public key text; "" when the library is not there or no chain is known */
+	R.pub = function (t, prefix) { var d = R.raw(t); if (!d || !prefix || !root.KVEcc) return ""; var k = R.id(t); if (!pubs[k]) pubs[k] = root.KVEcc.pub(d); return R.pubText(pubs[k], prefix); };
+	R.forget = function () { pubs = {}; };
+	/* public keys printed in a text, only those whose built-in check passes: [{text, prefix, body, at, end}] */
+	R.pubsIn = function (src) {
+		var out = [], re = /(^|[^A-Za-z0-9])((PIX|STM|TST|BLT)([1-9A-HJ-NP-Za-km-z]{49,51}))(?![A-Za-z0-9])/g, m, b, h; if (!root.KVEcc) return out;
+		while ((m = re.exec(src))) { b = S.unb58(m[4]); if (!b || b.length !== 37) continue; h = root.KVEcc.ripemd160(b.subarray(0, 33)); if (h[0] === b[33] && h[1] === b[34] && h[2] === b[35] && h[3] === b[36]) { var at = m.index + m[1].length; out.push({ text: m[2], prefix: m[3], body: m[4], at: at, end: at + m[2].length }); } }
+		return out;
+	};
+	/* file name -> {account, chain, era: "new" | "old" | ""}. A date in the name says when the file was saved, not whether the keys are in use: no guess from it. */
+	R.fromName = function (n) {
+		n = String(n || "").replace(/^From /, "").replace(/\.[a-z0-9]{2,5}$/i, ""); var m = /KeysOf-([a-z0-9.-]+?)-(?:signing-)?(?:pixa|hive)/i.exec(n) || /^([a-z0-9.-]+?)[-_ ]+(?:hive|pixa(?:gram)?|steem)?[-_ ]*keys?\b/i.exec(n), a = m ? m[1].toLowerCase() : "";
+		return { account: R.isAccount(a) && !/^(my|new|old|the|all|private|public|owner|active|posting|memo|master|signing|witness|hive|pixagram|ssh)$/.test(a) ? a : "", chain: /pixa/i.test(n) ? "PIX" : /hive|steem/i.test(n) ? "STM" : "", era: /(^|[^a-z])new([^a-z]|$)/i.test(n) ? "new" : /(^|[^a-z])(old|previous|replaced)([^a-z]|$)/i.test(n) ? "old" : "" };
+	};
+	/* possible account names in a file name and a text, the likely one first. The others are only tried against the maths. */
+	R.accounts = function (name, text) {
+		var out = [], add = function (a) { a = String(a || "").toLowerCase().replace(/^@/, "").replace(/[.-]+$/, ""); if (R.isAccount(a) && out.indexOf(a) < 0) out.push(a); }, m, re = /\b(?:account|user)(?:[ _-]?name)?[ \t]*[:=\n][ \t]*@?([a-z][a-z0-9.-]{2,15})(?![a-z0-9])/gi, sure = 0;
+		add(R.fromName(name).account); text = String(text || ""); while ((m = re.exec(text))) add(m[1]); sure = out.length;
+		re = /@([a-z][a-z0-9.-]{2,15})(?![a-z0-9])/gi; while ((m = re.exec(text)) && out.length < 40) add(m[1]);
+		String(name || "").replace(/\.[a-z0-9]{2,5}$/i, "").split(/[\s_()+]+/).forEach(function (p) { add(p); var q = p.split("-"); for (var i = 0; i < q.length && i < 8; i++) for (var j = i + 1; j <= q.length && j <= i + 4; j++) add(q.slice(i, j).join("-")); });
+		return { list: out.slice(0, 120), likely: sure ? out[0] : "" };
+	};
+	/* where the keys of a Pixagram key page stand: the master in the middle, posting | owner above, active | memo below. spots = [{p, x, y, s, w}] from the PDF (y grows upwards) */
+	R.places = function (keys, spots) {
+		var at = keys.map(function (k) { return (spots || []).filter(function (s) { return s.s.replace(/\s/g, "").indexOf(k.slice(0, 14)) >= 0; })[0]; }), out = {}; if (keys.length !== 5 || at.some(function (a) { return !a || a.p !== at[0].p; })) return out;
+		var o = at.map(function (a, i) { return { k: keys[i], x: a.x + (a.sw || 0) / 2, y: a.y, w: a.w }; }).sort(function (a, b) { return Math.abs(a.x - a.w / 2) - Math.abs(b.x - b.w / 2); }), mid = o.shift(), L = o.filter(function (a) { return a.x < mid.x; }).sort(function (a, b) { return b.y - a.y; }), Q = o.filter(function (a) { return a.x > mid.x; }).sort(function (a, b) { return b.y - a.y; });
+		if (L.length !== 2 || Q.length !== 2 || L[0].y - L[1].y < 20 || Q[0].y - Q[1].y < 20) return out; out[mid.k] = "master"; out[L[0].k] = "posting"; out[Q[0].k] = "owner"; out[L[1].k] = "active"; out[Q[1].k] = "memo"; return out;
+	};
+	/* the heart of it. found = [{secret, kind, title, role (a word near it)}], o = {text, spots, accounts: [..], account (typed or likely), chain, masters: [..]}
+	   -> {about: [per secret, or null], account, chain, proven: n, keys: n}. about = {role, by, account, chain, pub, set, of} */
+	R.solve = function (found, o) {
+		o = o || {}; var raws = found.map(function (x) { return R.raw(x.secret); }), byHex = {}, roles = {}, setOf = {}, out, accs = [], keys = 0, proven = 0, chain = o.chain || "", printed = R.pubsIn(o.text || ""), masters = [], good = "";
+		raws.forEach(function (r, i) { if (r) { keys++; (byHex[hex(r)] = byHex[hex(r)] || []).push(i); } });
+		found.forEach(function (x) { if (/^(key|phrase|password)$/.test(x.kind)) masters.push(x.secret.trim()); }); masters = masters.concat(o.masters || []);
+		[o.account].concat(o.accounts || []).forEach(function (a) { a = String(a || "").trim().toLowerCase().replace(/^@/, ""); if (a && accs.indexOf(a) < 0) accs.push(a); });
+		if (keys) masters.forEach(function (m) {
+			if (m.length > 400) return; var forms = [m]; if (/^P5/.test(m)) forms.push(m.slice(1)); else if (/^5/.test(m)) forms.push("P" + m);
+			accs.forEach(function (a) { forms.forEach(function (f) { ROLES.forEach(function (r) { (byHex[hex(sha(a + r + f))] || []).forEach(function (i) {
+				if (roles[i]) return; roles[i] = { role: r, by: "math", account: a }; proven++; good = good || a; setOf[i] = R.id("set|" + m.replace(/^P5/, "5"));
+				found.forEach(function (x, j) { if (x.secret.trim() === m && !roles[j]) { roles[j] = { role: "master", by: "math", account: a }; setOf[j] = setOf[i]; } });
+			}); }); }); });
+		});
+		/* public keys printed next to them */
+		var pair = {}; if (printed.length) raws.forEach(function (r, i) { if (!r) return; var p = R.pub(found[i].secret, "-").slice(1); printed.forEach(function (q) { if (q.body === p) pair[i] = q; }); });
+		if (!chain) { var ps = Object.keys(pair).map(function (i) { return pair[i].prefix; }); if (ps.length && R.CHAINS[ps[0]] && ps.every(function (p) { return p === ps[0]; })) chain = ps[0]; }
+		var place = o.spots ? R.places(found.filter(function (x, i) { return raws[i]; }).map(function (x) { return x.secret; }), o.spots) : {}, who = String(o.account || good || "").trim().toLowerCase().replace(/^@/, "");
+		out = found.map(function (x, i) {
+			var a = roles[i], lab = x.role || "", q = pair[i], w = q ? S.roleNear(o.text, q.at, prev(q)) : "";
+			if (!a && (raws[i] || x.kind === "password" && lab === "master")) {
+				if (q && (w || lab) && (!w || !lab || w === lab)) a = { role: w || lab, by: "pair" }; else if (w || lab) a = { role: lab || w, by: "label" }; else if (place[x.secret]) a = { role: place[x.secret], by: "place" }; else a = { role: "", by: "" }; a.account = who;
+			}
+			if (!a) return null; a.chain = chain; a.of = R.id(x.secret); a.set = setOf[i] || ""; a.pub = raws[i] && a.role !== "master" ? (q ? q.text : R.pub(x.secret, chain)) : ""; return a;
+		});
+		function prev(q) { var e = 0; printed.forEach(function (p) { if (p.end <= q.at && p.end > e) e = p.end; }); return e; }
+		return { about: out, account: good || who, chain: chain, proven: proven, keys: keys };
+	};
+	R.title = function (a) { return (a.account ? a.account + ": " : "") + (a.role ? S.ROLE[a.role][0] : "Private key"); };
+	/* a name nobody chose: may be replaced by a better one */
+	R.plain = function (t) { return /^(?:[a-z0-9.-]{3,16}: )?(Private key( \(\d+\))?|Key|Text of a QR code|Master password|Master key|SSH private key|(Owner|Active|Posting|Memo|Block-signing|Witness) key)$/.test(String(t).trim()); };
+
+	/* SSH private key -> {pub: "ssh-ed25519 AAAA...", fp: "SHA256:..."} or null. The public half stands in the file, readable even when the key has a password. */
+	function b64(b) { var s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+	R.ssh = function (t) {
+		var m = /-----BEGIN ((?:OPENSSH|RSA) )?PRIVATE KEY-----([\s\S]*?)-----END/.exec(t), b, blob; if (!m || /Proc-Type|DEK-Info/.test(m[2])) return null;
+		try { b = Uint8Array.from(atob(m[2].replace(/\s/g, "")), function (c) { return c.charCodeAt(0); }); } catch (e) { return null; }
+		function u32(p) { if (p + 4 > b.length) throw 0; return (b[p] << 24 | b[p + 1] << 16 | b[p + 2] << 8 | b[p + 3]) >>> 0; }
+		function der(p) { var l = b[p + 1], q = p + 2, n; if (l & 128) { n = l & 127; if (n > 3) throw 0; l = 0; while (n--) l = l << 8 | b[q++]; } if (q + l > b.length) throw 0; return { tag: b[p], a: q, z: q + l }; }
+		try {
+			if (m[1] === "OPENSSH ") { if (S.text(b.subarray(0, 14)) !== "openssh-key-v1") return null; var p = 15, i; for (i = 0; i < 3; i++) p += 4 + u32(p); p += 4; var n = u32(p); if (!n || p + 4 + n > b.length) return null; blob = b.slice(p + 4, p + 4 + n); }
+			else {   // RSA: SEQUENCE {0, modulus, exponent, ...}, in PKCS#8 one level deeper
+				var s = der(0), v = der(s.a), x = der(v.z); if (x.tag === 0x30) { if (hex(b.subarray(x.a, x.z)).indexOf("2a864886f70d010101") < 0) return null; var oct = der(x.z); s = der(oct.a); v = der(s.a); x = der(v.z); }
+				var e = der(x.z), parts = [S.utf8("ssh-rsa"), b.subarray(e.a, e.z), b.subarray(x.a, x.z)], len = 0, at = 0; parts.forEach(function (q) { len += 4 + q.length; }); blob = new Uint8Array(len); parts.forEach(function (q) { blob.set([q.length >>> 24, q.length >>> 16 & 255, q.length >>> 8 & 255, q.length & 255], at); blob.set(q, at + 4); at += 4 + q.length; });
+			}
+			var tl = (blob[0] << 24 | blob[1] << 16 | blob[2] << 8 | blob[3]) >>> 0, type = S.text(blob.subarray(4, 4 + tl)); if (!/^[a-z0-9@.-]{5,60}$/.test(type)) return null;
+			return { role: "ssh", by: "math", pub: type + " " + b64(blob), fp: "SHA256:" + b64(S.sha256(blob)).replace(/=+$/, ""), of: R.id(t) };
+		} catch (err) { return null; }
+	};
+
+	/* ---------- Word and Excel files, tables ---------- */
+	function u16(b, p) { return b[p] | b[p + 1] << 8; } function u32l(b, p) { return (b[p] | b[p + 1] << 8 | b[p + 2] << 16 | b[p + 3] << 24) >>> 0; }
+	/* zip -> {names, read(name) -> Promise<text>} ; inflate = async raw deflate -> bytes, stops at max */
+	R.zip = function (b, inflate) {
+		var i, e = -1, n, p, f = {}; for (i = b.length - 22; i >= 0 && i > b.length - 66000; i--) if (u32l(b, i) === 0x06054b50) { e = i; break; } if (e < 0) return null; n = u16(b, e + 10); p = u32l(b, e + 16);
+		for (i = 0; i < n && p + 46 <= b.length && u32l(b, p) === 0x02014b50; i++) { var nl = u16(b, p + 28), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)); f[name] = { m: u16(b, p + 10), c: u32l(b, p + 20), o: u32l(b, p + 42) }; p += 46 + nl + u16(b, p + 30) + u16(b, p + 32); }
+		return { names: Object.keys(f), read: function (name) { var z = Object.prototype.hasOwnProperty.call(f, name) && f[name]; if (!z) return Promise.resolve(""); var a = z.o + 30 + u16(b, z.o + 26) + u16(b, z.o + 28), d = b.subarray(a, a + z.c); return Promise.resolve(z.m === 0 ? d : z.m === 8 ? inflate(d, 30e6) : new Uint8Array(0)).then(function (x) { return new TextDecoder().decode(x); }); } };
+	};
+	function unx(s) { return s.replace(/<[^>]*>/g, "").replace(/&(#x?[0-9a-f]+|lt|gt|quot|apos|amp);/gi, function (m, e) { e = e.toLowerCase(); if (e[0] === "#") { var c = e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ""; } return { lt: "<", gt: ">", quot: "\"", apos: "'", amp: "&" }[e]; }); }
+	/* rows of cells -> text the key finder understands: every cell on its own line behind its column's heading, the row's own first cell stays in front */
+	R.grid = function (rows) {
+		rows = rows.filter(function (r) { return r.some(function (c) { return c.trim(); }); }); if (!rows.length) return ""; var head = rows.length > 1 && rows[0].filter(function (c) { return c.trim(); }).length > 1 && rows[0].every(function (c) { return c.length < 40; }) && rows.slice(1).some(function (r) { return r.some(function (c) { return c.length >= 40; }); }) ? rows[0] : null;
+		return (head ? rows.slice(1) : rows).map(function (r) { return r.map(function (c, i) { return c.trim() ? (head && head[i] && head[i].trim() ? head[i].trim() + ": " : "") + c.trim() : ""; }).filter(Boolean).join("\n"); }).join("\n\n");
+	};
+	R.csv = function (t) {
+		var l1 = t.split("\n")[0], d = ["\t", ";", ","].map(function (c) { return [l1.split(c).length, c]; }).sort(function (a, b) { return b[0] - a[0]; })[0]; if (d[0] < 2) return null; var rows = [[]], c = "", q = false, i;
+		for (i = 0; i < t.length; i++) { var x = t[i]; if (q) { if (x === "\"") { if (t[i + 1] === "\"") { c += x; i++; } else q = false; } else c += x; } else if (x === "\"" && !c) q = true; else if (x === d[1]) { rows[rows.length - 1].push(c); c = ""; } else if (x === "\n") { rows[rows.length - 1].push(c); c = ""; rows.push([]); } else if (x !== "\r") c += x; }
+		rows[rows.length - 1].push(c); return rows;
+	};
+	function docText(x) {
+		var para = function (s) { return unx(s.replace(/<w:instrText[\s\S]*?<\/w:instrText>|<w:delText[\s\S]*?<\/w:delText>/g, "").replace(/<w:tab\s*\/>/g, "\t").replace(/<w:(?:br|cr)\b[^>]*>/g, "\n").replace(/<\/w:p>/g, "\n")); };
+		return x.split(/(<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>)/).map(function (s) { return /^<w:tbl>/.test(s) ? "\n" + R.grid((s.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g) || []).map(function (r) { return (r.match(/<w:tc>[\s\S]*?<\/w:tc>/g) || []).map(function (c) { return para(c).trim(); }); })) + "\n\n" : para(s); }).join("");
+	}
+	/* .docx / .xlsx bytes -> Promise<text or null> */
+	R.office = function (b, inflate) {
+		var z = b[0] === 80 && b[1] === 75 && R.zip(b, inflate); if (!z) return Promise.resolve(null); var seq = function (l) { return l.reduce(function (p, n) { return p.then(function (a) { return z.read(n).then(function (t) { a.push(t); return a; }); }); }, Promise.resolve([])); };
+		if (z.names.indexOf("word/document.xml") >= 0) return seq(["word/document.xml"].concat(z.names.filter(function (n) { return /^word\/(header|footer|footnotes|comments)\d*\.xml$/.test(n); }))).then(function (l) { return l.map(docText).join("\n\n"); });
+		if (z.names.indexOf("xl/workbook.xml") < 0) return Promise.resolve(null);
+		return z.read("xl/sharedStrings.xml").then(function (ss) {
+			var str = (ss.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || []).map(function (s) { return unx(s.replace(/<rPh[\s\S]*?<\/rPh>/g, "")); });
+			return seq(z.names.filter(function (n) { return /^xl\/worksheets\/[^/]+\.xml$/.test(n); }).slice(0, 40)).then(function (l) { return l.map(function (x) {
+				return R.grid((x.match(/<row[ >][\s\S]*?<\/row>/g) || []).slice(0, 20000).map(function (r) {
+					var row = [], re = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, m; while ((m = re.exec(r))) { var ref = /\br="([A-Z]+)\d+"/.exec(m[1]), t = /\bt="(\w+)"/.exec(m[1]), k = row.length, v = /<v[^>]*>([\s\S]*?)<\/v>/.exec(m[2] || ""), i; if (ref) { k = 0; for (i = 0; i < ref[1].length; i++) k = k * 26 + ref[1].charCodeAt(i) - 64; k--; } if (k > 200) continue; while (row.length < k) row.push(""); row[k] = t && t[1] === "s" ? str[v ? +v[1] : -1] || "" : t && t[1] === "inlineStr" ? unx(m[2] || "") : v ? unx(v[1]) : ""; }
+					return row;
+				}));
+			}).join("\n\n"); });
+		});
+	};
+	root.KVRole = R; if (typeof module === "object" && module.exports) module.exports = R;
+})(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* MES Keys: reading keys out of files, pictures and the camera (window.KVIn). Everything runs in this browser with libraries served from
    mes.fm itself (/keys/js/vendor/): pdf.js, jsQR, Tesseract. Nothing is uploaded. */
@@ -771,13 +913,13 @@ var MESBip39 = (
 	I.pdf = function (bytes, o) {
 		o = o || {};
 		return I.openPdf(bytes, o).then(function (doc) {
-			var out = { pages: doc.numPages, text: "", codes: [], pics: [] }, n = Math.min(doc.numPages, 40), i = 1;
+			var out = { pages: doc.numPages, text: "", codes: [], pics: [], spots: [] }, n = Math.min(doc.numPages, 40), i = 1;
 			function page() {
 				if (i > n) return Promise.resolve(out);
 				if (o.say) o.say("Reading page " + i + " of " + n + "…");
 				return doc.getPage(i).then(function (p) {
 					return p.getTextContent().then(function (t) {
-						var lastY = null, s = ""; t.items.forEach(function (it) { if (it.str == null) return; var y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) s += "\n"; else if (s && it.hasEOL) s += "\n"; s += it.str; lastY = y; }); out.text += s + "\n\n";
+						var lastY = null, s = "", pw = p.getViewport({ scale: 1 }).width, no = i; t.items.forEach(function (it) { if (it.str && it.str.trim().length > 13) out.spots.push({ p: no, x: it.transform[4], y: it.transform[5], s: it.str, w: pw, sw: it.width || 0 }); }); t.items.forEach(function (it) { if (it.str == null) return; var y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) s += "\n"; else if (s && it.hasEOL) s += "\n"; s += it.str; lastY = y; }); out.text += s + "\n\n";
 						return I.pdfPage(p, 1800).then(function (c) { return I.qrAll(c).then(function (q) { q.forEach(function (x) { if (out.codes.indexOf(x) < 0) out.codes.push(x); }); if (s.replace(/\s/g, "").length < 25 && out.pics.length < 10) out.pics.push(c); }); });
 					});
 				}).then(function () { i++; return page(); });
@@ -799,6 +941,19 @@ var MESBip39 = (
 	I.isPic = function (f) { return /^image\/(?!svg)/.test(f.type || "") || /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(f.name || ""); };
 	/* text of a small text-like file, or null */
 	I.asText = function (b) { if (b.length > 400000) return null; var i; for (i = 0; i < b.length; i++) if (b[i] < 9 || (b[i] > 13 && b[i] < 32)) return null; try { return S.text(b); } catch (e) { return null; } };
+	/* the maths for public keys: window.KVEcc. Not there (no connection the first time)? Then the keys are kept without them. */
+	I.eccLib = function () { return load("ecc.js", function () { return !!window.KVEcc; }).catch(function () { }); };
+	/* raw deflate, as in .docx and .xlsx files; stops at max bytes */
+	function inflate(d, max) {
+		if (!window.DecompressionStream) return Promise.reject(new Error("This browser is too old to look inside Word and Excel files."));
+		var r = new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), parts = [], n = 0;
+		return (function next() { return r.read().then(function (x) { if (x.done) { var out = new Uint8Array(n), at = 0; parts.forEach(function (p) { out.set(p, at); at += p.length; }); return out; } n += x.value.length; if (n > max) { r.cancel(); throw new Error("This file is too big to look inside."); } parts.push(x.value); return next(); }); })();
+	}
+	/* text of a Word or Excel file, a table (.csv, .tsv) or a text file -> Promise<text or null> */
+	I.textOf = function (f, b) {
+		if (b[0] === 80 && b[1] === 75) return window.KVRole.office(b, inflate).catch(function (e) { throw new Error(/^This/.test(e.message) ? e.message : "This file could not be read. You can still keep it as a file."); });
+		var t = I.asText(b), g = t && /\.(csv|tsv)$/i.test(f.name || "") && window.KVRole.csv(t); return Promise.resolve(g ? window.KVRole.grid(g) : t);
+	};
 	/* {text, codes} -> secrets found. A QR code's own text counts as a clean reading. */
 	I.collect = function (text, codes, ocr) {
 		var all = [], seen = {};
@@ -807,7 +962,7 @@ var MESBip39 = (
 			if (!f.length && clean && !/^https?:\/\//i.test(clean) && clean.length < 3000) f = [{ kind: "note", title: "Text of a QR code", secret: clean, sure: null }];
 			f.forEach(function (x) { x.qr = true; if (!seen[x.secret]) { seen[x.secret] = x; all.push(x); } });
 		});
-		S.findSecrets(text || "").forEach(function (x) { var had = seen[x.secret]; if (had) { if (/^(Private key|Text of a QR code)$/.test(had.title)) had.title = x.title; return; } x.ocr = !!ocr; seen[x.secret] = x; all.push(x); });
+		S.findSecrets(text || "").forEach(function (x) { var had = seen[x.secret]; if (had) { if (/^(Private key|Text of a QR code)$/.test(had.title)) had.title = x.title; if (!had.role) had.role = x.role; return; } x.ocr = !!ocr; seen[x.secret] = x; all.push(x); });
 		return all;
 	};
 	window.KVIn = I;
@@ -822,7 +977,7 @@ var MESBip39 = (
 	var $ = function (i) { return document.getElementById(i); }, R = $("kv"), A = $("kv-app"), DL = $("kv-dlgs"); if (!R || !A) return;
 	if (window.hashwasm) S.argon2 = window.hashwasm.argon2id;
 	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-	var KINDS = { key: ["🔑", "Private key"], phrase: ["🌱", "Recovery phrase"], password: ["🔒", "Password"], ssh: ["🖥️", "SSH / server key"], note: ["📝", "Note"], file: ["📄", "File"], picture: ["🖼️", "Picture"] };
+	var G = window.KVRole, KINDS = { key: ["🔑", "Private key"], phrase: ["🌱", "Recovery phrase"], password: ["🔒", "Password"], ssh: ["🖥️", "SSH / server key"], note: ["📝", "Note"], file: ["📄", "File"], picture: ["🖼️", "Picture"] };
 	var PREF = "mes-keys:prefs", prefs = { idle: 5, hide: true, clip: 30, last: "" }; try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF) || "{}")); } catch (e) { }
 	function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) { } }
 	var D = null, v = null, demo = false;         // D = the vault file that is loaded (sealed), v = the open session or null
@@ -963,7 +1118,7 @@ var MESBip39 = (
 	function dropOpen() { ui.open = null; ui.shown = false; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
 	function lock(why, silent) {
 		kfForget();
-		var was = !!v; v = null; dropOpen(); ui.sel = ""; ui.q = ""; while (stack.length) stack[stack.length - 1].close(); stopPrint(); I.forget(); if (demo) { demo = false; D = null; }
+		var was = !!v; v = null; dropOpen(); ui.sel = ""; ui.q = ""; while (stack.length) stack[stack.length - 1].close(); stopPrint(); I.forget(); G.forget(); if (demo) { demo = false; D = null; }
 		if (was) { clipClear(); if (X.shield) X.shield(false); } if (!silent) { draw(); if (why) toast(why); }
 	}
 	["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (k) { window.addEventListener(k, function () { last = Date.now(); }, { capture: true, passive: true }); });
@@ -1059,26 +1214,29 @@ var MESBip39 = (
 	function vItems(el) {
 		var c = function (f, t, n) { return '<button type="button" class="kv-fil" data-f="' + esc(f) + '" aria-pressed="' + (ui.f === f) + '">' + t + " <small>" + n + "</small></button>"; }, ks = {}; v.index.items.forEach(function (i) { ks[i.kind] = (ks[i.kind] || 0) + 1; });
 		el.innerHTML = '<div class="kv-tools"><input type="search" class="tu-input" id="kv-q" placeholder="Search names, folders, tags" aria-label="Search" autocomplete="off" spellcheck="false" value="' + esc(ui.q) + '">' + btn("text", "✍️ Type or paste", "tu-btn--primary") + btn("file", "📄 File or PDF", "tu-btn--primary") + btn("photo", "📷 Photo or QR code", "tu-btn--primary") + "</div>" +
-			'<div class="kv-main' + (ui.sel ? " has-sel" : "") + '"><nav class="kv-side" aria-label="Folders">' + c("", "All", v.index.items.length) + folders().map(function (f) { return c("d:" + f[0], "📁 " + esc(f[0]), f[1]); }).join("") + Object.keys(KINDS).filter(function (k) { return ks[k]; }).map(function (k) { return c("k:" + k, KINDS[k][0] + " " + KINDS[k][1], ks[k]); }).join("") + tags().map(function (t) { return c("t:" + t[0], "# " + esc(t[0]), t[1]); }).join("") + '</nav><div class="kv-list" id="kv-list"></div><section class="kv-det" id="kv-det" aria-live="polite"></section></div>';
+			'<div class="kv-main' + (ui.sel ? " has-sel" : "") + '"><nav class="kv-side" aria-label="Folders">' + c("", "All", v.index.items.length) + [["new", "🟢 In use"], ["old", "🗄 Old"]].map(function (e) { var n = v.index.items.filter(function (i) { return i.era === e[0]; }).length; return n ? c("e:" + e[0], e[1], n) : ""; }).join("") + folders().map(function (f) { return c("d:" + f[0], "📁 " + esc(f[0]), f[1]); }).join("") + Object.keys(KINDS).filter(function (k) { return ks[k]; }).map(function (k) { return c("k:" + k, KINDS[k][0] + " " + KINDS[k][1], ks[k]); }).join("") + tags().map(function (t) { return c("t:" + t[0], "# " + esc(t[0]), t[1]); }).join("") + '</nav><div class="kv-list" id="kv-list"></div><section class="kv-det" id="kv-det" aria-live="polite"></section></div>';
 		drawList(); drawItem();
 	}
 	function drawList() {
 		var l = $("kv-list"); if (!l) return; var q = ui.q.trim().toLowerCase(), f = ui.f, x = f.slice(2);
-		var a = v.index.items.filter(function (i) { return (!f || (f[0] === "d" ? i.folder === x : f[0] === "k" ? i.kind === x : (i.tags || []).indexOf(x) >= 0)) && (!q || [i.title, i.folder, i.fname, (i.tags || []).join(" "), (KINDS[i.kind] || [])[1]].join(" ").toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
-		l.innerHTML = a.length ? a.map(function (i) { return '<button type="button" class="kv-it" data-i="' + i.id + '" aria-current="' + (ui.sel === i.id) + '"><i>' + (KINDS[i.kind] || KINDS.note)[0] + "</i><span><b>" + (i.star ? "⭐ " : "") + esc(i.title) + "</b><small>" + esc([i.folder, i.fname && i.fname !== i.title ? i.fname : "", i.data ? kb(i.size) : "", d8(i.edited)].filter(Boolean).join(" · ")) + "</small></span>" + (i.own ? '<em title="Has its own password">🔐</em>' : "") + "</button>"; }).join("") :
-			v.index.items.length ? '<p class="kv-empty">Nothing matches.</p>' : '<div class="kv-empty"><p><b>The vault is empty.</b></p><p>Drop files here, paste a key, or take a photo. From a PDF or a photo, just the keys can be picked out.</p></div>';
+		var a = v.index.items.filter(function (i) { return (!f || (f[0] === "e" ? (i.era || "") === x : f[0] === "d" ? i.folder === x : f[0] === "k" ? i.kind === x : (i.tags || []).indexOf(x) >= 0)) && (!q || [i.title, i.folder, i.fname, i.acct, (i.tags || []).join(" "), (KINDS[i.kind] || [])[1]].join(" ").toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0) || (a.era === "old" ? 1 : 0) - (b.era === "old" ? 1 : 0) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
+		l.innerHTML = a.length ? a.map(function (i) { return '<button type="button" class="kv-it' + (i.era === "old" ? " is-old" : "") + '" data-i="' + i.id + '" aria-current="' + (ui.sel === i.id) + '"><i>' + (KINDS[i.kind] || KINDS.note)[0] + "</i><span><b>" + (i.star ? "⭐ " : "") + esc(i.title) + "</b><small>" + esc([i.folder, i.fname && i.fname !== i.title ? i.fname : "", i.data ? kb(i.size) : "", d8(i.edited)].filter(Boolean).join(" · ")) + "</small></span>" + eraTag(i) + (i.own ? '<em title="Has its own password">🔐</em>' : "") + "</button>"; }).join("") :
+			v.index.items.length ? '<p class="kv-empty">Nothing matches.</p>' : '<div class="kv-empty"><p><b>The vault is empty.</b></p><p>Drop files here, paste a key, or take a photo. From a PDF or a photo, just the keys can be picked out.</p></div>'; if (unknown().length) l.insertAdjacentHTML("beforeend", '<div class="kv-more">' + btn("findout", "🏷 What are these keys?") + "</div>");
 	}
+	function eraTag(i) { return i.era === "new" ? '<em class="kv-era is-new">In use</em>' : i.era === "old" ? '<em class="kv-era is-gone">Old</em>' : ""; }
 	function dots(n) { return "•".repeat(Math.min(24, Math.max(8, n))); }
 	function drawItem() {
 		var el = $("kv-det"); if (!el) return; var i = ui.sel && S.find(v, ui.sel); if (!i) { ui.sel = ""; el.innerHTML = '<p class="kv-empty">' + (v.index.items.length ? "Choose an item to see it." : "") + "</p>"; return; }
-		var o = ui.open, h = '<div class="kv-dh"><button type="button" class="tu-btn tu-btn--ghost kv-back" data-a="back">‹ List</button><h3>' + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + "</h3></div>" + '<p class="kv-mut">' + esc([i.folder && "📁 " + i.folder, (i.tags || []).map(function (t) { return "#" + t; }).join(" "), "Changed " + d8(i.edited)].filter(Boolean).join(" · ")) + "</p>";
+		var o = ui.open, h = '<div class="kv-dh"><button type="button" class="tu-btn tu-btn--ghost kv-back" data-a="back">‹ List</button><h3>' + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + "</h3>" + eraTag(i) + "</div>" + '<p class="kv-mut">' + esc([i.folder && "📁 " + i.folder, (i.tags || []).map(function (t) { return "#" + t; }).join(" "), "Changed " + d8(i.edited)].filter(Boolean).join(" · ")) + "</p>";
 		if (!o || o.id !== i.id) { el.innerHTML = h + (i.own ? "<p>🔐 This item has its own password.</p>" + btn("itemopen", "Open the item", "tu-btn--primary") : '<p class="kv-mut">Opening…</p>'); if (!i.own) openItem(i); return; }
 		var x = o.head, row = function (lab, val, key) { return val ? '<div class="kv-val"><small>' + lab + "</small><code>" + esc(val) + '</code><button type="button" class="tu-btn tu-btn--ghost" data-copy="' + key + '">Copy</button></div>' : ""; };
+		var ab = x.about && x.secret && x.about.of === G.id(x.secret) ? x.about : null;
+		if (i.era === "old") h += '<p class="kv-warnline">Marked as old: replaced by newer keys.</p>'; if (ab) h += row("Account", ab.account, "@account") + (S.ROLE[ab.role] ? '<p class="kv-hint"><b>' + S.ROLE[ab.role][0] + ".</b> " + esc(S.ROLE[ab.role][1]) + (ab.role !== "ssh" && S.BY[ab.by] ? "<br>" + S.BY[ab.by] + "." : "") + "</p>" : "") + row("Public key", ab.pub, "@pub") + row("Fingerprint", ab.fp, "@fp");
 		h += row("User name", x.user, "user") + row("Address", x.url, "url");
 		if (x.secret) h += '<div class="kv-sec"><pre class="' + (ui.shown ? "" : "is-dots") + '">' + (ui.shown ? (i.kind === "phrase" ? phraseHtml(x.secret) : esc(x.secret)) : dots(x.secret.length)) + '</pre><div class="kv-row">' + btn("show", ui.shown ? "🙈 Hide" : "👁 Show", "tu-btn--primary") + btn("copy", "📋 Copy", "tu-btn--primary") + (x.secret.length < 1200 ? btn("qr", "▦ QR code") : "") + "</div></div>" + (i.fixed ? '<p class="kv-hint">Read from a picture. ' + many(i.fixed, "letter") + " was misread and put right; the key's built-in check passes.</p>" : i.sure === false ? '<p class="kv-warnline">⚠ This was read from a picture or PDF and its built-in check fails: at least one letter is wrong. Compare it with the original.</p>' : i.sure ? '<p class="kv-hint">✓ The key\'s built-in check passes: no typing mistake in it.</p>' : "");
 		if (x.notes) h += '<div class="kv-notes"><small>Notes</small><p>' + (ui.shown || !x.secret ? esc(x.notes).replace(/\n/g, "<br>") : dots(10) + ' <span class="kv-mut">(press Show)</span>') + "</p></div>";
-		if (o.data.length) h += '<div class="kv-file"><div class="kv-fh"><b>' + esc(x.fname) + "</b> <small>" + kb(o.data.length) + '</small></div><div id="kv-prev"></div><div class="kv-row">' + btn("preview", ui.shown ? "🙈 Hide preview" : "👁 Preview", "tu-btn--primary") + btn("savefile", "⬇ Save the file") + (I.isPdf({ name: x.fname }, o.data) || I.isPic({ name: x.fname, type: x.mime }) || I.asText(o.data) != null ? btn("find", "🔎 Pick out the keys") : "") + "</div></div>";
-		h += '<div class="kv-row kv-acts">' + btn("star", i.star ? "⭐ On top" : "☆ Keep on top") + btn("edit", "✏️ Edit") + btn("own", i.own ? "🔐 Item password…" : "🔐 Give it its own password") + btn("print1", "🖨 Print") + btn("del", "🗑 Delete", "tu-btn--ghost kv-red") + "</div>"; el.innerHTML = h; if (ui.shown && o.data.length) preview();
+		if (o.data.length) h += '<div class="kv-file"><div class="kv-fh"><b>' + esc(x.fname) + "</b> <small>" + kb(o.data.length) + '</small></div><div id="kv-prev"></div><div class="kv-row">' + btn("preview", ui.shown ? "🙈 Hide preview" : "👁 Preview", "tu-btn--primary") + btn("savefile", "⬇ Save the file") + (I.isPdf({ name: x.fname }, o.data) || I.isPic({ name: x.fname, type: x.mime }) || I.asText(o.data) != null || /\.(docx|xlsx)$/i.test(x.fname) ? btn("find", "🔎 Pick out the keys") : "") + "</div></div>";
+		h += '<div class="kv-row kv-acts">' + btn("star", i.star ? "⭐ On top" : "☆ Keep on top") + btn("edit", "✏️ Edit") + (i.k || i.set || i.era ? btn("era", "🔁 New or old?") : "") + btn("own", i.own ? "🔐 Item password…" : "🔐 Give it its own password") + btn("print1", "🖨 Print") + btn("del", "🗑 Delete", "tu-btn--ghost kv-red") + "</div>"; el.innerHTML = h; if (ui.shown && o.data.length) preview();
 	}
 	function phraseHtml(p) { return '<span class="kv-words">' + p.trim().split(/\s+/).map(function (w, n) { return "<span><small>" + (n + 1) + "</small> " + esc(w) + "</span>"; }).join(" ") + "</span>"; }
 	function openItem(i, pass) { return S.getItem(v, i.id, pass).then(function (x) { if (ui.sel !== i.id) return; dropOpen(); ui.open = { id: i.id, head: x.head, data: x.data, pass: pass || "" }; drawItem(); return x; }, function (e) { if (pass != null) throw e; var el = $("kv-det"); if (el) el.insertAdjacentHTML("beforeend", '<p class="kv-warnline">⚠ ' + esc(e.message) + "</p>"); }); }
@@ -1108,8 +1266,8 @@ var MESBip39 = (
 			act: function (a, b, w) {
 				if (a !== "ok") return; var s = w.find("#kv-s"), sec = s ? s.value.replace(/^\s*\n|\s+$/g, "") : x.secret, k = w.find("#kv-k").value, c = s && S.classify(sec), t = w.find("#kv-t").value.trim() || (c && c.title) || (!i && KINDS[k][1]) || ""; if (k === "ssh" && sec) sec += "\n"; else if (k !== "note" && s) sec = sec.trim();
 				if (s && !sec) { w.find(".kv-err").textContent = "Type or paste the secret first."; return; } if (!t) { w.find(".kv-err").textContent = "Give it a name."; return; }
-				var meta = { title: t, kind: k, folder: w.find("#kv-fo").value.trim(), tags: w.find("#kv-g").value.split(",").map(function (g) { return g.trim().replace(/^#/, ""); }).filter(Boolean), sure: c ? c.sure : null }; if (i) { meta.id = i.id; if (file || sec === x.secret) delete meta.sure; else meta.fixed = 0; }
-				var head = Object.assign({}, x, { secret: sec || undefined, user: w.find("#kv-u").value.trim() || undefined, url: w.find("#kv-w").value.trim() || undefined, notes: w.find("#kv-n").value.trim() || undefined }); b.querySelector(".tu-btn--primary").disabled = true;
+				var meta = { title: t, kind: k, folder: w.find("#kv-fo").value.trim(), tags: w.find("#kv-g").value.split(",").map(function (g) { return g.trim().replace(/^#/, ""); }).filter(Boolean), sure: c ? c.sure : null }; if (i) { meta.id = i.id; if (file || sec === x.secret) delete meta.sure; else { meta.fixed = 0; meta.role = meta.k = meta.set = meta.look = undefined; } }
+				var head = Object.assign({}, x, { secret: sec || undefined, user: w.find("#kv-u").value.trim() || undefined, url: w.find("#kv-w").value.trim() || undefined, notes: w.find("#kv-n").value.trim() || undefined }); if (!file && sec !== x.secret) { var sh = k === "ssh" && G.ssh(sec); head.about = sh ? whoHead({ about: sh }) : undefined; if (sh) meta.k = sh.of; } b.querySelector(".tu-btn--primary").disabled = true;
 				S.putItem(v, meta, head, o ? o.data : null, o ? o.pass : "").then(function (it) { w.close(true); dropOpen(); ui.sel = it.id; if (o && o.pass) ui.open = { id: it.id, head: head, data: o.data, pass: o.pass }; if (!i) { ui.f = ""; ui.q = ""; } return save("Saved."); }).catch(oops);
 			} });
 	}
@@ -1122,22 +1280,101 @@ var MESBip39 = (
 		files.reduce(function (p, f) {
 			return p.then(function () { b.say("Reading " + f.name + "…"); return bytesOf(f); }).then(function (data) {
 				if (data.length < 4096 && (I.asText(data) || "").indexOf("MES-KEYS-KEY-FILE") >= 0) { toast("\"" + f.name + "\" is a key file for a vault. It was left out: a key file inside a vault can't open anything.", true); return; }
-				var r = { name: f.name || "file", mime: f.type || "", data: data, found: [], pages: [] }, t; rows.push(r);
-				if (I.isPdf(f, data)) return I.pdf(data, { say: function (t) { b.say(f.name + ": " + t); }, pass: pdfPass }).then(function (x) { r.pages = x.pics; r.codes = x.codes; r.found = I.collect(x.text, x.codes); r.paper = x.codes.filter(S.readCode); }).catch(function (e) { r.err = e.message; });
+				var r = { name: f.name || "file", mime: f.type || "", data: data, found: [], pages: [] }; rows.push(r);
+				if (I.isPdf(f, data)) return I.pdf(data, { say: function (t) { b.say(f.name + ": " + t); }, pass: pdfPass }).then(function (x) { r.pages = x.pics; r.codes = x.codes; r.text = x.text; r.spots = x.spots; r.found = I.collect(x.text, x.codes); r.paper = x.codes.filter(S.readCode); }).catch(function (e) { r.err = e.message; });
 				if (I.isPic(f)) { r.pic = true; return I.toCanvas(f).then(function (c) { r.pages = [c]; return I.qrAll(c); }).then(function (q) { r.codes = q; r.found = I.collect("", q); r.paper = q.filter(S.readCode); }).catch(function (e) { r.err = e.message; }); }
-				if ((t = I.asText(data)) != null) r.found = I.collect(t, []);
+				return I.textOf(f, data).then(function (t) { if (t != null) { r.text = t; r.found = I.collect(t, []); } }).catch(function (e) { r.err = e.message; });
 			});
 		}, Promise.resolve()).then(function () {
 			var gone = b.gone(); b.end(); if (gone || !v) return; var paper = [].concat.apply([], rows.map(function (r) { return r.paper || []; })); if (paper.length) { paperWin(paper); rows = rows.filter(function (r) { return !(r.paper && r.paper.length); }); } if (rows.length) review(rows);
 		}).catch(function (e) { b.end(); oops(e); });
 	}
 	function badge(x) { return x.sure === true ? '<span class="kv-chip is-ok">✓ ' + (x.fixed ? many(x.fixed, "letter") + " put right, check passes" : "Built-in check passes") + "</span>" : x.sure === false ? '<span class="kv-chip is-bad">⚠ Misread: compare it</span>' : '<span class="kv-chip' + (x.ocr ? " is-warn" : "") + '">' + (x.ocr ? "Can't be checked: compare it" : "Has no built-in check") + "</span>"; }
-	function review(rows) {
-		rows.forEach(function (r) { r.found.forEach(function (x) { x.on = true; }); r.keep = !r.found.length || (r.data.length <= BIG && !r.pic); if (r.pic && !r.found.length) r.keep = !r.fromCam; });
+	/* ---------- which key is this? (roles.js) ---------- */
+	/* row = {name, text, spots, found, acct, chain, era}. First look: what the file's name and text say. */
+	function whoFirst(r, pool) {
+		var n = G.fromName(r.name), a = G.accounts(r.name, r.text), t = r.text || "", px = /pixa/i.test(t), hv = /\bhive\b|steem/i.test(t); var had = r.res && [r.acct, r.chain, r.era]; r.accts = a.list.concat((pool && pool.accts) || []); r.masters = (pool && pool.masters) || []; r.acct = a.likely; r.chain = n.chain || (px !== hv ? (px ? "PIX" : "STM") : ""); r.era = n.era; if (had) { r.acct = had[0] || r.acct; r.chain = had[1] || r.chain; r.era = had[2] || r.era; }      // a second look (after reading a picture) keeps what was typed
+		var z = who(r); if (z.proven) r.acct = z.account; if (z.chain) r.chain = z.chain;
+		r.found.forEach(function (x) { if (x.on !== false && x.about && v.index.items.some(function (i) { return i.k === x.about.of && i.id !== x.id; })) { x.dup = true; x.on = false; } });
+	}
+	function who(r) {
+		var z = r.res = G.solve(r.found, { text: r.text, spots: r.spots, accounts: r.accts, account: r.acct, chain: r.chain, masters: r.masters });
+		r.found.forEach(function (x, m) { x.about = z.about[m] || (x.kind === "ssh" ? G.ssh(x.secret) : null); if (x.about && x.about.role && x.about.role !== "ssh" && !x.titled) x.title = G.title(x.about); }); return z;
+	}
+	function whoKeys(r) { return r.found.some(function (x) { return x.about && x.about.role !== "ssh"; }); }
+	/* everything of the same account that came with other keys (their phrase and file too) */
+	function earlier(r) { var a = String(r.res.account || "").toLowerCase(), ks = {}, sets = {}; if (!a) return []; r.found.forEach(function (x) { if (x.about) ks[x.about.of] = 1; }); v.index.items.forEach(function (i) { if (i.set && i.k && ks[i.k]) sets[i.set] = 1; }); return v.index.items.filter(function (i) { return i.acct === a && !ks[i.k] && !sets[i.set]; }); }
+	function whoSay(r) {
+		var z = r.res, left = r.found.filter(function (x) { return x.about && x.about.role !== "ssh" && !/^(math|pair)$/.test(x.about.by); }).length, e = earlier(r), un = e.filter(function (i) { return i.era !== "old"; }), h = "";
+		if (z.proven) h += '<p class="kv-okline">✓ Proven for <b>' + esc(z.account) + "</b>: " + many(z.proven, "key") + " made from the master key in the same file.</p>"; else if (z.keys && left) h += '<p class="kv-hint">' + (r.acct ? "The kind of key can't be proven with this account name. Is it spelled right?" : "Type the account name: then the kind of each key can be proven, if the master key is here too.") + "</p>";
+		if (z.keys && !z.chain) h += '<p class="kv-hint">Choose where the keys are used, then their public keys are shown.</p>'; if (z.keys && !window.KVEcc) h += '<p class="kv-warnline">The part that works out public keys did not load. The keys can still be saved: "What are these keys?" under the list adds the rest later.</p>';
+		if (r.era === "new" && un.length) h += '<label class="kv-ck"><input type="checkbox" data-rest="' + r.n + '"' + (r.rest === false ? "" : " checked") + "> Mark the " + many(un.length, "other item") + " of " + esc(z.account) + " in the vault as old</label>"; else if (e.length && !r.era) h += '<p class="kv-warnline">The vault already has other keys for ' + esc(z.account) + ". Say above which ones these are.</p>";
+		return h;
+	}
+	var ERAS = [["", "Not marked"], ["new", "In use now"], ["old", "Old, replaced"]];
+	function whoBox(r) {
+		if (!whoKeys(r)) return ""; var n = r.n;
+		return '<div class="kv-who"><div class="kv-three"><div class="kv-f"><label for="kv-ac' + n + '">Account name</label><input class="tu-input" id="kv-ac' + n + '" data-ac="' + n + '" value="' + esc(r.acct) + '" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="without @"></div><div class="kv-f"><label for="kv-cn' + n + '">Used on</label><select class="tu-select" id="kv-cn' + n + '" data-cn="' + n + '">' + [["", "Choose…"], ["PIX", "Pixagram (PIX…)"], ["STM", "Hive (STM…)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === r.chain ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></div><div class="kv-f"><label for="kv-er' + n + '">These keys are</label><select class="tu-select" id="kv-er' + n + '" data-er="' + n + '">' + ERAS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (r.era || "") ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select></div></div><div data-wh="' + n + '">' + whoSay(r) + "</div></div>";
+	}
+	function aboutHtml(x, n, m) {
+		var a = x.about, h = ""; if (!a) return ""; if (a.role && S.ROLE[a.role]) h += '<p class="kv-hint">' + esc(S.ROLE[a.role][1]) + "</p>"; if (a.role !== "ssh" && a.by) h += '<span class="kv-chip' + (/^(math|pair)$/.test(a.by) ? " is-ok" : " is-warn") + '">' + esc(S.BY[a.by]) + "</span>";
+		if (a.pub) h += '<div class="kv-pub"><small>Public key</small><code>' + esc(a.pub) + '</code><button type="button" class="tu-btn tu-btn--ghost" data-a="cpub" data-n="' + n + "." + m + '">Copy</button></div>'; if (a.fp) h += '<div class="kv-pub"><small>Fingerprint</small><code>' + esc(a.fp) + "</code></div>";
+		return h + (x.dup ? '<p class="kv-hint">This key is already in the vault.</p>' : "");
+	}
+	/* typing in the boxes above changes names and notes in place, so nothing jumps and the cursor stays */
+	function whoWire(rows, w) {
+		function again(n) { var r = rows[n]; who(r); r.found.forEach(function (x, m) { var t = w.find('[data-ti="' + n + "." + m + '"]'), b = w.find('[data-ab="' + n + "." + m + '"]'); if (t && document.activeElement !== t) t.value = x.title; if (b) b.innerHTML = aboutHtml(x, n, m); }); say(n); }
+		function say(n) { var e = w.find('[data-wh="' + n + '"]'); if (e) e.innerHTML = whoSay(rows[n]); }
+		function hear(e) { var t = e.target, k; if ((k = t.getAttribute("data-ac")) != null) { rows[k].acct = t.value.trim().toLowerCase().replace(/^@/, ""); again(k); } if ((k = t.getAttribute("data-cn")) != null && e.type === "change") { rows[k].chain = t.value; again(k); } if ((k = t.getAttribute("data-er")) != null && e.type === "change") { rows[k].era = t.value; say(k); } if ((k = t.getAttribute("data-rest")) != null) rows[k].rest = t.checked; }
+		w.el.addEventListener("input", hear); w.el.addEventListener("change", hear); return again;
+	}
+	/* what goes with an item: about = locked together with the secret; the rest is in the (also locked) list of the vault */
+	function whoMeta(r, x) { var a = x.about, set = r.found.reduce(function (s, y) { return s || (y.about && y.about.set) || ""; }, "") || G.id("file|" + r.name).slice(0, 16), key = a && a.role !== "ssh"; return whoKeys(r) ? { role: (key && a.role) || undefined, acct: (r.res.account || undefined), k: a ? a.of : undefined, set: set, era: r.era || undefined } : { k: a ? a.of : undefined }; }
+	function whoHead(x) { var a = x.about; if (!a || !(a.role || a.pub)) return undefined; return { role: a.role || undefined, by: a.by || undefined, account: a.account || undefined, chain: a.chain || undefined, pub: a.pub || undefined, fp: a.fp || undefined, of: a.of }; }
+	function eraPairs(rows) { rows.forEach(function (r) { if (r.era === "new" && r.res.account) rows.forEach(function (o) { if (!o.era && o !== r && o.res.account === r.res.account && whoKeys(o)) o.era = "old"; }); }); }
+	function whoRest(rows) { rows.forEach(function (r) { if (r.res && r.era === "new" && r.rest !== false) earlier(r).forEach(function (i) { i.era = "old"; i.edited = Date.now(); }); }); }
+	/* items that are already in the vault */
+	function unknown() { return v.index.items.filter(function (i) { return !i.own && (i.kind === "key" && !i.role || i.kind === "ssh" && !i.k) && !i.look; }); }
+	function findOut() {
+		var b = busy("Looking at the keys"), groups = {}, rows = [], pool = { accts: [], masters: [] }, all = v.index.items.filter(function (i) { return !i.own && /^(key|ssh|password|phrase)$/.test(i.kind); });
+		I.eccLib().then(function () { return all.reduce(function (p, i) { return p.then(function () { return S.getItem(v, i.id); }).then(function (x) {
+			var m = /^From (.+)$/m.exec(x.head.notes || ""), g = m ? m[1] : i.folder || i.title, r = groups[g]; if (!x.head.secret) return; if (!r) { r = groups[g] = { name: g, text: "", found: [] }; rows.push(r); }
+			r.found.push({ id: i.id, it: i, head: x.head, data: x.data, secret: x.head.secret, kind: i.kind, title: i.title, titled: !G.plain(i.title), role: S.roleNear(i.title, i.title.length), on: true }); if (i.kind !== "ssh") pool.masters.push(x.head.secret.trim()); G.accounts(g, i.title + "\n" + (x.head.user ? "user: " + x.head.user : "")).list.slice(0, 40).forEach(function (a) { if (pool.accts.indexOf(a) < 0) pool.accts.push(a); });
+		}); }, Promise.resolve()); }).then(function () {
+			var gone = b.gone(); b.end(); if (gone || !v) return; rows.forEach(function (r) { var was = r.found.filter(function (x) { return x.it.era; })[0], ac = r.found.filter(function (x) { return x.it.acct; })[0]; whoFirst(r, pool); if (was) r.era = was.it.era; if (ac && !r.res.proven) { r.acct = ac.it.acct; if (ac.head.about && ac.head.about.chain) r.chain = r.chain || ac.head.about.chain; who(r); } });
+			rows = rows.filter(function (r) { return r.found.some(function (x) { return x.about; }); }); rows.forEach(function (r, n) { r.n = n; }); eraPairs(rows); if (!rows.length) { all.forEach(function (i) { if (/key|ssh/.test(i.kind)) i.look = 1; }); save("").catch(oops); drawList(); return toast("There is nothing more to find out about these keys."); }
+			win({ title: "What are these keys?", wide: true, sticky: true, html: '<p class="kv-hint">Worked out on this device, nothing is asked on the internet. Untick what should stay as it is.</p>' + rows.map(function (r, n) {
+				return '<section class="kv-rev"><h4>' + esc(r.name) + "</h4>" + whoBox(r) + r.found.map(function (x, m) { return x.about ? '<div class="kv-fnd"><input type="checkbox" data-on="' + n + "." + m + '" checked aria-label="Change this one"><div><input class="tu-input" data-ti="' + n + "." + m + '" value="' + esc(x.title) + '" maxlength="120" autocomplete="off" aria-label="Name"><div data-ab="' + n + "." + m + '" class="kv-ab">' + aboutHtml(x, n, m) + "</div></div></div>" : ""; }).join("") + "</section>";
+			}).join("") + '<div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button>' + btn("save", "Save", "tu-btn--primary") + "</div>",
+				ready: function (w) { whoWire(rows, w); w.el.addEventListener("input", function (e) { var k = e.target.getAttribute("data-ti"); if (k) { k = k.split("."); var x = rows[k[0]].found[k[1]]; x.title = e.target.value; x.titled = true; } }); w.el.addEventListener("change", function (e) { var k = e.target.getAttribute("data-on"); if (k) { k = k.split("."); rows[k[0]].found[k[1]].on = e.target.checked; } }); },
+				act: function (a, el, w) {
+					if (a === "cpub") return copyPub(rows, el); if (a !== "save") return; el.disabled = true; var n = 0; whoRest(rows);
+					/* the phrase and the file that belong to them: same set, same mark */
+					rows.forEach(function (r) { if (!whoKeys(r)) return; var m = whoMeta(r, {}), ids = r.found.filter(function (x) { return !x.about; }).map(function (x) { return x.id; }); v.index.items.forEach(function (i) { if (ids.indexOf(i.id) >= 0 || i.data && !i.own && i.fname === r.name) { i.set = m.set; i.acct = m.acct; i.era = m.era; i.edited = Date.now(); } }); });
+					rows.reduce(function (p, r) { return r.found.reduce(function (q, x) { return q.then(function () { if (!x.on || !x.about || !v) return; n++; return S.putItem(v, Object.assign({ id: x.id, title: x.title.trim() || x.it.title }, whoMeta(r, x)), Object.assign({}, x.head, { about: whoHead(x) }), x.data && x.data.length ? x.data : null, ""); }); }, p); }, Promise.resolve()).then(function () { v.index.items.forEach(function (i) { if (i.kind === "key" && !i.role && !i.k || i.kind === "ssh" && !i.k) i.look = 1; }); w.close(true); dropOpen(); return save(many(n, "key") + " updated."); }).catch(oops);
+				} });
+		}).catch(function (e) { b.end(); oops(e); });
+	}
+	function copyPub(rows, b) { var k = b.getAttribute("data-n").split("."); navCopy(rows[k[0]].found[k[1]].about.pub); }
+	/* a public key is no secret: copied without the timer that clears the clipboard */
+	function navCopy(t) { (X.clip ? Promise.resolve(X.clip(t, 0)) : navigator.clipboard.writeText(t)).then(function () { toast("Copied."); }, function () { toast("The browser did not allow copying.", true); }); }
+	/* in use or old: one item, or the whole set it came with */
+	function eraWin(i) {
+		var set = v.index.items.filter(function (x) { return i.set && x.set === i.set && x.id !== i.id; }), oth = v.index.items.filter(function (x) { return i.acct && x.acct === i.acct && x.set !== i.set && x.era !== "old"; });
+		win({ title: "New or old keys?", html: "<p>MES Keys can't see which keys an account uses now, it asks nobody. To be sure, compare the <b>public keys</b> with the ones a block explorer shows for the account.</p><form>" + ERAS.map(function (e) { return '<label class="kv-ck"><input type="radio" name="kv-era" value="' + e[0] + '"' + ((i.era || "") === e[0] ? " checked" : "") + "> " + e[1] + "</label>"; }).join("") + (set.length ? '<hr><label class="kv-ck"><input type="checkbox" id="kv-eset" checked> Also the ' + many(set.length, "other item") + " of the same set</label>" : "") + (oth.length ? '<label class="kv-ck" id="kv-eol" hidden><input type="checkbox" id="kv-eoth" checked> Mark the ' + many(oth.length, "other item") + " of " + esc(i.acct) + " as old</label>" : "") + '<div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">Save</button></div></form>',
+			ready: function (w) { var f = function () { var l = w.find("#kv-eol"), c = w.find("[name=kv-era]:checked"); if (l) l.hidden = !c || c.value !== "new"; }; w.el.addEventListener("change", f); f(); },
+			act: function (a, b, w) { if (a !== "ok") return; var e = w.find("[name=kv-era]:checked").value, c = w.find("#kv-eset"), o = w.find("#kv-eoth"), put = function (x, y) { x.era = y || undefined; x.edited = Date.now(); }; put(i, e); if (c && c.checked) set.forEach(function (x) { put(x, e); }); if (e === "new" && o && o.checked) oth.forEach(function (x) { put(x, "old"); }); w.close(true); save("Saved.").catch(oops); } });
+	}
+
+	function review(rows) { I.eccLib().then(function () { if (!v) return; rows.forEach(function (r, n) { r.n = n; whoFirst(r); });
+		/* two sets of one account added together, one called "new": the other one is old */
+		eraPairs(rows); review2(rows); }).catch(oops); }
+	function review2(rows) {
+		rows.forEach(function (r) { r.found.forEach(function (x) { x.on = !x.dup; }); r.keep = !r.found.length || (r.data.length <= BIG && !r.pic); if (r.pic && !r.found.length) r.keep = !r.fromCam; });
 		function body() {
 			return rows.map(function (r, n) {
 				return '<section class="kv-rev"><h4>' + (r.pic ? "🖼️ " : "📄 ") + esc(r.name) + " <small>" + (r.data ? kb(r.data.length) : "") + "</small></h4>" + (r.err ? '<p class="kv-warnline">' + esc(r.err) + "</p>" : "") +
-					(r.found.length ? '<p class="kv-hint">' + many(r.found.length, "secret") + " found. Untick what you don't want.</p>" + r.found.map(function (x, m) { return '<div class="kv-fnd"><input type="checkbox" data-on="' + n + "." + m + '"' + (x.on ? " checked" : "") + ' aria-label="Save this one"><div><input class="tu-input" data-ti="' + n + "." + m + '" value="' + esc(x.title) + '" maxlength="120" autocomplete="off" aria-label="Name">' + '<div class="kv-pw"><textarea class="tu-input kv-ta' + (x.vis ? "" : " is-mask") + '" data-se="' + n + "." + m + '" rows="' + (x.secret.length > 60 ? 2 : 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The secret">' + esc(x.secret) + '</textarea><button type="button" class="kv-eye" data-a="vis" data-n="' + n + "." + m + '">' + (x.vis ? "Hide" : "Show") + '</button></div><div data-ba="' + n + "." + m + '">' + badge(x) + "</div></div></div>"; }).join("") : r.err ? "" : '<p class="kv-hint">No keys were found in it' + (r.pages.length && !r.ocrDone ? " yet." : ".") + "</p>") +
+					(r.found.length ? '<p class="kv-hint">' + many(r.found.length, "secret") + " found. Untick what you don't want.</p>" + whoBox(r) + r.found.map(function (x, m) { return '<div class="kv-fnd"><input type="checkbox" data-on="' + n + "." + m + '"' + (x.on ? " checked" : "") + ' aria-label="Save this one"><div><input class="tu-input" data-ti="' + n + "." + m + '" value="' + esc(x.title) + '" maxlength="120" autocomplete="off" aria-label="Name">' + '<div class="kv-pw"><textarea class="tu-input kv-ta' + (x.vis ? "" : " is-mask") + '" data-se="' + n + "." + m + '" rows="' + (x.secret.length > 60 ? 2 : 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The secret">' + esc(x.secret) + '</textarea><button type="button" class="kv-eye" data-a="vis" data-n="' + n + "." + m + '">' + (x.vis ? "Hide" : "Show") + '</button></div><div data-ba="' + n + "." + m + '">' + badge(x) + '</div><div class="kv-ab" data-ab="' + n + "." + m + '">' + aboutHtml(x, n, m) + "</div></div></div>"; }).join("") : r.err ? "" : '<p class="kv-hint">No keys were found in it' + (r.pages.length && !r.ocrDone ? " yet." : ".") + "</p>") +
 					(r.pages.length && !r.ocrDone ? '<div class="kv-row">' + (r.pic ? btn("crop", "✂️ Crop, turn or make clearer", "", ' data-n="' + n + '"') : "") + btn("ocr", "🔎 Read the text in the picture", "tu-btn--primary", ' data-n="' + n + '"') + "</div>" + (r.pic ? '<p class="kv-hint">Reading works best when only the text is in the picture, straight and sharp.</p>' : "") : r.pic ? '<div class="kv-row">' + btn("crop", "✂️ Crop and read again", "", ' data-n="' + n + '"') + "</div>" : "") +
 					'<label class="kv-ck"><input type="checkbox" data-keep="' + n + '"' + (r.keep ? " checked" : "") + "> Keep the whole " + (r.pic ? "picture" : "file") + " in the vault too" + (r.data && r.data.length > BIG ? " <b>(big: it makes every copy of the vault " + kb(r.data.length * 1.34) + " bigger)</b>" : "") + "</label></section>";
 			}).join("") + folderField(ui.f[0] === "d" ? ui.f.slice(2) : rows.length === 1 && rows[0].found.length > 1 ? rows[0].name.replace(/\.[a-z0-9]+$/i, "").slice(0, 60) : "") + '<div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button>' + btn("save", "Put into the vault", "tu-btn--primary") + "</div>";
@@ -1147,24 +1384,24 @@ var MESBip39 = (
 		function ocr(n, w) {
 			var r = rows[n], b = busy("Reading the picture"), i = 0, txt = ""; b.say("Getting ready… (the first time loads about 7 MB)");
 			(function next() { if (i >= r.pages.length) return Promise.resolve(); return I.ocr(r.pages[i], function (p) { b.say("Reading" + (r.pages.length > 1 ? " page " + (i + 1) + " of " + r.pages.length : "") + "… " + Math.round(p * 100) + "%"); }).then(function (t) { txt += t + "\n\n"; i++; return next(); }); })().then(function () {
-				b.end(); r.ocrDone = true; var have = r.found.map(function (x) { return x.secret; }), add = I.collect(txt, [], true).filter(function (x) { return have.indexOf(x.secret) < 0; }); add.forEach(function (x) { x.on = true; }); r.found = r.found.concat(add);
+				b.end(); r.ocrDone = true; var have = r.found.map(function (x) { return x.secret; }), add = I.collect(txt, [], true).filter(function (x) { return have.indexOf(x.secret) < 0; }); add.forEach(function (x) { x.on = true; }); r.found = r.found.concat(add); r.text = (r.text || "") + "\n" + txt; whoFirst(r);
 				if (!add.length && txt.trim().length > 3 && !r.found.length) { r.found.push({ kind: "note", title: "Text from " + r.name, secret: txt.trim(), sure: null, ocr: true, on: false, vis: true }); toast("No key was recognised. The text that was read is shown: tick it if you want to keep it."); } else if (!add.length) toast("Nothing new was found in the picture."); if (r.pic && r.found.length) r.keep = false; redo(w);
 			}, function (e) { b.end(); oops(e); });
 		}
 		win({ title: rows.length === 1 ? "What should be kept?" : "What should be kept from these files?", wide: true, sticky: true, html: body(),
 			ready: function (w) {
-				w.el.addEventListener("input", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-ti"))) at(k).title = t.value; if ((k = t.getAttribute("data-se"))) { var x = at(k), c; x.secret = t.value.trim(); c = S.classify(x.secret); x.sure = c ? c.sure : /key|password/.test(x.kind) && x.sure !== null ? false : null; x.fixed = 0; w.find('[data-ba="' + k + '"]').innerHTML = badge(x); } });
+				var again = whoWire(rows, w); w.el.addEventListener("input", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-ti"))) { at(k).title = t.value; at(k).titled = true; } if ((k = t.getAttribute("data-se"))) { var x = at(k), c; x.secret = t.value.trim(); c = S.classify(x.secret); x.sure = c ? c.sure : /key|password/.test(x.kind) && x.sure !== null ? false : null; x.fixed = 0; w.find('[data-ba="' + k + '"]').innerHTML = badge(x); again(k.split(".")[0]); } });
 				w.el.addEventListener("change", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-on"))) at(k).on = t.checked; if ((k = t.getAttribute("data-keep")) != null) rows[k].keep = t.checked; });
 			},
 			act: function (a, b, w) {
 				var n = b.getAttribute("data-n"); if (a === "vis") { var x = at(n); x.vis = !x.vis; w.find('[data-se="' + n + '"]').classList.toggle("is-mask", !x.vis); b.textContent = x.vis ? "Hide" : "Show"; }
-				if (a === "ocr") ocr(+n, w); if (a === "crop") editPic(rows[n].orig || rows[n].pages[0]).then(function (c) { if (!c) return; rows[n].orig = rows[n].orig || rows[n].pages[0]; rows[n].pages = [c]; rows[n].ocrDone = false; return I.qrAll(c).then(function (q) { if (q.some(S.readCode)) { w.close(); return paperWin(q); } var h = rows[n].found.map(function (x) { return x.secret; }); I.collect("", q).forEach(function (x) { if (h.indexOf(x.secret) < 0) { x.on = true; rows[n].found.push(x); } }); redo(w); ocr(+n, w); }); }).catch(oops);
+				if (a === "cpub") return copyPub(rows, b); if (a === "ocr") ocr(+n, w); if (a === "crop") editPic(rows[n].orig || rows[n].pages[0]).then(function (c) { if (!c) return; rows[n].orig = rows[n].orig || rows[n].pages[0]; rows[n].pages = [c]; rows[n].ocrDone = false; return I.qrAll(c).then(function (q) { if (q.some(S.readCode)) { w.close(); return paperWin(q); } var h = rows[n].found.map(function (x) { return x.secret; }); I.collect("", q).forEach(function (x) { if (h.indexOf(x.secret) < 0) { x.on = true; rows[n].found.push(x); } }); whoFirst(rows[n]); redo(w); ocr(+n, w); }); }).catch(oops);
 				if (a === "save") {
 					var fo = w.find("#kv-fo").value.trim(), jobs = [], src; rows.forEach(function (r) {
-						r.found.forEach(function (x) { if (x.on && x.secret) jobs.push([{ title: x.title.trim() || KINDS[x.kind][1], kind: x.kind, folder: fo, tags: [], sure: x.sure, fixed: x.fixed || 0 }, { secret: x.secret, notes: "From " + r.name }, null]); });
-						if (r.keep && r.data) { var im = r.pic || I.isPic(r); jobs.push([{ title: r.name, kind: im ? "picture" : /(^id_|ssh|\.pem$|\.ppk$)/i.test(r.name) ? "ssh" : "file", folder: fo, tags: [], fname: r.name, data: true, has: r.found.some(function (x) { return x.kind !== "note"; }) || undefined }, { fname: r.name, mime: r.mime }, r.data]); } if (!r.fromCam) src = true;
+						r.found.forEach(function (x) { if (x.on && x.secret) jobs.push([Object.assign({ title: x.title.trim() || KINDS[x.kind][1], kind: x.kind, folder: fo, tags: [], sure: x.sure, fixed: x.fixed || 0 }, whoMeta(r, x)), { secret: x.secret, notes: "From " + r.name, about: whoHead(x) }, null]); });
+						if (r.keep && r.data) { var im = r.pic || I.isPic(r); jobs.push([Object.assign(whoMeta(r, {}), { title: r.name, kind: im ? "picture" : /(^id_|ssh|\.pem$|\.ppk$)/i.test(r.name) ? "ssh" : "file", folder: fo, tags: [], fname: r.name, data: true, has: r.found.some(function (x) { return x.kind !== "note"; }) || undefined }), { fname: r.name, mime: r.mime }, r.data]); } if (!r.fromCam) src = true;
 					});
-					if (!jobs.length) return toast("Tick at least one thing to keep.", true); b.disabled = true; var id = "";
+					if (!jobs.length) return toast("Tick at least one thing to keep.", true); b.disabled = true; whoRest(rows); var id = "";
 					jobs.reduce(function (p, j) { return p.then(function () { return S.putItem(v, j[0], j[1], j[2], ""); }).then(function (it) { id = it.id; }); }, Promise.resolve()).then(function () { w.close(true); ui.f = ""; ui.q = ""; dropOpen(); ui.sel = jobs.length === 1 ? id : ""; return save(jobs.length === 1 ? "Saved." : many(jobs.length, "item") + " saved."); }).then(function () { if (src && !demo) originals(); }).catch(oops);
 				}
 			} });
@@ -1274,7 +1511,7 @@ var MESBip39 = (
 	function printPlain(ids, w) {
 		var h = ""; return I.qrLib().then(function () { return ids.reduce(function (p, id) { return p.then(function () { var i = S.find(v, id); return (i.own ? (ui.open && ui.open.id === id ? ui.open : askPass("\"" + i.title + "\" has its own password", "", function (q) { return S.getItem(v, id, q); }).then(function (r) { if (!r) throw S.fail("cancel", ""); return r[1]; })) : S.getItem(v, id)); }).then(function (x) {
 			var i = S.find(v, id), t = x.head.secret || (x.data.length ? I.asText(x.data) : ""); if (!t) { h += "<section><h2>" + esc(i.title) + "</h2><p>(A file: it can't be printed as text. Open it and print it from its own program, or put it on a USB stick.)</p></section>"; return; }
-			var phrase = i.kind === "phrase", qr = new Blob([t]).size <= 700 ? Promise.resolve([t]) : S.textCodes(t); return qr.then(function (cs) { h += "<section><h2>" + esc(i.title) + "</h2><p>" + esc([i.folder, x.head.user && "User name: " + x.head.user, x.head.url].filter(Boolean).join(" · ")) + "</p>" + (phrase ? "<ol>" + t.trim().split(/\s+/).map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ol>" : '<pre class="' + (t.length > 300 ? "p-long" : "") + '">' + (t.length > 130 || /\s/.test(t) ? esc(t) : t.replace(/.{1,4}/g, function (q) { return "<span>" + esc(q) + "</span>"; })) + "</pre>") + (cs.length > MAXC ? "" : codeGrid(cs)) + (x.head.notes ? "<p>" + esc(x.head.notes) + "</p>" : "") + "</section>"; });
+			var phrase = i.kind === "phrase", qr = new Blob([t]).size <= 700 ? Promise.resolve([t]) : S.textCodes(t); return qr.then(function (cs) { h += "<section><h2>" + esc(i.title) + "</h2><p>" + esc([i.folder, x.head.user && "User name: " + x.head.user, x.head.url].filter(Boolean).join(" · ")) + "</p>" + (phrase ? "<ol>" + t.trim().split(/\s+/).map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ol>" : '<pre class="' + (t.length > 300 ? "p-long" : "") + '">' + (t.length > 130 || /\s/.test(t) ? esc(t) : t.replace(/.{1,4}/g, function (q) { return "<span>" + esc(q) + "</span>"; })) + "</pre>") + (cs.length > MAXC ? "" : codeGrid(cs)) + (x.head.about && x.head.about.pub && x.head.about.of === G.id(t) ? "<p>" + (i.kind === "ssh" ? "" : "Public key: " + esc(x.head.about.pub)) + (x.head.about.fp ? "Fingerprint: " + esc(x.head.about.fp) : "") + "</p>" : "") + (i.era === "old" ? "<p><b>Old key, replaced.</b></p>" : "") + (x.head.notes ? "<p>" + esc(x.head.notes) + "</p>" : "") + "</section>"; });
 		}); }, Promise.resolve()); }).then(function () { return print('<h1>Keys: keep this paper locked away</h1><p>Printed ' + d8(Date.now()) + ' from MES Keys. <b>Not encrypted: whoever has this paper has these keys.</b> The gaps in the text only make it easier to read, the keys have no spaces. Each QR code holds the text above it; with several codes, scan them at mes.fm/keys.</p>' + h); }).then(function () { if (w) w.close(true); return demo ? null : noteBackup("plain", false); });
 	}
 	function plainWarn(fn) { ask("Print readable keys?", "<p><b>Whoever sees, finds or photographs this paper has your keys.</b></p><ul class=\"kv-ul\"><li>Use your own printer, with a cable if you can. Shared and office printers can keep a copy.</li><li>Don't choose \"Save as PDF\": that makes an unprotected file.</li><li>Don't take a photo of the sheet.</li><li>Keep it in a safe, a bank box, or another place only you can get to.</li></ul>", "I understand, go on", true).then(function (y) { if (y) fn(); }); }
@@ -1416,7 +1653,7 @@ var MESBip39 = (
 			case "show": case "preview": ui.shown = !ui.shown; return drawItem(); case "copy": return copy(o.head.secret.replace(/\n$/, ""));
 			case "qr": return I.qrLib().then(function () { win({ title: i.title, html: "<p class=\"kv-hint\">Anyone who can see the screen can scan this.</p><div class=\"kv-qr\">" + I.qrSvg(o.head.secret.trim()) + "</div>" }); }).catch(oops);
 			case "savefile": return ask("Save an unprotected copy?", "<p>The saved file is not encrypted. Delete it again when you are done, also from the recycle bin.</p>", "Save it").then(function (y) { if (y && ui.open === o) return download(o.data, S.safeName(o.head.fname)); }).catch(oops);
-			case "find": return intake2(o);
+			case "find": return intake2(o); case "findout": return findOut(); case "era": return eraWin(i);
 			case "star": i.star = !i.star; return save().catch(oops); case "edit": return editText(i, o); case "own": return ownPass(); case "print1": return plainWarn(function () { printPlain([i.id]).catch(oops); });
 			case "del": return ask("Delete \"" + i.title + "\"?", "<p>It disappears from this vault for good. Older copies of the vault still have it.</p>", "Delete it", true).then(function (y) { if (!y || !v) return; S.removeItem(v, i.id); dropOpen(); ui.sel = ""; return save("Deleted."); }).catch(oops);
 			case "usb": return usb(); case "printlock": return printLocked(); case "printplain": return plainWarn(function () { chooser("Print readable keys", "<p>Choose what to print.</p>", "", "Print", printPlain); }); case "check": return checkFile(); case "checkpaper": return checkPaper(); case "remind": return remind();
@@ -1435,7 +1672,7 @@ var MESBip39 = (
 	function intake2(o) { intake([new File([o.data], o.head.fname, { type: o.head.mime || "" })]); }
 	A.addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b || !A.contains(b) || b.disabled) return; var x;
-		if ((x = b.getAttribute("data-v"))) { ui.view = x; dropOpen(); ui.sel = ""; return draw(); } if ((x = b.getAttribute("data-i"))) return select(x); if (b.hasAttribute("data-f")) { ui.f = b.getAttribute("data-f"); return vItems($("kv-view")); } if ((x = b.getAttribute("data-copy"))) return copy(ui.open.head[x]);
+		if ((x = b.getAttribute("data-v"))) { ui.view = x; dropOpen(); ui.sel = ""; return draw(); } if ((x = b.getAttribute("data-i"))) return select(x); if (b.hasAttribute("data-f")) { ui.f = b.getAttribute("data-f"); return vItems($("kv-view")); } if ((x = b.getAttribute("data-copy"))) return x[0] === "@" ? navCopy(ui.open.head.about[x.slice(1)]) : copy(ui.open.head[x]);
 		if ((x = b.getAttribute("data-a"))) act(x, b);
 	});
 	/* drop files on the page; a vault file opens, everything else goes in */
