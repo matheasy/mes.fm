@@ -1,5 +1,7 @@
 # recorder-app
 
+- **1.0.2** (2026-12-29): 👁 Check (`rec-sections.md`), on GitHub. Once in three runs the packaged test reported "A VideoFrame was garbage collected without being closed" (one frame, at an end; the code of `R.steady` is older); two more runs were clean. Not looked into.
+
 - **MES Screen Recorder** (2026-12-25, `fm.mes.recorder`, Mac and Windows only): `mes.fm/record` as a program. Folder `desktop-shell/apps/recorder/`
   (`build.py` changes the page, `page.js` joins it to the shell), shell part `desktop-shell/src/recorder.js` (`"recorder": true` in app.json, page calls
   `MESDesk.call("rec", what, ...)`). MES Screenshot takes still pictures only, so the two do not double each other.

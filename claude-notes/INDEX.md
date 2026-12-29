@@ -148,7 +148,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Picture...
+- `notes.md`: Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Lettin...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -175,7 +175,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `random-and-dice.md`: Dice roller
 - `random-generators.md`: MES Random Generators; Source; Add a generator; Links are the seed
 - `rec-sections.md`: Check a recording before it ends; Recording in sections, shared by the sound recorders; Two kinds of sections, do not mix them up in texts; The picture that explains it; Where it was left out, and why; Narration page
-- `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; 1.0.1; First and last second; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
+- `recorder-app.md`: 1.0.2; MES Screen Recorder; Test; Long recordings; Files; 1.0.1; First and last second; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2

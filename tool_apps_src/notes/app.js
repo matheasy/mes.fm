@@ -859,7 +859,8 @@
 	   scrolled or pinched. While the pen hovers, only big contacts (a palm, not a fingertip) are ignored. */
 	function palm(e) { return (live && live.pen) || now() - penDown < 450 || !!(e && e.pointerType === "touch" && now() - penSeen < 600 && Math.max(e.width || 0, e.height || 0) >= 40); }
 	/* right-click (the pen's side / barrel button, or the mouse's right button) dragged over the page = lasso, so the page's own menu is not wanted there */
-	stage.addEventListener("contextmenu", function (e) { if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (barrelPrev || now() - penSeen < 1500 || e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
+	stage.addEventListener("contextmenu", function (e) { if (barrelPrev || now() - penSeen < 1500) { e.preventDefault(); return; }   /* a pen's side button is a right click: that is the lasso, also over a text */
+		if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
 	/* the pen writes: it never picks up a picture or selected words (the browser would drag them and cancel the stroke) */
 	pg.addEventListener("dragstart", function (e) { if ((live && live.pen) || now() - penDown < 1500 && lastDev === "pen") e.preventDefault(); });
 	pg.addEventListener("pointerdown", function (e) {

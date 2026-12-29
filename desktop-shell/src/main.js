@@ -72,6 +72,21 @@ function outside(url) {
 	if (!/^(https?|mailto|tel):/i.test(url)) return;
 	if (HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), url + "\n"); return; } shell.openExternal(url);
 }
+/* the right-click menu of a text. Electron has none of its own: words were underlined and nothing could be done about it.
+   A page that shows its own menu (preventDefault) never gets here */
+function textMenu(win, p) {
+	const wc = win.webContents, t = [], add = (label, click, more) => t.push(Object.assign({ label, click }, more)), f = p.editFlags || {}, sel = (p.selectionText || "").trim();
+	if (p.isEditable && p.misspelledWord) {
+		p.dictionarySuggestions.slice(0, 6).forEach(w => add(w, () => wc.replaceMisspelling(w))); if (!p.dictionarySuggestions.length) add("No Suggestions", null, { enabled: false });
+		t.push(SEP); add("Add “" + p.misspelledWord + "” to the Dictionary", () => wc.session.addWordToSpellCheckerDictionary(p.misspelledWord)); t.push(SEP);
+	}
+	if (IS_MAC && sel && sel.length < 60) { add("Look Up “" + (sel.length > 24 ? sel.slice(0, 23) + "…" : sel) + "”", () => wc.showDefinitionForSelection()); t.push(SEP); }
+	if (p.isEditable) add("Cut", () => wc.cut(), { enabled: !!f.canCut });
+	if (p.isEditable || sel) add("Copy", () => wc.copy(), { enabled: !!f.canCopy });
+	if (p.isEditable) { add("Paste", () => wc.paste(), { enabled: !!f.canPaste }); add("Paste as Plain Text", () => wc.pasteAndMatchStyle(), { enabled: !!f.canPaste }); add("Select All", () => wc.selectAll()); }
+	if (p.isEditable && CFG.spellcheck) { t.push(SEP); add("Underline Unknown Words", () => { S.spellOff = !S.spellOff; saveSettings(); wc.session.setSpellCheckerEnabled(!S.spellOff); }, { type: "checkbox", checked: !S.spellOff }); }
+	return t;
+}
 /* place = {slug, bounds}: a bundle's tool in a window at a given place (beside(), below) */
 function newWindow(files, place) {
 	const base = C.fitBounds(S.bounds, screen.getAllDisplays().map(d => d.workArea)), prev = front(), size = CFG.window || { width: 1280, height: 860 }, b = Object.assign({}, size, base || {});
@@ -85,6 +100,11 @@ function newWindow(files, place) {
 	win.once("ready-to-show", () => {
 		if (HIDDEN || (TRAY && TRAY.quiet())) return;
 		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
+	});
+	win.webContents.on("context-menu", (e, p) => {
+		const t = textMenu(win, p); if (!t.length) return;
+		if (HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "menu.log"), JSON.stringify(t.map(x => x.label || "-")) + "\n"); const f = path.join(app.getPath("userData"), "menu-pick"); if (fs.existsSync(f)) { const w = fs.readFileSync(f, "utf8"); fs.unlinkSync(f); const m = t.find(x => x.label === w); if (m) m.click(); } return; }
+		Menu.buildFromTemplate(t).popup({ window: win });
 	});
 	win.webContents.on("will-prevent-unload", e => e.preventDefault());   /* the shell has asked already: a page must not keep the window open without a word */
 	win.on("page-title-updated", e => e.preventDefault());
@@ -410,6 +430,7 @@ async function openDialog(r) {
 let shareMode = "";
 on("shareMode", (r, m) => { shareMode = m; });
 function media() {
+	if (CFG.spellcheck && S.spellOff) session.defaultSession.setSpellCheckerEnabled(false);
 	const ses = session.defaultSession, ok = (CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"]).concat(CFG.permissions || []);
 	const mine = u => String(u || "").startsWith(ORIGIN), any = ["fullscreen"];   /* a video of another site on the page may only fill the screen */
 	ses.setPermissionCheckHandler((wc, perm, from) => ok.includes(perm) && (mine(from) || any.includes(perm)));
