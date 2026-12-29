@@ -61,7 +61,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
-- `draw.md`: MES Draw; Apps
+- `draw.md`: Pen fixes; MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
 - `dyeburst.md`: 1.2.1; MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
@@ -287,7 +287,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
 - `video.md`: The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source...
-- `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade after 3 s of playing
+- `watch.md`: Quality; MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade after 3 s of playing
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner; Inline add box

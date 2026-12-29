@@ -511,6 +511,14 @@
 		for (var i = 0; i < v.length; i++) if (v[i].w && v[i].w >= need * 0.9) return v[i].url;
 		return v[v.length - 1].url;
 	};
+	/* quality: the versions of a video [{w, h, br, ...}] as a list, best first, one per number of lines (the short side: an upright 720 x 1280 is 720p too) */
+	W.qLines = function (w, h) { return Math.min(+w || 0, +h || 0) || +h || +w || 0; };
+	W.qList = function (vs) {
+		var by = {}; (vs || []).forEach(function (v) { var p = v && W.qLines(v.w, v.h); if (p && (!by[p] || (v.br || 0) > (by[p].br || 0))) by[p] = v; });
+		return Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (p) { var o = {}; for (var k in by[p]) o[k] = by[p][k]; o.p = p; return o; });
+	};
+	/* the version for a chosen number of lines: that one, else the next smaller, else the smallest. Nothing chosen = null (automatic) */
+	W.qPick = function (list, p) { if (!p || !list || !list.length) return null; return list.filter(function (q) { return q.p <= p; })[0] || list[list.length - 1]; };
 	W.vmSpeed = function (r) { return Math.max(0.5, Math.min(2, r)); };   // Vimeo's player: 0.5x to 2x
 	W.SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 	W.ytMax = 2;   // YouTube's embed offers up to 2x; raised on ready if getAvailablePlaybackRates() offers more
@@ -1309,10 +1317,10 @@
 	var saveHooks = [];
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} saveHooks.forEach(function (f) { try { f(); } catch (x) {} }); }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-	function toast(t, undo) {
+	function toast(t, undo, ms) {
 		var x = $('wt-toast'); x.textContent = t;
 		if (undo) { var b = document.createElement('button'); b.type = 'button'; b.className = 'wt-tundo'; b.textContent = 'Undo'; b.onclick = function () { x.classList.remove('tu-toast--show'); undo(); }; x.appendChild(document.createTextNode(' ')); x.appendChild(b); }
-		x.classList.add('tu-toast--show'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('tu-toast--show'); }, undo ? 6000 : 2200);
+		x.classList.add('tu-toast--show'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('tu-toast--show'); }, ms || (undo ? 6000 : 2200));
 	}
 	function msg(t) { $('wt-msg').textContent = t || ''; }
 	function copy(t, said) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(said || 'Link copied'); }, function () { window.prompt('Copy this link:', t); }); }
@@ -1427,7 +1435,8 @@
 		return xGet(it).then(function (i) {
 			if (!i.url) { if (i.title || i.thumb) setMeta(it.key, i.title, i.thumb); throw new Error('no file'); }
 			var st = $('wt-stage'), px = Math.round(((st && st.clientWidth) || 960) * (window.devicePixelRatio || 1));
-			return { url: W.xPick(i.variants, px) || i.url, title: i.title, thumb: i.thumb, gif: i.gif };
+			var qs = W.qList(i.variants), q = W.qPick(qs, S.vq), url = q ? q.url : W.xPick(i.variants, px) || i.url;
+			return { url: url, title: i.title, thumb: i.thumb, gif: i.gif, qs: qs, auto: W.xPick(i.variants, px) || i.url };
 		});
 	}
 	var refMeta = null;
@@ -1470,6 +1479,7 @@
 	function histRec(it) { var i = W.indexOf(S.hist, it.key); return i < 0 ? null : S.hist[i]; }
 	function teardown() {
 		clearInterval(saveT); saveT = 0;
+		qSrc = null; ytOwnOff(); if (vid || hls || yt) setTimeout(paintQ, 0);
 		capSrc = null; if (aiJob) aiJob.cancel = true; aiCapHide();
 		if (yt) { try { yt.destroy(); } catch (e) {} yt = null; } ytBr = null; ytSped = false;
 		if (vm) { try { vm.p.destroy(); } catch (e) {} vm = null; }
@@ -1556,7 +1566,7 @@
 						onApiChange: function () { if (g === gen) ytCcStart(); },
 						onError: function (e) { if (g === gen) failed(e && (e.data === 100 || e.data === 5) ? 'YouTube says this video is unavailable (removed or private).' : 'YouTube would not play this video here (the owner may have turned off playing on other sites).'); }
 					} });
-				saveT = setInterval(remember, 5000);
+				saveT = setInterval(remember, 5000); paintQ();
 			}, function (e) { if (g === gen) failed(e.message); });
 		} else if (mode === 'hls' || mode === 'odysee' || mode === 'file' || mode === 'local' || mode === 'bitchute' || mode === 'xvid') {
 			setStage('<p class="wt-loading">' + (mode === 'local' ? 'Opening the file…' : 'Loading the video…') + '</p>');
@@ -1569,6 +1579,7 @@
 				if (info.gif) v.loop = true;
 				setStage(''); stage.appendChild(v); vid = v;
 				if (mode === 'hls') speakSubs(info, g);
+				if (mode === 'xvid' && info.qs) qFiles(v, info, g);
 				v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate;
 				v.addEventListener('loadedmetadata', function () { if (start && start < (v.duration || 1e9) - 5) v.currentTime = start; v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate; }, { once: true });
 				// a (re)load resets the speed to the default on some browsers / hls.js: set it again once it really plays
@@ -1582,7 +1593,9 @@
 				if (mode === 'hls' && !(window.MESYA && MESYA.hlsNative ? MESYA.hlsNative(v) : v.canPlayType('application/vnd.apple.mpegurl'))) {
 					return (window.Hls ? Promise.resolve() : loadScript(HLS_URL)).then(function () {
 						if (g !== gen) return; if (!window.Hls || !Hls.isSupported()) throw new Error('This browser can\'t play 3Speak videos here.');
-						hls = new Hls(); hls.loadSource(info.url); hls.attachMedia(v);
+						hls = new Hls();
+						hls.on(Hls.Events.MANIFEST_PARSED, function () { if (g === gen && hls) qHls(hls); }); hls.on(Hls.Events.LEVEL_SWITCHED, function () { if (g === gen) paintQ(); });
+						hls.loadSource(info.url); hls.attachMedia(v);
 						var relayed = false;
 						hls.on(Hls.Events.ERROR, function (ev, d) {
 							if (!d || !d.fatal || g !== gen) return;
@@ -1623,7 +1636,7 @@
 			setStage('<div class="wt-empty"><b>This link can\'t be played here.</b><span>' + (cur.k === 'rumble' ? 'Rumble only lets other sites play its <em>Embed</em> link (on Rumble: Share, then Embed). ' : cur.k === 'odysee' ? 'That is an Odysee channel, not a video. ' : '') +
 				'</span><a class="tu-btn tu-btn--primary" href="' + esc(cur.u) + '" target="_blank" rel="noopener">Open it on ' + esc(W.siteName(cur)) + ' ↗&#xFE0E;</a></div>');
 		}
-		syncSpeed(); paintCapOpt();
+		syncSpeed(); paintCapOpt(); paintQ();
 		if (S.cm) loadComments();
 		if (S.pz !== false && !S.pzHint && !(finePtr && finePtr.matches) && /^(yt|hls|odysee|file|local|bitchute|xvid)$/.test(mode)) { S.pzHint = 1; save(); setTimeout(function () { toast('Tap the video to play / pause · pinch or double-tap to zoom'); }, 1500); }
 	}
@@ -2405,6 +2418,67 @@
 		save(); closeMenu(); renderList();
 	});
 
+	/* ---------- quality ----------
+	   Our own players with more than one version of the video (3Speak's stream through hls.js, X's files): a real choice, kept in S.vq (lines, 0 = auto).
+	   YouTube: its API has not let a page read or set the quality since 2018 (setPlaybackQuality does nothing), so our button opens the way to YouTube's
+	   own settings button instead: ytOwn() */
+	var qSrc = null;   // {list: W.qList, set(q or null), now() = {h, auto}}
+	function qHls(h) {
+		var list = W.qList(h.levels.map(function (l, i) { return { w: l.width, h: l.height, br: l.bitrate, i: i }; }));
+		qSrc = list.length < 2 ? null : { list: list, set: function (q) { if (q) h.nextLevel = q.i; else h.loadLevel = -1; },
+			now: function () { var l = h.levels[h.currentLevel]; return { p: l ? W.qLines(l.width, l.height) : 0, auto: h.autoLevelEnabled }; } };
+		var q = qSrc && W.qPick(list, S.vq); if (q) h.loadLevel = q.i;
+		paintQ();
+	}
+	function qFiles(v, info, g) {
+		if (!info.qs || info.qs.length < 2) return;
+		function lines(u) { var q = info.qs.filter(function (x) { return x.url === u; })[0]; return q ? q.p : 0; }
+		qSrc = { list: info.qs, now: function () { return { p: lines(info.url), auto: !S.vq }; }, set: function (q) {
+			var u = q ? q.url : info.auto; if (u === info.url || g !== gen) return; var t = v.currentTime, on = !v.paused; info.url = u; v.src = u;
+			v.addEventListener('loadedmetadata', function () { if (g !== gen) return; v.currentTime = t; v.playbackRate = S.rate; if (on) v.play().catch(function () {}); paintQ(); }, { once: true });
+		} };
+		paintQ();
+	}
+	function qSet(p) { S.vq = p; save(); if (qSrc) { qSrc.set(W.qPick(qSrc.list, p)); toast(p ? 'Quality: ' + p + 'p' : 'Quality: automatic'); } paintQ(); }
+	function qChips(cls) {
+		var on = W.qPick(qSrc.list, S.vq);
+		return '<button type="button" ' + cls + ' data-q="0" aria-pressed="' + !on + '">Auto</button>' + qSrc.list.map(function (q) { return '<button type="button" ' + cls + ' data-q="' + q.p + '" aria-pressed="' + (on === q) + '">' + q.p + 'p</button>'; }).join('');
+	}
+	function paintQ() {
+		var isYt = !!(cur && yt && W.mode(cur) === 'yt'), b = $('wt-q'), box = $('wt-qopt'), n = qSrc && qSrc.now();
+		b.hidden = box.hidden = !isYt && !qSrc; b.setAttribute('aria-pressed', String(!!ytOwnOn));
+		var t = ytOwnOn ? '✓ Done' : '⚙\uFE0E ' + (n && n.p ? (n.auto ? 'Auto ' : '') + n.p + 'p' : 'Quality'); if (b.textContent !== t) b.textContent = t;
+		[].forEach.call(document.querySelectorAll('#wt-stage .wt-spdq, #wt-stage .wt-cq'), function (x) { x.hidden = b.hidden; });
+		if (box.hidden) return;
+		$('wt-qpick').innerHTML = isYt ? '<button type="button" class="wt-chip" data-q="yt">' + (ytOwnOn ? '✓ Done' : 'Open YouTube\'s settings') + '</button>' : qChips('class="wt-chip"');
+		$('wt-qnote').textContent = isYt ? 'YouTube only lets you change the quality with the ⚙ inside its own player. This button stops the video, takes the zoom and our buttons off the picture and leaves YouTube\'s: tap the picture, then ⚙ at the top right, then Quality. ✓ Done brings everything back.'
+			: 'Auto follows your connection. A choice is kept for the next videos too.';
+	}
+	function qPress(btn) {
+		if (yt && cur && W.mode(cur) === 'yt') { ytOwn(!ytOwnOn); return; }
+		if (!qSrc) return; var m = $('wt-lmenu'); if (!m.hidden) { closeMenu(); return; }
+		m.innerHTML = '<b>Quality</b>' + qChips('role="menuitem"');
+		[].forEach.call(m.querySelectorAll('[data-q]'), function (b) { if (b.getAttribute('aria-pressed') === 'true') { b.setAttribute('aria-checked', 'true'); b.textContent = '✓ ' + b.textContent; } b.removeAttribute('aria-pressed'); b.onclick = function () { closeMenu(); qSet(+b.dataset.q); }; });
+		openMenu(btn);
+	}
+	$('wt-q').onclick = function () { qPress(this); };
+	$('wt-qpick').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (!b) return; if (b.dataset.q === 'yt') { ytOwn(!ytOwnOn); if (ytOwnOn) $('wt-stage').scrollIntoView({ block: 'nearest' }); } else qSet(+b.dataset.q); });
+	/* YouTube's own buttons, all of them: the zoom is off (a zoomed picture pushes them out of sight), nothing of ours lies on the picture, and the video
+	   is paused, because YouTube then keeps its buttons showing (after one tap on the picture: a page can't make them show). Ends with ✓ Done, another video, or 12 s of playing without a press inside the player */
+	var ytOwnOn = false, ownT = 0, ownAt = 0, ownPaused = false;
+	function ytState() { try { return yt ? yt.getPlayerState() : -1; } catch (e) { return -1; } }
+	function ytOwn(on) {
+		if (on === ytOwnOn || (on && !yt)) return;
+		if (on) {
+			if (zMode) setZMode(false);
+			ytOwnOn = true; ownAt = Date.now(); ownPaused = rolling(); if (ownPaused) try { yt.pauseVideo(); } catch (e) {}
+			clearInterval(ownT); ownT = setInterval(function () { if (ytState() !== 1) ownAt = Math.max(ownAt, Date.now() - 6000); else if (Date.now() - ownAt > 12000) ytOwn(false); }, 1000);
+			toast('Tap the picture: YouTube\'s buttons show. Then ⚙ at the top right, Quality. ✓ Done when finished', null, 5000);
+		} else { var go = ownPaused && ytState() === 2; ytOwnOff(); if (go) try { yt.playVideo(); } catch (e) {} }
+		$('wt-stage').classList.toggle('wt-ytown', ytOwnOn); applyZoom(); paintQ(); wake();
+	}
+	function ytOwnOff() { ytOwnOn = false; clearInterval(ownT); var st = $('wt-stage'); if (st) st.classList.remove('wt-ytown'); }
+
 	/* ---------- zoom: scale / move the picture inside its box (pinch, drag, wheel, + / −) ---------- */
 	var zMode = false, zPtr = {}, zStart = null, holdOn = null;
 	/* press and hold the picture = 2x while held (like the YouTube app); our layer gets the touch, so YouTube's own bar stays hidden */
@@ -2535,12 +2609,14 @@
 			'<button type="button" data-sp="down" title="Slower (S)" aria-label="Slower">−</button>' +
 			'<button type="button" data-sp="2" title="Speed 2×">2×</button>' +
 			'<button type="button" data-sp="1" title="Normal speed (R)">1×</button>' +
+			'<button type="button" data-sp="q" class="wt-spdq" title="Quality" aria-label="Quality" hidden>⚙\uFE0E</button>' +
 			'<button type="button" data-sp="flip" class="wt-spdf" title="Switch sides (in Fill window the panel moves to the other side too)" aria-label="Switch sides">⇄</button>' +
 			'<button type="button" data-sp="x" class="wt-spdx" title="Hide these buttons (tap the edge to bring them back)" aria-label="Hide the speed buttons">✕</button>';
 		['pointerdown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { t.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
 		t.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-sp]'); if (!b) return; var k = b.dataset.sp;
 			if (k === 'x') { spdGone = true; syncSpeed(); return; }
+			if (k === 'q') { qPress(b); return; }
 			if (k === 'flip') {
 				var pl = $('wt-player'), q = pl.__mesSide;
 				if (pl.classList.contains('mes-pside') && q && q.flip) q.flip.click(); else { S.spdL = !S.spdL; save(); }
@@ -2562,7 +2638,8 @@
 			t.classList.toggle('wt-spdL', spdLeft()); placeSpd(); leftTick();
 		});
 		['pointerup', 'pointercancel'].forEach(function (ev) { v.addEventListener(ev, function () { if (d && d.on) save(); d = null; t.classList.remove('is-grip'); }); });
-		st.appendChild(t); syncSpeed();
+		st.appendChild(t); syncSpeed(); paintQ();
+		var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'wt-ytdone'; dn.textContent = '✓ Done'; dn.onclick = function () { ytOwn(false); }; st.appendChild(dn);   // shows only where the buttons above the picture are hidden
 	}
 	function placeSpd() {
 		var st = $('wt-stage'), t = st.querySelector('.wt-spd'); if (!t) return;
@@ -2604,11 +2681,12 @@
 			'<span class="wt-ctime">0:00 / 0:00</span>' +
 			'<input type="range" class="wt-cseek" min="0" max="1000" step="1" value="0" aria-label="Seek">' +
 			'<button type="button" data-c="cc" class="wt-ccb" aria-label="Captions" aria-pressed="false">CC</button>' +
+			'<button type="button" data-c="q" class="wt-cq" aria-label="Quality" title="Quality" hidden>⚙\uFE0E</button>' +
 			'<button type="button" data-c="mute" class="wt-cmute" aria-label="Mute or unmute">🔊&#xFE0E;</button>';
 		['pointerdown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { c.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
 		c.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-c]'); if (!b) return; var k = b.dataset.c;
-			if (k === 'cc') toggleCC({ currentTarget: b }); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
+			if (k === 'cc') toggleCC({ currentTarget: b }); else if (k === 'q') qPress(b); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
 			else if (k === 'mute') {
 				try { if (yt && yt.isMuted) { if (yt.isMuted()) yt.unMute(); else yt.mute(); } else if (vid) vid.muted = !vid.muted; } catch (x) {}
 			}
@@ -2626,7 +2704,7 @@
 		});
 		['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { sk.addEventListener(ev, function () { setTimeout(function () { dragging = false; }, 60); }); });   // a drag back to where it began sends no change
 		c.__drag = function () { return dragging; };
-		st.appendChild(c); paintCC();
+		st.appendChild(c); paintCC(); paintQ();
 	}
 	function playing() {
 		try { if (yt && yt.getPlayerState) return yt.getPlayerState() === 1; } catch (e) {}
@@ -2661,7 +2739,7 @@
 	var finePtr = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
 	if (finePtr && finePtr.addEventListener) finePtr.addEventListener('change', function () { applyZoom(); });
 	function applyZoom() {
-		var st = $('wt-stage'), b = stageBox(), z = W.clampZoom(S.zoom || {}, b.w, b.h); S.zoom = z;
+		var st = $('wt-stage'), b = stageBox(), z = W.clampZoom(S.zoom || {}, b.w, b.h); S.zoom = z; if (ytOwnOn) z = { k: 1, x: 0, y: 0 };
 		st.style.setProperty('--zk', z.k); st.style.setProperty('--zx', z.x + 'px'); st.style.setProperty('--zy', z.y + 'px');
 		st.classList.toggle('wt-zoomed', z.k > 1.001);
 		var pct = Math.round(z.k * 100) + '%'; st.querySelectorAll('.wt-zv').forEach(function (v) { v.textContent = pct; });
@@ -2671,7 +2749,7 @@
 		// their own player, which a page can't press for you.
 		var ov = st.querySelector('.wt-zov'), touch = touchOn(), fill = $('wt-player').classList.contains('mes-pfill');
 		if (ov) {
-			ov.hidden = !(zMode || touch);
+			ov.hidden = !(zMode || touch) || ytOwnOn;
 			ov.classList.toggle('wt-zfull', zMode);
 			ov.style.touchAction = zMode || fill || z.k > 1.001 ? 'none' : 'pan-y';   // a swipe over the video still scrolls the page
 		}
@@ -2699,7 +2777,7 @@
 	}
 	function ytFocus() {
 		var f = document.getElementById('wt-yt'); if (!f || document.activeElement !== f || !yt) return;
-		ytCcSure = false; ytCcTill = 0;   // the person may have pressed YouTube's CC
+		ownAt = Date.now(); ytCcSure = false; ytCcTill = 0;   // the person may have pressed YouTube's CC
 		if (!ytTouch()) return;
 		ytHand(true);
 		setTimeout(function () { if (document.activeElement === f) { f.blur(); window.focus(); } }, 350);   // so the next press is noticed too
@@ -2722,6 +2800,7 @@
 	function zprevH() { var pl = $('wt-player'); if (pl.classList.contains('wt-zprev')) pl.style.setProperty('--wt-zh', pl.clientHeight + 'px'); else pl.style.removeProperty('--wt-zh'); }
 	window.addEventListener('resize', function () { zprevH(); });
 	function setZMode(on) {
+		if (on && ytOwnOn) ytOwn(false);
 		zMode = on;
 		// Fill window / full screen with the side panel showing: while zooming, the picture takes the whole window under a
 		// see-through panel, so what you frame is exactly what you get with the panel hidden

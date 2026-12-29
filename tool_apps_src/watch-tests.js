@@ -179,4 +179,8 @@ W.keepTrack = true; eq(W.item('https://x.com/mes/status/123?s=20').u, 'https://x
   eq(W.rangeKeys(['a', 'b'], 'z', 'b'), ['b'], 'range with lost anchor'); }
 { const c = (o) => W.calm(Object.assign({ on: true, playing: true, still: 3100, busy: false }, o));
   eq([c({}), c({ still: 2900 }), c({ playing: false }), c({ busy: true }), c({ on: false })], [true, false, false, false, false], 'buttons go away after 3 s of playing, stay while paused, dragging or in a menu'); }
+{ const l = W.qList([{ w: 480, h: 270, br: 1, url: 'a' }, { w: 1280, h: 720, br: 2, url: 'b' }, { w: 1280, h: 720, br: 3, url: 'c' }, { w: 0, h: 0 }, null, { h: 1080, br: 9, url: 'd' }]);
+  eq(l.map(q => q.p + q.url), ['1080d', '720c', '270a'], 'qualities: best first, one per height, the better file wins');
+  eq(W.qList([{ w: 720, h: 1280 }, { w: 320, h: 568 }]).map(q => q.p), [720, 320], 'an upright video counts its short side');
+  eq([W.qPick(l, 0), W.qPick(l, 720).p, W.qPick(l, 480).p, W.qPick(l, 144).p, W.qPick([], 720)], [null, 720, 270, 270, null], 'chosen quality, else the next smaller, else the smallest'); }
 console.log('watch tests ok:', n);

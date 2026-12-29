@@ -350,6 +350,12 @@ html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e
 #wt .wt-spd.is-grip {opacity:1;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;border-radius:8px;}
 #wt .wt-left.is-grip {opacity:1;cursor:move;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;}
 #wt .wt-left.is-grip::before {content:"\2725\FE0E  drag to move";font-size:11px;font-weight:600;padding-bottom:2px;}
+/* YouTube's own buttons are being used (ytOwn in app.js): nothing of ours on the picture */
+#wt .wt-stage.wt-ytown :is(.wt-spd, .wt-left, .wt-zbar, .wt-zmini, .wt-ytcover, .wt-zov) {display:none !important;}
+#wt .wt-ytdone {display:none;}
+#wt .wt-player.mes-pmini .wt-stage.wt-ytown .wt-ytdone {display:block;position:absolute;left:calc(40px + env(safe-area-inset-left, 0px));top:50%;transform:translateY(-50%);z-index:8;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 1em;border:0;border-radius:999px;background:var(--wt-acc);color:#fff;cursor:pointer;}
+html body.dark-mode #wt .wt-player.mes-pmini .wt-stage.wt-ytown .wt-ytdone {color:#14101a;}
+#wt .wt-spd .wt-spdq[hidden], #wt .wt-player:not(.mes-pfill) .wt-spd .wt-spdq {display:none;}
 html body.dark-mode #wt .wt-ytcover {background:rgba(10,10,12,.55);}
 html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#fff;}
 	/* files from this computer: the note under the link box and the drop cover */
@@ -389,7 +395,7 @@ html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#f
 	#wt .wt-qb.wt-qflash {background:#16a34a;border-color:#16a34a;color:#fff;animation:wtQf .5s ease-out;}
 	html body.dark-mode #wt .wt-qb.wt-qflash {background:#22c55e;border-color:#22c55e;color:#06210f;}
 	@keyframes wtQf {0% {transform:scale(1.35);} 100% {transform:scale(1);}}
-	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;max-width:90vw;text-align:center;}
+	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;width:max-content;max-width:min(90vw, 30em);box-sizing:border-box;text-align:center;}
 
 /* the site's reset paints p / label / b #333: keep these readable in the dark */
 html body.dark-mode #wt .wt-local {color:var(--wt-muted);}
