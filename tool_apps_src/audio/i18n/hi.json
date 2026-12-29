@@ -615,6 +615,7 @@
 		"● Go on": "● जारी रखें",
 		"⚑ New section": "⚑ नया भाग",
 		"❚❚ Pause": "❚❚ रोकें",
-		"Paused": "रुका हुआ"
+		"Paused": "रुका हुआ",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "अब तक जो रिकॉर्ड हुआ है उसे चलाता है। इस दौरान रिकॉर्डिंग रुकी रहती है।"
 	}
 }

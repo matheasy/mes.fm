@@ -51,7 +51,7 @@
 		var st = A.recording(), on = !!st, pz = st === "paused", m = map(), t = on ? A.time() : "", key = st + t + A.counting(); if (key === was && !force) return; was = key;
 		function k(a) { return m[a] && keysOk[a] ? "   " + show(m[a]) : ""; }
 		D.call("live", { title: on ? (pz ? "❚❚ " : "🔴 ") + t : A.counting() ? "🔴 …" : "", badge: on ? dot(pz ? "#f59e0b" : "#dc2626") : "", run: on ? 1 : 0, items: on ? [{ key: "r", label: pz ? "Paused" : "Recording", time: t, state: "run", acts: [["show", "Show the Window"]] }] : [],
-			menu: [{ label: (on ? "Stop and Save" : A.counting() ? "Cancel" : "Start Recording") + k("rec"), act: "rec:rec" }].concat(on ? [{ label: (pz ? "Go On" : "Pause") + k("pause"), act: "rec:pause" }, { label: "Take a Picture" + k("shot"), act: "rec:shot" }] : [], "-", { label: "Open the Recordings Folder", act: "rec:folder" }) }).catch(function () { });
+			menu: [{ label: (on ? "Stop and Save" : A.counting() ? "Cancel" : "Start Recording") + k("rec"), act: "rec:rec" }].concat(on ? [{ label: (pz ? "Go On" : "Pause") + k("pause"), act: "rec:pause" }, { label: "Check the Recording So Far", act: "rec:check" }, { label: "Take a Picture" + k("shot"), act: "rec:shot" }] : [], "-", { label: "Open the Recordings Folder", act: "rec:folder" }) }).catch(function () { });
 	}
 	setInterval(live, 500);
 	function back() { if (!hidden) return Promise.resolve(); hidden = false; return rec("hide", false); }
@@ -63,6 +63,7 @@
 	setInterval(function () {   /* a full disk would spoil the video: stop in time */
 		var h = A.dir(); if (!A.recording() || !h) return; rec("space", h.deskPath).then(function (n) { if (n < 5e8 && A.recording()) { A.doAct("rec"); A.toast("The disk is almost full: the recording was stopped and saved.", 12000); } }).catch(function () { });
 	}, 10000);
+	var peeked = false;
 	window.MESRecHost = {
 		editor: false,
 		/* after the countdown, before the first picture. The window goes only when a whole screen is in the picture */
@@ -73,6 +74,9 @@
 			if (A.S.away === false || !A.screens().some(function (s) { return /^Screen/.test(s.label); })) return Promise.resolve();
 			hidden = true; return rec("hide", true).then(function () { setTimeout(function () { if (!A.recording() && !A.counting()) back(); }, 6000); return new Promise(function (r) { setTimeout(r, 350); }); });
 		},
+		/* "Check": the window comes back to show the recording so far, and goes away again before it goes on */
+		check: function () { if (hidden) { peeked = true; back(); } },
+		again: function () { if (!peeked) return Promise.resolve(); peeked = false; return this.away(); },
 		edit: function (o) { if (!o.path) { A.toast("Save it first."); return; } rec("edit", o.path).then(function (ok) { if (ok) A.toast("Opening it in MES Video Editor…"); }, function (e) { A.toast(String(e.message || e)); }); }
 	};
 
@@ -109,7 +113,7 @@
 			return D.call("ask", { type: "warning", message: "A recording is not saved", detail: "It could not be written into your folder. Save it from the list, or it is lost.", buttons: ["Go Back", "Lose It"], def: 0, cancel: 0 }).then(function (n) { return n === 1 ? undefined : false; });
 		},
 		cmd: {
-			rec: function () { A.doAct("rec"); }, pause: function () { A.doAct("pause"); }, shot: function () { A.doAct("shot"); }, folder: folder, pick: pick, screen: function () { $("sr-add-screen").click(); }, camera: function () { $("sr-add-cam").click(); }, mic: function () { $("sr-add-mic").click(); }, part: function () { if (A.screens().length) $("sr-partbtn").click(); else A.toast("Add a screen first."); }
+			rec: function () { A.doAct("rec"); }, pause: function () { A.doAct("pause"); }, check: function () { A.doAct("check"); }, shot: function () { A.doAct("shot"); }, folder: folder, pick: pick, screen: function () { $("sr-add-screen").click(); }, camera: function () { $("sr-add-cam").click(); }, mic: function () { $("sr-add-mic").click(); }, part: function () { if (A.screens().length) $("sr-partbtn").click(); else A.toast("Add a screen first."); }
 		}
 	});
 })();

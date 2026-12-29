@@ -615,6 +615,7 @@
 		"● Go on": "● Continuar",
 		"⚑ New section": "⚑ Sección nueva",
 		"❚❚ Pause": "❚❚ Pausa",
-		"Paused": "En pausa"
+		"Paused": "En pausa",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "Reproduce lo grabado hasta ahora. Mientras tanto, la grabación queda en pausa."
 	}
 }

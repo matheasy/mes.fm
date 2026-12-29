@@ -84,10 +84,10 @@
 	/* recording = solid red, paused = amber with stripes over the whole toolbar: told apart from across the room, in light and dark */
 	html body #nt#nt .nt-recbar, html body.dark-mode #nt#nt .nt-recbar {background:#c81414; color:#fff;}
 	html body #nt#nt .nt-recbar :is(b, .nt-recsecn), html body.dark-mode #nt#nt .nt-recbar :is(b, .nt-recsecn) {color:inherit;}
-	html body #nt#nt .nt-recbar :is(#nt-recpause, #nt-recpip), html body.dark-mode #nt#nt .nt-recbar :is(#nt-recpause, #nt-recpip) {background:rgba(0,0,0,0.28); color:#fff; border-color:transparent;}
+	html body #nt#nt .nt-recbar :is(#nt-recpause, #nt-reccheck, #nt-recpip), html body.dark-mode #nt#nt .nt-recbar :is(#nt-recpause, #nt-reccheck, #nt-recpip) {background:rgba(0,0,0,0.28); color:#fff; border-color:transparent;}
 	html body #nt#nt .nt-recbar #nt-recstop, html body.dark-mode #nt#nt .nt-recbar #nt-recstop {background:#fff; color:#a80f0f; border-color:transparent; font-weight:700;}
 	html body #nt#nt .nt-recbar.is-paused, html body.dark-mode #nt#nt .nt-recbar.is-paused {background:#ffb300; color:#2b1b00;}
-	html body #nt#nt .nt-recbar.is-paused #nt-recpause, html body.dark-mode #nt#nt .nt-recbar.is-paused #nt-recpause {background:#2b1b00; color:#ffd36b;}
+	html body #nt#nt .nt-recbar.is-paused :is(#nt-recpause, #nt-reccheck), html body.dark-mode #nt#nt .nt-recbar.is-paused :is(#nt-recpause, #nt-reccheck) {background:#2b1b00; color:#ffd36b;}
 	#nt .nt-recstate {letter-spacing:0.05em; min-width:4.6em;}
 	#nt.nt-recording .nt-bar {box-shadow:inset 0 -4px 0 #e01b1b;}
 	#nt.nt-recording.nt-recpaused .nt-bar {box-shadow:inset 0 -4px 0 #ffb300; background-image:repeating-linear-gradient(135deg, rgba(255,179,0,0.26) 0 14px, transparent 14px 28px);}
@@ -367,7 +367,7 @@
 	#nt .nt-recwarn {font-size:0.82em; font-weight:700; background:#ffd27a; color:#4a2b00; border-radius:0.3em; padding:0.15em 0.4em; white-space:nowrap;}
 	html body.dark-mode #nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
 	html body.dark-mode #nt .nt-recwarn {background:#ffd27a; color:#4a2b00;}
-	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt .nt-recsecb .nt-lbl {display:inline;}}
+	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt :is(.nt-recsecb, #nt-reccheck) .nt-lbl {display:inline;}}
 	#nt .is-wide #nt-rvideo {max-height:min(60vh, 34em);}
 	#nt #nt-rvideo {width:100%; max-height:16em; background:#000; border-radius:0.4em;}
 	#nt .nt-impgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap:1em;}

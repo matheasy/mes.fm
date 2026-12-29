@@ -98,7 +98,7 @@
 		if (!track) return;
 		audioCtx(); s.atrack = track;
 		s.node = ac.createMediaStreamSource(new MediaStream([track])); s.gain = ac.createGain(); s.an = ac.createAnalyser(); s.an.fftSize = 1024;
-		s.node.connect(s.gain); s.gain.connect(s.an); s.gain.connect(dest); setGain(s);
+		s.node.connect(s.gain); s.gain.connect(s.an); s.gain.connect(dest); setGain(s); hearSrc(s);
 		track.addEventListener("ended", function () { if (s.kind === "mic") removeSrc(s.id); else { unhookAudio(s); renderList(); } });
 	}
 	function unhookAudio(s) { try { s.node.disconnect(); s.gain.disconnect(); } catch (e) {} s.node = s.gain = s.an = s.atrack = null; }
@@ -399,7 +399,7 @@
 		$("sr-rec").disabled = !caps.rec || (!any && !r) || counting; $("sr-rec").textContent = r ? "■ Stop" : "● Record"; $("sr-rec").classList.toggle("is-on", r);
 		$("sr-pause").disabled = !r; $("sr-pause").textContent = rec && rec.state === "paused" ? "▶ Resume" : "❚❚ Pause";
 		$("sr-sec").disabled = $("sr-fsec").disabled = !secText(); $("sr-sec").textContent = "⚑ " + (secText() && (recInfo.sc || []).length ? "New section (now " + (recInfo.sc.length + 1) + ")" : "New section");
-		$("sr-stop").disabled = !r; $("sr-shot").disabled = !vids().length;
+		$("sr-check").disabled = $("sr-fcheck").disabled = !r || !!chk; $("sr-stop").disabled = !r; $("sr-shot").disabled = !vids().length;
 		$("sr-recdot").hidden = !r; $("sr-recdot").classList.toggle("is-paused", !!(rec && rec.state === "paused"));
 		$("sr-view").classList.toggle("is-rec", r);
 		var fr = $("sr-frec"); fr.disabled = $("sr-rec").disabled; fr.textContent = r ? "■ Stop" : "● Record"; fr.classList.toggle("is-on", r);
@@ -442,14 +442,31 @@
 	/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
 	var tailing = false, thenStop = false;
 	function ending(fn) { tailing = true; thenStop = false; R.tail(recInfo && recInfo.pic, function () { tailing = false; fn(); if (thenStop) { thenStop = false; stopRec(); } }); }
+	/* "Check" (rec-check/check.js): pause, play what is in the file so far with its sound, go on in the same file */
+	var chk = null, ears = null;
+	function hearSrc(s) { if (ears && s.gain) ears.add({ name: s.kind === "mic" ? "Microphone" + (s.main || !s.label ? "" : " (" + s.label + ")") : "Computer sound" + (s.label ? " (" + s.label + ")" : ""), node: s.gain }); }
+	function checkRec() {
+		if (!rec || tailing || chk) return;
+		if (rec.state === "recording") { var r0 = rec; pauseRec(); return void setTimeout(function w() { if (rec !== r0) return; if (tailing) return void setTimeout(w, 40); if (rec.state === "paused") checkRec(); }, 40); }
+		if (window.MESRecHost && MESRecHost.check) MESRecHost.check();
+		var r = rec, i = recInfo, heard = ears ? ears.read() : [];
+		if (!heard.some(function (x) { return /^Micro/.test(x.name); })) heard.push({ name: "Microphone", off: "not in the recording" });
+		if (i.video && !heard.some(function (x) { return /^Comp/.test(x.name); })) heard.push({ name: "Computer sound", off: "not in the recording" });
+		chk = window.MESRecCheck.open({
+			host: document.fullscreenElement && document.fullscreenElement !== document.documentElement ? document.fullscreenElement : /fill|pfull/.test($("sr-view").className) ? $("sr-view") : $("sr"), video: i.video, ms: timer.elapsed(performance.now()), heard: heard, part: !!i.ring && timer.elapsed(performance.now()) > 40000,
+			get: function () { return new Promise(function (res) { var t = setTimeout(res, 500); r.addEventListener("dataavailable", function () { clearTimeout(t); setTimeout(res, 0); }, { once: true }); try { r.requestData(); } catch (e) { /* what is there */ } }).then(function () { return i.ring ? i.ring.blob() : new Blob(i.chunks, { type: i.type.split(";")[0] }); }); },
+			onClose: function () { chk = null; state(); }, onGo: function () { if (rec === r && r.state === "paused") pauseRec(); }, onStop: function () { stopRec(); }
+		}); state();
+	}
+	$("sr-check").onclick = $("sr-fcheck").onclick = checkRec;
 	function pauseRec() {
-		if (!rec || tailing) return;
+		if (!rec || tailing) return; if (chk) { chk.go(); return; }   // its sound must not get into the recording
 		if (rec.state === "recording") return ending(function () {
 			if (!rec || rec.state !== "recording") return; var now = performance.now();
 			if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); tickRec(); state();
 		});
-		if (rec.state === "paused") { rec.resume(); R.head(recInfo && recInfo.pic); timer.resume(performance.now()); }
-		tickRec(); state();
+		var r = rec, H = window.MESRecHost, go = function () { if (rec !== r || r.state !== "paused") return; r.resume(); R.head(recInfo && recInfo.pic); timer.resume(performance.now()); tickRec(); state(); };
+		if (H && H.again) H.again().then(go); else go();   // the program: its window, shown for the check, goes out of the picture first
 	}
 	var cdLeft = 0, bctx = null;
 	/* beeps go to the speakers only (not into the recording), and end before the recording starts */
@@ -508,7 +525,7 @@
 		if (!tracks.length) { toast("Nothing to record."); return; }
 		var video = vs.length > 0, p = R.pickType(S.fmt, video, function (t) { return MediaRecorder.isTypeSupported(t); });
 		var ow = pic ? pic.w : W, oh = pic ? pic.h : H;
-		var opt = { audioBitsPerSecond: 160000 }; if (p) opt.mimeType = p.type; if (video) opt.videoBitsPerSecond = R.bitrate(ow, oh, +S.fps, +S.q);
+		var opt = { audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 }; if (p) opt.mimeType = p.type; if (video) opt.videoBitsPerSecond = R.bitrate(ow, oh, +S.fps, +S.q);
 		var stream = new MediaStream(tracks), r;
 		try { r = new MediaRecorder(stream, opt); } catch (e) { try { r = new MediaRecorder(stream); } catch (e2) { if (pic) pic.stop(); toast("This browser could not start recording: " + (e2.message || e2.name)); return; } }
 		var type = (r.mimeType || (p && p.type) || (video ? "video/webm" : "audio/webm")), ext = R.extOf(type);
@@ -518,19 +535,21 @@
 		var start = function () {
 			r.ondataavailable = function (e) {
 				if (!e.data || !e.data.size) return; recInfo.size += e.data.size;
+				if (recInfo.ring) recInfo.ring.push(e.data, performance.now());
 				if (recInfo.writer) { var d = e.data, w = recInfo.writer; recInfo.wq = recInfo.wq.then(function () { return w.write(d); }).catch(function (er) { recInfo.werr = er; }); }
 				else recInfo.chunks.push(e.data);
 			};
 			r.onstop = function () { finish(r, recInfo); };
 			r.onerror = function (e) { toast("Recording error: " + (e.error && e.error.message || "unknown")); };
+			ears = window.MESRecCheck.watch(); srcs.forEach(hearSrc);
 			rec = r; r.start(1000); R.head(pic); timer.start(performance.now()); $("sr-time").textContent = "0:00"; state(); ensureTick();
 		};
-		if (dir) dir.getFileHandle(name, { create: true }).then(function (fh) { recInfo.fh = fh; return fh.createWritable(); }).then(function (w) { recInfo.writer = w; recInfo.dir = dir.name; start(); }, function (e) { toast("Could not write into the folder (" + (e.message || e.name) + "): keeping it here."); start(); });
+		if (dir) dir.getFileHandle(name, { create: true }).then(function (fh) { recInfo.fh = fh; return fh.createWritable(); }).then(function (w) { recInfo.writer = w; recInfo.dir = dir.name; recInfo.ring = window.MESRecCheck.ring(40000); start(); }, function (e) { toast("Could not write into the folder (" + (e.message || e.name) + "): keeping it here."); start(); });
 		else start();
 	}
 	function stopRec() {
 		if (counting) { counting = false; cdLeft = 0; state(); if (pip) paintPip(); return; }
-		if (!rec) return;
+		if (!rec) return; if (chk) chk.close();
 		if (tailing) { thenStop = true; return; }
 		if (rec.state === "recording") ending(stopNow); else stopNow();
 	}
@@ -539,7 +558,7 @@
 		var r = rec; timer.stop(performance.now()); try { r.stop(); } catch (e) { finish(r, recInfo); }
 	}
 	function finish(r, info) {
-		if (info.done) return; info.done = true;
+		if (info.done) return; info.done = true; if (ears) { ears.stop(); ears = null; }
 		if (rec === r) rec = null;
 		if (info.canvasTrack) info.canvasTrack.stop();
 		if (info.pic) info.pic.stop();
@@ -604,6 +623,7 @@
 		if (a === "rec") { if (rec) stopRec(); else if (counting) stopRec(); else startRec(); }
 		else if (a === "pause") { if (rec) pauseRec(); }
 		else if (a === "sec") newSec();
+		else if (a === "check") checkRec();
 		else if (a === "shot") { if (vids().length) shotAll(); }
 		else if (a === "stop") stopRec();
 	}
@@ -900,11 +920,11 @@
 				'.row{display:flex;align-items:center;gap:6px}button{font:inherit;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;background:#2c313a;color:#fff}button:disabled{opacity:.4}#r{font-weight:700}#r.on{background:#dc2626}#t{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em;text-align:center;font-size:1.15em}#t.rec{color:#f87171}#t.pz{color:#fbbf24}' +
 				'select{font:inherit;flex:1;min-width:0;background:#2c313a;color:#eee;border:1px solid #444b57;border-radius:6px;padding:4px}canvas{width:100%;height:12px;border-radius:3px;display:block}#k{font-size:12px;color:#9aa3ae}' +
 				'#cd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(185,28,28,.94);font-weight:800;font-size:64px;line-height:1}#cd small{font-size:14px;font-weight:600;margin-top:6px}#cd[hidden]{display:none}</style>' +
-				'<div class="row"><button id="r">● Rec</button><button id="p" title="Pause / resume">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button></div><div class="row"><button id="n" style="flex:1;background:#5b34ad;font-weight:700">⚑ New section</button></div>' +
+				'<div class="row"><button id="r">● Rec</button><button id="p" title="Pause / resume">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button></div><div class="row"><button id="c" title="Check the recording so far: it pauses and plays in the main window">👁 Check</button><button id="n" style="flex:1;background:#5b34ad;font-weight:700">⚑ New section</button></div>' +
 				'<div class="row"><span title="Microphone">🎤</span><select id="m" aria-label="Microphone"></select></div><canvas id="lv" width="340" height="12"></canvas><div id="k"></div>' +
 				'<div id="cd" hidden><span id="cdn">3</span><small>Recording starts…</small></div>';
 			d.getElementById("r").onclick = function () { if (rec || counting) stopRec(); else startRec(); };
-			d.getElementById("p").onclick = pauseRec; d.getElementById("n").onclick = newSec;
+			d.getElementById("p").onclick = pauseRec; d.getElementById("n").onclick = newSec; d.getElementById("c").onclick = function () { window.focus(); checkRec(); };
 			d.getElementById("s").onclick = function () { if (vids().length) shotAll(); };
 			d.getElementById("m").onchange = function () { setMic(this.value); };
 			d.addEventListener("keydown", onKey);
@@ -919,7 +939,7 @@
 		r.textContent = rec ? "■ Stop" : counting ? "✕ Cancel" : "● Rec"; r.className = rec ? "on" : ""; r.disabled = !rec && !counting && !srcs.length && !micWanted();
 		d.getElementById("p").disabled = !rec; d.getElementById("p").textContent = rec && rec.state === "paused" ? "▶" : "❚❚";
 		var t = d.getElementById("t"); t.textContent = rec ? R.fmtTime(timer.elapsed(performance.now())) : "0:00"; t.className = rec ? (rec.state === "paused" ? "pz" : "rec") : "";
-		d.getElementById("s").disabled = !vids().length;
+		d.getElementById("s").disabled = !vids().length; d.getElementById("c").disabled = !rec;
 		var nb = d.getElementById("n"); nb.disabled = !secText(); nb.textContent = "⚑ New section" + (secText() ? " (now " + ((recInfo.sc || []).length + 1) + ")" : "");
 		fillMicSel(d.getElementById("m"));
 		var cd = d.getElementById("cd"); cd.hidden = !(counting && cdLeft > 0); d.getElementById("cdn").textContent = cdLeft;

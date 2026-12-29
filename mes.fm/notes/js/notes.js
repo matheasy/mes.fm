@@ -1822,7 +1822,7 @@ var MESNotesRecs = (function () {
 	/* ---------- a take being recorded ---------- */
 	function lockName(id) { return "mes-notes-take:" + id; }
 	/* meta = {name, file, type, at, page, sec, book, pt}. keep false = memory only.
-	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
+	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · peek() -> Promise of the file so far · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
 	A.take = function (id, meta, keep, onFail) {
 		var pend = [], bytes = 0, last = Date.now(), n = 0, size = 0, mem = [], failed = false, over = false, chain = Promise.resolve(), info = {}, free = null;
 		if (keep && navigator.locks) navigator.locks.request(lockName(id), function () { return new Promise(function (r) { if (over) r(); else free = r; }); }).catch(function () { /* ignore */ });
@@ -1847,6 +1847,8 @@ var MESNotesRecs = (function () {
 			note: function (x) { info = x; if (keep && !over) flush(); },
 			bytes: function () { return size + mem.reduce(function (s, b) { return s + b.size; }, 0) + bytes; },
 			failed: function () { return failed; },
+			/* the file as far as it is written, while it goes on (rec-check/check.js) */
+			peek: function () { flush(); return chain.then(function () { return n ? A.blob({ id: id, parts: n, name: meta.name, type: meta.type }) : null; }).then(function (b) { return new Blob((b ? [b] : []).concat(mem), { type: meta.type }); }); },
 			finish: function (x) {
 				info = x; flush();
 				return chain.then(function () {
@@ -1948,6 +1950,138 @@ var MESNotesRecs = (function () {
 })();
 if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
+/* "Check": look at and listen to a recording that is still running (window.MESRecCheck). A js_parts file of /notes and /record.
+ * The page pauses its recorder, this plays what is really in the file so far, then the same recording goes on.
+ *  - ring(ms)      for a recording written straight to the disk: keeps the start of the file and its last ms, enough to play the end
+ *  - watch(list)   listens to each source while it records: [{name, stream | node, off}] -> {read() -> [{name, peak, off}], stop()}
+ *  - open(o)       the window: {host, get() -> Promise of Blob, video, ms, heard, onGo, onStop, onClose} -> {close(), go()}
+ * Tests: node tool_apps_src/rec-check-tests.js, desktop-shell/test/rec-check.js. Notes: claude-notes/rec-sections.md. */
+(function (root) {
+	"use strict";
+	/* ---------- the pure part: where a file that has only its start and its end can go on ---------- */
+	function u32(b, i) { return ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0; }
+	function name4(b, i) { return String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]); }
+	function isMp4(b) { return b.length > 8 && name4(b, 0) === "ftyp"; }
+	function cluster(b, from) { for (var i = from || 0; i + 4 <= b.length; i++) if (b[i] === 0x1f && b[i + 1] === 0x43 && b[i + 2] === 0xb6 && b[i + 3] === 0x75) return i; return -1; }
+	/* length of the header: everything before the first piece of picture and sound; -1 = not all here yet */
+	function headLen(b) {
+		if (!isMp4(b)) return cluster(b);
+		for (var i = 0; i + 8 <= b.length;) { if (name4(b, i) === "moof") return i; var n = u32(b, i); if (n < 8) return -1; i += n; }
+		return -1;
+	}
+	/* where the first whole piece starts in a stretch from the middle of the file; -1 = none. MP4 stretches start at a box (the recorder writes whole ones) */
+	function cutAt(b, mp4) {
+		if (!mp4) return cluster(b);
+		for (var i = 0; i + 8 <= b.length;) { var t = name4(b, i), n = u32(b, i); if (t === "moof") return i; if (n < 8 || !/^[a-z0-9 ]{4}$/i.test(t)) return -1; i += n; }
+		return -1;
+	}
+	function bytes(b) { return b.arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	function ring(ms) {
+		var head = [], tail = [], cut = false;
+		return {
+			push: function (b, t) {
+				if (head.length < 3) head.push(b);
+				tail.push({ b: b, t: t }); while (tail.length > 2 && tail[1].t < t - ms) { tail.shift(); cut = true; }
+			},
+			blob: function () {
+				var type = head[0] ? head[0].type : "", all = tail.map(function (x) { return x.b; });
+				if (!cut) return Promise.resolve(new Blob(all, { type: type }));
+				return Promise.all([bytes(new Blob(head)), bytes(new Blob(all))]).then(function (x) {
+					var h = headLen(x[0]), c = cutAt(x[1], isMp4(x[0])); if (h < 0 || c < 0) throw new Error("the end of the file can't be shown yet");
+					return new Blob([x[0].subarray(0, h), x[1].subarray(c)], { type: type });
+				});
+			}
+		};
+	}
+	/* how loud something was at its loudest (0..1) -> "ok" | "low" | "none" */
+	function verdict(peak) { return peak > 0.02 ? "ok" : peak > 0.002 ? "low" : "none"; }
+	function clock(s) { s = Math.max(0, Math.floor(s + 0.05)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	/* the lines about the sound: heard = [{name, peak, off}], off = why it is not in the recording */
+	function lines(heard) {
+		return (heard || []).map(function (h) {
+			if (h.off) return { k: "info", t: h.name + ": " + h.off };
+			var v = verdict(h.peak), sys = /computer|page|shared/i.test(h.name);
+			return { k: v === "none" && sys ? "info" : v, t: h.name + ": " + (v === "ok" ? "sound is coming in" : v === "low" ? "only very quiet sound so far" : sys ? "silent so far. That is normal when nothing was playing" : "nothing heard so far. Go on, say a few words and check again") };
+		});
+	}
+
+	/* ---------- in the browser ---------- */
+	function watch(list) {
+		var ac = null, L = [];
+		function add(x) {
+			var y = { name: x.name, off: x.off || "", peak: 0, an: null };
+			if (x.stream && !y.off) try { var AC = root.AudioContext || root.webkitAudioContext; ac = ac || new AC(); y.an = ac.createAnalyser(); y.an.fftSize = 32768; y.src = ac.createMediaStreamSource(x.stream); y.src.connect(y.an); } catch (e) { y.an = null; }
+			if (x.node && !y.off) { y.an = x.node.context.createAnalyser(); y.an.fftSize = 32768; x.node.connect(y.an); y.node = x.node; }
+			L.push(y);
+		}
+		(list || []).forEach(add);
+		if (ac && ac.state === "suspended") ac.resume().catch(function () { /* the next press */ });
+		function look() { L.forEach(function (y) { if (!y.an) return; if (!y.buf) y.buf = new Float32Array(y.an.fftSize); y.an.getFloatTimeDomainData(y.buf); for (var i = 0; i < y.buf.length; i++) { var v = Math.abs(y.buf[i]); if (v > y.peak) y.peak = v; } }); }
+		var iv = setInterval(look, 400);   // the buffer holds 0.7 s, so nothing falls between two looks (a hidden tab looks once a second)
+		return { add: add, read: function () { look(); return L.map(function (y) { return { name: y.name, peak: y.peak, off: y.off }; }); }, reset: function () { L.forEach(function (y) { y.peak = 0; }); }, stop: function () { clearInterval(iv); L.forEach(function (y) { if (y.node) try { y.node.disconnect(y.an); } catch (e) { /* gone */ } }); if (ac) ac.close(); } };
+	}
+	var CSS = ".rck.rck.rck{position:fixed;inset:0;z-index:2147483000;background:rgba(8,10,14,.72);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}" +
+		".rck.rck.rck .rck-w{background:#1b1e25;color:#f1f3f6;border-radius:14px;padding:14px 16px;box-sizing:border-box;width:min(900px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;font:15px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 12px 50px rgba(0,0,0,.6)}" +
+		".rck.rck.rck :is(div,span,b,p,li,ul){color:inherit;margin:0;padding:0;background:none}.rck.rck.rck .rck-h{display:flex;align-items:center;gap:10px}.rck.rck.rck .rck-h b{font-size:18px;flex:1}" +
+		".rck.rck.rck :is(video,audio){width:100%;display:block;margin:0}.rck.rck.rck video{background:#000;border-radius:8px;min-height:120px;max-height:min(54vh,520px);object-fit:contain}" +
+		".rck.rck.rck .rck-m{height:10px;border-radius:5px;background:#343945;overflow:hidden}.rck.rck.rck .rck-m i{display:block;height:100%;width:0;background:#35c25e}" +
+		".rck.rck.rck ul{list-style:none;display:grid;gap:4px}.rck.rck.rck li{display:flex;gap:8px}.rck.rck.rck li::before{content:'✓';color:#4ade80;font-weight:700;flex:0 0 1em}.rck.rck.rck li.none::before,.rck.rck.rck li.low::before{content:'!';color:#fbbf24;text-align:center}.rck.rck.rck li.info::before{content:'i';color:#9db4ff;text-align:center}.rck.rck.rck li.bad{color:#ffb4b4}.rck.rck.rck li.bad::before{content:'✕';color:#ff7b7b}" +
+		".rck.rck.rck .rck-b{display:flex;flex-wrap:wrap;gap:8px}.rck.rck.rck button{font:inherit;font-weight:600;min-height:42px;padding:6px 14px;border-radius:9px;border:1px solid #59606f;background:#2b303b;color:#fff;cursor:pointer}.rck.rck.rck button:hover{border-color:#fff}.rck.rck.rck button.go{background:#c62828;border-color:#c62828}.rck.rck.rck .rck-h button{min-height:36px;min-width:36px;padding:0}.rck.rck.rck .sp{flex:1}" +
+		"@media (max-height:480px){.rck.rck.rck .rck-w{display:grid;grid-template-columns:1.1fr 1fr;width:100%;gap:8px 14px;padding:10px 12px}.rck.rck.rck .rck-h{grid-column:1/-1}.rck.rck.rck .rck-v{grid-row:2/5}.rck.rck.rck video{max-height:calc(100vh - 90px);min-height:0}.rck.rck.rck .rck-w{font-size:13px;line-height:1.3}.rck.rck.rck ul{gap:2px}.rck.rck.rck .rck-b{gap:6px}.rck.rck.rck .rck-b button{min-height:36px;padding:4px 10px}.rck.rck.rck .sp{display:none}}";
+	var cur = null;
+	function open(o) {
+		if (cur) cur.close(); var doc = root.document, over = false, url = "", ac = null, raf = 0, best = 0, end = 0;
+		if (!doc.getElementById("rck-css")) { var st = doc.createElement("style"); st.id = "rck-css"; st.textContent = CSS; doc.head.appendChild(st); }
+		var box = doc.createElement("div"); box.className = "rck"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Check the recording");
+		box.innerHTML = '<div class="rck-w"><div class="rck-h"><b>Check the recording (paused)</b><button type="button" data-r="close" title="Close, the recording stays paused (Esc)" aria-label="Close, stay paused">✕</button></div>' +
+			'<div class="rck-v">' + (o.video ? "<video playsinline controls></video>" : "<audio controls></audio>") + '</div><div><span class="rck-l">Sound in the file</span><div class="rck-m"><i></i></div></div><ul></ul>' +
+			'<div class="rck-b"><button type="button" class="go" data-r="go">● Go on recording</button><button type="button" data-r="last">↺ Last 10 seconds</button><button type="button" data-r="first">From the start</button><span class="sp"></span><button type="button" data-r="stop">■ Stop and keep it</button></div></div>';
+		var v = box.querySelector("video,audio"), ul = box.querySelector("ul"), bar = box.querySelector(".rck-m i"), $ = function (r) { return box.querySelector('[data-r="' + r + '"]'); };
+		function li(k, t) { var e = doc.createElement("li"); e.className = k; e.textContent = t; ul.appendChild(e); return e; }
+		function fail(t) { v.hidden = true; $("last").disabled = $("first").disabled = true; ul.insertBefore(li("bad", t), ul.firstChild); }
+		function seek(t) { return new Promise(function (r) { var tm = setTimeout(done, 2500); function done() { clearTimeout(tm); v.removeEventListener("seeked", done); r(); } v.addEventListener("seeked", done); v.currentTime = t; }); }
+		function play(from) { return seek(from).then(function () { if (over) return; hear(); return v.play().catch(function () { /* the play button is there */ }); }); }
+		/* the bar shows the sound of the file itself while it plays; a copy of the sound, so what you hear can't be lost by it */
+		function hear() {
+			if (ac || !v.captureStream) return;
+			try {
+				var s = v.captureStream(), at = s.getAudioTracks()[0]; if (!at) return; var AC = root.AudioContext || root.webkitAudioContext; ac = new AC(); if (ac.state === "suspended") ac.resume().catch(function () { /* stays empty */ });
+				var an = ac.createAnalyser(), d = new Float32Array(2048); an.fftSize = 2048; ac.createMediaStreamSource(new root.MediaStream([at])).connect(an);
+				(function f() { if (over) return; an.getFloatTimeDomainData(d); var m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); if (m > best) best = m; bar.style.width = (m > 0 ? Math.max(0, Math.min(100, (20 * Math.log10(m) + 60) / 60 * 100)) : 0) + "%"; raf = root.requestAnimationFrame(f); })();
+			} catch (e) { ac = null; }
+		}
+		function black() { try { var c = doc.createElement("canvas"); c.width = 48; c.height = 27; var g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(v, 0, 0, 48, 27); var d = g.getImageData(0, 0, 48, 27).data; for (var i = 0; i < d.length; i++) if (i % 4 < 3 && d[i] > 14) return false; return true; } catch (e) { return false; } }
+		function close(how) {
+			if (over) return; over = true; cur = null; root.removeEventListener("keydown", esc, true); root.cancelAnimationFrame(raf); v.pause(); v.removeAttribute("src"); v.load(); if (url) URL.revokeObjectURL(url); if (ac) ac.close(); box.remove();
+			if (o.onClose) o.onClose();
+			/* the screen must show the page without this window again before a picture is recorded */
+			if (how === "go") setTimeout(o.onGo, 350); else if (how === "stop") o.onStop();
+		}
+		function esc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+		root.addEventListener("keydown", esc, true);
+		box.addEventListener("keydown", function (e) { if (!/^F\d/.test(e.key)) e.stopPropagation(); });
+		box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); var r = b.dataset.r; if (r === "last") play(Math.max(start, end - 10)); else if (r === "first") play(start); else close(r); });
+		o.host.appendChild(box); $("go").focus({ preventScroll: true });
+		lines(o.heard).forEach(function (x) { li(x.k, x.t); });
+		var start = 0;
+		o.get().then(function (b) {
+			if (over) return; if (!b || !b.size) throw new Error("early");
+			url = URL.createObjectURL(b); return new Promise(function (r, j) { v.onloadedmetadata = r; v.onerror = function () { j(new Error("early")); }; v.src = url; });
+		}).then(function () {
+			if (over || !url) return; return seek(1e7).then(function () {   // a file without a length: jump to its end to learn it
+				if (over) return; end = v.currentTime; if (!isFinite(end) || end > 9e6) end = 0; if (v.seekable.length) start = v.seekable.start(0); if (v.buffered.length && v.buffered.start(0) > start + 1 && o.part) start = v.buffered.start(0);
+				var to = Math.min(end, o.ms / 1000), miss = o.ms / 1000 - end;
+				if (o.video) { if (!v.videoWidth) li("bad", "Picture: there is none in the file"); else if (black()) li("none", "Picture: " + v.videoWidth + " × " + v.videoHeight + ", but it is all black"); else ul.insertBefore(li("ok", "Picture: " + v.videoWidth + " × " + v.videoHeight), ul.firstChild); }
+				li("info", "Recorded so far: " + clock(o.ms / 1000) + (o.part ? ". This shows the end of it, up to " + clock(to) : ". You can play it up to " + clock(to)) + (miss > 0.7 ? ". The newest " + Math.max(1, Math.round(miss)) + " s are safe and follow when you go on." : "."));
+				$("first").hidden = !!o.part || end <= 10; return play(Math.max(start, end - 10));
+			});
+		}).catch(function (e) { if (!over) fail(e && e.message === "early" ? "There is nothing to play yet: record for about 5 seconds, then check again." : "This can't be played yet: " + (e && e.message || e)); });
+		return (cur = { close: function () { close(); }, go: function () { close("go"); }, el: box, media: v, end: function () { return end; }, best: function () { return best; } });
+	}
+	var api = { ring: ring, watch: watch, open: open, lines: lines, verdict: verdict, headLen: headLen, cutAt: cutAt };
+	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESRecCheck = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* MES Notes: record a video (window.NTRecord(api)).
  * "This notes page" = share this tab (getDisplayMedia, preferCurrentTab) cropped to the page area with Region Capture where the browser
  * has it (Chrome / Edge / Brave on a computer), so only the page, the pen dot and the camera circle are filmed.
@@ -1961,8 +2095,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false, dest: "", free: false, stay: true };
 		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
 		/* keyboard shortcuts for recording: MES's own default is F4 = pause / resume and F3 = new section, everything else off */
-		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
-		function mesKeys() { return { pause: "F4", section: "F3", start: "", restart: "", shot: "" }; }
+		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["check", "Check the recording so far (pauses it)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
+		function mesKeys() { return { pause: "F4", section: "F3", check: "", start: "", restart: "", shot: "" }; }
 		if (!o.keys || typeof o.keys !== "object") o.keys = mesKeys();
 		if (o.keys.section == null) o.keys.section = Object.keys(o.keys).some(function (a) { return o.keys[a] === "F3"; }) ? "" : "F3";   // settings saved before sections existed
 		function keyName(e) {
@@ -2002,7 +2136,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (typing && !/^F\d+$/.test(name) && !/^(Ctrl|Alt|Cmd)\+/.test(name)) return;
 			if (!rec && act !== "start") return;
 			e.preventDefault(); e.stopPropagation();
-			if (act === "pause") pause(); else if (act === "section") section(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
+			if (act === "pause") pause(); else if (act === "section") section(); else if (act === "check") check(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
 		}
 		/* the record keys, on <html> for the MES Recorder Keys extension, which passes them on from other tabs while recording */
 		function pubKeys() { var C = { pause: "pause", section: "section", start: "stop", restart: "restart", shot: "shot" }; document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(o.keys).filter(function (a) { return o.keys[a] && C[a]; }).map(function (a) { return { k: o.keys[a], c: C[a] }; })); }
@@ -2079,7 +2213,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		$("nt-rgo").onclick = start;
 		$("nt-recstop").onclick = function () { stop(); };
 		$("nt-recpause").onclick = function () { pause(); };
-		$("nt-recsec").onclick = function () { section(); };
+		$("nt-recsec").onclick = function () { section(); }; $("nt-reccheck").onclick = check;
 		$("nt-recpip").onclick = popOut;
 		api.recKey = function () { return false; };
 
@@ -2157,8 +2291,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			tracks = tracks.concat(audio);
 			var stream = new MediaStream(tracks), pick = R.pickType(o.fmt, true, function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); });
 			var st = vt0.getSettings ? vt0.getSettings() : {}, w = st.width || 1920, h = st.height || 1080;
-			/* a key frame every 4 s: the MP4 is written out piece by piece at key frames (so a crash loses little) and jumping around in it is quick */
-			var mr, mopt = pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 4000 } : {};
+			/* a key frame every 2 s: the MP4 is written out piece by piece at key frames (so a crash loses little, and "Check" can show nearly everything) and jumping around in it is quick */
+			var mr, mopt = pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 } : {};
 			try { mr = new MediaRecorder(stream, mopt); }
 			catch (e) { if (ac) ac.close(); throw e; }
 			var type = (pick && pick.type) || mr.mimeType || "video/webm", bps = R.bitrate(w, h, 30, 1) + 160000, again = false, self = null, take = null;
@@ -2185,8 +2319,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				};
 			}
 			hook(mr);
+			var ears = window.MESRecCheck.watch([mic ? { name: "Microphone", stream: mic } : { name: "Microphone", off: o.mic ? "not in the recording, it could not be opened" : "not in the recording (none is chosen)" },
+				da ? { name: what === "page" ? "Sound of the page" : "Computer sound", stream: new MediaStream([da]) } : { name: what === "page" ? "Sound of the page" : "Computer sound", off: o.sys ? "not in the recording, the browser did not share it" : "not in the recording (switched off)" }]);
 			function finish() {
-				after();
+				ears.stop(); after();
 				/* keep the share for the next one: its tracks are only switched off (no pictures, no sound) */
 				if (o.stay !== false && vt0.readyState === "live") { pic.stop(); pic.track !== vt0 && pic.track.stop(); disp.getTracks().forEach(function (t) { t.enabled = false; }); held = { s: disp, what: what, sys: disp.getAudioTracks().length > 0 || o.sys, box: box }; }
 				else disp.getTracks().forEach(function (t) { t.stop(); });
@@ -2198,7 +2334,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					done(x.rec, x.blob);
 				}).catch(function (e) { api.toast("Could not finish the recording: " + (e && e.message || e) + ". What was saved comes back when you reload this page."); }).then(function () { saving--; });
 			}
-			rec = self = { mr: mr, pic: pic, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			rec = self = { ears: ears, mr: mr, pic: pic, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; ears.reset(); self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
 			mr.start(1000); R.head(pic); timer.start(performance.now()); curStart();
 			clearInterval(tick); tick = setInterval(paintBar, 250); roomAt = 0; roomNow = null;
 			paintBar(); mark();
@@ -2272,9 +2408,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			window.documentPictureInPicture.requestWindow({ width: 350, height: 128 }).then(function (w) {
 				pip = w; var d = w.document;
 				d.body.innerHTML = '<style>html,body{height:100%}body{margin:0;font:14px/1.2 system-ui,sans-serif;background:#16181d;color:#eee;padding:9px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden}.row{display:flex;align-items:center;gap:6px}button{font:inherit;border:0;border-radius:8px;padding:9px 11px;cursor:pointer;background:#2c313a;color:#fff}#n{flex:1;font-weight:700;background:#5b34ad}#x{background:#dc2626;font-weight:700}#t{font-size:1.3em;font-weight:700;font-variant-numeric:tabular-nums;color:#f87171}#t.p{color:#fbbf24}#s{color:#cbbcf5}#w{color:#fbbf24;font-size:12px;margin-left:auto}#k{font-size:12px;color:#9aa3ae}</style>' +
-					'<div class="row"><span id="t">0:00</span><span id="s"></span><span id="w"></span></div><div class="row"><button id="p" title="Pause / resume">❚❚</button><button id="n">⚑ New section</button><button id="x">■ Stop</button></div><div id="k"></div>';
+					'<div class="row"><span id="t">0:00</span><span id="s"></span><span id="w"></span></div><div class="row"><button id="p" title="Pause / resume">❚❚</button><button id="c" title="Check the recording so far">👁</button><button id="n">⚑ New section</button><button id="x">■ Stop</button></div><div id="k"></div>';
 				d.title = "MES Notes recording";
-				d.getElementById("p").onclick = function () { pause(); }; d.getElementById("n").onclick = function () { section(); }; d.getElementById("x").onclick = function () { stop(); };
+				d.getElementById("p").onclick = function () { pause(); }; d.getElementById("n").onclick = function () { section(); }; d.getElementById("c").onclick = function () { window.focus(); check(); }; d.getElementById("x").onclick = function () { stop(); };
 				d.addEventListener("keydown", onKey, true);
 				w.addEventListener("pagehide", function () { pip = null; $("nt-recpip").setAttribute("aria-pressed", "false"); });
 				$("nt-recpip").setAttribute("aria-pressed", "true"); paintBar();
@@ -2297,7 +2433,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
 			};
 		}
-		function restart() { if (!rec || !rec.again || tailing) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
+		function restart() { if (!rec || !rec.again || tailing) return; if (chk) chk.close(); if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
 		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */
 		function shot() {
 			if (!rec) return; var vt = rec.disp.getVideoTracks()[0]; if (!vt) return;
@@ -2310,8 +2446,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
 		var tailing = false, thenStop = false;
 		function ending(fn) { var r = rec; tailing = true; thenStop = false; R.tail(r.pic, function () { tailing = false; if (rec !== r) return; fn(); if (thenStop) { thenStop = false; stop(); } }); }
+		/* "Check" (rec-check/check.js): pause, play what is in the file so far with its sound, go on in the same file */
+		var chk = null;
+		function check() {
+			if (!rec || tailing || chk) return;
+			if (rec.mr.state === "recording") return ending(function () { pause(true); check(); });
+			var r = rec, ms = timer.elapsed(performance.now()); $("nt-reccheck").disabled = true;
+			chk = window.MESRecCheck.open({
+				host: $("nt"), video: true, ms: ms, heard: r.ears.read(),
+				/* what the recorder still holds is asked for first; it comes as an ordinary piece */
+				get: function () { return new Promise(function (res) { var t = setTimeout(res, 500); r.mr.addEventListener("dataavailable", function () { clearTimeout(t); setTimeout(res, 0); }, { once: true }); try { r.mr.requestData(); } catch (e) { /* what is there */ } }).then(function () { return r.take.peek(); }); },
+				onClose: function () { chk = null; $("nt-reccheck").disabled = false; },
+				onGo: function () { if (rec === r && r.mr.state === "paused") pause(); }, onStop: function () { stop(); }
+			});
+		}
 		function pause(now) {
-			if (!rec || tailing) return;
+			if (!rec || tailing) return; if (chk) { chk.go(); return; }   // its sound must not get into the recording
 			if (rec.mr.state === "recording" && now !== true) return ending(function () { pause(true); });
 			if (rec.mr.state === "recording") { (rec.pz = rec.pz || []).push(Math.round(timer.elapsed(performance.now()))); rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
 			else if (rec.mr.state === "paused") { rec.mr.resume(); R.head(rec.pic); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
@@ -2325,11 +2475,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			mark();
 		}
 		function stop() {
-			if (!rec) return; if (tailing) { thenStop = true; return; }
+			if (!rec) return; if (chk) chk.close(); if (tailing) { thenStop = true; return; }
 			if (rec.mr.state === "recording") ending(stopNow); else stopNow();
 		}
 		function stopNow() {
-			if (!rec) return; var r = rec; rec = null;
+			if (!rec) return; if (chk) chk.close(); var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick); if (pip) pip.close(); roomNow = null; $("nt-recwarn").hidden = true;
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
 			mark();

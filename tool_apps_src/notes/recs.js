@@ -210,7 +210,7 @@ var MESNotesRecs = (function () {
 	/* ---------- a take being recorded ---------- */
 	function lockName(id) { return "mes-notes-take:" + id; }
 	/* meta = {name, file, type, at, page, sec, book, pt}. keep false = memory only.
-	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
+	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · peek() -> Promise of the file so far · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
 	A.take = function (id, meta, keep, onFail) {
 		var pend = [], bytes = 0, last = Date.now(), n = 0, size = 0, mem = [], failed = false, over = false, chain = Promise.resolve(), info = {}, free = null;
 		if (keep && navigator.locks) navigator.locks.request(lockName(id), function () { return new Promise(function (r) { if (over) r(); else free = r; }); }).catch(function () { /* ignore */ });
@@ -235,6 +235,8 @@ var MESNotesRecs = (function () {
 			note: function (x) { info = x; if (keep && !over) flush(); },
 			bytes: function () { return size + mem.reduce(function (s, b) { return s + b.size; }, 0) + bytes; },
 			failed: function () { return failed; },
+			/* the file as far as it is written, while it goes on (rec-check/check.js) */
+			peek: function () { flush(); return chain.then(function () { return n ? A.blob({ id: id, parts: n, name: meta.name, type: meta.type }) : null; }).then(function (b) { return new Blob((b ? [b] : []).concat(mem), { type: meta.type }); }); },
 			finish: function (x) {
 				info = x; flush();
 				return chain.then(function () {

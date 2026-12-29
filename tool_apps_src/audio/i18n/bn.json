@@ -615,6 +615,7 @@
 		"● Go on": "● চালিয়ে যান",
 		"⚑ New section": "⚑ নতুন অংশ",
 		"❚❚ Pause": "❚❚ বিরতি",
-		"Paused": "বিরতিতে"
+		"Paused": "বিরতিতে",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "এ পর্যন্ত যা রেকর্ড হয়েছে তা চালায়। এই সময় রেকর্ডিং থেমে থাকে।"
 	}
 }

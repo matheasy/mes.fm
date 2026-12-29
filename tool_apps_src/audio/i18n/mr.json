@@ -615,6 +615,7 @@
 		"● Go on": "● पुढे चालू",
 		"⚑ New section": "⚑ नवीन भाग",
 		"❚❚ Pause": "❚❚ थांबवा",
-		"Paused": "थांबले आहे"
+		"Paused": "थांबले आहे",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "आतापर्यंत जे रेकॉर्ड झाले आहे ते वाजवते. तोपर्यंत रेकॉर्डिंग थांबलेले असते."
 	}
 }

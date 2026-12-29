@@ -61,7 +61,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
-- `draw.md`: Pen fixes; MES Draw; Apps
+- `draw.md`: The first "e" of the eraser button; Pen fixes; MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
 - `dyeburst.md`: 1.2.1; MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
 - `edits.md`: MES Edits; Page and place on an item; Won't do button; Speak + Move to… list
@@ -174,7 +174,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
 - `random-generators.md`: MES Random Generators; Source; Add a generator; Links are the seed
-- `rec-sections.md`: Recording in sections, shared by the sound recorders; Two kinds of sections, do not mix them up in texts; The picture that explains it; Where it was left out, and why; Narration page
+- `rec-sections.md`: Check a recording before it ends; Recording in sections, shared by the sound recorders; Two kinds of sections, do not mix them up in texts; The picture that explains it; Where it was left out, and why; Narration page
 - `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; 1.0.1; First and last second; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app

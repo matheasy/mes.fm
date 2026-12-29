@@ -314,6 +314,7 @@
 		"Playhead / cursor",
 		"Plays up to 30 s of the selection on a loop",
 		"Plays up to 30 s of your audio on a loop",
+		"Plays what is recorded so far. The recording pauses meanwhile.",
 		"Podcast (4:1)",
 		"Podcast warmth",
 		"Preparing the preview",

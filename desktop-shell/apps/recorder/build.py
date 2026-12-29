@@ -48,8 +48,6 @@ JS = [
     ("window.addEventListener(\"beforeunload\", function (e) { if (rec || results.some(function (x) { return !x.dir && !x.saved; })) { e.preventDefault(); e.returnValue = \"\"; } });", ""),
     # sections are read by the editor on the website only
     ('{ rec: "r", pause: "p", shot: "s", sec: "F3" }; }', '{ rec: "r", pause: "p", shot: "s" }; }'),
-    # a piece reaches the disk with every full picture: that is what a crash costs
-    ('var opt = { audioBitsPerSecond: 160000 };', 'var opt = { audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 };'),
     # the finished files
     ("""(o.dir ? "" : '<button type="button" class="tu-btn tu-btn--primary" data-a="dl">⬇ Download</button>')""", """(o.dir ? '<button type="button" class="tu-btn tu-btn--primary" data-a="reveal">📁 Show the file</button>' : '<button type="button" class="tu-btn tu-btn--primary" data-a="dl">⬇ Save…</button>')"""),
     ("""<button type="button" class="tu-btn" data-a="open">Open / crop</button><button type="button" class="tu-btn" data-a="photo">Edit in Photo Editor</button>'""", """<button type="button" class="tu-btn" data-a="open">Open / crop</button>'"""),

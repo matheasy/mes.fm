@@ -615,6 +615,7 @@
 		"● Go on": "● Lanjut",
 		"⚑ New section": "⚑ Bagian baru",
 		"❚❚ Pause": "❚❚ Jeda",
-		"Paused": "Dijeda"
+		"Paused": "Dijeda",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "Memutar yang sudah direkam sejauh ini. Rekaman dijeda selama itu."
 	}
 }

@@ -362,11 +362,11 @@ APPS = {
                  tag="Open a book. Choose a voice. Listen.", accent="#8a3b12", dark="#6b2c0b", tint="#fbeadf",
                  desc="Turn a book (EPUB, PDF, Word, text) into an audiobook: natural voices, your device's voices, a copy of your own voice, or you reading it yourself. Bookmarks, sleep timer, MP3 with chapters, cloud saving, and thousands of free audiobooks.",
                  meta_desc="Free audiobook maker and player: open an EPUB, PDF, Word or text file and hear it in natural voices or your own. Bookmarks, sleep timer, MP3 export, free audiobooks.",
-                 js_v="2", js_parts=["../rec-sections/sections.js", "store.js", "voice.js"], pre_js=["/main_js/panel-view.js?v=2", "/main_js/link-open.js?v=3", "/main_js/hive.js?v=2", "/main_js/cloud-files.js?v=6", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
+                 js_v="3", js_parts=["../rec-sections/sections.js", "store.js", "voice.js"], pre_js=["/main_js/panel-view.js?v=2", "/main_js/link-open.js?v=3", "/main_js/hive.js?v=2", "/main_js/cloud-files.js?v=6", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
     "narration": dict(title="MES Narration", page_title="Text to Speech in Your Own Voice: Free Narration Tool (MP3, M4A, WAV)",
                  tag="Type it. Hear it. In your own voice.", accent="#6d28d9", dark="#4c1d95", tint="#ede9fe",
                  desc="Free text to speech narration tool: type a script and get a voice-over in 28 natural English voices or in your own voice from a 15-second sample. Runs in your browser, nothing uploaded. Download MP3, M4A or WAV, or add it to the MES Video Editor.",
-                 js_v="7", js_parts=["../rec-sections/sections.js"], pre_js=["/main_js/voice-picker.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
+                 js_v="8", js_parts=["../rec-sections/sections.js"], pre_js=["/main_js/voice-picker.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
     # MES Feeds (2026-11-23, mes.fm/feeds): RSS feeds written by build_feeds.py (feeds/*.xml + index.json), copy / Feedly / Inoreader
     # buttons, and an owner-only Podping sender (custom_json pp_<medium>_update via MESHive). Source tool_apps_src/feeds/.
     "feeds": dict(title="MES Feeds", page_title="RSS Feeds: Follow MES Without an Account",
@@ -1119,7 +1119,7 @@ APPS = {
                          tag="Cut, clean and export audio. No upload. No sign-up.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                          desc="Free online audio editor with AI noise removal: open audio or the sound of a video, remove background noise, hum and clicks, cut, fade and arrange tracks, set the loudness to -14 or -16 LUFS and export WAV, MP3 or M4A. Runs in your browser: nothing is uploaded.",
                          meta_desc="Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.",
-                         js_v="38", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/key-names.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "../rec-sections/sections.js"]),
+                         js_v="39", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/key-names.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "../rec-sections/sections.js"]),
     # Bulk Image Converter: PNG / JPEG / WebP in bulk in the browser (canvas), optional resize, ZIP download. lib.js = MESImg (formats, sizes, names, ZIP writer; node-tested: tool_apps_src/image-converter-tests.js), shared with the photo editor.
     "image-converter": dict(title="MES Bulk Image Converter", page_title="Bulk Image Converter: PNG to JPG, JPG to PNG, WebP",
                          tag="Convert many images at once. Nothing is uploaded.", accent="#0f766e", dark="#0b5a54", tint="#e2f3f1",
@@ -1210,7 +1210,7 @@ APPS = {
                     tag="Record your screen, camera and voice. No install, no upload.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                     desc="Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Pause any time and mark sections, so a mistake never means starting over. Mix the sound, take screenshots, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.",
                     meta_desc="Free online screen recorder: record screen, window or tab with camera and mic, pause, mark sections, save MP4. No install, no watermark, nothing uploaded.",
-                    js_v="13", lib_from=["image-converter"], js_parts=["../notes/recs.js"], pre_js=["/main_js/mini-player.js?v=2"],
+                    js_v="14", lib_from=["image-converter"], js_parts=["../notes/recs.js", "../rec-check/check.js"], pre_js=["/main_js/mini-player.js?v=2"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")])),
     # Atomic Clock Simulator: caesium clock loop (quartz locked to atoms), Ramsey fringes / fountain, clock race, Allan-deviation chart, drift calculator.
@@ -2025,7 +2025,7 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk: pause any time and mark sections, so a slip never means starting over. Import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures and equations, record lessons as video, pause any time and redo only one part.",
-                  js_v="58", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
+                  js_v="59", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "../rec-check/check.js", "record.js", "history.js", "import.js"],
                   pre_js=["/main_js/desktop-card.js?v=1", "/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js", "/main_js/math-keys.js?v=1", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
     # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =
@@ -2035,7 +2035,7 @@ APPS = {
                   desc="Every video you recorded in MES Notes on one page: search, sort and group them by notebook, section or page, put them in order, play them section by section, name the sections, and open one or many in the MES Video Editor with their section marks. Download or delete several at once and see how much more fits. Private: the videos stay in your browser.",
                   meta_desc="All your MES Notes recordings on one page: search, sort, play by section, put in order and open many in the Video Editor at once. Stays in your browser.",
                   brand=dict(slug="notes", title="MES Notes", tag="Type, write with a pen, add videos and record lessons."), tab=1, nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU,
-                  js_v="5", lib_from=["screen-recorder"], js_parts=["../notes/recs.js"],
+                  js_v="6", lib_from=["screen-recorder"], js_parts=["../notes/recs.js"],
                   pre_js=["/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2"]),
     "docx": dict(title="MES Word Viewer", page_title="DOCX Viewer and Editor: Open Word Documents Online, No Upload",
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
@@ -2104,7 +2104,7 @@ APPS = {
     "video": dict(title="MES Video Editor", page_title="Free Online Video Editor: Cut, Join, Add Titles, Clean Up Sound",
                        tag="Cut, join, add titles, clean up the sound. No upload.", accent="#be123c", dark="#9f1239", tint="#fde4ea",
                        desc="Free online video editor in your browser: put videos, sound and pictures on a multi-track timeline, trim and split clips, join many videos in order, add titles and overlays, cross-fade, remove background noise, even out the loudness and export MP4 up to 4K. Record your voice in sections and redo only the part that went wrong. Opens AVI, MKV, WMV and MOV too. Nothing is uploaded.",
-                       js_v="129", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/key-names.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=5", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1", "/main_js/vfx.js?v=1", "/main_js/shader-art.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "../notes/recs.js", "../rec-sections/sections.js", "footage-lib.js", "core.js", "preview.js", "timeline.js", "export.js", "footage.js"]),
+                       js_v="130", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/key-names.js?v=1", "/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=5", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1", "/main_js/vfx.js?v=1", "/main_js/shader-art.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "../notes/recs.js", "../rec-sections/sections.js", "footage-lib.js", "core.js", "preview.js", "timeline.js", "export.js", "footage.js"]),
     # MES Font Preview and Finder (2026-10-19): text in every font the browser really has (+ optional Google Fonts), effects, PNG / CSS export, compare, and a picture matcher. lib.js = MESFont (node tests tool_apps_src/fonts-tests.js).
     "fonts": dict(title="MES Font Preview and Finder", page_title="Font Preview: See Your Text in Every Font, and Find a Font from a Picture",
                   tag="See your text in every font.", accent="#7c2d92", dark="#5f2070", tint="#f3e5f8",

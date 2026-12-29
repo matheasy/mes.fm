@@ -615,6 +615,7 @@
 		"● Go on": "● தொடர்",
 		"⚑ New section": "⚑ புதிய பகுதி",
 		"❚❚ Pause": "❚❚ இடைநிறுத்து",
-		"Paused": "இடைநிறுத்தப்பட்டது"
+		"Paused": "இடைநிறுத்தப்பட்டது",
+		"Plays what is recorded so far. The recording pauses meanwhile.": "இதுவரை பதிவானதை இயக்கும். அதுவரை பதிவு இடைநிறுத்தப்படும்."
 	}
 }

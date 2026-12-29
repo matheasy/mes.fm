@@ -1,5 +1,5 @@
 {
- "id": "recorder", "appId": "fm.mes.recorder", "name": "MES Screen Recorder", "file": "MES-Screen-Recorder", "version": "1.0.1", "web": "https://mes.fm/record",
+ "id": "recorder", "appId": "fm.mes.recorder", "name": "MES Screen Recorder", "file": "MES-Screen-Recorder", "version": "1.0.2", "web": "https://mes.fm/record",
  "desc": "Record your screen or a window with your voice, the computer's sound and your camera in a corner. Pause, shortcuts that work in every program, and videos saved straight into a folder.",
  "category": "public.app-category.video", "msIdentity": "MathEasySolutions.MESScreenRecorder", "about": "Your recordings stay on this computer.",
  "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "bigFiles": true, "recorder": true, "permissions": [],
