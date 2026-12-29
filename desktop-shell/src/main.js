@@ -369,7 +369,19 @@ on("penHere", penHere);
    On a Mac native/pen.m sees the pen coming ("pen" in app.json) */
 function penWatch() {
 	if (!IS_MAC || !CFG.pen || HIDDEN && !process.env.MES_DESK_FULL) return;
-	try { require("./pen.node").watch(n => { const r = wins.find(x => !x.win.isDestroyed() && x.win.getMediaSourceId().split(":")[1] === String(n)); if (r && r.ready) penHere(r); }); } catch (e) { console.error("pen: " + e.message); }
+	try { require("./pen.node").watch((n, what) => { const r = wins.find(x => !x.win.isDestroyed() && x.win.getMediaSourceId().split(":")[1] === String(n)); if (r && r.ready) what ? penButton(r, what === 1) : penHere(r); }); } catch (e) { console.error("pen: " + e.message); }
+}
+/* the pen's eraser button, caught before this window had the keyboard: the page gets it as the key it is, once the window is in front
+   (it lets go of held keys when it loses or gets no keyboard). A text box is left first, else the "e" would be typed there. */
+async function penButton(r, down) {
+	const wc = r.win.webContents, key = type => { if (!wc.isDestroyed()) wc.sendInputEvent({ type, keyCode: "E" }); };
+	if (!down) { r.penTap = Date.now() - r.penAt < 45; r.penDown = 0; if (r.penSent) { r.penSent = false; key("keyUp"); } return; }
+	const me = r.penDown = r.penAt = Date.now(), still = () => !r.win.isDestroyed() && r.penAt === me && (r.penDown === me || r.penTap);   /* penTap: some drivers send down and up at once, the page knows what to do with that */
+	r.penTap = false; if (!penHere(r)) return;
+	for (let i = 0; i < 60 && !(r.win.isDestroyed() || r.win.isFocused() && wc.isFocused()); i++) await new Promise(f => setTimeout(f, 10));
+	if (!still() || !r.win.isFocused()) return;
+	await wc.executeJavaScript('(()=>{const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName)))a.blur()})()').catch(() => {});
+	if (still()) { key("keyDown"); if (r.penDown === me) r.penSent = true; else key("keyUp"); }
 }
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
