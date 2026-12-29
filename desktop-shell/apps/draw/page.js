@@ -35,6 +35,15 @@
 	}
 	function paper() { var d = A.doc, c = A.renderTo(d, Math.min(2, Math.sqrt(40e6 / (d.w * d.h))), { x: 0, y: 0, w: d.w, h: d.h }, { bg: true, paper: true, white: true }); return "<style>@page{size:" + (d.w > d.h ? "landscape" : "portrait") + ";margin:10mm}html,body{margin:0}img{display:block;margin:auto;max-width:100%;max-height:100vh}</style><img src=\"" + c.toDataURL("image/png") + "\">"; }
 	function tab(t) { return function () { A.S.side = true; A.uiSide(); A.setTab(t); }; }
+	/* the pen's eraser button is a key press (Huion: E), which goes to the program in front: a pen at the picture brings this one there (as in MES Notes) */
+	(function () {
+		var last = 0, n = 0;
+		function pen(e) {
+			if (e.pointerType !== "pen") return; var t = Date.now(), away = t - last > 600, lost = !document.hasFocus(); last = t; if (away) n = 0; n++;
+			if (e.type === "pointerdown" ? lost || away || n < 4 : n === 3 || lost && n % 20 === 0) MESDesk.call("penHere");   // the third move, so a pen that only brushes past takes nothing
+		}
+		["pointermove", "pointerdown"].forEach(function (t) { $("dr-stage").addEventListener(t, pen, true); });
+	})();
 	A.ready.then(function () {
 		var cfg = T().cfg; cfg.dirty = dirty;
 		var saved0 = cfg.saved; cfg.saved = function (d, name) { saved0(d); if (name) { d.name = base(name); $("dr-name").value = d.name; } if (!dirty(d)) A.forget(d.id).then(function () { if (A.S.tab === "mine") A.paneMine(); }); };

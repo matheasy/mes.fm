@@ -420,6 +420,11 @@
 		return out;
 	}
 
+	/* The E key went up after ms. "back" = the tool before returns, "keep" = the eraser stays, "tap" = good for one more rub.
+	   A pen button that sends E: held = the time it is held; some drivers send down and up at once, faster than a finger can (tap).
+	   On a keyboard a short press picks the eraser, holding it is only for as long as it is held. */
+	function eraseKeyUp(ms, used, pen) { if (used) return "back"; if (ms < (pen ? 45 : 25)) return "tap"; return pen || ms > 350 ? "back" : "keep"; }
+
 	/* ---------- file format ---------- */
 	var KNOWN = { path: 1, shape: 1, text: 1, img: 1 };
 	function cleanObj(o) {
@@ -441,7 +446,7 @@
 		SHAPES: SHAPES, LINE_KINDS: LINE_KINDS, OPEN_KINDS: OPEN_KINDS, shapeD: shapeD, arrowHead: arrowHead, textOut: textOut, norm: norm, BRUSHES: BRUSHES, smoothPts: smoothPts, thinPts: thinPts, lineD: lineD, outlineD: outlineD, sprayD: sprayD, pathD: pathD, objD: objD, isFilledBrush: isFilledBrush,
 		localBox: localBox, worldBox: worldBox, unionBox: unionBox, boxesTouch: boxesTouch, boxInside: boxInside, estText: estText, distSeg: distSeg, distPolyline: distPolyline,
 		PAPERS: PAPERS, paper: paper, SIZES: SIZES, toSVG: toSVG, objSVG: objSVG, TEMPLATES: TEMPLATES, template: template, EMOJI: EMOJI, SYMBOLS: SYMBOLS, splitList: splitList, search: search,
-		S: S, T: T, E: E, Pth: Pth, cleanObj: cleanObj, serialize: serialize, parse: parse };
+		S: S, T: T, E: E, Pth: Pth, cleanObj: cleanObj, serialize: serialize, parse: parse, eraseKeyUp: eraseKeyUp };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	root.MESDraw = api;
 })(typeof window !== "undefined" ? window : globalThis);
