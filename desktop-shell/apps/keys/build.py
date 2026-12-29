@@ -10,7 +10,7 @@ START = '<div class="tu kv" data-page-modes="3" id="kv" data-mes-panel>'
 CUT = ['<div class="tu-seo">']
 FIRST = ["desk-keys.js"]
 LAZY = ["/main_js/photo-prep.js"]
-DROP = ["/main_js/hub-theatre.js", "/main_js/lazysizes.min.js", "/main_js/jquery-1.11.3.min.js"] + ["/keys/js/" + f.name for f in (KEYS / "js").glob("shell-*.js")]
+DROP = ["/main_js/desktop-card.js", "/main_js/app-links.js", "/main_js/hub-theatre.js", "/main_js/lazysizes.min.js", "/main_js/jquery-1.11.3.min.js"] + ["/keys/js/" + f.name for f in (KEYS / "js").glob("shell-*.js")]
 JS = [
     ('"/keys/js/reader-html.js?v=2"', '"/js/reader-html.js"'), ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
     ("Vaults in this browser", "Vaults in this program"), ("USB, paper, this browser, cloud", "USB, paper, this computer"), ('"In this browser"', '"In this program"'),

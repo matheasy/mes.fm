@@ -4,6 +4,7 @@ App-only parts: app.js (Face ID / fingerprint, clipboard, saving, printing, open
 native files). All libraries are bundled, and a policy in the page allows no connection except the check for a newer version on mes.fm.
 Run with python3.14 (Pillow), then `npx cap sync`."""
 import gzip
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -34,6 +35,7 @@ CSS = """
 def main():
     www = O.fresh(APP)
     css, tool = O.extract("keys", '<div class="tu kv" data-page-modes="3" id="kv" data-mes-panel>')
+    tool = re.sub(r'\s*<div class="mes-deskcard".*?</div>', "", tool, count=1, flags=re.S)  # the computer programs' download card
     js = (O.SITE / "keys" / "js" / "keys.js").read_text(encoding="utf-8")
     js = O.patch(js, [
         ('gzip: true', 'gzip: false'),
