@@ -475,12 +475,12 @@ APPS = {
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
     # MES Crypto Explorer (2026-12-26, mes.fm/crypto-explorer, /edits 2eca58d63978): XRP, Hive and Bitcoin accounts / transactions / blocks from the chains' own
-    # public servers (no key, no backend); lib.js = MESCX, tests node tool_apps_src/crypto-explorer-tests.js. What is looked up stays after the # of the address.
+    # public servers (no key); only the leaderboards use a function, api/crypto-rich.js (lib copy api/_crypto-lib.js). lib.js = MESCX, tests node tool_apps_src/crypto-explorer-tests.js. What is looked up stays after the # of the address.
     "crypto-explorer": dict(title="MES Crypto Explorer", page_title="Crypto Explorer: XRP, Bitcoin, Litecoin, Hive and Pixa Look Up",
                           tag="Look up any XRP, Bitcoin, Litecoin, Hive or Pixa account and follow the money.", accent="#0f6e84", dark="#0a5163", tint="#e0f1f5",
-                          desc="Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly.",
+                          desc="Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. Leaderboards show the biggest holders of each coin and of 200 XRP Ledger tokens, with charts you can tap. No login, no keys.",
                           meta_desc="Free XRP, Bitcoin, Litecoin, Hive and Pixa explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.",
-                          js_v="2"),
+                          js_v="3"),
     # MES Hive Security Check (2026-12-13, mes.fm/hive-security, /edits e8da8936a178): who can sign for a Hive account (owner / active / posting
     # account_auths + keys), known closed services (@helios.trader ...), recovery, power-down routes, security history; Remove = account_update
     # signed in Keychain / HiveAuth (Active). lib.js = MESHiveSec, tests node tool_apps_src/hive-security-tests.js.

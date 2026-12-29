@@ -176,7 +176,70 @@
 	}
 	function csv(rows) { var q = function (s) { s = s == null ? "" : String(s); if (/^[=+@\-]/.test(s) && !/^-?[\d.]+$/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 		return ["Time (UTC),Type,Direction,Amount,Currency,From,To,Memo,Block,Transaction"].concat(rows.map(function (r) { return [r.t ? new Date(r.t).toISOString().slice(0, 19).replace("T", " ") : "waiting", r.label, r.dir, r.amt == null ? "" : r.amt, r.amt == null ? "" : r.cur, r.from, r.to, r.memo || "", r.block || "", r.id].map(q).join(","); })).join("\r\n"); }
-	return { CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
+	/* ---------- leaderboards: the biggest holders. A row is [account, amount, label, locked part]; the same code runs in api/crypto-rich.js ---------- */
+	/* div = how many of the smallest units make one coin. staked = the board has a "staked" part that no liquid holder has */
+	var BOARDS = {
+		"xrp:XRP": { c: "xrp", cur: "XRP", name: "XRP" }, "btc:BTC": { c: "btc", cur: "BTC", name: "Bitcoin" }, "ltc:LTC": { c: "ltc", cur: "LTC", name: "Litecoin" },
+		"hive:HIVE": { c: "hive", cur: "HIVE", name: "HIVE (not staked)" }, "hive:HBD": { c: "hive", cur: "HBD", name: "HBD (Hive Dollars)" }, "hive:HP": { c: "hive", cur: "HP", name: "Hive Power (staked)" },
+		"pixa:PIXA": { c: "pixa", cur: "PIXA", name: "PIXA (not staked)" }, "pixa:PXS": { c: "pixa", cur: "PXS", name: "PXS" }, "pixa:PXP": { c: "pixa", cur: "PXP", name: "Pixa Power (staked)" },
+		"steem:STEEM": { c: "steem", cur: "STEEM", name: "STEEM (not staked)" }, "steem:SBD": { c: "steem", cur: "SBD", name: "SBD (Steem Dollars)" }, "steem:SP": { c: "steem", cur: "SP", name: "Steem Power (staked)" }
+	};
+	var NOBOARD = { blurt: "There is no leaderboard for Blurt: no free public server hands out a list of its biggest holders, and the two Blurt servers would have to be asked for all 1.4 million accounts one after the other. We show nothing here rather than old or guessed numbers. You can still look up any Blurt name above." };
+	/* "xrp:RLUSD.rMxC..." (a token of the XRP Ledger) or one of BOARDS -> the board, else null */
+	function board(id) {
+		if (Object.prototype.hasOwnProperty.call(BOARDS, id)) return BOARDS[id];
+		var m = String(id || "").match(/^xrp:([A-Za-z0-9?!@#$%^&*<>(){}\[\]|]{3}|[0-9A-Fa-f]{40})\.(r[1-9A-HJ-NP-Za-km-z]{24,34})$/); if (!m || m[1] === "XRP") return null;
+		return { c: "xrp", cur: curName(m[1]), name: curName(m[1]), token: m[1] + "." + m[2], issuer: m[2] };
+	}
+	/* names that the owners published or that were widely reported; never a guess from the look of a name */
+	var KNOWN = {
+		btc: { bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97: "Bitfinex", bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2: "Robinhood", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo": "Binance", "3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6": "Binance", bc1qm34lsc65zpw79lxes69zkqmk6ee3ewf0j77s3h: "Binance", "39884E3j6KZj82FK4vcCrkUvWYL5MQaS3v": "Binance", bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4: "Tether", bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt: "Bitfinex hack, recovered", "1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF": "Mt. Gox theft, 2011" },
+		hive: { "hive.fund": "Hive's community fund", "null": "Destroyed coins", "cold.dunamu": "Upbit (exchange)", upbitshotwallet1: "Upbit (exchange)", upbitshotwallet2: "Upbit (exchange)", "binance-hot2": "Binance (exchange)", "binance-hivehw": "Binance (exchange)", bithumbsend4: "Bithumb (exchange)", mxchive: "MEXC (exchange)" },
+		steem: { "steem.dao": "Steem's community fund", "null": "Destroyed coins", "cold.dunamu": "Upbit (exchange)", upbitshotwallet2: "Upbit (exchange)", "binance-hot2": "Binance (exchange)", gateiodeposit: "Gate (exchange)", steemit: "Steemit, the company", misterdelegation: "Steemit, the company" },
+		pixa: { "pixa.omnibus": "Pixa's community fund", "null": "Destroyed coins" }
+	};
+	function known(c, a) { var k = KNOWN[c]; return k && Object.prototype.hasOwnProperty.call(k, a) ? k[a] : ""; }
+	function big(rows, max) { return rows.filter(function (r) { return r[0] && r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, max || 1000); }
+	/* one reader for each source */
+	function richHive(j, c, f) { return big((j.holders_result || []).map(function (h) { return [h.account, +h.value * f, known(c, h.account)]; })); }
+	function richSds(j, f) { if (!j || j.code !== 0 || !j.result) throw new Error("unexpected answer"); var n = j.result.cols.name, k = Object.keys(j.result.cols).filter(function (x) { return x !== "name"; })[0], v = j.result.cols[k]; return big(j.result.rows.map(function (r) { return [r[n], r[v] * f, known("steem", r[n])]; })); }
+	function nai(x) { return x ? +x.amount / Math.pow(10, x.precision) : 0; }
+	function richPixa(list, cur, hp) { return big(list.map(function (a) { return [a.name, cur === "PXP" ? nai(a.vesting_shares) * hp : cur === "PXS" ? nai(a.pxs_balance) + nai(a.savings_pxs_balance) : nai(a.balance) + nai(a.savings_balance), known("pixa", a.name)]; })); }
+	function xname(n) { return n && n.name ? String(n.name).slice(0, 60) : ""; }
+	function richXrp(list) { return big(list.map(function (a) { return [a.account, a.supply / 1e6, xname(a.name), (a.escrow || 0) / 1e6]; })); }
+	function richTok(list, names) { return big(list.map(function (a) { return [a.account, -a.balance, xname(names[a.account])]; })); }
+	/* the first lines of a list "address <tab> satoshis" that is sorted already; the last line can be cut in half */
+	function richTsv(text, c) { var L = text.split("\n"); L.pop(); return big(L.map(function (l) { var p = l.split("\t"); return /^\d+$/.test(p[1] || "") ? [p[0], p[1] / 1e8, known(c, p[0])] : ["", 0]; })); }
+	/* coins made until a block height: 50 per block, half as much after every 210,000 (Litecoin: 840,000) blocks */
+	function mined(c, h) { var step = c === "ltc" ? 840000 : 210000, left = h + 1, sat = 50e8, s = 0; while (left > 0 && sat >= 1) { s += Math.min(left, step) * sat; left -= step; sat = Math.floor(sat / 2); } return s / 1e8; }
+	/* the parts of a pie: the first n holders, the others of the list, the staked coins, everyone else. Adds up to the supply.
+	   k = what a part is, slot = its colour (follows the holder, not what is switched on) */
+	function parts(d, n) {
+		var R = d.rows, sum = 0, P = R.slice(0, n).map(function (r, i) { sum += r[1]; return { id: r[0], k: "acct", v: r[1], label: r[2] || "", from: i + 1, to: i + 1, slot: i + 1 }; });
+		[[n, 100], [Math.max(n, 100), 1000]].forEach(function (g, i) { var L = R.slice(g[0], g[1]), v = L.reduce(function (a, r) { return a + r[1]; }, 0); if (L.length) { sum += v; P.push({ id: "~" + i, k: "group", v: v, from: g[0] + 1, to: g[0] + L.length, slot: 0 }); } });
+		if (d.staked > 0) { sum += d.staked; P.push({ id: "~s", k: "staked", v: d.staked, slot: 0 }); }
+		if (d.supply - sum > d.supply * 1e-9) P.push({ id: "~r", k: "rest", v: d.supply - sum, slot: 0 });
+		return P;
+	}
+	/* how much of the supply the first 1, 10, 50, 100, 500 and 1,000 hold together */
+	function conc(d) { var a = 0, out = []; d.rows.forEach(function (r, i) { a += r[1]; if ([1, 10, 50, 100, 500, 1000].indexOf(i + 1) >= 0 || (i === d.rows.length - 1 && i > 0)) out.push({ n: i + 1, v: a, p: a / d.supply }); }); return out; }
+	/* rows of the table after search and sorting; the rank stays the place in the whole list */
+	function rank(rows, q, key, up) {
+		q = String(q || "").trim().toLowerCase().replace(/^@/, ""); var L = rows.map(function (r, i) { return { i: i, a: r[0], v: r[1], l: r[2] || "", x: r[3] || 0 }; }).filter(function (r) { return !q || r.a.toLowerCase().indexOf(q) >= 0 || r.l.toLowerCase().indexOf(q) >= 0; });
+		L.sort(function (a, b) { var d = key === "a" ? (a.a.toLowerCase() < b.a.toLowerCase() ? -1 : 1) : key === "l" ? (!a.l - !b.l) || a.l.localeCompare(b.l) || a.i - b.i : a.i - b.i; return up === false && !(key === "l" && !a.l !== !b.l) ? -d : d; }); return L;
+	}
+	function pct(p) { p *= 100; return !isFinite(p) ? "?" : p === 0 ? "0%" : p < 0.001 ? "under 0.001%" : (p >= 10 ? p.toFixed(1) : p >= 0.1 ? p.toFixed(2) : p.toFixed(3)) + "%"; }
+	function brief(n) { var a = Math.abs(n), u = [[1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e4, "K"]]; for (var i = 0; i < u.length; i++) if (a >= u[i][0]) { var x = n / (u[i][1] === "K" ? 1e3 : u[i][0]); return num(x, Math.abs(x) >= 100 ? 0 : 1) + u[i][1]; } return num(n, a >= 100 ? 0 : 2); }
+	/* a ring segment from share a to share b (0..1, clockwise from the top) */
+	function arc(cx, cy, R, r, a, b) {
+		if (b - a > 0.99999) b = a + 0.99999; var p = function (q, t) { t = t * 2 * Math.PI - Math.PI / 2; return (cx + q * Math.cos(t)).toFixed(2) + " " + (cy + q * Math.sin(t)).toFixed(2); }, l = b - a > 0.5 ? 1 : 0;
+		return "M" + p(R, a) + "A" + R + " " + R + " 0 " + l + " 1 " + p(R, b) + "L" + p(r, b) + "A" + r + " " + r + " 0 " + l + " 0 " + p(r, a) + "Z";
+	}
+	/* zoom of the transfer picture around a point; the view is {k, x, y}: shown = k * point + (x, y) */
+	function zoomAt(v, f, px, py) { var k = Math.max(0.4, Math.min(6, v.k * f)), g = k / v.k; return { k: k, x: px - (px - v.x) * g, y: py - (py - v.y) * g }; }
+	function richCsv(d) { var q = function (s) { s = String(s == null ? "" : s); if (/^[=+@\-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return ["Rank,Account,Label,Balance (" + d.cur + "),Share of supply (%),Data from"].concat(d.rows.map(function (r, i) { return [i + 1, q(r[0]), q(r[2]), r[1], (100 * r[1] / d.supply).toFixed(6), d.at].join(","); })).join("\r\n"); }
+	return { BOARDS: BOARDS, NOBOARD: NOBOARD, board: board, known: known, richHive: richHive, richSds: richSds, richPixa: richPixa, richXrp: richXrp, richTok: richTok, richTsv: richTsv, mined: mined, parts: parts, conc: conc, rank: rank, pct: pct, brief: brief, arc: arc, zoomAt: zoomAt, richCsv: richCsv,
+		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
 }));
 
 (function () {
@@ -204,7 +267,7 @@
 	function btc(c, path) { return first(BN[c], function (u) { return get(u + path); }); }
 
 	function prices() { return get("https://api.coingecko.com/api/v3/simple/price?ids=ripple,hive,bitcoin,hive_dollar,litecoin,steem,steem-dollars,blurt&vs_currencies=usd&include_24hr_change=true").then(function (j) {
-		S.price = { XRP: j.ripple, HIVE: j.hive, HP: j.hive, BTC: j.bitcoin, HBD: j.hive_dollar, LTC: j.litecoin, STEEM: j.steem, SP: j.steem, SBD: j["steem-dollars"], BLURT: j.blurt, BP: j.blurt }; paintLanes(); if (S.cur && S.cur.repaint) S.cur.repaint(); }).catch(function () {}); }
+		S.price = { XRP: j.ripple, HIVE: j.hive, HP: j.hive, BTC: j.bitcoin, HBD: j.hive_dollar, LTC: j.litecoin, STEEM: j.steem, SP: j.steem, SBD: j["steem-dollars"], BLURT: j.blurt, BP: j.blurt }; paintLanes(); if (S.cur && S.cur.repaint) S.cur.repaint(); if (R.d && !rich.contains(document.activeElement)) paintRich(); }).catch(function () {}); }
 	function worth(n, c, tokenIssuer) { var p = S.price[c]; return p && p.usd && !tokenIssuer && n != null ? X.usd(n * p.usd) : ""; }
 
 	/* ---------- the search ---------- */
@@ -247,7 +310,7 @@
 			var tk = r[1].lines.filter(function (l) { return +l.balance > 0; }).sort(function (x, y) { return y.balance - x.balance; });
 			return { bal: bal, cur: "XRP", tiles: function () { return [tile("Free to spend", X.num(Math.max(0, bal - res), 2) + " XRP"), tile("Locked as reserve", X.num(res, 2) + " XRP", "The network keeps this while the account exists"), tile("Tokens held", String(tk.length)), tile("Transactions sent", fl.disableMasterKey ? "Signed by another key" : a.Sequence > 5e6 ? "New style account" : X.num(a.Sequence, 0))]; },
 				notes: [a.Domain ? "This account says it belongs to <b>" + esc(X.utf(a.Domain)) + "</b>. Anybody can write that, so check it on that website." : "", fl.requireDestinationTag ? "<b>Payments to it need a destination tag</b> (usual for exchanges). Without the right tag the money is not credited to you." : "", fl.globalFreeze ? "The tokens of this issuer are frozen." : ""].filter(Boolean),
-				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account }; }) };
+				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account, id: "xrp:" + l.currency + "." + l.account }; }) };
 		});
 	}
 	/* the Hive family. n(a, "x_balance") reads the coin fields under each chain's own spelling */
@@ -296,8 +359,8 @@
 		out.innerHTML = head(X.fam(c) === "hive" ? "@" + esc(q) : '<span class="cx-mono">' + esc(q) + "</span>", '<button type="button" class="cx-mini" data-act="star" aria-pressed="' + on + '">' + (on ? "★ Saved" : "☆ Save") + '</button><button type="button" class="cx-mini" data-act="again">↻ Refresh</button>') +
 			'<div class="cx-big">' + X.num(a.bal, X.fam(c) === "hive" ? 3 : 8) + " " + a.cur + "</div>" + '<p class="cx-small">' + (tot ? "Everything together about <b>" + tot + "</b>" : w ? "About <b>" + w + "</b>" : "") + (p && p.usd ? " at today's price of " + (p.usd < 1 ? "$" + p.usd.toPrecision(3) : X.usd(p.usd)) + " per " + a.cur : "") + (a.links ? (w || tot ? " · " : "") + a.links : "") + "</p>" +
 			a.notes.map(function (n) { return '<div class="cx-warn">' + n + "</div>"; }).join("") + '<div class="cx-tiles">' + a.tiles().join("") + "</div>" +
-			(a.tokens && a.tokens.length ? '<details class="cx-small"><summary>Tokens in this account (' + a.tokens.length + ")</summary>" + '<dl class="cx-facts">' + a.tokens.slice(0, 60).map(function (t) { return "<dt>" + esc(t.n) + "</dt><dd>" + X.num(t.v, 6) + " · made by " + link("xrp", "acct", t.by) + "</dd>"; }).join("") + "</dl><p>Anybody can make a token with any name. Only the maker's address tells you if it is the real one.</p></details>" : "") +
-			'<div class="cx-two"><div><h3>Where the money came from and went</h3><div id="cx-mapbox"></div></div><div><div class="cx-top"><h3 style="flex:1 1 auto">History</h3>' + (X.fam(c) === "hive" ? '<button type="button" class="cx-mini" data-act="money" aria-pressed="' + !S.all + '">Money</button><button type="button" class="cx-mini" data-act="all" aria-pressed="' + S.all + '">Everything</button>' : "") + '<button type="button" class="cx-mini" data-act="csv">⬇ CSV</button></div><ul class="cx-list" id="cx-rows"></ul><div id="cx-more"></div></div></div>';
+			(a.tokens && a.tokens.length ? '<details class="cx-small"><summary>Tokens in this account (' + a.tokens.length + ")</summary>" + '<dl class="cx-facts">' + a.tokens.slice(0, 60).map(function (t) { return "<dt>" + esc(t.n) + "</dt><dd>" + X.num(t.v, 6) + " · made by " + link("xrp", "acct", t.by) + (X.board(t.id) ? ' · <button type="button" class="cx-a" data-board="' + esc(t.id) + '">biggest holders</button>' : "") + "</dd>"; }).join("") + "</dl><p>Anybody can make a token with any name. Only the maker's address tells you if it is the real one.</p></details>" : "") +
+			'<div class="cx-two' + (S.big ? " is-big" : "") + '"><div><h3>Where the money came from and went</h3><div id="cx-mapbox"></div></div><div><div class="cx-top"><h3 style="flex:1 1 auto">History</h3>' + (X.fam(c) === "hive" ? '<button type="button" class="cx-mini" data-act="money" aria-pressed="' + !S.all + '">Money</button><button type="button" class="cx-mini" data-act="all" aria-pressed="' + S.all + '">Everything</button>' : "") + '<button type="button" class="cx-mini" data-act="csv">⬇ CSV</button></div><ul class="cx-list" id="cx-rows"></ul><div id="cx-more"></div></div></div>';
 		paintRows();
 	}
 	function link(c, k, q, t) { return '<button type="button" class="cx-a' + (X.fam(c) === "hive" && k === "acct" ? "" : " cx-mono") + '" data-c="' + c + '" data-k="' + k + '" data-q="' + esc(q) + '">' + esc(t || (X.fam(c) === "hive" && k === "acct" ? "@" + q : q)) + "</button>"; }
@@ -313,22 +376,63 @@
 		paintMap();
 	}
 
-	/* ---------- the picture: this account in the middle, its partners around it ---------- */
+	/* ---------- the picture: this account in the middle, its partners around it. Every circle can be dragged and stays there (for this visit); zoom, pan, reset ---------- */
+	var G = {}, M = null, drag = null, pts = {}, pinch = null, MW = 460, MH = 400;
+	function mst() { var k = S.cur.c + "/" + S.cur.q; return G[k] || (G[k] = { pos: {}, v: { k: 1, x: 0, y: 0 }, off: {} }); }
 	function paintMap() {
-		var b = $("cx-mapbox"); if (!b) return; var curs = X.mainCur(S.rows), cur = curs.indexOf(S.mapCur) >= 0 ? S.mapCur : curs[0];
+		var b = $("cx-mapbox"); if (!b) return; var curs = X.mainCur(S.rows), cur = curs.indexOf(S.mapCur) >= 0 ? S.mapCur : curs[0]; M = null;
 		if (!cur) { b.innerHTML = '<p class="cx-small">' + (S.cur.loading ? "" : "No payments to or from others in the history on show.") + "</p>"; return; }
-		var P = X.partners(S.rows, cur, 10), W = 460, H = 400, cx = W / 2, cy = H / 2, max = Math.max.apply(null, P.map(function (p) { return Math.max(p.in, p.out); })), ti = 0, to = 0, L = "", N = "";
+		var st = mst(), P = X.partners(S.rows, cur, 10), cx = MW / 2, cy = MH / 2, max = Math.max.apply(null, P.map(function (p) { return Math.max(p.in, p.out); })), ti = 0, to = 0, L = "", N = "", f = document.activeElement, fk = f && b.contains(f) ? (f.dataset.i != null ? f.dataset.who : f.dataset.mz || f.dataset.moff) : null;
 		S.rows.forEach(function (r) { if (r.cur === cur && r.other) { if (r.dir === "in") ti += r.amt; if (r.dir === "out") to += r.amt; } });
+		M = { st: st, P: P, home: P.map(function (p, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / P.length; return [cx + 165 * Math.cos(a), cy + 145 * Math.sin(a)]; }) };
 		P.forEach(function (p, i) {
-			var a = -Math.PI / 2 + i * 2 * Math.PI / P.length, x = cx + 165 * Math.cos(a), y = cy + 145 * Math.sin(a), nx = -Math.sin(a), ny = Math.cos(a), w = function (v) { return (1.5 + 9 * Math.sqrt(v / max)).toFixed(1); };
-			function line(from, k, cl) { var x1 = x + nx * k, y1 = y + ny * k, x2 = cx + nx * k, y2 = cy + ny * k, v = p[cl], d = from ? "M" + x1 + " " + y1 + "L" + x2 + " " + y2 : "M" + x2 + " " + y2 + "L" + x1 + " " + y1; return '<path class="' + (cl === "in" ? "fi" : "fo") + '" stroke-width="' + w(v) + '" d="' + d + '" opacity=".35" style="opacity:.35"/><path class="fl ' + (cl === "in" ? "fi" : "fo") + '" stroke-width="' + Math.min(4, w(v)) + '" d="' + d + '"/>'; }
-			var both = p.in && p.out; if (p.in) L += line(true, both ? 6 : 0, "in"); if (p.out) L += line(false, both ? -6 : 0, "out");
-			var nm = name(S.cur.c, p.who); if (nm.length > 17) nm = nm.slice(0, 15) + "…"; var t = (p.in ? "+" + X.num(p.in, p.in < 1 ? 4 : 2) : "") + (both ? " / " : "") + (p.out ? "−" + X.num(p.out, p.out < 1 ? 4 : 2) : "");
-			N += '<g class="nd" tabindex="0" role="button" data-c="' + S.cur.c + '" data-k="acct" data-q="' + esc(p.who) + '" aria-label="Open ' + esc(name(S.cur.c, p.who)) + '"><title>' + esc(p.who) + "\n" + p.n + (p.n === 1 ? " payment" : " payments") + '</title><circle cx="' + x + '" cy="' + y + '" r="15"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + p.n + '</text><text x="' + x + '" y="' + (y + (Math.sin(a) < -0.2 ? -33 : 31)) + '" text-anchor="middle">' + esc(nm) + '</text><text class="m" x="' + x + '" y="' + (y + (Math.sin(a) < -0.2 ? -20 : 45)) + '" text-anchor="middle">' + t + "</text></g>";
+			var nm = name(S.cur.c, p.who), full = nm, both = p.in && p.out; if (nm.length > 17) nm = nm.slice(0, 15) + "…"; var t = (p.in ? "+" + X.num(p.in, p.in < 1 ? 4 : 2) : "") + (both ? " / " : "") + (p.out ? "−" + X.num(p.out, p.out < 1 ? 4 : 2) : "");
+			["in", "out"].forEach(function (d) { if (!p[d] || st.off[d]) return; var w = 1.5 + 9 * Math.sqrt(p[d] / max), cl = d === "in" ? "fi" : "fo", at = ' data-l="' + i + ":" + d + '"'; L += '<path class="' + cl + '" stroke-width="' + w.toFixed(1) + '"' + at + ' style="opacity:.35"/><path class="fl ' + cl + '" stroke-width="' + Math.min(4, w).toFixed(1) + '"' + at + '/><path class="hit" stroke-width="' + Math.max(16, w).toFixed(1) + '"' + at + ' data-tip="' + tv(X.num(p[d], 8) + " " + cur) + "|" + tv(d === "in" ? "came from " + full : "went to " + full) + '"/>'; });
+			var dim = !((p.in && !st.off.in) || (p.out && !st.off.out)); if (dim) return;
+			N += '<g class="nd" tabindex="0" role="button" data-i="' + i + '" data-who="' + esc(p.who) + '" data-c="' + S.cur.c + '" data-k="acct" data-q="' + esc(p.who) + '" aria-label="Open ' + esc(full) + '. Arrow keys move it." data-tip="' + tv(t + " " + cur) + "|" + tv(full) + "|" + p.n + (p.n === 1 ? " payment" : " payments") + ". Tap to open, drag to move" + '"><circle class="hit" r="24"/><circle r="15"/><text y="5" text-anchor="middle">' + p.n + '</text><text class="nm" text-anchor="middle">' + esc(nm) + '</text><text class="m" text-anchor="middle">' + t + "</text></g>";
 		});
 		b.innerHTML = (curs.length > 1 ? '<div class="cx-pick" style="margin-top:0">' + curs.slice(0, 5).map(function (k) { return '<button type="button" class="cx-mini" data-cur="' + esc(k) + '" aria-pressed="' + (k === cur) + '">' + esc(k) + "</button>"; }).join("") + "</div>" : "") +
-			'<svg class="cx-map" viewBox="0 -14 ' + W + " " + (H + 22) + '" role="group" aria-label="Payments with other accounts">' + L + N + '<g class="me"><circle cx="' + cx + '" cy="' + cy + '" r="34"/><text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle">' + esc(X.fam(S.cur.c) === "hive" && S.cur.q.length < 8 ? "@" + S.cur.q : "This") + '</text></g></svg><div class="cx-key"><span class="is-in">● came in: ' + X.num(ti, 2) + " " + esc(cur) + '</span><span class="is-out">● went out: ' + X.num(to, 2) + " " + esc(cur) + '</span></div><p class="cx-small">From the ' + S.rows.length + " entries loaded, the biggest partners first. The number in a circle is how many payments. Tap one to follow the money.</p>";
+			'<div class="cx-mapw"><svg class="cx-map" viewBox="0 -14 ' + MW + " " + (MH + 22) + '" role="group" aria-label="Payments with other accounts"><g class="vp">' + L + N + '<g class="me" data-i="me"><circle r="34"/><text y="5" text-anchor="middle">' + esc(X.fam(S.cur.c) === "hive" && S.cur.q.length < 8 ? "@" + S.cur.q : "This") + '</text></g></g></svg></div><div class="cx-key"><button type="button" class="cx-mini" data-mz="in" aria-label="Zoom in">＋</button><button type="button" class="cx-mini" data-mz="out" aria-label="Zoom out">－</button><button type="button" class="cx-mini" data-mz="reset">Reset layout</button><button type="button" class="cx-mini" data-mz="big" aria-pressed="' + !!S.big + '">⤢ Bigger picture</button>' +
+			[["in", "● came in: " + X.num(ti, 2)], ["out", "● went out: " + X.num(to, 2)]].map(function (x) { return '<button type="button" class="cx-mini is-' + x[0] + '" data-moff="' + x[0] + '" aria-pressed="' + !st.off[x[0]] + '" title="Show or hide these lines">' + x[1] + " " + esc(cur) + "</button>"; }).join("") + '</div><p class="cx-small">From the ' + S.rows.length + " entries loaded, the biggest partners first. The number in a circle is how many payments. <b>Tap a circle to follow the money, drag it to move it.</b> Zoom with the buttons, two fingers, or Ctrl and the mouse wheel; drag the empty space to look around.</p>";
+		M.svg = b.querySelector("svg"); M.vp = b.querySelector(".vp"); P.forEach(function (p, i) { placeNode(i); }); placeNode("me"); view();
+		if (fk) { var g = [].filter.call(b.querySelectorAll("[data-who],[data-mz],[data-moff]"), function (x) { return (x.dataset.who || x.dataset.mz || x.dataset.moff) === fk; })[0]; if (g) g.focus({ preventScroll: true }); }
 	}
+	function whoOf(i) { return i === "me" ? " me" : M.P[i].who; }
+	function posOf(i) { return M.st.pos[whoOf(i)] || (i === "me" ? [MW / 2, MH / 2] : M.home[i]); }
+	/* puts one circle and its lines (all lines for the middle one) in place without drawing anything new, so the flow keeps running */
+	function placeNode(i) {
+		var g = M.vp.querySelector('[data-i="' + i + '"]'), p = posOf(i), me = posOf("me"); if (g) g.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+		(i === "me" ? M.P.map(function (x, j) { return j; }) : [i]).forEach(function (j) {
+			var q = posOf(j), n = M.vp.querySelector('.nd[data-i="' + j + '"]'), up = q[1] < me[1] - 30, dx = q[0] - me[0], dy = q[1] - me[1], l = Math.hypot(dx, dy) || 1, two = M.P[j].in && M.P[j].out && !M.st.off.in && !M.st.off.out;
+			if (n) { n.querySelector(".nm").setAttribute("y", up ? -33 : 31); n.querySelector(".m").setAttribute("y", up ? -20 : 45); }
+			["in", "out"].forEach(function (d) { var k = two ? (d === "in" ? 6 : -6) : 0, a = -dy / l * k, b = dx / l * k, A = (q[0] + a).toFixed(1) + " " + (q[1] + b).toFixed(1), B = (me[0] + a).toFixed(1) + " " + (me[1] + b).toFixed(1); [].forEach.call(M.vp.querySelectorAll('[data-l="' + j + ":" + d + '"]'), function (x) { x.setAttribute("d", d === "in" ? "M" + A + "L" + B : "M" + B + "L" + A); }); });
+		});
+	}
+	function view() { var v = M.st.v; M.vp.setAttribute("transform", "translate(" + v.x.toFixed(2) + " " + v.y.toFixed(2) + ") scale(" + v.k.toFixed(4) + ")"); M.svg.classList.toggle("is-z", v.k !== 1 || v.x !== 0 || v.y !== 0); }
+	function moveTo(i, x, y) { var v = M.st.v, lim = function (a, lo, hi) { return Math.max(lo, Math.min(hi, a)); }; M.st.pos[whoOf(i)] = [lim(x, (16 - v.x) / v.k, (MW - 16 - v.x) / v.k), lim(y, (4 - v.y) / v.k, (MH - 12 - v.y) / v.k)]; placeNode(i); }
+	function svgPt(x, y) { var m = M.svg.getScreenCTM(); return m ? [(x - m.e) / m.a, (y - m.f) / m.d] : [0, 0]; }
+	function zoom(f, x, y) { M.st.v = X.zoomAt(M.st.v, f, x == null ? MW / 2 : x, y == null ? MH / 2 : y); view(); }
+	function two() { var k = Object.keys(pts); return k.length === 2 ? [pts[k[0]], pts[k[1]]] : null; }
+	out.addEventListener("pointerdown", function (e) {
+		if (!e.isPrimary && !Object.keys(pts).length) return; if (e.isPrimary) { pts = {}; pinch = null; } drag = null; if (!M || !e.target.closest(".cx-map") || e.button) return;
+		pts[e.pointerId] = [e.clientX, e.clientY]; var t = two(), g = e.target.closest("[data-i]"), v = M.st.v;
+		if (t) { pinch = { d: Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) || 1, c: svgPt((t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2) }; drag = { moved: true }; return; }
+		var p = svgPt(e.clientX, e.clientY), i = g ? g.dataset.i : null, o = g ? posOf(i) : null; drag = { id: e.pointerId, i: i, sx: e.clientX, sy: e.clientY, p: p, dx: o ? (p[0] - v.x) / v.k - o[0] : 0, dy: o ? (p[1] - v.y) / v.k - o[1] : 0, vx: v.x, vy: v.y, moved: false, touch: e.pointerType !== "mouse" };
+	});
+	out.addEventListener("pointermove", function (e) {
+		if (!M || !pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY]; var t = two();
+		if (pinch && t) { var d = Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) || 1, c = svgPt((t[0][0] + t[1][0]) / 2, (t[0][1] + t[1][1]) / 2), v = M.st.v; v = { k: v.k, x: v.x + c[0] - pinch.c[0], y: v.y + c[1] - pinch.c[1] }; M.st.v = X.zoomAt(v, d / pinch.d, c[0], c[1]); pinch = { d: d, c: c }; view(); return; }
+		if (!drag || drag.id !== e.pointerId) return;
+		if (!drag.moved) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < (drag.touch ? 8 : 4)) return; drag.moved = true; try { M.svg.setPointerCapture(e.pointerId); } catch (x) {} M.svg.classList.add("is-drag"); }
+		var p = svgPt(e.clientX, e.clientY), w = M.st.v; if (drag.i != null) moveTo(drag.i, (p[0] - w.x) / w.k - drag.dx, (p[1] - w.y) / w.k - drag.dy); else { M.st.v = { k: w.k, x: drag.vx + p[0] - drag.p[0], y: drag.vy + p[1] - drag.p[1] }; view(); }
+	});
+	function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; if (M && M.svg) M.svg.classList.remove("is-drag"); if (drag && drag.moved) { var d = drag; setTimeout(function () { if (drag === d) drag = null; }, 60); } else drag = null; }
+	window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+	/* the click that ends a drag opens nothing */
+	out.addEventListener("click", function (e) { if (drag && drag.moved) { drag = null; e.stopPropagation(); e.preventDefault(); } }, true);
+	out.addEventListener("touchmove", function (e) { if (drag && drag.moved && e.cancelable && e.target.closest(".cx-map")) e.preventDefault(); }, { passive: false });
+	out.addEventListener("wheel", function (e) { if (!M || !(e.ctrlKey || e.metaKey) || !e.target.closest(".cx-map")) return; e.preventDefault(); var p = svgPt(e.clientX, e.clientY); zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 120), p[0], p[1]); }, { passive: false });
+	out.addEventListener("keydown", function (e) { var g = e.target.closest(".nd[data-i]"), a = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (!g || !a || !M) return; e.preventDefault(); var p = posOf(g.dataset.i); moveTo(g.dataset.i, p[0] + a[0], p[1] + a[1]); });
 
 	/* ---------- one transaction ---------- */
 	function txn(c, q, my) {
@@ -360,12 +464,21 @@
 	}
 	function paintBlock(c, b) {
 		var h = b.h != null ? b.h : +S.cur.q, d = S.cur.d, kinds = {}; b.L.forEach(function (r) { kinds[r.label] = (kinds[r.label] || 0) + 1; });
-		var ks = Object.keys(kinds).sort(function (x, y) { return kinds[y] - kinds[x]; }).slice(0, 8), mx = kinds[ks[0]] || 1;
+		var ks = Object.keys(kinds).sort(function (x, y) { return kinds[y] - kinds[x]; });
 		out.innerHTML = head((c === "xrp" ? "Ledger " : "Block ") + X.num(h, 0), '<button type="button" class="cx-mini" data-c="' + c + '" data-k="block" data-q="' + (h - 1) + '"' + (h ? "" : " disabled") + '>‹ Before</button><button type="button" class="cx-mini" data-c="' + c + '" data-k="block" data-q="' + (h + 1) + '">After ›</button>') +
 			(d.chains.length > 1 ? '<p class="cx-small">The same number on: ' + d.chains.filter(function (x) { return x !== c; }).map(function (x) { return link(x, "block", h, X.CH[x].name); }).join(" · ") + "</p>" : "") +
 			'<dl class="cx-facts"><dt>Made</dt><dd>' + esc(new Date(b.t).toLocaleString()) + " (" + X.ago(b.t) + ")</dd><dt>Transactions</dt><dd><b>" + X.num(b.n, 0) + "</b></dd>" + b.f.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") + "</dl>" +
-			(ks.length > 1 ? "<h3>What is in it</h3>" + '<dl class="cx-facts">' + ks.map(function (k) { return "<dt>" + esc(k) + '</dt><dd><span style="display:inline-block;vertical-align:middle;height:.8em;border-radius:.3em;background:var(--accent);width:' + (70 * kinds[k] / mx).toFixed(1) + '%"></span> ' + kinds[k] + "</dd>"; }).join("") + "</dl>" : "") +
-			"<h3>" + (b.L.length < b.n && X.fam(c) === "btc" ? "The first " + b.L.length + " of them" : "All of them") + '</h3><ul class="cx-list" id="cx-blk">' + b.L.slice(0, 100).map(rowHtml).join("") + "</ul>" + (b.L.length > 100 ? '<p class="cx-small">and ' + (b.L.length - 100) + " more</p>" : "") + (b.n ? "" : '<p class="cx-small">This one is empty.</p>');
+			(ks.length > 1 ? '<h3>What is in it</h3><div id="cx-kinds"></div>' : "") +
+			"<h3>" + (b.L.length < b.n && X.fam(c) === "btc" ? "The first " + b.L.length + " of them" : "All of them") + '</h3><div id="cx-blk"></div>' + (b.n ? "" : '<p class="cx-small">This one is empty.</p>');
+		S.cur.off = S.cur.off || {}; S.cur.kinds = ks.map(function (k, i) { return { id: k, name: k, v: kinds[k], slot: i < 8 ? i + 1 : 0 }; }); paintKinds();
+	}
+	/* pie and bars of the kinds of transactions in a block; what is switched off also leaves the list */
+	function paintKinds() {
+		var K = S.cur.kinds, off = S.cur.off, all = K.reduce(function (a, k) { return a + k.v; }, 0), on = K.filter(function (k) { return !off[k.id]; }), n = on.reduce(function (a, k) { return a + k.v; }, 0), mx = K.length ? K[0].v : 1, box = $("cx-kinds");
+		if (box) box.innerHTML = '<div class="cx-kinds">' + donut(on.map(function (k) { return { id: k.id, v: k.v, name: k.name, col: col(k.slot, "group"), tip: X.num(k.v, 0) + "|" + X.pct(k.v / all) + "|Tap to see only these" }; }), "data-konly", on.length === 1 ? on[0].id : "", X.num(n, 0), "of " + X.num(all, 0), "Pie chart of the kinds") +
+			'<div><div class="cx-bars">' + K.map(function (k) { return '<button type="button" data-kind="' + esc(k.id) + '" aria-pressed="' + !off[k.id] + '" class="is-sw" data-tip="' + X.num(k.v, 0) + "|" + tv(k.name) + "|" + X.pct(k.v / all) + '"><span>' + esc(k.name) + '</span><em><i style="width:' + Math.max(0.6, 100 * k.v / mx).toFixed(1) + "%;background:" + col(k.slot, "group") + '"></i></em><b>' + X.num(k.v, 0) + "</b></button>"; }).join("") + '</div><p class="cx-small">Tap a slice to see only that kind, a bar to switch it off or on. The list below follows.' + (on.length < K.length ? ' <button type="button" class="cx-mini" data-konly="">Switch all on</button>' : "") + "</p></div></div>";
+		var L = S.rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return !off[x.r.label]; });
+		$("cx-blk").innerHTML = '<ul class="cx-list">' + L.slice(0, 100).map(function (x) { return rowHtml(x.r, x.i); }).join("") + "</ul>" + (L.length > 100 ? '<p class="cx-small">and ' + (L.length - 100) + " more</p>" : "") + (!L.length && S.rows.length ? '<p class="cx-small">Everything is switched off.</p>' : "");
 	}
 
 	/* ---------- live blocks ---------- */
@@ -395,25 +508,126 @@
 	paintLanes(); setInterval(tickHive, 3000); setInterval(tickBtc, 60000); setInterval(function () { if (!document.hidden) prices(); }, 180000); document.addEventListener("visibilitychange", wake);
 	if (window.IntersectionObserver) new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v !== seen) { seen = v; wake(); } }).observe($("cx-live")); else { seen = true; wake(); }
 
+	/* ---------- small box with the value of whatever is under the mouse, the finger or the keyboard focus: data-tip="value|name|more" ---------- */
+	var app = $("cx-app"), tipEl = document.createElement("div"); tipEl.className = "cx-tip"; tipEl.hidden = true; tipEl.setAttribute("aria-hidden", "true"); app.appendChild(tipEl);
+	function tipAt(el, x, y) {
+		if (!el) { tipEl.hidden = true; return; } var p = el.getAttribute("data-tip").split("|"); tipEl.textContent = "";
+		p.forEach(function (t, i) { if (!t) return; var s = document.createElement(i ? "span" : "b"); s.textContent = t; tipEl.appendChild(s); }); tipEl.hidden = false;
+		var w = tipEl.offsetWidth, h = tipEl.offsetHeight, W = document.documentElement.clientWidth; tipEl.style.left = Math.max(6, Math.min(W - w - 6, x - w / 2)) + "px"; tipEl.style.top = (y - h - 16 < 6 ? y + 20 : y - h - 16) + "px";
+	}
+	function tv(s) { return esc(String(s).replace(/\|/g, "/")); }
+	app.addEventListener("pointermove", function (e) { if (drag && drag.moved) return tipAt(null); tipAt(e.target.closest && e.target.closest("[data-tip]"), e.clientX, e.clientY); });
+	app.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") tipAt(e.target.closest("[data-tip]"), e.clientX, e.clientY); });
+	app.addEventListener("pointerleave", function () { tipAt(null); }); window.addEventListener("scroll", function () { tipAt(null); }, { passive: true, capture: true });
+	app.addEventListener("focusin", function (e) { var t = e.target.closest("[data-tip]"); if (!t || !t.matches(":focus-visible")) return tipAt(null); var r = t.getBoundingClientRect(); tipAt(t, r.left + r.width / 2, r.top + 12); }); app.addEventListener("focusout", function () { tipAt(null); });
+
+	/* a ring of parts [{id, v, name, tip, col}] without the ones switched off; the part `sel` is lifted. big / small = the words in the middle */
+	function donut(P, attr, sel, big, small, label) {
+		var sum = P.reduce(function (a, p) { return a + p.v; }, 0), at = 0;
+		return '<svg class="cx-pie" viewBox="0 0 300 300" role="group" aria-label="' + esc(label) + '">' + P.map(function (p) { var a = at, b = at += sum ? p.v / sum : 0, s = sel === p.id; return '<path d="' + X.arc(150, 150, s ? 146 : 138, 84, a, b) + '" style="fill:' + p.col + '" tabindex="0" role="button" ' + attr + '="' + esc(p.id) + '" aria-pressed="' + s + '" aria-label="' + tv(p.name + ", " + p.tip.replace(/\|/g, ", ")) + '" data-tip="' + tv(p.tip.split("|")[0]) + "|" + tv(p.name) + "|" + tv(p.tip.split("|").slice(1).join(" · ")) + '"/>'; }).join("") +
+			'<text x="150" y="150" text-anchor="middle" class="b">' + esc(big) + '</text><text x="150" y="172" text-anchor="middle">' + esc(small) + "</text></svg>";
+	}
+	function col(slot, k) { return "var(--cs-" + (slot || { group: "g", staked: "s", rest: "r" }[k] || "g") + ")"; }
+
+	/* ---------- leaderboards ---------- */
+	var R = { id: "", c: "", d: null, off: {}, sel: "", q: "", key: "i", up: true, show: 25, bars: 20, busy: 0, err: 0, wait: false, tok: null }, rich = $("cx-rich"), rb = $("cx-rb"), PIE = 8;
+	function api(q) { return get("/api/crypto-rich?" + q, null, 45000).then(function (d) { if (!d || d.v !== 1) throw new Error("bad answer"); return d; }); }
+	function boardsOf(c) { return Object.keys(X.BOARDS).filter(function (k) { return X.BOARDS[k].c === c; }); }
+	function paintRP() {
+		$("cx-rc").innerHTML = Object.keys(X.CH).map(function (c) { return '<button type="button" class="cx-chip" data-rc="' + c + '" aria-pressed="' + (R.c === c) + '">' + X.CH[c].name + "</button>"; }).join("");
+		var L = boardsOf(R.c); $("cx-rk").innerHTML = L.length > 1 || R.c === "xrp" ? L.map(function (k) { return '<button type="button" class="cx-mini" data-rk="' + k + '" aria-pressed="' + (R.id === k) + '">' + esc(X.BOARDS[k].name) + "</button>"; }).join("") : "";
+		$("cx-rt").hidden = R.c !== "xrp"; if (R.c === "xrp") toks();
+	}
+	function toks() {
+		var s = $("cx-rs"); if (R.tok) { var t = R.id.slice(4), n = R.tok.some(function (x) { return x[0] === t; }); s.value = n ? R.id : ""; return; } if (R.tokBusy) return; R.tokBusy = true;
+		api("tokens=1").then(function (d) { R.tok = d.tokens; s.innerHTML = '<option value="">Pick a token (' + d.tokens.length + ")</option>" + d.tokens.map(function (t) { return '<option value="xrp:' + esc(t[0]) + '" data-search="' + esc(t[0].split(".")[1]) + '">' + esc(t[1] + (t[2] && t[2] !== t[1] ? " by " + t[2] : "") + " (" + X.num(t[3], 0) + " holders)") + "</option>"; }).join(""); if (window.MESSelect) MESSelect.enhance(s, { placeholder: "Search tokens or makers…", noun: "tokens" }); toks(); }, function () { R.tokBusy = false; s.innerHTML = '<option value="">The token list did not load</option>'; });
+	}
+	function richHash() { return "#top/" + encodeURIComponent(R.id || "blurt"); }
+	function openBoard(id, how) {
+		var B = X.board(id), my = ++R.busy; if (!B && !X.NOBOARD[id]) return; R.c = B ? B.c : id; R.err = 0; if (R.id !== id) { R.off = {}; R.sel = ""; R.q = ""; R.key = "i"; R.up = true; R.show = 25; } R.id = B ? id : ""; R.wait = !!B;
+		if (how && !S.cur && location.hash !== richHash()) history.replaceState(null, "", location.pathname + location.search + richHash());
+		paintRP(); if (!B) { R.d = null; rb.innerHTML = '<div class="cx-warn">' + esc(X.NOBOARD[id]) + "</div>"; return; }
+		rb.classList.add("is-wait"); if (!R.d) rb.innerHTML = '<p class="cx-small"><span class="cx-spin"></span>Loading the list…' + (B.c === "pixa" ? " For Pixa all accounts of the chain are read, which can take 15 seconds." : "") + "</p>";
+		api("b=" + encodeURIComponent(id)).then(function (d) { if (my !== R.busy) return; R.wait = false; R.d = d; paintRich(); }, function () { if (my !== R.busy) return; R.wait = false; R.d = null; rb.classList.remove("is-wait"); rb.innerHTML = '<div class="cx-warn"><b>This list did not load.</b> Its source did not answer, and we do not show old numbers instead.</div><button type="button" class="tu-btn" data-ra="again">Try again</button>'; });
+	}
+	function cur() { return R.d.cur; }
+	function money(v) { return worth(v, cur(), (X.board(R.id) || {}).issuer); }
+	function parts() { return X.parts(R.d, PIE).map(function (p) { var n = p.k === "acct" ? p.label || name(R.c, p.id) : p.k === "staked" ? "Staked" : p.k === "rest" ? "Everyone else" : "Holders " + p.from + " to " + p.to; return Object.assign(p, { name: n, col: p.id === "~1" ? "var(--cs-g2)" : col(p.slot, p.k), tip: X.pct(p.v / R.d.supply) + " of the supply|" + (p.k === "acct" ? "Number " + p.from + "|" : "") + X.num(p.v, 2) + " " + cur() }); }); }
+	function canOpen(a) { var d = X.detect(a, R.c); return d.kind === "acct" && d.chains[0] === R.c; }
+	function paintRich() {
+		var d = R.d, B = X.board(R.id); if (!d || !B || R.wait) return; rb.classList.remove("is-wait");
+		var C = X.conc(d), top = C.filter(function (c) { return c.n === 10; })[0] || C[C.length - 1];
+		rb.innerHTML = '<div class="cx-top"><h3 class="cx-h">' + esc(B.issuer ? B.name + (d.maker && d.maker !== B.name ? " by " + d.maker : "") : B.name) + '</h3><span class="cx-top" style="margin:0"><button type="button" class="cx-mini" data-ra="link">🔗 Copy link</button><button type="button" class="cx-mini" data-ra="csv">⬇ CSV</button></span></div>' +
+			(B.issuer ? '<p class="cx-small">Token made by ' + link("xrp", "acct", B.issuer) + "</p>" : "") +
+			'<p class="cx-small">Data from <b>' + esc(new Date(d.at).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</b> (" + X.ago(Date.parse(d.at)) + ') · Source: <a href="' + esc(d.src.u) + '" target="_blank" rel="noopener">' + esc(d.src.n) + "</a>" + (d.note ? "<br>" + esc(d.note) : "") + "</p>" +
+			'<div class="cx-tiles">' + tile(B.token ? "Coins given out" : /P$/.test(d.cur) && X.fam(R.c) === "hive" ? "Staked in all" : "Coins in existence", X.brief(d.supply) + " " + esc(d.cur), money(d.supply)) + (d.staked ? tile("Of them staked", X.pct(d.staked / d.supply), X.brief(d.staked) + " " + esc(d.cur)) : "") + tile("The first " + top.n + " hold", X.pct(top.p), X.brief(top.v) + " " + esc(d.cur)) + (d.total ? tile(R.c === "pixa" ? "Accounts on the chain" : "Accounts that hold some", X.num(d.total, 0)) : "") + tile("In this list", X.num(d.rows.length, 0)) + "</div>" +
+			'<div class="cx-two"><div><h4>Who holds what part</h4><div id="cx-rpie"></div></div><div><div class="cx-top"><h4 style="flex:1 1 auto">The biggest holders</h4>' + [10, 20, 50].map(function (n) { return '<button type="button" class="cx-mini" data-rn="' + n + '" aria-pressed="' + (R.bars === n) + '">' + n + "</button>"; }).join("") + '</div><div id="cx-rbar"></div></div></div>' +
+			'<h4>How much the first ones hold together</h4><p class="cx-small">Tap a column to see those holders in the table.</p><div class="cx-cols">' + C.map(function (c) { return '<button type="button" data-rshow="' + c.n + '" data-tip="' + tv(X.pct(c.p) + " of the supply") + "|" + (c.n === 1 ? "The biggest holder" : "The first " + X.num(c.n, 0) + " together") + "|" + tv(X.num(c.v, 0) + " " + d.cur) + '"><span class="cx-colb"><b>' + X.pct(c.p) + '</b><i style="height:' + (7 * Math.max(0.006, Math.min(1, c.p))).toFixed(3) + 'em"></i></span><small>' + (c.n === 1 ? "First" : "First " + X.num(c.n, 0)) + "</small></button>"; }).join("") + "</div>" +
+			'<div class="cx-top" id="cx-rth"><h4 style="flex:1 1 8em">Leaderboard</h4><input class="tu-input cx-rq" id="cx-rq" type="search" placeholder="Search account or label" aria-label="Search in the leaderboard" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(R.q) + '"></div><div id="cx-rtab"></div>';
+		paintParts(); paintTab();
+	}
+	function paintParts() {
+		var P = parts(), on = P.filter(function (p) { return !R.off[p.id]; }), sum = on.reduce(function (a, p) { return a + p.v; }, 0), s = P.filter(function (p) { return p.id === R.sel; })[0], i = R.d.rows.findIndex(function (r) { return r[0] === R.sel; }), h = "";
+		if (i >= 0) { var r = R.d.rows[i]; h = "<b>Number " + (i + 1) + (r[2] ? ": " + esc(r[2]) : "") + '</b><br><span class="' + (X.fam(R.c) === "hive" ? "" : "cx-mono") + '">' + esc(X.fam(R.c) === "hive" ? "@" + r[0] : r[0]) + "</span><br>" + X.num(r[1], 2) + " " + esc(cur()) + ", " + X.pct(r[1] / R.d.supply) + " of the supply" + (money(r[1]) ? ", about " + money(r[1]) : "") + (r[3] ? ". Of it locked in escrow: " + X.num(r[3], 0) : "") + (canOpen(r[0]) ? '<br><button type="button" class="cx-mini" data-ro="' + esc(r[0]) + '">Open this account</button>' : ""); }
+		else if (s) h = "<b>" + esc(s.name) + "</b><br>" + X.num(s.v, 0) + " " + esc(cur()) + ", " + X.pct(s.v / R.d.supply) + " of the supply" + (s.k === "staked" ? ". These coins are locked as " + esc(X.CH[R.c].power) + ", which has its own leaderboard." : s.k === "rest" ? ". All the accounts that are not in this list." : "");
+		$("cx-rpie").innerHTML = donut(on, "data-rp", R.sel, X.pct(sum / R.d.supply), "of the supply", "Pie chart of the holders") + '<div class="cx-sel" aria-live="polite">' + h + '</div><ul class="cx-leg">' + P.map(function (p) { return '<li><button type="button" data-roff="' + esc(p.id) + '" aria-pressed="' + !R.off[p.id] + '" title="' + (R.off[p.id] ? "Show" : "Hide") + ' this part"><i style="background:' + p.col + '"></i><span>' + esc(p.name) + "</span><b>" + X.pct(p.v / R.d.supply) + "</b></button></li>"; }).join("") + '</ul><p class="cx-small">Tap a slice for details. Tap a name to switch it off or on, in the bars too.' + (Object.keys(R.off).length ? ' <button type="button" class="cx-mini" data-ra="allon">Switch all on</button>' : "") + "</p>";
+		var L = R.d.rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return !R.off[x.r[0]]; }).slice(0, R.bars), mx = L.length ? L[0].r[1] : 1;
+		$("cx-rbar").innerHTML = '<div class="cx-bars">' + L.map(function (x) { var r = x.r, sh = X.pct(r[1] / R.d.supply); return '<button type="button" data-rp="' + esc(r[0]) + '" aria-pressed="' + (R.sel === r[0]) + '" data-tip="' + tv(X.num(r[1], 2) + " " + cur()) + "|" + tv(r[2] || name(R.c, r[0])) + "|Number " + (x.i + 1) + ", " + sh + ' of the supply"><span>' + (x.i + 1) + ". " + esc(r[2] || name(R.c, r[0])) + '</span><em><i style="width:' + Math.max(0.4, 100 * r[1] / mx).toFixed(2) + "%;background:" + col(x.i < PIE ? x.i + 1 : 0, "group") + '"></i></em><b>' + X.brief(r[1]) + "</b></button>"; }).join("") + "</div>";
+	}
+	var KEYS = [["i", "Rank"], ["a", "Account"], ["l", "Label"], ["v", "Balance"], ["s", "Share"]];
+	function paintTab() {
+		var L = X.rank(R.d.rows, R.q, R.key === "v" || R.key === "s" ? "i" : R.key, R.up), hive = X.fam(R.c) === "hive";
+		$("cx-rtab").innerHTML = (L.length ? '<table class="cx-rich"><thead><tr>' + KEYS.map(function (k) { var on = R.key === k[0], up = k[0] === "v" || k[0] === "s" ? !R.up : R.up; return '<th scope="col" class="k-' + k[0] + '" aria-sort="' + (on ? (up ? "ascending" : "descending") : "none") + '"><button type="button" data-rsort="' + k[0] + '">' + k[1] + '<i aria-hidden="true">' + (on ? (up ? " ▲" : " ▼") : " ↕") + "</i></button></th>"; }).join("") + "</tr></thead><tbody>" + L.slice(0, R.show).map(function (x) { var o = canOpen(x.a), t = hive ? "@" + x.a : x.a, w = money(x.v); return "<tr" + (o ? ' data-ro="' + esc(x.a) + '"' : "") + (R.sel === x.a ? ' class="is-sel"' : "") + '><td class="k-i">' + (x.i + 1) + '</td><td class="k-a">' + (o ? '<button type="button" class="cx-a' + (hive ? "" : " cx-mono") + '" title="' + esc(x.a) + '">' : '<span class="cx-mono" title="' + esc(x.a) + '">') + '<span class="full">' + esc(t) + '</span><span class="brf">' + esc(hive ? t : X.short(x.a)) + "</span>" + (o ? "</button>" : "</span>") + (x.l ? '<small class="brf">' + esc(x.l) + "</small>" : "") + '</td><td class="k-l">' + esc(x.l) + '</td><td class="k-v"><span class="full">' + X.num(x.v, x.v >= 1000 ? 0 : 3) + '</span><span class="brf">' + X.brief(x.v) + "</span>" + (w ? '<small><span class="full">' + w + '</span><span class="brf">' + (/^\$/.test(w) ? "$" + X.brief(+w.replace(/[$,]/g, "")) : w) + "</span></small>" : "") + '</td><td class="k-s">' + X.pct(x.v / R.d.supply) + "</td></tr>"; }).join("") + "</tbody></table>" : '<p class="cx-small">Nobody in this list matches. It has the ' + X.num(R.d.rows.length, 0) + " biggest holders only; look up any other account at the top of the page.</p>") +
+			(L.length ? '<p class="cx-small">Showing ' + X.num(Math.min(R.show, L.length), 0) + " of " + X.num(L.length, 0) + (R.q ? " that match" : "") + ". Tap a row to open that account.</p>" : "") + (L.length > R.show ? '<button type="button" class="tu-btn" data-ra="more">Show ' + Math.min(100, L.length - R.show) + " more</button>" : "");
+	}
+	/* redraw and keep the keyboard where it was */
+	function keep(attr, val, fn) { fn(); var e = [].filter.call(rich.querySelectorAll("[" + attr + "]"), function (x) { return x.getAttribute(attr) === val; })[0]; if (e) e.focus({ preventScroll: true }); }
+	function richAct(e) {
+		var b = e.target.closest("[data-ro],[data-rc],[data-rk],[data-ra],[data-rn],[data-rshow],[data-roff],[data-rp],[data-rsort],[data-k]"); if (!b) return; var D = b.dataset;
+		if (D.k) return look(D.q, D.c, D.k);
+		if (D.ro) { if (String(getSelection() || "") && !e.target.closest("button")) return; if (!S.cur) history.replaceState(null, "", location.pathname + location.search + richHash()); return look(D.ro, R.c, "acct"); }
+		if (D.rc) return keep("data-rc", D.rc, function () { openBoard(boardsOf(D.rc)[0] || D.rc, 1); });
+		if (D.rk) return keep("data-rk", D.rk, function () { openBoard(D.rk, 1); });
+		if (D.rn) return keep("data-rn", D.rn, function () { R.bars = +D.rn; paintRich(); });
+		if (D.rshow) { R.show = +D.rshow; R.q = ""; R.key = "i"; R.up = true; $("cx-rq").value = ""; paintTab(); $("cx-rth").scrollIntoView({ block: "start" }); return; }
+		if (D.roff) return keep("data-roff", D.roff, function () { if (R.off[D.roff]) delete R.off[D.roff]; else R.off[D.roff] = 1; if (R.sel === D.roff) R.sel = ""; paintParts(); });
+		if (D.rp) return keep("data-rp", D.rp, function () { R.sel = R.sel === D.rp ? "" : D.rp; paintParts(); paintTab(); });
+		if (D.rsort) return keep("data-rsort", D.rsort, function () { if (R.key === D.rsort) R.up = !R.up; else { R.key = D.rsort; R.up = true; } paintTab(); });
+		if (D.ra === "again") openBoard(R.id); else if (D.ra === "more") { R.show += 100; paintTab(); } else if (D.ra === "allon") { R.off = {}; paintParts(); }
+		else if (D.ra === "link") copy("https://mes.fm/crypto-explorer" + richHash()); else if (D.ra === "csv") save(X.richCsv(R.d), "holders-" + R.d.cur + ".csv", "Saved the " + R.d.rows.length + " biggest holders");
+	}
+	function copy(u) { (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Link copied"); }, function () { toast("Copy the address of this page to share it"); }); }
+	function save(text, file, msg) { var l = document.createElement("a"); l.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" })); l.download = file; l.click(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 5000); toast(msg); }
+	rich.addEventListener("click", richAct); rich.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest("path[data-rp]")) { e.preventDefault(); richAct(e); } });
+	rich.addEventListener("input", function (e) { if (e.target.id === "cx-rq") { R.q = e.target.value; paintTab(); } }); $("cx-rs").addEventListener("change", function () { if (this.value && this.value !== R.id) openBoard(this.value, 1); });
+	/* the first list is asked for only when the card comes on screen */
+	function firstBoard() { if (!R.c) openBoard(boardsOf(S.pick)[0] || (S.pick && X.NOBOARD[S.pick] ? S.pick : "xrp:XRP")); }
+	if (window.IntersectionObserver) new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { o.disconnect(); firstBoard(); } }, { rootMargin: "300px" }).observe(rich); else firstBoard();
+
 	/* ---------- clicks ---------- */
 	$("cx-form").addEventListener("submit", function (e) { e.preventDefault(); look($("cx-in").value); });
 	$("cx-pick").addEventListener("click", function (e) { var b = e.target.closest("[data-pick]"); if (b) { S.pick = b.dataset.pick; paintPick(); if ($("cx-in").value.trim() && S.cur && S.cur.kind === "block" && S.pick) look($("cx-in").value); } });
 	$("cx-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-star],[data-ex]"); if (!b) return; var s = b.dataset.star != null ? S.stars[+b.dataset.star] : EX[+b.dataset.ex]; look(s.q, s.c, s.k || "acct"); });
 	function act(e) {
-		var b = e.target.closest("[data-act],[data-row],[data-k],[data-cur]"); if (!b) return; var a = b.dataset.act;
+		var b = e.target.closest("[data-act],[data-row],[data-k],[data-cur],[data-mz],[data-moff],[data-kind],[data-konly],[data-board]"); if (!b) return; var a = b.dataset.act, D = b.dataset;
+		if (D.board) { openBoard(D.board); rich.scrollIntoView({ block: "start" }); return; }
+		if (D.mz) { if (!M) return; if (D.mz === "reset") { M.st.pos = {}; M.st.v = { k: 1, x: 0, y: 0 }; paintMap(); } else if (D.mz === "big") { S.big = !S.big; $("cx-mapbox").closest(".cx-two").classList.toggle("is-big", S.big); paintMap(); } else zoom(D.mz === "in" ? 1.35 : 1 / 1.35); return; }
+		if (D.moff) { var mo = M.st.off; if (mo[D.moff]) delete mo[D.moff]; else mo[D.moff] = 1; paintMap(); return; }
+		if (D.kind != null || D.konly != null) { var ko = S.cur.off, sel = D.kind != null ? '[data-kind="' : '[data-konly="', id = D.kind != null ? D.kind : D.konly; if (D.kind != null) { if (ko[id]) delete ko[id]; else ko[id] = 1; } else { var one = S.cur.kinds.filter(function (k) { return !ko[k.id]; }); S.cur.off = {}; if (id && !(one.length === 1 && one[0].id === id)) S.cur.kinds.forEach(function (k) { if (k.id !== id) S.cur.off[k.id] = 1; }); } paintKinds(); var kf = $("cx-kinds").querySelector(sel + CSS.escape(id) + '"]'); if (kf) kf.focus({ preventScroll: true }); return; }
 		if (b.dataset.k) { look(b.dataset.q, b.dataset.c, b.dataset.k); return; }
 		if (b.dataset.cur) { S.mapCur = b.dataset.cur; paintMap(); return; }
 		if (b.dataset.row != null) { var r = S.rows[+b.dataset.row]; if (r && r.id) look(r.id, r.chain, "tx"); return; }
 		if (a === "again") open(S.cur.d, S.cur.i, 1);
 		else if (a === "more") more(S.busy);
 		else if (a === "money" || a === "all") { S.all = a === "all"; S.rows = []; S.more = null; S.busy++; paintAcct(); more(S.busy); }
-		else if (a === "link") { var u = "https://mes.fm/crypto-explorer" + location.hash; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast("Link copied"); }, function () { toast("Copy the address of this page to share it"); }); }
+		else if (a === "link") copy("https://mes.fm/crypto-explorer" + location.hash);
 		else if (a === "star") { var i = starred(); if (i >= 0) S.stars.splice(i, 1); else S.stars.unshift({ c: S.cur.c, q: S.cur.q }); try { localStorage.setItem("mes-crypto-explorer:stars", JSON.stringify(S.stars.slice(0, 30))); } catch (x) {} toast(i >= 0 ? "Removed" : "Saved above, on this device"); paintChips(); paintAcct(); }
-		else if (a === "csv") { if (!S.rows.length) return; var l = document.createElement("a"); l.href = URL.createObjectURL(new Blob(["\ufeff" + X.csv(S.rows)], { type: "text/csv" })); l.download = S.cur.c + "-" + S.cur.q + ".csv"; l.click(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 5000); toast("Saved the " + S.rows.length + " entries on show"); }
+		else if (a === "csv") { if (!S.rows.length) return; save(X.csv(S.rows), S.cur.c + "-" + S.cur.q + ".csv", "Saved the " + S.rows.length + " entries on show"); }
 	}
 	out.addEventListener("click", act); $("cx-lanes").addEventListener("click", act);
-	out.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest("g[data-k]")) { e.preventDefault(); act(e); } });
+	out.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest("g[data-k], path[data-konly]")) { e.preventDefault(); act(e); } });
 	function fromHash(first) {
+		var tb = location.hash.match(/^#top\/(.+)$/), ti = ""; if (tb) { try { ti = decodeURIComponent(tb[1]); } catch (e) {} if (X.board(ti) || X.NOBOARD[ti]) { S.busy++; S.cur = null; M = null; out.hidden = true; $("cx-in").value = ""; if (R.id !== ti || !R.d) openBoard(ti); rich.scrollIntoView({ block: "start" }); return; } }
 		var m = location.hash.match(/^#(xrp|hive|btc|pixa|steem|blurt|ltc)\/(acct|tx|block)\/(.+)$/); if (!m) { if (!first) { S.busy++; S.cur = null; out.hidden = true; $("cx-in").value = ""; } return; }
 		var q; try { q = decodeURIComponent(m[3]); } catch (e) { return; } if (X.secret(q)) { history.replaceState(null, "", location.pathname + location.search); look(q); return; }
 		if (m[2] === "block" ? !/^(\d{1,10}|[0-9a-f]{64})$/.test(q) : !/^[A-Za-z0-9.\-]{3,90}$/.test(q)) return;
@@ -424,5 +638,5 @@
 	paintPick(); paintChips(); prices(); fromHash(true);
 	function panel() { if (window.MESPanel && !panel.d) { panel.d = 1; MESPanel.add($("cx-app"), { bar: $("cx-bar"), title: "Crypto Explorer", step: false }); } }
 	if (document.readyState === "complete") panel(); else window.addEventListener("load", panel);
-	window.MESCXApp = { S: S, look: look, LV: LV };
+	window.MESCXApp = { S: S, R: R, G: G, look: look, openBoard: openBoard, LV: LV };
 }());

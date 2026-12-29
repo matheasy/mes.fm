@@ -307,8 +307,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
-	.cx {--cx-fg:#1f2430;--cx-muted:#5b6573;--cx-card:#fff;--cx-line:#dfe4ea;--cx-soft:#f5f7fa;--cx-in:#15803d;--cx-out:#b42318;--cx-warnbg:#fff7e0;--cx-warnline:#e8b04a;--cx-badbg:#fdecea;--cx-badline:#ef9a92;--cx-xrp:#1d4ed8;--cx-hive:#c2183a;--cx-btc:#a85a00;--cx-pixa:#7c3aad;--cx-ltc:#345d9d;--cx-steem:#0e6fa8;--cx-blurt:#b4452c;}
-	html body.dark-mode #cx.cx {--cx-fg:#e8ebf0;--cx-muted:#a7b0bd;--cx-card:#1c2129;--cx-line:#3a424e;--cx-soft:#262c36;--cx-in:#5fd38a;--cx-out:#ff9c92;--cx-warnbg:#3a2f12;--cx-warnline:#a07a28;--cx-badbg:#401d1a;--cx-badline:#8f433c;--cx-xrp:#8fb4ff;--cx-hive:#ff8fa3;--cx-btc:#ffb75e;--cx-pixa:#d3a4f5;--cx-ltc:#a9c4f0;--cx-steem:#7cc7f2;--cx-blurt:#ffa38c;}
+	.cx {--cx-fg:#1f2430;--cx-muted:#5b6573;--cx-card:#fff;--cx-line:#dfe4ea;--cx-soft:#f5f7fa;--cx-in:#15803d;--cx-out:#b42318;--cx-warnbg:#fff7e0;--cx-warnline:#e8b04a;--cx-badbg:#fdecea;--cx-badline:#ef9a92;--cx-xrp:#1d4ed8;--cx-hive:#c2183a;--cx-btc:#a85a00;--cx-pixa:#7c3aad;--cx-ltc:#345d9d;--cx-steem:#0e6fa8;--cx-blurt:#b4452c;
+		--cs-1:#257de0;--cs-2:#f47230;--cs-3:#00b894;--cs-4:#f2a600;--cs-5:#ee7fac;--cs-6:#008a17;--cs-7:#6a4ce2;--cs-8:#ec4647;--cs-g:#7d8898;--cs-g2:#a3adba;--cs-s:#5b6778;--cs-r:#c0c7d1;}
+	html body.dark-mode #cx.cx {--cx-fg:#e8ebf0;--cx-muted:#a7b0bd;--cx-card:#1c2129;--cx-line:#3a424e;--cx-soft:#262c36;--cx-in:#5fd38a;--cx-out:#ff9c92;--cx-warnbg:#3a2f12;--cx-warnline:#a07a28;--cx-badbg:#401d1a;--cx-badline:#8f433c;--cx-xrp:#8fb4ff;--cx-hive:#ff8fa3;--cx-btc:#ffb75e;--cx-pixa:#d3a4f5;--cx-ltc:#a9c4f0;--cx-steem:#7cc7f2;--cx-blurt:#ffa38c;
+		--cs-1:#338ced;--cs-2:#e76624;--cs-3:#00a888;--cs-4:#d28e05;--cs-5:#e24d8b;--cs-6:#0aac23;--cs-7:#9887ef;--cs-8:#eb6263;--cs-g:#8893a3;--cs-g2:#697586;--cs-s:#a9b3c1;--cs-r:#4d5765;}
 	.cx :where(div, span, p, label, dd, dt, li, b, h2, h3, h4, small, code, section, ul, dl, td, th, form, pre, summary, strong) {color:inherit;}
 	#cx {color:var(--cx-fg);}
 	html body.dark-mode #cx .cx-card, html body.dark-mode #cx .cx-ask {color:var(--cx-fg);}
@@ -337,15 +339,21 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cx-warn.is-bad {border-color:var(--cx-badline);background:var(--cx-badbg);}
 	.cx-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.2em;align-items:start;}
 	@media (max-width:860px) {.cx-two {grid-template-columns:minmax(0,1fr);}}
+	.cx-two.is-big {grid-template-columns:minmax(0,1fr);} .is-big .cx-map {max-height:min(80vh, 46em);}
+	@media (max-width:860px) {#cx .cx-key [data-mz="big"] {display:none;}}
 	.cx-two h3 {font-size:1.05em;margin:0.2em 0 0.3em;}
-	.cx-map {width:100%;height:auto;display:block;max-height:32em;}
+	.cx-map {width:100%;height:auto;display:block;max-height:min(32em, 80vh);}
 	#cx .cx-map text {fill:var(--cx-fg);font-size:13px;font-family:inherit;} #cx .cx-map text.m {fill:var(--cx-muted);font-size:11.5px;}
-	.cx-map .nd {cursor:pointer;} .cx-map .nd circle {fill:var(--cx-soft);stroke:var(--cx-line);stroke-width:1.5;} .cx-map .nd:hover circle, .cx-map .nd:focus circle {stroke:var(--accent);stroke-width:3;} .cx-map .nd:focus {outline:none;}
+	.cx-mapw {border:1px solid var(--cx-line);border-radius:0.6em;overflow:hidden;}
+	/* one finger on the empty space scrolls the page until the picture is zoomed or moved; a circle always follows the finger */
+	#cx .cx-map {touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;} #cx .cx-map.is-z, #cx .cx-map [data-i], #cx .cx-map [data-i] * {touch-action:none;} #cx .cx-map.is-drag, #cx .cx-map.is-drag * {cursor:grabbing;}
+	#cx .cx-map .hit {fill:transparent;stroke:transparent;opacity:1;} #cx .cx-map path.hit {fill:none;} .cx-map .me {cursor:grab;}
+	.cx-map .nd {cursor:pointer;} .cx-map .nd circle:not(.hit) {fill:var(--cx-soft);stroke:var(--cx-line);stroke-width:1.5;} .cx-map .nd:hover circle:not(.hit), .cx-map .nd:focus circle:not(.hit) {stroke:var(--accent);stroke-width:3;} .cx-map .nd:focus {outline:none;}
 	.cx-map .me circle {fill:var(--accent);} #cx .cx-map .me text {fill:#fff;font-weight:700;} html body.dark-mode #cx .cx-map .me text {fill:#10141a;}
 	.cx-map .fi {stroke:var(--cx-in);} .cx-map .fo {stroke:var(--cx-out);} .cx-map path {fill:none;stroke-linecap:round;opacity:0.75;} .cx-map .fl {stroke-dasharray:6 8;animation:cxfl 1.2s linear infinite;}
 	@keyframes cxfl {to {stroke-dashoffset:-14;}}
 	@media (prefers-reduced-motion:reduce) {.cx-map .fl, .cx-new {animation:none !important;}}
-	.cx-key {display:flex;flex-wrap:wrap;gap:0.3em 1em;font-size:0.88em;}
+	.cx-key {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.5em;} #cx .cx-key .is-in {color:var(--cx-in);} #cx .cx-key .is-out {color:var(--cx-out);} #cx .cx-key [data-moff][aria-pressed="false"] {opacity:0.6;text-decoration:line-through;}
 	.cx-list {list-style:none;margin:0;padding:0;}
 	.cx-list li {margin:0;}
 	#cx .cx-tx {font:inherit;width:100%;text-align:left;display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:0 0.5em;align-items:center;background:transparent;color:var(--cx-fg);border:0;border-top:1px solid var(--cx-line);padding:0.55em 0.2em;cursor:pointer;line-height:1.35;}
@@ -368,6 +376,31 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cx-bar {display:flex;justify-content:flex-end;margin-bottom:0.5em;}
 	.cx-app.mes-pfill > * {flex:none;}
 	.cx-pick:empty {display:none;}
+	/* charts and leaderboards */
+	#cx .cx-tip {position:fixed;z-index:2147483000;left:0;top:0;max-width:min(20em,88vw);pointer-events:none;background:var(--cx-card);color:var(--cx-fg);border:1px solid var(--cx-line);border-radius:0.5em;box-shadow:0 6px 20px rgba(0,0,0,0.28);padding:0.4em 0.7em;font-size:0.88em;line-height:1.35;overflow-wrap:anywhere;}
+	.cx-tip b, .cx-tip span {display:block;} #cx .cx-tip span {color:var(--cx-muted);}
+	#cx-rich h4 {font-size:1.02em;margin:0.6em 0 0.3em;} #cx-rich {scroll-margin-top:4em;} #cx-rth {scroll-margin-top:4em;margin-top:1em;}
+	#cx-rb.is-wait {opacity:0.5;} #cx-rt label {margin-right:0.2em;}
+	.cx-pie {display:block;width:100%;max-width:min(19em, 78vh);height:auto;margin:0 auto;}
+	#cx .cx-pie path {stroke:var(--cx-card);stroke-width:2;cursor:pointer;} #cx .cx-pie path:hover {opacity:0.85;} #cx .cx-pie path:focus {outline:none;} #cx .cx-pie path:focus-visible {stroke:var(--cx-fg);stroke-width:3;}
+	#cx .cx-pie text {fill:var(--cx-muted);font-size:13px;font-family:inherit;pointer-events:none;} #cx .cx-pie text.b {fill:var(--cx-fg);font-size:27px;font-weight:800;}
+	#cx .cx-pie path:only-of-type {stroke:none;}
+	.cx-leg {list-style:none;margin:0.7em 0 0.3em;padding:0;display:grid;grid-template-columns:repeat(auto-fill, minmax(13em, 1fr));gap:0 0.8em;} .cx-leg li {margin:0;min-width:0;}
+	#cx .cx-leg button {font:inherit;font-size:0.92em;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0.5em;align-items:center;text-align:left;background:none;border:0;border-radius:0.4em;color:var(--cx-fg);padding:0.25em 0.35em;min-height:36px;cursor:pointer;}
+	#cx .cx-leg button:hover, #cx .cx-bars button:hover {background:var(--cx-soft);} .cx-leg i {width:0.85em;height:0.85em;border-radius:0.2em;} .cx-leg span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#cx .cx-leg [aria-pressed="false"], #cx .cx-bars .is-sw[aria-pressed="false"] {opacity:0.6;text-decoration:line-through;}
+	.cx-sel {line-height:1.5;overflow-wrap:anywhere;} .cx-sel:not(:empty) {border:1px solid var(--cx-line);background:var(--cx-soft);border-radius:0.6em;padding:0.6em 0.8em;}
+	#cx .cx-bars button {font:inherit;font-size:0.92em;width:100%;display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 4.2em;gap:0.6em;align-items:center;text-align:left;background:none;border:0;border-radius:0.4em;color:var(--cx-fg);padding:0.2em 0.35em;min-height:32px;cursor:pointer;}
+	#cx .cx-bars button[data-rp][aria-pressed="true"] {background:var(--cx-soft);box-shadow:inset 0 0 0 2px var(--accent);} .cx-bars span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .cx-bars em {display:block;} .cx-bars i {display:block;height:16px;border-radius:0 4px 4px 0;} .cx-bars b {text-align:right;font-variant-numeric:tabular-nums;}
+	.cx-cols {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0.3em;align-items:start;border-bottom:1px solid var(--cx-line);padding-bottom:0.3em;max-width:44em;}
+	#cx .cx-cols button {font:inherit;background:none;border:0;border-radius:0.4em;color:var(--cx-fg);padding:0.2em 0;cursor:pointer;text-align:center;min-width:0;} #cx .cx-cols button:hover {background:var(--cx-soft);} .cx-cols b {font-size:0.88em;} #cx .cx-cols small {color:var(--cx-muted);font-size:0.8em;}
+	.cx-colb {display:flex;flex-direction:column;height:8.6em;align-items:center;justify-content:flex-end;border-bottom:1px solid var(--cx-muted);} .cx-colb i {display:block;width:24px;max-width:70%;background:var(--cs-1);border-radius:4px 4px 0 0;}
+	#cx .cx-rq {flex:0 1 17em;min-width:0;}
+	#cx table.cx-rich {width:100%;border-collapse:collapse;font-size:0.95em;background:transparent;} #cx .cx-rich th, #cx .cx-rich td {border:0;border-top:1px solid var(--cx-line);padding:0.4em 0.45em;text-align:left;background:transparent;color:var(--cx-fg);vertical-align:middle;overflow-wrap:anywhere;} #cx .cx-rich th button {font:inherit;font-weight:700;background:none;border:0;padding:0.3em 0;min-height:36px;color:var(--cx-fg);cursor:pointer;white-space:nowrap;} .cx-rich th i {font-style:normal;font-size:0.8em;}
+	#cx .cx-rich .k-v, #cx .cx-rich .k-s {text-align:right;font-variant-numeric:tabular-nums;} #cx .cx-rich .k-i {width:3.6em;font-variant-numeric:tabular-nums;} .cx-rich small {display:block;color:var(--cx-muted);font-size:0.82em;}
+	#cx .cx-rich tr[data-ro] {cursor:pointer;} #cx .cx-rich tr[data-ro]:hover td, #cx .cx-rich tr.is-sel td {background:var(--cx-soft);} #cx .cx-rich .brf {display:none;}
+	@media (max-width:760px) {#cx .cx-rich .k-l, #cx .cx-rich .full {display:none;} #cx .cx-rich span.brf {display:inline;} #cx .cx-rich small.brf {display:block;} #cx .cx-rich th, #cx .cx-rich td {padding:0.4em 0.25em;} #cx .cx-rich .k-i {width:3em;}}
+	.cx-kinds {display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:1em;align-items:center;margin-bottom:0.8em;} @media (max-width:620px) {.cx-kinds {grid-template-columns:minmax(0,1fr);}}
 
 
 	@media print {
@@ -490,7 +523,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
-	body.dark-mode .cx{--cx-in:#2ddc6e;--cx-out:#e23427;--cx-xrp:#2758e2;--cx-hive:#e4254b;--cx-btc:#ff8d0a;--cx-pixa:#8e48c2;--cx-ltc:#4777c2;--cx-steem:#1da0ec;--cx-blurt:#cf563a}
+	body.dark-mode .cx{--cx-in:#2ddc6e;--cx-out:#e23427;--cx-xrp:#2758e2;--cx-hive:#e4254b;--cx-btc:#ff8d0a;--cx-pixa:#8e48c2;--cx-ltc:#4777c2;--cx-steem:#1da0ec;--cx-blurt:#cf563a;--cs-1:#297fe1;--cs-3:#0affcf;--cs-4:#ffb20a;--cs-6:#0aff33}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -505,7 +538,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="twitter:image" content="https://mes.fm/crypto-explorer/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Crypto Explorer">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Crypto Explorer", "url": "https://mes.fm/crypto-explorer", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Crypto Explorer", "url": "https://mes.fm/crypto-explorer", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. Leaderboards show the biggest holders of each coin and of 200 XRP Ledger tokens, with charts you can tap. No login, no keys."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -692,7 +725,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Crypto Explorer: XRP, Bitcoin, Litecoin, Hive and Pixa Look Up</h1>                                        <p class="page-description">Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Crypto Explorer: XRP, Bitcoin, Litecoin, Hive and Pixa Look Up</h1>                                        <p class="page-description">Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. Leaderboards show the biggest holders of each coin and of 200 XRP Ledger tokens, with charts you can tap. No login, no keys.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu cx" id="cx">
 		<section class="cx-app" id="cx-app">
@@ -708,6 +741,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<section class="tu-card cx-card" id="cx-out" hidden aria-live="polite"></section>
+
+		<section class="tu-card cx-card" id="cx-rich">
+			<h2 class="cx-h">Leaderboards: the biggest holders</h2>
+			<p class="cx-small">Who has the most of each coin, and how much of all there is. Tap a row to open that account.</p>
+			<div class="cx-pick" id="cx-rc" role="group" aria-label="Leaderboard of which blockchain"></div>
+			<div class="cx-pick" id="cx-rk" role="group" aria-label="Which coin"></div>
+			<div class="cx-pick" id="cx-rt" hidden><label for="cx-rs">Tokens on the XRP Ledger:</label><select class="tu-input" id="cx-rs"><option value="">Loading the tokens…</option></select></div>
+			<div id="cx-rb"></div>
+		</section>
 
 		<section class="tu-card cx-card" id="cx-live">
 			<h2 class="cx-h">Live blocks</h2>
@@ -729,12 +771,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>A Steem or Blurt name</dt><dd>The two older relatives of Hive, with the same kind of page. The same name on two chains can belong to two different people.</dd>
 				<dt>A Litecoin address (starts with L, M or ltc1)</dt><dd>Works like Bitcoin. For an old Litecoin address that starts with 3, pick Litecoin first, because Bitcoin uses the same letter.</dd>
 				<dt>A Bitcoin address (starts with 1, 3 or bc1)</dt><dd>Balance, total received and sent, and each payment with the change taken out, so you see what was really paid.</dd>
+				<dt>The biggest holders of a coin</dt><dd>Leaderboards for XRP and 200 tokens of the XRP Ledger (RLUSD, SOLO and others), Bitcoin, Litecoin, HIVE, HBD and Hive Power, PIXA, PXS and Pixa Power, STEEM, SBD and Steem Power: up to 1,000 accounts each, with their share of the supply, a pie chart, bars and the date of the data. Blurt has none, because no free public server gives out such a list.</dd>
 				<dt>A transaction or a block number</dt><dd>Paste the long code of a transaction or type a number. When the same number exists on several chains you can switch between them.</dd>
 			</dl>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is it free? Do I need an account?</dt><dd>It is free and there is nothing to sign up for.</dd>
-				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, api.pixagram.com and other Pixa nodes, api.steemit.com and other Steem nodes, two Blurt nodes, mempool.space and blockstream.info for Bitcoin, litecoinspace.org for Litecoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only.</dd>
+				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, api.pixagram.com and other Pixa nodes, api.steemit.com and other Steem nodes, two Blurt nodes, mempool.space and blockstream.info for Bitcoin, litecoinspace.org for Litecoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only. Only the leaderboards come through mes.fm, which is told which coin you picked and nothing else.</dd>
+				<dt>Where do the leaderboards come from, and how new are they?</dt><dd>XRP and its tokens from XRPSCAN, Hive from its own balance service, Steem from SteemWorld, Pixa by reading all its accounts, Bitcoin and Litecoin from Blockchair's list, which is made once a day. The date is above each list. If a source does not answer you see that, never old numbers. A label is a name that the source gives or that was widely reported, and it can be wrong or out of date.</dd>
+				<dt>Does the biggest address belong to the richest person?</dt><dd>Mostly not. The top addresses are often exchanges, which keep the coins of many customers, or funds and companies. One person can also have many addresses.</dd>
 				<dt>Who owns an address?</dt><dd>XRP, Bitcoin and Litecoin addresses have no names in the chain. Some XRP accounts write a website into their settings, which is shown here, but anybody can write anything there. Only trust it when that website also names the address.</dd>
 				<dt>Why is Ethereum or Solana missing?</dt><dd>They have no free public server with full account histories that a web page may ask without a key. A chain is added here only when it has one.</dd>
 				<dt>Can a wrong payment be taken back?</dt><dd>No. Nobody can reverse a confirmed payment on these chains, and people who say they can are scammers. If you forgot a destination tag or memo for an exchange, contact the exchange with the transaction code.</dd>
@@ -745,6 +790,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
+	<script src="/main_js/select-search.js?v=2"></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">
@@ -812,7 +858,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/crypto-explorer/js/crypto-explorer.js?v=2" defer></script>
+	<script src="/crypto-explorer/js/crypto-explorer.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
