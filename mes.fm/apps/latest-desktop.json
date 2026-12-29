@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.8",
-  "what": "The pen's eraser button no longer types \"e\" in another program, a symbol window, and fixes for the lasso, erasing and links.",
+  "v": "1.0.9",
+  "what": "The pen's eraser button no longer types a first \"e\" in another program (Mac), Check plays a recording while it is still running, and right-click offers spelling suggestions.",
   "sha": {
-   "mac": "d76d364285c0b733b6dfd45102a4aee1c6d96ab46b9f93e888d77c2ccc3e1c33",
-   "mac-intel": "67a9fadb2012f77363cd3e98fcdd67d10e20c0af3342c41e9ca35f209a3583ee",
-   "windows": "a84d055c8b5faa181818f3100599f421493056397a6a4c9eaa41bd14949aa624"
+   "mac": "a6647f577af0d78cc30b6430d4694df0f9ea3ff34a27eea6bb3eaff665f3dfd6",
+   "mac-intel": "a5838017486b079e87f39a816cde566f6ce8c0b10f01f5e53626701dcb3dc49c",
+   "windows": "21b52d84114d0bacd8f76e96ee1ca4713472584afa83694f26771b5e378ec804"
   }
  },
  "sheets": {
@@ -46,12 +46,12 @@
   }
  },
  "recorder": {
-  "v": "1.0.1",
-  "what": "The last words of a recording are no longer cut off when you pause or stop.",
+  "v": "1.0.2",
+  "what": "New: Check. While you record, play what is recorded so far with its sound, and then go on in the same file.",
   "sha": {
-   "mac": "425f114c3dec39a6c37234b31cb9e2df215a01ac8bc4aa03ff1ec3dabce2d21f",
-   "mac-intel": "dc2fe7390f1431752f1ad5518304f8010ed49ccb5a67686c568e7e835bd7d188",
-   "windows": "dae11d79e8da164fde64c9bb53893bd525e93cb6e491b122f02b86db63ad769c"
+   "mac": "6edd257b44fe27d7f089fc6957be92654b04b987620d8e2741161875bfac76a3",
+   "mac-intel": "de0a5db13a760072265ebc30db0fe5e8bcfaf7691456b0553f17650a77a09c20",
+   "windows": "a12a0e3f697c5d3d6a2b15681670b294ff6bb7f132d4898e41593a7d0a2c2699"
   }
  },
  "photo": {
@@ -136,12 +136,12 @@
   }
  },
  "draw": {
-  "v": "1.0.2",
-  "what": "The eraser on a pen button lets go when you release it, and the page stays still while you draw with a pen.",
+  "v": "1.0.3",
+  "what": "The pen's eraser button no longer types an \"e\" in another program when it is already held as the pen arrives (Mac).",
   "sha": {
-   "mac": "6a90b17f40806b34508a77577776ea9a4eae0ccce098d4e79401b1522d0c7ab4",
-   "windows": "51045cef1feb3cb167960b902dd9f1726a86dd10a4265d7427f9ae179af6aae8",
-   "mac-intel": "366aedbb340a1594c92165c2265b1cdd6a9ece5207b45bf01e915e4e6bc3b033"
+   "mac": "ea9b778964df470a5512ebc5567e5240892ee205bcc47294609077abfc6355ee",
+   "mac-intel": "cc2dd6f745a909d6719451a48e3b9365894bc7e6c4294af527beb74ee8a68fdb",
+   "windows": "5b0069b67628dd36b08b326721dfad2df4b04b04bd936dc9ebac2b78bd98e3f2"
   }
  },
  "math": {

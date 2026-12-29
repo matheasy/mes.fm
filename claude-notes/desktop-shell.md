@@ -1,5 +1,7 @@
 # desktop-shell
 
+- **Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2** (2026-12-29): on GitHub with links and `latest-desktop.json`, not sent to a store. Pen fix (Notes, Draw), 👁 Check (Notes, Recorder), text menu (Notes only; the other two were built before it, so they get it next time). Packaged Mac programs tested; the Windows installers were built, not run. The owner has not yet tried the pen fix with the real Huion.
+
 - **Audio 1.1.0 and Video 1.1.0** (2026-12-29): on GitHub, links and `latest-desktop.json` done; .pkg of both uploaded to Apple and waiting for 1.0.0 (see `audio.md`, `video-app.md`); .msix not sent. After a release also change `release=` in `build_desktop_apps.py` ("all files" link) and run `build_redirects_index.py --apply`.
 - **Update notice in every program and every kind of copy** (2026-12-28, /edits fa66b880a9f6). Before, 21 programs and all store copies showed nothing.
   - `main.js` puts `src/update-ui.js` (card + yellow button) into every window on `dom-ready`; a program's own page no longer has to load anything.
