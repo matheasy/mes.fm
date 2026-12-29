@@ -1,5 +1,5 @@
 /* MES stats pages navigation (2026-11-21).
-   One tab strip shared by /stats, /installs, /ratings (Top rated), /seo, /ads, /search-console, /dashboard, /polls-stats, /comments, /edits, /stream-prep
+   One tab strip shared by /stats, /installs, /ratings (Top rated), /seo, /ads, /search-console, /dashboard, /polls-stats, /comments, /edits, /qc, /stream-prep
    so they read as pages of one place, not like the time-range buttons under them.
 
    Markup (put it first inside the page, then load this script right after it, NOT deferred):
@@ -23,6 +23,7 @@
 		ratings: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.1-.9z"/>',
 		comments: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
 		edits: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+		qc: '<path d="M9 4h6v3H9z"/><path d="M9 5H5v16h14V5h-4"/><path d="m8.500 14 2.500 2.500 4.500-5"/>',
 		prep: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
 		x: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 	};
@@ -36,6 +37,7 @@
 		["polls", "/polls-stats", "Polls", 1],
 		["comments", "/comments", "Comments", 1],
 		["edits", "/edits", "Edits", 1],
+		["qc", "/qc", "Quality control", 1, 1],
 		["prep", "/stream-prep", "Stream prep", 1],
 		["seo", "/seo", "SEO Checker"]   // last: rarely opened (owner, 2026-12-02)
 	];

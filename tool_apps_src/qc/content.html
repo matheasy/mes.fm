@@ -1,0 +1,55 @@
+	<nav class="mes-snav" data-cur="qc" aria-label="Stats pages"><a href="/stats">Site stats</a> <a href="/installs">App installs</a> <a href="/seo">SEO Checker</a></nav><script src="/main_js/stat-nav.js"></script>
+	<div class="tu qc" id="qc">
+		<div class="qc-head">
+			<div class="qc-prog"><div class="qc-bar" id="qc-bar"><i></i></div><p id="qc-sum" aria-live="polite">Loading&hellip;</p></div>
+			<button type="button" class="tu-btn tu-btn--primary" id="qc-next" title="Opens the next page in this order that you have not checked, or that changed since">Next page to check &rarr;</button>
+			<span id="qc-fill" class="qc-fill"></span>
+		</div>
+		<div class="qc-tabs" role="tablist" aria-label="View">
+			<button type="button" class="qc-tab" role="tab" data-tab="pages">Pages <b id="qc-npages"></b></button>
+			<button type="button" class="qc-tab" role="tab" data-tab="edits">All edits <b id="qc-nedits"></b></button>
+			<span class="qc-sync" id="qc-sync" aria-live="polite"></span>
+		</div>
+
+		<section id="qc-vpages">
+			<div class="qc-tools">
+				<input id="qc-q" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search pages: name, address, your note" aria-label="Search pages" autocomplete="off">
+				<select id="qc-sec" class="tu-select" aria-label="Section"><option value="">Every section</option></select>
+				<select id="qc-app" class="tu-select" aria-label="Also in an app"><option value="">With or without an app</option><option value="iphone">Has an iPhone app</option><option value="android">Has an Android app</option><option value="mac">Has a Mac app</option><option value="windows">Has a Windows app</option></select>
+				<select id="qc-sort" class="tu-select" aria-label="Sort">
+					<option value="v30">Most viewed, 30 days</option><option value="all">Most viewed, all time</option><option value="updated">Last updated</option><option value="added">Newest page</option>
+					<option value="open">Most open edits</option><option value="ck">Last checked by me</option><option value="cc">Last checked by Claude</option><option value="name">Name</option><option value="sec">Section</option>
+				</select>
+				<button type="button" class="tu-btn tu-btn--ghost" id="qc-rev" aria-pressed="false" title="Turn the order around">&#8645;</button>
+			</div>
+			<div class="qc-chips" id="qc-chips" role="group" aria-label="Show"></div>
+			<p class="qc-count" id="qc-count" aria-live="polite"></p>
+			<div class="qc-wrap"><table class="qc-table" id="qc-table">
+				<thead><tr>
+					<th class="c-ck" data-s="ck" title="You checked it">&#10003; Me</th><th class="c-t" data-s="name">Page</th><th class="c-sec" data-s="sec">Section</th><th class="c-add" data-s="added">Added</th><th data-s="updated">Updated</th>
+					<th class="c-n" data-s="v30">Views 30 d</th><th class="c-n c-allv" data-s="all">All time</th><th class="c-n" data-s="open">Edits</th><th data-s="cc" title="Checked by Claude, or waiting for it">Claude</th><th class="c-x"><span class="qc-sr">Open</span></th>
+				</tr></thead>
+				<tbody id="qc-body"></tbody>
+			</table></div>
+			<p class="qc-more" id="qc-more"></p>
+		</section>
+
+		<section id="qc-vedits" hidden>
+			<div class="qc-tools">
+				<input id="qc-eq" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search edits, notes and replies" aria-label="Search edits" autocomplete="off">
+				<select id="qc-est" class="tu-select" aria-label="Status"><option value="open">Open</option><option value="queued">In the queue</option><option value="done">Finished</option><option value="all">Everything</option></select>
+				<select id="qc-epf" class="tu-select" aria-label="Where"><option value="">Everywhere</option></select>
+			</div>
+			<p class="qc-count" id="qc-ecount" aria-live="polite"></p>
+			<div id="qc-elist" class="qc-elist"></div>
+			<p class="qc-more" id="qc-emore"></p>
+		</section>
+
+		<details class="tu-card qc-help">
+			<summary>How this works</summary>
+			<p>Tap a page to open it. Write what is wrong, choose where you saw it (website, iPhone, Android, Mac, Windows), and press <b>Add</b> or <b>Add + queue</b>. Tick <b>Me</b> when you are done with the page. If the page changes on a later day, it comes back under <b>Changed since</b>.</p>
+			<p>Edits are the same items as on <a href="/edits#qc">mes.fm/edits</a> (list &ldquo;QC&rdquo;), and there is one queue for both. &ldquo;Do the queue&rdquo; covers them. <b>Ask Claude to check</b> puts a page on Claude&rsquo;s own checking list; tell it to &ldquo;do the qc checks&rdquo;.</p>
+			<p>Older items from /edits that name a page show up under that page too. Views are the page views from <a href="/stats">/stats</a>. &ldquo;Updated&rdquo; leaves out changes made to the whole site at once.</p>
+		</details>
+		<div class="tu-toast" id="qc-toast" role="status" aria-live="polite"></div>
+	</div>

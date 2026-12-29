@@ -65,6 +65,10 @@ export const config = {
     '/edits',
     '/edits/:path*',
     '/api/edits',
+    // the private quality control list (every page, what was checked, edits per page) and its data
+    '/qc',
+    '/qc/:path*',
+    '/api/qc',
     // the private livestream checklist (before each @mes / MES Truth stream)
     '/stream-prep',
     '/stream-prep/:path*',

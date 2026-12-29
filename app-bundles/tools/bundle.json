@@ -268,6 +268,7 @@
   "email": "Hive accounts with the Keychain browser extension, and real encryption that would have to be reported.",
   "hive-security": "Hive accounts with the Keychain browser extension.",
   "stream-prep": "Owner-only page.",
+  "qc": "Owner-only page.",
   "paste": "Private data (owner's rule).",
   "notes-record": "Belongs to MES Notes and its recorder.",
   "party": "Needs a public page per invitation on the website; a candidate for an app of its own.",

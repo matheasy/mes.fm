@@ -222,3 +222,5 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed #ed-iconres a.ed-note {padding:0.3em 0.1em;}
 /* "Move to…" once it is a searchable list: no wider than its card, the size of the buttons beside it */
 #ed .ed-acts .ss {min-width:0; width:13em; max-width:100%; font-size:0.85em;}
+#ed .ed-pg, #ed .ed-pf {display:inline-block; font-size:0.8em; padding:0.15em 0.6em; border-radius:1em; border:1px solid var(--ed-line); background:var(--ed-soft); color:var(--ed-fg); text-decoration:none;}
+#ed .ed-pg {border-color:var(--ed-acc); font-weight:600;}

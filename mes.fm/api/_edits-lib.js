@@ -13,8 +13,22 @@
     "use strict";
     var MAX_ITEMS = 5000, MAX_T = 6000, MAX_NOTE = 3000, MAX_R = 3000, MAX_RS = 60, MAX_IMPORT = 2000;
     var KINDS = ["fix", "app", "mirror", "other"], STATES = ["todo", "doing", "done", "wont"], BYS = ["me", "claude"];
-    var KIND_NAME = { fix: "Fixes", app: "New apps", mirror: "Mirrors", other: "Other" };
-    var KIND_ONE = { fix: "Fix", app: "New app", mirror: "Mirror", other: "Other" };
+    /* qc = edits written on mes.fm/qc (page by page checks): a normal list here, named by its capitals */
+    var KIND_NAME = { fix: "Fixes", app: "New apps", mirror: "Mirrors", other: "Other", qc: "QC" };
+    var KIND_ONE = { fix: "Fix", app: "New app", mirror: "Mirror", other: "Other", qc: "QC" };
+    /* pg = the page an item is about ("/draw"), pf = where the problem shows (website and / or apps); both optional, set on mes.fm/qc */
+    var PLATS = ["web", "iphone", "android", "mac", "windows"];
+    var PLAT_NAME = { web: "Website", iphone: "iPhone / iPad", android: "Android", mac: "Mac", windows: "Windows" };
+    function cleanPage(p) {
+        p = String(p == null ? "" : p).trim().replace(/^https?:\/\/(www\.)?mes\.fm(?=\/|$)/i, "").replace(/[?#].*$/, "").replace(/\/+$/, "") || "/";
+        return p.length <= 200 && /^\/(?:[\w.~%+@()!',-]+(?:\/[\w.~%+@()!',-]+)*)?$/.test(p) ? p : "";
+    }
+    function cleanPlats(a) { a = Array.isArray(a) ? a : []; return PLATS.filter(function (x) { return a.indexOf(x) >= 0; }); }
+    function setPage(it, x) {
+        if (x.pg !== undefined) { var g = x.pg ? cleanPage(x.pg) : ""; if (g) it.pg = g; else delete it.pg; }
+        if (x.pf !== undefined) { var f = cleanPlats(x.pf); if (f.length) it.pf = f; else delete it.pf; }
+        return it;
+    }
     /* Built-in lists, or one the user made: a short slug ("ai-ideas" = "Ai ideas"). */
     var KIND_RE = /^[a-z0-9][a-z0-9\/-]{1,23}$/;   /* digits and "/" are fine ("9/11"); "all" and "queue" are the page's own tabs */
     function okKind(k) { return KINDS.indexOf(k) >= 0 || (typeof k === "string" && KIND_RE.test(k) && !/--|-$|\/$|\/\/|^(all|queue)$/.test(k)); }
@@ -109,7 +123,7 @@
         if (num(x.rn, 0)) it.rn = num(x.rn, 0);
         if (num(x.rl, 0)) it.rl = num(x.rl, 0);
         if (okId(x.of)) it.of = x.of;
-        return it;
+        return setPage(it, x);
     }
 
     /* Apply one change to the map of items (id -> item). Returns { status, body, put?: [items], del?: [ids] }.
@@ -122,6 +136,7 @@
             if (!t) return { status: 400, body: { error: "empty item" } };
             if (count >= MAX_ITEMS) return { status: 400, body: { error: "at most " + MAX_ITEMS + " items" } };
             it = { id: randId(), k: okKind(body.k) ? body.k : "fix", t: t, st: "todo", star: !!body.star, note: "", rs: [], c: now, u: now, d: 0 };
+            setPage(it, body);
             return { status: 200, body: { item: it }, put: [it] };
         }
         if (op === "import") {
@@ -159,6 +174,7 @@
                 if (body.t != null) { it.t = cleanText(body.t, MAX_T); if (!it.t) return { status: 400, body: { error: "empty item" } }; }
                 if (body.k != null) { if (!okKind(body.k)) return { status: 400, body: { error: "bad kind" } }; it.k = body.k; }
                 if (body.rt != null) { if (body.rt) it.rt = true; else delete it.rt; }
+                setPage(it, body);
                 if (body.rn != null) { var rn = +body.rn; if (!isFinite(rn) || rn < 0) return { status: 400, body: { error: "bad count" } }; if (rn > 0) it.rn = Math.round(rn); else delete it.rn; }
                 if (body.rl != null) { var rl = +body.rl; if (!isFinite(rl) || rl < 0) return { status: 400, body: { error: "bad date" } }; if (rl > 0) it.rl = Math.round(rl); else delete it.rl; }
                 if (body.st === "done" && it.rt && it.st !== "done" && it.st !== "wont") {
@@ -166,6 +182,7 @@
                     if (count >= MAX_ITEMS) return { status: 400, body: { error: "at most " + MAX_ITEMS + " items" } };
                     var cid = okId(body.cid) && !items[body.cid] ? body.cid : randId();
                     var copy = { id: cid, k: it.k, t: it.t, st: "done", star: false, note: body.note != null ? cleanText(body.note, MAX_NOTE) : "", rs: [], c: now, u: now, d: now, src: "routine", of: it.id };
+                    setPage(copy, it);
                     it.rn = (it.rn || 0) + 1; it.rl = now;
                     if (it.st === "doing") it.st = "todo";
                     delete it.qo;   /* owner 2026-12-04: a finished routine leaves the queue; they queue it again by hand */
@@ -241,7 +258,7 @@
         while ((m = re.exec(String(t)))) { var s = m[1].toLowerCase(); if (!NOT_TOOLS[s] && out.indexOf(s) < 0) out.push(s); }
         return out;
     }
-    function itemTools(it) { var all = it.t + "\n" + (it.note || "") + "\n" + (it.rs || []).map(function (r) { return r.t; }).join("\n"); return tools(all); }
+    function itemTools(it) { var all = (it.pg && it.pg !== "/" ? "mes.fm" + it.pg + "\n" : "") + it.t + "\n" + (it.note || "") + "\n" + (it.rs || []).map(function (r) { return r.t; }).join("\n"); return tools(all); }
     function fold(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
     /* f = { k: "fix"|"app"|"all", st: "open"|"todo"|"doing"|"done"|"wont"|"all", q, star, tool, sort: "new"|"old"|"upd"|"star" } */
     function filter(items, f) {
@@ -379,6 +396,7 @@
     }
 
     return {
+        PLATS: PLATS, PLAT_NAME: PLAT_NAME, cleanPage: cleanPage, cleanPlats: cleanPlats,
         KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, cleanIcon: cleanIcon, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, orderTabs: orderTabs,
         orderKey: orderKey, between: between, STATE_NAME: STATE_NAME, MAX_T: MAX_T, MAX_IMPORT: MAX_IMPORT,
         randId: randId, cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,

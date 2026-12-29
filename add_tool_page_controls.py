@@ -296,6 +296,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("installs", "MES App Installs"),
     ("dashboard", "MES Dashboard"),
     ("edits", "MES Edits"),
+    ("qc", "MES Quality Control"),
     ("stream-prep", "MES Stream Prep"),
     ("polls-stats", "MES Polls Stats"),
     ("hf32-simulator", "MES HF32 Simulator"),

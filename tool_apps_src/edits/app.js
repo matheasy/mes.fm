@@ -266,6 +266,8 @@
         if (pref.k === "all" || pref.k === "queue") h += '<span class="ed-kind k-' + esc(it.k) + '">' + esc(E.kindOne(it.k)) + "</span>";
         if (it.rt) h += '<span class="ed-rtn" title="Routine: Done logs a copy under Done and keeps this one open">🔁 ' + (it.rn ? "Done " + it.rn + "×" + (it.rl ? " · last " + esc(E.ago(it.rl)) : "") : "Routine") + "</span>";
         else if (it.src === "routine") h += '<span class="ed-rtn ed-rtlog" title="A logged run of a routine task">🔁 Routine run</span>';
+        if (it.pg) h += '<a class="ed-pg" href="/qc#' + esc(it.pg) + '" title="Open this page\'s row on mes.fm/qc">QC ' + esc(it.pg) + "</a>";
+        if (it.pf) h += it.pf.map(function (f) { return '<span class="ed-pf">' + esc(E.PLAT_NAME[f] || f) + "</span>"; }).join("");
         h += tl.map(function (s) { return '<button type="button" class="ed-tool" data-a="tool" data-v="' + esc(s) + '" title="Show only items about mes.fm/' + esc(s) + '">/' + esc(s) + "</button>"; }).join("");
         h += '<span class="ed-sp"></span><span class="ed-when" title="Added ' + esc(fullDate(it.c)) + (it.d ? " · finished " + esc(fullDate(it.d)) : "") + '">' + esc(E.ago(it.c)) + (it.d ? " · " + (it.st === "done" ? "done " : "closed ") + esc(E.ago(it.d)) : "") + (it.src === "telegram" ? " · from Telegram" : "") + "</span></div>";
         if (mode === "edit") {

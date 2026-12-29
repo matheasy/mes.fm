@@ -1807,8 +1807,17 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="26", no_ads=True, no_comments=True,
+                js_v="27", no_ads=True, no_comments=True,
                 pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
+    # MES Quality Control (private, mes.fm/qc, behind the middleware.js password like /edits; /edits 9a106775dba6): every page with dates, views,
+    # checks and its edits. pages.json = build_qc_pages.py, checks + views = api/qc.js (lib.js copy at api/_qc-lib.js), edits = api/edits.js (list "qc").
+    # Tests: node tool_apps_src/qc-tests.js. Notes: claude-notes/qc.md.
+    "qc": dict(title="MES Quality Control", page_title="MES Quality Control: Every Page, Checked",
+                tag="Every page, what was checked, and what is left to fix.", accent="#0b6b5d", dark="#084d43", tint="#e3f5f1",
+                desc="Private list of every page on mes.fm with its dates, views, checks and edits.",
+                js_v="4", no_ads=True, no_comments=True, logo_from="edits", lib_from=["edits"],
+                pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
     # livestream, per channel (@mes / MES Truth): Days before / Day before / 1 hour before / Going live / After, editable lists (edits go into the
