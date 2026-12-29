@@ -1,0 +1,16 @@
+{
+ "id": "keys", "appId": "fm.mes.keys", "name": "MES Keys", "file": "MES-Keys", "version": "1.0.0", "web": "https://mes.fm/keys",
+ "desc": "An encrypted vault for key files, private keys, recovery phrases and passwords. Works offline, with locked USB and paper backups.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESKeys",
+ "plural": "vaults", "docs": "library", "defExt": "meskeys", "writes": ["meskeys", "html"], "exactSave": true, "anyFile": true, "vault": true, "crypto": true, "print": false,
+ "about": "Your keys stay on this computer, locked with your password.\nAES-256-GCM, Argon2id. Not checked by an outside security company.",
+ "media": {"cam": "MES Keys uses the camera to scan QR codes, paper backups and printed keys. The pictures stay on this computer."},
+ "types": [{"name": "MES Keys vault", "exts": ["meskeys"], "rank": "Owner"}],
+ "window": {"width": 1240, "height": 860},
+ "openLabel": "Open a Vault or File…", "openName": "Vaults and files with keys", "saveLabel": "Save a Locked Copy…", "saveAsLabel": "Copy to a USB Stick…",
+ "menu": {
+  "file": [{"label": "Print a Locked Paper Copy…", "cmd": "paper"}, {"label": "Check a Backup File…", "cmd": "check"}],
+  "more": [{"label": "Vault", "items": [{"label": "Lock Now", "cmd": "vault-lock", "key": "CmdOrCtrl+L"}, "-", {"label": "Add Text or a Key…", "cmd": "text", "key": "CmdOrCtrl+T"}, {"label": "Add a File or PDF…", "cmd": "file"}, {"label": "Add from a Photo or QR Code…", "cmd": "photo"}]}],
+  "help": [{"label": "MES Keys on mes.fm", "url": "https://mes.fm/keys"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

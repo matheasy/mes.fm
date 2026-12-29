@@ -56,6 +56,7 @@ function known(p, dir) {
 	if (!a || (dir && !a.dir)) throw Object.assign(new Error("That file was not opened here."), { deskName: "NotAllowedError" }); return a;
 }
 function addRecent(p) {
+	if (CFG.vault && !/\.meskeys$/i.test(p)) return;   /* files with keys in them are never written into a list */
 	const g = S.grants.find(x => x.k === key(p)); S.recent = C.pushRecent(S.recent, { path: p, bm: g && g.bm }, process.platform); saveSettings();
 	if (!process.mas && !HIDDEN) { try { app.addRecentDocument(p); } catch (e) {} } rebuildMenu();
 }
@@ -495,6 +496,7 @@ function buildMenu() {
 
 if (CFG.recorder) require("./recorder")({ CFG, HIDDEN, IS_MAC, IS_WIN, on, remember, known, outs, showMain });
 const FILES = CFG.files ? require("./files")({ WWW, HIDDEN, IS_MAC, IS_WIN, on }) : null;
+if (CFG.vault) require("./vault")({ HIDDEN, IS_MAC, on, send, wins: () => wins });
 if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
 /* new versions: copies from mes.fm install them, store copies open their store (update.js) */

@@ -1,0 +1,13 @@
+{
+  "appId": "fm.mes.keys",
+  "appName": "MES Keys",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b5b2f"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}
