@@ -307,6 +307,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
+	/* "What kind of fluid?" (rheo-ui.js), used by the 2D and the 3D fluid simulator */
+	.rh {--rh-ink:#243040;--rh-dim:#566273;--rh-line:#d5dbe3;--rh-cv:var(--accent);--rh-band:rgba(3,105,161,.13);--rh-bg:#fff;--rh-on:var(--accent);--rh-oni:#fff;margin:0 0 1.2em;padding:0 0 1.1em;border-bottom:1px solid var(--rh-line);container-type:inline-size;}
+	html body.dark-mode #fl .rh, html body.dark-mode #f3 .rh {--rh-ink:#eef2f7;--rh-dim:#b9c3d0;--rh-line:#444c58;--rh-cv:#5cc8f5;--rh-band:rgba(92,200,245,.16);--rh-bg:#23272e;--rh-on:#0369a1;--rh-oni:#fff;}
+	.rh .rh-h {margin:0 0 .5em;border:0;font-size:1.2em;color:var(--rh-ink);} .rh .rh-chips {display:flex;flex-wrap:wrap;gap:.4em;margin-bottom:.8em;} .rh .rh-chips .tu-chip {min-height:40px;background:var(--rh-bg);color:var(--rh-ink);border-color:var(--rh-line);} .rh .rh-chips .tu-chip[aria-pressed=true], .rh .rh-seg button[aria-pressed=true] {background:var(--rh-on);color:var(--rh-oni);border-color:var(--rh-on);}
+	.rh .rh-cols {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.6em 1.6em;align-items:start;} .rh .rh-seg {display:flex;gap:.3em;margin-bottom:.4em;} .rh .rh-seg button {border:1px solid var(--rh-line);background:var(--rh-bg);color:var(--rh-ink);border-radius:.4em;min-height:38px;padding:0 .9em;font:inherit;font-size:.9em;cursor:pointer;}
+	.rh svg {display:block;width:100%;height:auto;background:var(--rh-bg);border:1px solid var(--rh-line);border-radius:.5em;user-select:none;-webkit-user-select:none;touch-action:pan-y;} .rh svg text {fill:var(--rh-dim);font-size:12px;} .rh svg text.ax {fill:var(--rh-ink);font-size:13px;} .rh svg .g {stroke:var(--rh-line);stroke-width:1;fill:none;} .rh svg .ref {stroke:var(--rh-dim);stroke-width:1.5;stroke-dasharray:5 5;fill:none;} .rh svg .cv {stroke:var(--rh-cv);stroke-width:3;fill:none;stroke-linejoin:round;} .rh svg .band {fill:var(--rh-band);} .rh svg .now {fill:var(--rh-ink);} .rh svg .cur {stroke:var(--rh-ink);stroke-width:1;stroke-dasharray:3 3;} .rh svg .hd {fill:#f59e0b;stroke:#1a1400;stroke-width:1.5;cursor:ns-resize;} .rh svg .hv {stroke:#1a1400;stroke-width:1.8;fill:none;pointer-events:none;}
+	.rh p {margin:.4em 0;color:var(--rh-ink);} .rh p b {color:var(--rh-ink);} .rh .rh-read {font-size:.9em;min-height:2.8em;color:var(--rh-dim);} .rh .rh-f {display:block;margin:.8em 0 0;} .rh .rh-f span {font-weight:700;font-size:.92em;color:var(--rh-ink);} .rh .rh-f b {color:var(--rh-ink);} .rh .rh-f input {width:100%;height:2.2em;accent-color:var(--accent);} .rh .rh-f small {display:block;font-weight:400;color:var(--rh-dim);font-size:.86em;line-height:1.4;}
+	@container (max-width:620px) {.rh .rh-cols {grid-template-columns:minmax(0,1fr);}}
+	.fl-tbl {width:100%;border-collapse:collapse;margin:.8em 0;} .fl-tbl th, .fl-tbl td {border:1px solid #cfd6de;padding:.5em .7em;text-align:left;vertical-align:top;} body.dark-mode #fl .fl-tbl th, body.dark-mode #fl .fl-tbl td {border-color:#4a515c;} .fl-scroll {overflow-x:auto;}
+/* sideways phone: the drag hint would lie over the Wall / Erase buttons of a square picture */
+@media (max-height:480px) and (orientation:landscape) { #fl .fl-hint, #f3 .f3-hint {display:none;} }
+
 	/* fluid simulator: a wide page with a dark stage. Stage colours are custom properties / literals so the derived dark theme leaves them alone. */
 	.tu [hidden] {display:none !important;}
 	.fl {--fl-bg:#080b12;--fl-line:#2a3040;--fl-text:#e8ecf5;--fl-dim:#9aa5bb;}
@@ -484,6 +496,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .rh{--rh-band:rgba(15,167,251,0.13)}
+	body.dark-mode .rh svg .hd{fill:#f9c162;stroke:#ffc400}
+	body.dark-mode .rh svg .hv{stroke:#ffc400}
+	body.dark-mode .fl-tbl th,body.dark-mode .fl-tbl td{border:1px solid #2d3742}
 	body.dark-mode .fl-readouts{background:#3c4967}
 	body.dark-mode .fl-ro--chart canvas{background:rgba(26,26,26,0.03)}
 	body.dark-mode .fl-eq{background:#16191d;border:1px solid #28323e}
@@ -494,15 +510,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/fluid-simulator" />            <meta property="og:title" content="MES Fluid Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/fluid-simulator/img/logo-big.png" />
-        <meta property="og:description" content="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls." />
+        <meta property="og:description" content="Free 2D fluid simulator: stir Newtonian and non-Newtonian fluids such as water, honey, ketchup and oobleck, and watch vortices, wakes and plumes live." />
 
-        <meta name="description" content="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free 2D fluid simulator: stir Newtonian and non-Newtonian fluids such as water, honey, ketchup and oobleck, and watch vortices, wakes and plumes live.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Fluid Simulator">
-        <meta name="twitter:description" content="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.">
+        <meta name="twitter:description" content="Free 2D fluid simulator: stir Newtonian and non-Newtonian fluids such as water, honey, ketchup and oobleck, and watch vortices, wakes and plumes live.">
         <meta name="twitter:image" content="https://mes.fm/fluid-simulator/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Fluid Simulator">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Fluid Simulator", "url": "https://mes.fm/fluid-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Fluid Simulator", "url": "https://mes.fm/fluid-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls. Choose Newtonian or non-Newtonian fluids: water, honey, paint, ketchup, toothpaste or oobleck."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -689,7 +705,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Fluid Simulator: Navier-Stokes in 2D</h1>                                        <p class="page-description">A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Fluid Simulator: Newtonian and Non-Newtonian Fluids in 2D</h1>                                        <p class="page-description">A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls. Choose Newtonian or non-Newtonian fluids: water, honey, paint, ketchup, toothpaste or oobleck.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu fl" id="fl">
 		<div class="fl-top">
@@ -711,6 +727,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" data-view="vort" aria-pressed="false" title="Vorticity: how fast each bit of fluid spins (blue one way, orange the other)">Spin</button>
 					<button type="button" data-view="speed" aria-pressed="false" title="Speed of the flow">Speed</button>
 					<button type="button" data-view="pressure" aria-pressed="false" title="Pressure (orange high, blue low)">Pressure</button>
+					<button type="button" data-view="thick" aria-pressed="false" title="How thick the fluid is right now (yellow: thinner than usual, pale blue: thicker)">Thickness</button>
 					<button type="button" id="fl-arrows" aria-pressed="false" title="Draw arrows showing the flow direction">Arrows</button>
 				</div>
 				<div class="fl-tools" role="toolbar" aria-label="Page tools">
@@ -736,11 +753,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<div class="tu-card fl-controls" id="fl-controls">
+			<div id="fl-rheo"></div>
 			<p class="tu-note fl-scenario" id="fl-note"></p>
 			<div class="fl-grid">
 				<div class="tu-field"><span class="tu-label" id="fl-re-l">Reynolds number: <b id="fl-re-v">200</b></span>
 					<input type="range" id="fl-re-in" min="0" max="1000" step="1" aria-labelledby="fl-re-l">
-					<span class="tu-note">Low = thick honey, smooth and orderly. High = water or air: swirling, unsteady.</span></div>
+					<span class="tu-note">Low = thick and orderly. High = thin, swirling, unsteady.</span></div>
 				<div class="tu-field" id="fl-u-f"><span class="tu-label" id="fl-u-l">Wind speed: <b id="fl-u-v"></b></span>
 					<input type="range" id="fl-u-in" min="0.3" max="2.5" step="0.05" aria-labelledby="fl-u-l">
 					<span class="tu-note">Speed of the incoming flow. Very high speeds look rougher because each step covers more than one cell.</span></div>
@@ -784,8 +802,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<ul>
 				<li><strong>Forces:</strong> add your stirring, buoyancy of hot fluid and, if you like, a little extra swirl.</li>
 				<li><strong>Advect:</strong> carry the flow, the smoke and the heat along the flow itself (the (<b>u</b>·∇)<b>u</b> term), using a second-order "MacCormack" scheme so edges stay sharp.</li>
-				<li><strong>Diffuse:</strong> viscosity smooths velocity differences (the ν∇²<b>u</b> term).</li>
+				<li><strong>Diffuse:</strong> viscosity smooths velocity differences (the ν∇²<b>u</b> term; for a non-Newtonian fluid ν differs from place to place).</li>
 				<li><strong>Project:</strong> solve a Poisson equation for the pressure and subtract its gradient, which removes the compression so ∇·<b>u</b> = 0 again. Walls and obstacles are treated as solid: the flow cannot go through them.</li>
+			</ul>
+			<h2>Newtonian and non-Newtonian fluids</h2>
+			<p>A <strong>Newtonian fluid</strong> has one thickness (viscosity) however hard you push it. Water, air, alcohol and most oils are Newtonian, and honey comes close. A <strong>non-Newtonian fluid</strong> changes its thickness with the push. Pick one in the box above and stir it, or draw its curve yourself with the round handle.</p>
+			<div class="fl-scroll"><table class="fl-tbl"><thead><tr><th>Type</th><th>What it does</th><th>Everyday examples</th><th>n</th></tr></thead><tbody>
+				<tr><td>Newtonian</td><td>Same thickness at any speed</td><td>Water, air, oil, nearly honey</td><td>1</td></tr>
+				<tr><td>Shear-thinning (pseudoplastic)</td><td>Runnier when pushed harder</td><td>Paint, blood, shampoo</td><td>below 1</td></tr>
+				<tr><td>Shear-thickening (dilatant)</td><td>Thicker when pushed harder</td><td>Cornstarch in water (oobleck)</td><td>above 1</td></tr>
+				<tr><td>Yield stress (Bingham, Herschel–Bulkley)</td><td>Holds still until the push is strong enough</td><td>Ketchup, toothpaste, mayonnaise</td><td>often below 1</td></tr>
+			</tbody></table></div>
+			<p>The simulator uses the <strong>Herschel–Bulkley law</strong>, which covers all four: stress = yield stress + K · (shear rate)<sup>n</sup>. The <em>shear rate</em> says how fast neighbouring layers slide past each other. In every step the page works out the shear rate in each cell, looks up the viscosity there and uses it in the friction term. Choose the <em>Thickness</em> view to see it: yellow is thinner than usual, pale blue is thicker. "Usual" means the shear rate U/L (speed divided by size), and the Reynolds number is given for that thickness.</p>
+			<h3>What is real here and what is simplified</h3>
+			<ul>
+				<li><strong>Checked:</strong> flow between two plates has an exact answer for each of these fluids. The page draws it as a dashed line. Once the flow has settled, all six match it within about 4%.</li>
+				<li><strong>Yield stress is approximated:</strong> below it the fluid is up to 60 times thicker than usual, not perfectly solid. A very slow creep in ketchup or toothpaste is the method, not nature.</li>
+				<li><strong>Oobleck is simplified:</strong> it thickens smoothly here. The real thing can jam and crack like a solid when you hit it, which no simple viscosity law shows.</li>
+				<li><strong>Left out:</strong> springiness and memory (slime, dough, bread, egg white), and fluids that thin slowly with time.</li>
+				<li>The fluid presets set the shape of the curve and a sensible Reynolds number for the picture. They are not measurements of one brand or recipe.</li>
 			</ul>
 			<h3>The Reynolds number</h3>
 			<p>One number decides how a flow behaves: <strong>Re = U·L/ν</strong>, the speed times the size of the obstacle divided by the viscosity. It is the ratio of inertia (the fluid wanting to keep going) to viscosity (friction smoothing it out). Below Re ≈ 1 the flow oozes. Around 10 to 40 it wraps smoothly around a cylinder with two steady eddies behind it. Above Re ≈ 47 the wake wobbles and starts to shed alternating vortices (a <em>Kármán vortex street</em>). By a few thousand it is turbulent. Slide the Reynolds number on the cylinder scenario and watch the change. The page reports the <strong>Strouhal number</strong> St = f·D/U (the shedding frequency made dimensionless); for a cylinder it settles near <strong>0.2</strong>, as measured in real wind tunnels.</p>
@@ -794,6 +829,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Things people ask</h3>
 			<ul>
 				<li><strong>Why is Navier–Stokes famous?</strong> Nobody has proved that smooth solutions always exist in 3D, or that they can never blow up. It is one of the seven Clay Millennium Prize problems, with a US$1 million prize. Engineers get by anyway, because the numerical solutions work well in practice.</li>
+				<li><strong>Is ketchup a non-Newtonian fluid?</strong> Yes. It has a yield stress and it is shear-thinning: it stays put until you shake or hit the bottle, then it runs.</li>
+				<li><strong>Is honey a non-Newtonian fluid?</strong> Most honey is close to Newtonian. It is very thick, but stirring faster does not make it much thinner. Warming it does.</li>
+				<li><strong>Why can you run on oobleck?</strong> Cornstarch in water is shear-thickening. A fast step makes it stiff for a moment. Stand still and you sink.</li>
+				<li><strong>Is blood Newtonian?</strong> No. Its red cells line up and bend in fast flow, so it is shear-thinning. In large arteries it is often treated as Newtonian.</li>
 				<li><strong>What is vorticity?</strong> How fast a tiny paddle placed in the flow would spin. The <em>Spin</em> view colours it: orange one way, blue the other. Vortex streets show up beautifully there.</li>
 				<li><strong>Why does the flow behind the block start steady and then wobble?</strong> At moderate Re a steady wake is unstable: any tiny disturbance grows until the wake swings from side to side. The simulator nudges the flow slightly to start it off, as real roughness would.</li>
 				<li><strong>Can I use this for homework or a demo?</strong> Yes. It is free, runs offline once loaded and the <em>Copy link</em> button saves your exact setup.</li>
@@ -869,7 +908,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/fluid-simulator/js/fluid-simulator.js?v=5" defer></script>
+	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/fluid-simulator/js/fluid-simulator.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
