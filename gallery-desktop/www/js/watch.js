@@ -511,6 +511,14 @@
 		for (var i = 0; i < v.length; i++) if (v[i].w && v[i].w >= need * 0.9) return v[i].url;
 		return v[v.length - 1].url;
 	};
+	/* quality: the versions of a video [{w, h, br, ...}] as a list, best first, one per number of lines (the short side: an upright 720 x 1280 is 720p too) */
+	W.qLines = function (w, h) { return Math.min(+w || 0, +h || 0) || +h || +w || 0; };
+	W.qList = function (vs) {
+		var by = {}; (vs || []).forEach(function (v) { var p = v && W.qLines(v.w, v.h); if (p && (!by[p] || (v.br || 0) > (by[p].br || 0))) by[p] = v; });
+		return Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (p) { var o = {}; for (var k in by[p]) o[k] = by[p][k]; o.p = p; return o; });
+	};
+	/* the version for a chosen number of lines: that one, else the next smaller, else the smallest. Nothing chosen = null (automatic) */
+	W.qPick = function (list, p) { if (!p || !list || !list.length) return null; return list.filter(function (q) { return q.p <= p; })[0] || list[list.length - 1]; };
 	W.vmSpeed = function (r) { return Math.max(0.5, Math.min(2, r)); };   // Vimeo's player: 0.5x to 2x
 	W.SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 	W.ytMax = 2;   // YouTube's embed offers up to 2x; raised on ready if getAvailablePlaybackRates() offers more
@@ -831,6 +839,10 @@
 		if (!p || typeof p !== 'object' || !isFinite(p.x) || !isFinite(p.y) || p.x === null || p.y === null) return null;
 		return { x: Math.max(0, Math.min(100, +p.x)), y: Math.max(0, Math.min(100, +p.y)) };
 	};
+	/* may our buttons on the picture go away now? on = there is a picture a tap can wake them on, still = ms since the last touch,
+	   busy = dragging, zooming, or the mouse on the bar. A menu that is open counts as a touch */
+	W.CALM = 3000;
+	W.calm = function (o) { return !!(o.on && o.playing && !o.busy && o.still >= W.CALM); };
 	W.pillPct = function (left, top, roomW, roomH) {
 		var f = function (v, r) { return r > 0 ? Math.round(Math.max(0, Math.min(100, v / r * 100)) * 10) / 10 : 0; };
 		return { x: f(left, roomW), y: f(top, roomH) };
@@ -1305,10 +1317,10 @@
 	var saveHooks = [];
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} saveHooks.forEach(function (f) { try { f(); } catch (x) {} }); }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-	function toast(t, undo) {
+	function toast(t, undo, ms) {
 		var x = $('wt-toast'); x.textContent = t;
 		if (undo) { var b = document.createElement('button'); b.type = 'button'; b.className = 'wt-tundo'; b.textContent = 'Undo'; b.onclick = function () { x.classList.remove('tu-toast--show'); undo(); }; x.appendChild(document.createTextNode(' ')); x.appendChild(b); }
-		x.classList.add('tu-toast--show'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('tu-toast--show'); }, undo ? 6000 : 2200);
+		x.classList.add('tu-toast--show'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('tu-toast--show'); }, ms || (undo ? 6000 : 2200));
 	}
 	function msg(t) { $('wt-msg').textContent = t || ''; }
 	function copy(t, said) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(said || 'Link copied'); }, function () { window.prompt('Copy this link:', t); }); }
@@ -1423,7 +1435,8 @@
 		return xGet(it).then(function (i) {
 			if (!i.url) { if (i.title || i.thumb) setMeta(it.key, i.title, i.thumb); throw new Error('no file'); }
 			var st = $('wt-stage'), px = Math.round(((st && st.clientWidth) || 960) * (window.devicePixelRatio || 1));
-			return { url: W.xPick(i.variants, px) || i.url, title: i.title, thumb: i.thumb, gif: i.gif };
+			var qs = W.qList(i.variants), q = W.qPick(qs, S.vq), url = q ? q.url : W.xPick(i.variants, px) || i.url;
+			return { url: url, title: i.title, thumb: i.thumb, gif: i.gif, qs: qs, auto: W.xPick(i.variants, px) || i.url };
 		});
 	}
 	var refMeta = null;
@@ -1466,6 +1479,7 @@
 	function histRec(it) { var i = W.indexOf(S.hist, it.key); return i < 0 ? null : S.hist[i]; }
 	function teardown() {
 		clearInterval(saveT); saveT = 0;
+		qSrc = null; ytOwnOff(); if (vid || hls || yt) setTimeout(paintQ, 0);
 		capSrc = null; if (aiJob) aiJob.cancel = true; aiCapHide();
 		if (yt) { try { yt.destroy(); } catch (e) {} yt = null; } ytBr = null; ytSped = false;
 		if (vm) { try { vm.p.destroy(); } catch (e) {} vm = null; }
@@ -1552,7 +1566,7 @@
 						onApiChange: function () { if (g === gen) ytCcStart(); },
 						onError: function (e) { if (g === gen) failed(e && (e.data === 100 || e.data === 5) ? 'YouTube says this video is unavailable (removed or private).' : 'YouTube would not play this video here (the owner may have turned off playing on other sites).'); }
 					} });
-				saveT = setInterval(remember, 5000);
+				saveT = setInterval(remember, 5000); paintQ();
 			}, function (e) { if (g === gen) failed(e.message); });
 		} else if (mode === 'hls' || mode === 'odysee' || mode === 'file' || mode === 'local' || mode === 'bitchute' || mode === 'xvid') {
 			setStage('<p class="wt-loading">' + (mode === 'local' ? 'Opening the file…' : 'Loading the video…') + '</p>');
@@ -1565,6 +1579,7 @@
 				if (info.gif) v.loop = true;
 				setStage(''); stage.appendChild(v); vid = v;
 				if (mode === 'hls') speakSubs(info, g);
+				if (mode === 'xvid' && info.qs) qFiles(v, info, g);
 				v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate;
 				v.addEventListener('loadedmetadata', function () { if (start && start < (v.duration || 1e9) - 5) v.currentTime = start; v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate; }, { once: true });
 				// a (re)load resets the speed to the default on some browsers / hls.js: set it again once it really plays
@@ -1578,7 +1593,9 @@
 				if (mode === 'hls' && !(window.MESYA && MESYA.hlsNative ? MESYA.hlsNative(v) : v.canPlayType('application/vnd.apple.mpegurl'))) {
 					return (window.Hls ? Promise.resolve() : loadScript(HLS_URL)).then(function () {
 						if (g !== gen) return; if (!window.Hls || !Hls.isSupported()) throw new Error('This browser can\'t play 3Speak videos here.');
-						hls = new Hls(); hls.loadSource(info.url); hls.attachMedia(v);
+						hls = new Hls();
+						hls.on(Hls.Events.MANIFEST_PARSED, function () { if (g === gen && hls) qHls(hls); }); hls.on(Hls.Events.LEVEL_SWITCHED, function () { if (g === gen) paintQ(); });
+						hls.loadSource(info.url); hls.attachMedia(v);
 						var relayed = false;
 						hls.on(Hls.Events.ERROR, function (ev, d) {
 							if (!d || !d.fatal || g !== gen) return;
@@ -1619,7 +1636,7 @@
 			setStage('<div class="wt-empty"><b>This link can\'t be played here.</b><span>' + (cur.k === 'rumble' ? 'Rumble only lets other sites play its <em>Embed</em> link (on Rumble: Share, then Embed). ' : cur.k === 'odysee' ? 'That is an Odysee channel, not a video. ' : '') +
 				'</span><a class="tu-btn tu-btn--primary" href="' + esc(cur.u) + '" target="_blank" rel="noopener">Open it on ' + esc(W.siteName(cur)) + ' ↗&#xFE0E;</a></div>');
 		}
-		syncSpeed(); paintCapOpt();
+		syncSpeed(); paintCapOpt(); paintQ();
 		if (S.cm) loadComments();
 		if (S.pz !== false && !S.pzHint && !(finePtr && finePtr.matches) && /^(yt|hls|odysee|file|local|bitchute|xvid)$/.test(mode)) { S.pzHint = 1; save(); setTimeout(function () { toast('Tap the video to play / pause · pinch or double-tap to zoom'); }, 1500); }
 	}
@@ -1694,7 +1711,7 @@
 		['wt-slower', 'wt-faster', 'wt-sv'].forEach(function (id) { $(id).disabled = !ok; });
 		$('wt-speed').title = ok ? 'Speed: S slower, D faster, R normal' : 'This site\'s own player has its own speed setting';
 		var sp = document.querySelector('#wt-stage .wt-spd');
-		if (sp) { sp.hidden = !ok || spdGone; sp.classList.toggle('wt-spdL', spdLeft()); placeSpd(); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
+		if (sp) { sp.hidden = !ok || spdGone || !!(WHOST && WHOST.outside && WHOST.outside(W.mode(cur))); sp.classList.toggle('wt-spdL', spdLeft()); placeSpd(); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
 		paintCC();
 	}
 
@@ -2401,6 +2418,67 @@
 		save(); closeMenu(); renderList();
 	});
 
+	/* ---------- quality ----------
+	   Our own players with more than one version of the video (3Speak's stream through hls.js, X's files): a real choice, kept in S.vq (lines, 0 = auto).
+	   YouTube: its API has not let a page read or set the quality since 2018 (setPlaybackQuality does nothing), so our button opens the way to YouTube's
+	   own settings button instead: ytOwn() */
+	var qSrc = null;   // {list: W.qList, set(q or null), now() = {h, auto}}
+	function qHls(h) {
+		var list = W.qList(h.levels.map(function (l, i) { return { w: l.width, h: l.height, br: l.bitrate, i: i }; }));
+		qSrc = list.length < 2 ? null : { list: list, set: function (q) { if (q) h.nextLevel = q.i; else h.loadLevel = -1; },
+			now: function () { var l = h.levels[h.currentLevel]; return { p: l ? W.qLines(l.width, l.height) : 0, auto: h.autoLevelEnabled }; } };
+		var q = qSrc && W.qPick(list, S.vq); if (q) h.loadLevel = q.i;
+		paintQ();
+	}
+	function qFiles(v, info, g) {
+		if (!info.qs || info.qs.length < 2) return;
+		function lines(u) { var q = info.qs.filter(function (x) { return x.url === u; })[0]; return q ? q.p : 0; }
+		qSrc = { list: info.qs, now: function () { return { p: lines(info.url), auto: !S.vq }; }, set: function (q) {
+			var u = q ? q.url : info.auto; if (u === info.url || g !== gen) return; var t = v.currentTime, on = !v.paused; info.url = u; v.src = u;
+			v.addEventListener('loadedmetadata', function () { if (g !== gen) return; v.currentTime = t; v.playbackRate = S.rate; if (on) v.play().catch(function () {}); paintQ(); }, { once: true });
+		} };
+		paintQ();
+	}
+	function qSet(p) { S.vq = p; save(); if (qSrc) { qSrc.set(W.qPick(qSrc.list, p)); toast(p ? 'Quality: ' + p + 'p' : 'Quality: automatic'); } paintQ(); }
+	function qChips(cls) {
+		var on = W.qPick(qSrc.list, S.vq);
+		return '<button type="button" ' + cls + ' data-q="0" aria-pressed="' + !on + '">Auto</button>' + qSrc.list.map(function (q) { return '<button type="button" ' + cls + ' data-q="' + q.p + '" aria-pressed="' + (on === q) + '">' + q.p + 'p</button>'; }).join('');
+	}
+	function paintQ() {
+		var isYt = !!(cur && yt && W.mode(cur) === 'yt'), b = $('wt-q'), box = $('wt-qopt'), n = qSrc && qSrc.now();
+		b.hidden = box.hidden = !isYt && !qSrc; b.setAttribute('aria-pressed', String(!!ytOwnOn));
+		var t = ytOwnOn ? '✓ Done' : '⚙\uFE0E ' + (n && n.p ? (n.auto ? 'Auto ' : '') + n.p + 'p' : 'Quality'); if (b.textContent !== t) b.textContent = t;
+		[].forEach.call(document.querySelectorAll('#wt-stage .wt-spdq, #wt-stage .wt-cq'), function (x) { x.hidden = b.hidden; });
+		if (box.hidden) return;
+		$('wt-qpick').innerHTML = isYt ? '<button type="button" class="wt-chip" data-q="yt">' + (ytOwnOn ? '✓ Done' : 'Open YouTube\'s settings') + '</button>' : qChips('class="wt-chip"');
+		$('wt-qnote').textContent = isYt ? 'YouTube only lets you change the quality with the ⚙ inside its own player. This button stops the video, takes the zoom and our buttons off the picture and leaves YouTube\'s: tap the picture, then ⚙ at the top right, then Quality. ✓ Done brings everything back.'
+			: 'Auto follows your connection. A choice is kept for the next videos too.';
+	}
+	function qPress(btn) {
+		if (yt && cur && W.mode(cur) === 'yt') { ytOwn(!ytOwnOn); return; }
+		if (!qSrc) return; var m = $('wt-lmenu'); if (!m.hidden) { closeMenu(); return; }
+		m.innerHTML = '<b>Quality</b>' + qChips('role="menuitem"');
+		[].forEach.call(m.querySelectorAll('[data-q]'), function (b) { if (b.getAttribute('aria-pressed') === 'true') { b.setAttribute('aria-checked', 'true'); b.textContent = '✓ ' + b.textContent; } b.removeAttribute('aria-pressed'); b.onclick = function () { closeMenu(); qSet(+b.dataset.q); }; });
+		openMenu(btn);
+	}
+	$('wt-q').onclick = function () { qPress(this); };
+	$('wt-qpick').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (!b) return; if (b.dataset.q === 'yt') { ytOwn(!ytOwnOn); if (ytOwnOn) $('wt-stage').scrollIntoView({ block: 'nearest' }); } else qSet(+b.dataset.q); });
+	/* YouTube's own buttons, all of them: the zoom is off (a zoomed picture pushes them out of sight), nothing of ours lies on the picture, and the video
+	   is paused, because YouTube then keeps its buttons showing (after one tap on the picture: a page can't make them show). Ends with ✓ Done, another video, or 12 s of playing without a press inside the player */
+	var ytOwnOn = false, ownT = 0, ownAt = 0, ownPaused = false;
+	function ytState() { try { return yt ? yt.getPlayerState() : -1; } catch (e) { return -1; } }
+	function ytOwn(on) {
+		if (on === ytOwnOn || (on && !yt)) return;
+		if (on) {
+			if (zMode) setZMode(false);
+			ytOwnOn = true; ownAt = Date.now(); ownPaused = rolling(); if (ownPaused) try { yt.pauseVideo(); } catch (e) {}
+			clearInterval(ownT); ownT = setInterval(function () { if (ytState() !== 1) ownAt = Math.max(ownAt, Date.now() - 6000); else if (Date.now() - ownAt > 12000) ytOwn(false); }, 1000);
+			toast('Tap the picture: YouTube\'s buttons show. Then ⚙ at the top right, Quality. ✓ Done when finished', null, 5000);
+		} else { var go = ownPaused && ytState() === 2; ytOwnOff(); if (go) try { yt.playVideo(); } catch (e) {} }
+		$('wt-stage').classList.toggle('wt-ytown', ytOwnOn); applyZoom(); paintQ(); wake();
+	}
+	function ytOwnOff() { ytOwnOn = false; clearInterval(ownT); var st = $('wt-stage'); if (st) st.classList.remove('wt-ytown'); }
+
 	/* ---------- zoom: scale / move the picture inside its box (pinch, drag, wheel, + / −) ---------- */
 	var zMode = false, zPtr = {}, zStart = null, holdOn = null;
 	/* press and hold the picture = 2x while held (like the YouTube app); our layer gets the touch, so YouTube's own bar stays hidden */
@@ -2531,12 +2609,14 @@
 			'<button type="button" data-sp="down" title="Slower (S)" aria-label="Slower">−</button>' +
 			'<button type="button" data-sp="2" title="Speed 2×">2×</button>' +
 			'<button type="button" data-sp="1" title="Normal speed (R)">1×</button>' +
+			'<button type="button" data-sp="q" class="wt-spdq" title="Quality" aria-label="Quality" hidden>⚙\uFE0E</button>' +
 			'<button type="button" data-sp="flip" class="wt-spdf" title="Switch sides (in Fill window the panel moves to the other side too)" aria-label="Switch sides">⇄</button>' +
 			'<button type="button" data-sp="x" class="wt-spdx" title="Hide these buttons (tap the edge to bring them back)" aria-label="Hide the speed buttons">✕</button>';
 		['pointerdown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { t.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
 		t.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-sp]'); if (!b) return; var k = b.dataset.sp;
 			if (k === 'x') { spdGone = true; syncSpeed(); return; }
+			if (k === 'q') { qPress(b); return; }
 			if (k === 'flip') {
 				var pl = $('wt-player'), q = pl.__mesSide;
 				if (pl.classList.contains('mes-pside') && q && q.flip) q.flip.click(); else { S.spdL = !S.spdL; save(); }
@@ -2558,7 +2638,8 @@
 			t.classList.toggle('wt-spdL', spdLeft()); placeSpd(); leftTick();
 		});
 		['pointerup', 'pointercancel'].forEach(function (ev) { v.addEventListener(ev, function () { if (d && d.on) save(); d = null; t.classList.remove('is-grip'); }); });
-		st.appendChild(t); syncSpeed();
+		st.appendChild(t); syncSpeed(); paintQ();
+		var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'wt-ytdone'; dn.textContent = '✓ Done'; dn.onclick = function () { ytOwn(false); }; st.appendChild(dn);   // shows only where the buttons above the picture are hidden
 	}
 	function placeSpd() {
 		var st = $('wt-stage'), t = st.querySelector('.wt-spd'); if (!t) return;
@@ -2568,7 +2649,30 @@
 	}
 	/* our own control bar while zoomed in: the zoom scales the player's own controls with the picture (YouTube's bar moves off
 	   the screen), and a page can't separate them, so this one sits at the bottom of the box, unscaled */
-	var ctlT = 0, ctlHide = 0;
+	var ctlT = 0;
+	/* What lies on the picture goes away while the video plays: our bottom bar, and on a touch screen also the time left, the speed column
+	   and the panel's small tab. A rule that is looked at again and again (W.calm), not one timer: on a phone the button pressed last keeps
+	   :hover and the focus, and one short stop to load used to bring the bar back for the rest of the video. */
+	var wokeAt = Date.now(), wokeIdle = false, wakeT = 0, menuT = 0;
+	function mouseNow() { return !!(finePtr && finePtr.matches); }
+	function wake(e) {
+		var pl = $('wt-player'), was = pl.classList.contains('wt-idle'); wokeAt = Date.now();
+		if (e && e.type === 'pointerdown') wokeIdle = was;
+		if (!was) return;
+		pl.classList.remove('wt-idle'); pl.classList.add('wt-waking');   // the tap that brings the buttons back must not press one of them
+		clearTimeout(wakeT); wakeT = setTimeout(function () { pl.classList.remove('wt-waking'); }, 380);
+	}
+	function calm() {   // only while a tap can bring it all back: with our tap layer over the picture, or our bar
+		var pl = $('wt-player'), st = $('wt-stage'), c = st.querySelector('.wt-zbar'), bar = !!c && !c.hidden, mouse = mouseNow(), m = $('wt-lmenu'), ov = st.querySelector('.wt-zov');
+		if (m && !m.hidden) menuT = Date.now();
+		var idle = W.calm({ on: !!cur && !document.hidden && (bar || (!mouse && !!ov && !ov.hidden)), playing: rolling(), still: Date.now() - Math.max(wokeAt, menuT),
+			busy: zMode || (bar && c.__drag()) || !!st.querySelector('.is-grip, .wt-capdrag') || (mouse && bar && c.matches(':hover')) });
+		if (idle && !pl.classList.contains('wt-idle')) { var a = document.activeElement; if (a && a.closest && a.closest('.wt-zbar, .wt-spd, .wt-left')) a.blur(); }
+		pl.classList.toggle('wt-idle', idle);
+	}
+	setInterval(calm, 300);
+	['pointerdown', 'pointermove', 'pointerup'].forEach(function (ev) { $('wt-player').addEventListener(ev, wake, true); });
+	document.addEventListener('keydown', function () { wake(); }, true);
 	function ctlBar(st) {
 		var c = document.createElement('div'); c.className = 'wt-zbar'; c.hidden = true; c.setAttribute('role', 'toolbar'); c.setAttribute('aria-label', 'Player');
 		c.innerHTML = '<button type="button" data-c="play" class="wt-cplay" aria-label="Play or pause (K)">▶&#xFE0E;</button>' +
@@ -2577,39 +2681,40 @@
 			'<span class="wt-ctime">0:00 / 0:00</span>' +
 			'<input type="range" class="wt-cseek" min="0" max="1000" step="1" value="0" aria-label="Seek">' +
 			'<button type="button" data-c="cc" class="wt-ccb" aria-label="Captions" aria-pressed="false">CC</button>' +
+			'<button type="button" data-c="q" class="wt-cq" aria-label="Quality" title="Quality" hidden>⚙\uFE0E</button>' +
 			'<button type="button" data-c="mute" class="wt-cmute" aria-label="Mute or unmute">🔊&#xFE0E;</button>';
 		['pointerdown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { c.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
 		c.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-c]'); if (!b) return; var k = b.dataset.c;
-			if (k === 'cc') toggleCC({ currentTarget: b }); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
+			if (k === 'cc') toggleCC({ currentTarget: b }); else if (k === 'q') qPress(b); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
 			else if (k === 'mute') {
 				try { if (yt && yt.isMuted) { if (yt.isMuted()) yt.unMute(); else yt.mute(); } else if (vid) vid.muted = !vid.muted; } catch (x) {}
 			}
-			setTimeout(ctlTick, 60); ctlWake();
+			setTimeout(ctlTick, 60); wake();
 		});
 		var sk = c.querySelector('.wt-cseek'), dragging = false;
 		sk.addEventListener('input', function () {
 			dragging = true; var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
-			c.querySelector('.wt-ctime').textContent = W.fmt(t) + ' / ' + W.fmt(p.dur); ctlWake();
+			c.querySelector('.wt-ctime').textContent = W.fmt(t) + ' / ' + W.fmt(p.dur); wake();
 		});
 		sk.addEventListener('change', function () {
-			dragging = false; var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
+			dragging = false; wake(); var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
 			try { if (yt && yt.seekTo) yt.seekTo(t, true); else if (vm) vm.p.setCurrentTime(t).catch(function () {}); else if (vid) vid.currentTime = t; } catch (x) {}
 			setTimeout(ctlTick, 120);
 		});
+		['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { sk.addEventListener(ev, function () { setTimeout(function () { dragging = false; }, 60); }); });   // a drag back to where it began sends no change
 		c.__drag = function () { return dragging; };
-		st.appendChild(c); paintCC();
-		st.addEventListener('pointermove', ctlWake); st.addEventListener('pointerdown', ctlWake, true);
+		st.appendChild(c); paintCC(); paintQ();
 	}
 	function playing() {
 		try { if (yt && yt.getPlayerState) return yt.getPlayerState() === 1; } catch (e) {}
 		if (vm) return !vm.paused;
 		return !!(vid && !vid.paused && !vid.ended);
 	}
-	function ctlWake() {
-		var c = document.querySelector('#wt-stage .wt-zbar'); if (!c || c.hidden) return;
-		c.classList.remove('wt-cidle'); clearTimeout(ctlHide);
-		ctlHide = setTimeout(function () { if (playing() && !c.matches(':hover, :focus-within')) c.classList.add('wt-cidle'); }, 2600);
+	/* playing, or only loading the next bit */
+	function rolling() {
+		try { if (yt && yt.getPlayerState) { var q = yt.getPlayerState(); return q === 1 || q === 3; } } catch (e) {}
+		return playing();
 	}
 	function ctlTick() {
 		var c = document.querySelector('#wt-stage .wt-zbar'); if (!c || c.hidden) return;
@@ -2622,7 +2727,6 @@
 		}
 		var m = false; try { m = yt && yt.isMuted ? yt.isMuted() : !!(vid && vid.muted); } catch (e) {}
 		c.querySelector('.wt-cmute').innerHTML = m ? '🔇&#xFE0E;' : '🔊&#xFE0E;';
-		if (!on) c.classList.remove('wt-cidle');
 	}
 	function ctlSync(st, z) {
 		var c = st.querySelector('.wt-zbar'); if (!c) return;
@@ -2630,12 +2734,12 @@
 		if (c.hidden === !want) { if (want) ctlTick(); return; }
 		c.hidden = !want; st.classList.toggle('wt-hasctl', want); clearInterval(ctlT);
 		if (vid) vid.controls = !want;   // the video's own bar would show, scaled and moved, under ours
-		if (want) { ctlTick(); ctlWake(); ctlT = setInterval(ctlTick, 300); }
+		if (want) { ctlTick(); wake(); ctlT = setInterval(ctlTick, 300); }
 	}
 	var finePtr = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
 	if (finePtr && finePtr.addEventListener) finePtr.addEventListener('change', function () { applyZoom(); });
 	function applyZoom() {
-		var st = $('wt-stage'), b = stageBox(), z = W.clampZoom(S.zoom || {}, b.w, b.h); S.zoom = z;
+		var st = $('wt-stage'), b = stageBox(), z = W.clampZoom(S.zoom || {}, b.w, b.h); S.zoom = z; if (ytOwnOn) z = { k: 1, x: 0, y: 0 };
 		st.style.setProperty('--zk', z.k); st.style.setProperty('--zx', z.x + 'px'); st.style.setProperty('--zy', z.y + 'px');
 		st.classList.toggle('wt-zoomed', z.k > 1.001);
 		var pct = Math.round(z.k * 100) + '%'; st.querySelectorAll('.wt-zv').forEach(function (v) { v.textContent = pct; });
@@ -2645,7 +2749,7 @@
 		// their own player, which a page can't press for you.
 		var ov = st.querySelector('.wt-zov'), touch = touchOn(), fill = $('wt-player').classList.contains('mes-pfill');
 		if (ov) {
-			ov.hidden = !(zMode || touch);
+			ov.hidden = !(zMode || touch) || ytOwnOn;
 			ov.classList.toggle('wt-zfull', zMode);
 			ov.style.touchAction = zMode || fill || z.k > 1.001 ? 'none' : 'pan-y';   // a swipe over the video still scrolls the page
 		}
@@ -2673,7 +2777,7 @@
 	}
 	function ytFocus() {
 		var f = document.getElementById('wt-yt'); if (!f || document.activeElement !== f || !yt) return;
-		ytCcSure = false; ytCcTill = 0;   // the person may have pressed YouTube's CC
+		ownAt = Date.now(); ytCcSure = false; ytCcTill = 0;   // the person may have pressed YouTube's CC
 		if (!ytTouch()) return;
 		ytHand(true);
 		setTimeout(function () { if (document.activeElement === f) { f.blur(); window.focus(); } }, 350);   // so the next press is noticed too
@@ -2696,6 +2800,7 @@
 	function zprevH() { var pl = $('wt-player'); if (pl.classList.contains('wt-zprev')) pl.style.setProperty('--wt-zh', pl.clientHeight + 'px'); else pl.style.removeProperty('--wt-zh'); }
 	window.addEventListener('resize', function () { zprevH(); });
 	function setZMode(on) {
+		if (on && ytOwnOn) ytOwn(false);
 		zMode = on;
 		// Fill window / full screen with the side panel showing: while zooming, the picture takes the whole window under a
 		// see-through panel, so what you frame is exactly what you get with the panel hidden
@@ -2712,7 +2817,7 @@
 			if (z === 'in') zoomTo(k * 1.25); else if (z === 'out') zoomTo(k / 1.25); else if (z === 'reset') zoomTo(1); else if (z === 'fill') zoomTo(fillK()); else if (z === 'done') setZMode(false);
 		});
 		function rel(e) { var r = ov.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }; }
-		var lastTap = null, tapT = 0, g = null;   // g = this gesture: start time / place, moved, more than one finger
+		var st0 = $('wt-stage'), lastTap = null, tapT = 0, g = null;   // g = this gesture: start time / place, moved, more than one finger
 		ov.addEventListener('pointerdown', function (e) {
 			try { ov.setPointerCapture(e.pointerId); } catch (x) {} zPtr[e.pointerId] = rel(e);
 			var ids = Object.keys(zPtr), z = S.zoom || { k: 1, x: 0, y: 0 };
@@ -2720,7 +2825,7 @@
 				// the layer takes the taps, so a menu the player opened itself (its ⋮ button) would never see a tap outside it and stay
 				// open: switching the controls off and on closes it
 				if (vid && vid.controls && e.pointerType !== 'mouse') { vid.controls = false; vid.controls = true; }
-				g = { t: Date.now(), x: e.clientX, y: e.clientY, moved: false, multi: false, held: false };
+				g = { idle: wokeIdle && st0.classList.contains('wt-hasctl'), t: Date.now(), x: e.clientX, y: e.clientY, moved: false, multi: false, held: false };
 				zStart = { p: zPtr[ids[0]], z: z };
 				var gg = g; clearTimeout(g.ht);
 				if (!zMode && e.pointerType !== 'mouse') g.ht = setTimeout(function () { if (g === gg && !gg.moved && !gg.multi && Object.keys(zPtr).length === 1 && holdStart()) gg.held = true; }, 450);
@@ -2760,6 +2865,7 @@
 				return;
 			}
 			lastTap = { t: now, x: e.clientX, y: e.clientY };
+			if (g && (g.idle || g.t - menuT < 450)) { clearTimeout(tapT); return; }   // our bar was hidden, or a menu open: this tap only shows the one / closes the other
 			clearTimeout(tapT); tapT = setTimeout(function () { lastTap = null; if (!zMode) { togglePlay(); ytPeek(3200); } }, 300);
 		}
 		ov.addEventListener('wheel', function (e) {

@@ -100,5 +100,8 @@ ok(D.parse('{"app":"mes-draw","v":1,"w":99999,"h":5}').w === 8000 && D.parse('{"
 ok(D.arrowHead(1) === 12 && D.arrowHead(4) === 14.4 && D.arrowHead(0.3) < 8, "arrow heads: old sizes unchanged, hairlines smaller");
 ok(D.textOut(6) === 2 && D.textOut(100) === 8 && D.textOut(2) < 1, "letter outline: old sizes unchanged, tiny text thinner");
 
+/* the eraser key goes up: what then */
+[[300, true, true, "back"], [10, true, false, "back"], [10, false, true, "tap"], [40, false, true, "tap"], [120, false, true, "back"], [900, false, true, "back"], [5, false, false, "tap"], [90, false, false, "keep"], [600, false, false, "back"]].forEach(function (c) { ok(D.eraseKeyUp(c[0], c[1], c[2]) === c[3], "eraser key " + c.join(" ")); });
+
 console.log((bad ? bad + " FAILED of " : "all ") + n + " checks" + (bad ? "" : " passed"));
 process.exit(bad ? 1 : 0);

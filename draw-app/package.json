@@ -1,6 +1,6 @@
 {
   "name": "draw-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MES Draw - mobile app",
   "private": true,
   "dependencies": {

@@ -33,6 +33,7 @@
 					<button type="button" class="wt-b" id="wt-addl" title="Add to one of my playlists" aria-haspopup="true">+ List</button>
 					<button type="button" class="wt-b" id="wt-zoom" title="Zoom in on the picture: pinch or drag, + / − (key Z)" aria-pressed="false">🔍&#xFE0E; Zoom</button>
  					<button type="button" class="wt-b wt-ccb" id="wt-cc" aria-pressed="false" title="Show or hide captions (Shift+C)">CC</button>
+					<button type="button" class="wt-b wt-qb0" id="wt-q" aria-pressed="false" title="Quality of the picture" hidden>⚙&#xFE0E; Quality</button>
 					<button type="button" class="wt-b" id="wt-pip" title="Picture-in-picture: keep the video playing in a small window" hidden>⧉&#xFE0E; PiP</button>
 					<button type="button" class="wt-b" id="wt-copy" title="Copy a link to this spot in the video">🔗&#xFE0E; Link</button>
 					<button type="button" class="wt-b" id="wt-cmbtn" aria-pressed="false" aria-controls="wt-cm" title="Show or hide the video's comments (C)">💬&#xFE0E; Comments</button>
@@ -54,6 +55,10 @@
 						<label class="wt-check"><input type="checkbox" id="wt-track"> Keep the sites' tracking codes in links (si=, utm_…, who shared it); off = removed</label>
 						<label class="wt-check"><input type="checkbox" id="wt-leftck" checked> Show the time left on the picture (−1:12, at the current speed; click it to show when it ends, e.g. @ 10:32 PM; click again for 24-hour time)</label>
 						<label class="wt-check"><input type="checkbox" id="wt-ytcov"> YouTube: cover the information panel YouTube puts over some videos (top left)</label>
+						<div class="wt-capopt" id="wt-qopt" role="group" aria-label="Quality" hidden>
+							<b>Quality</b> <span class="wt-capseg" id="wt-qpick"></span>
+							<p class="wt-capnote" id="wt-qnote"></p>
+						</div>
 						<div class="wt-capopt" id="wt-capopt" role="group" aria-label="Captions">
 							<b>Captions</b>
 							<span class="wt-capseg" role="group" aria-label="Where the captions go"><button type="button" class="wt-chip" data-cpos="top" aria-pressed="false">Top</button><button type="button" class="wt-chip" data-cpos="middle" aria-pressed="false">Middle</button><button type="button" class="wt-chip" data-cpos="bottom" aria-pressed="true">Bottom</button></span>

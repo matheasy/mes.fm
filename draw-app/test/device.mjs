@@ -5,7 +5,7 @@ try {
 	sh("rm -f '/sdcard/Download/MES Draw/'* /sdcard/Download/Untitled* '/sdcard/Pictures/MES Draw/'* /sdcard/Pictures/Untitled* 2>/dev/null; true");
 	await D.start(true); await ready(); await sleep(900);
 	D.ok(await D.ev("const s=document.getElementById('dr-stage').getBoundingClientRect(),d=MESDrawApp.doc;return Math.abs(s.width/s.height-d.w/d.h)<.12"), "a new page has the shape of the screen", await D.ev("const s=document.getElementById('dr-stage').getBoundingClientRect(),d=MESDrawApp.doc;return [s.width,s.height,d.w,d.h]"));
-	D.ok(await D.ev("return !document.querySelector('.tu-seo,.mes-pbtns,.adsbygoogle')&&['MES Draw on the web','More MES apps'].every(t=>document.getElementById('menu').textContent.includes(t))"), "no web-only parts, the links are in the menu");
+	D.ok(await D.ev("return !document.querySelector('.tu-seo,.mes-pbtns,.adsbygoogle')&&['Open on mes.fm','More MES apps'].every(t=>document.getElementById('menu').textContent.includes(t))"), "no web-only parts, the links are in the menu");
 	const part = process.argv[2]; if (part !== "2") {
 	/* a finger: draw, undo, redo, a shape, a colour */
 	await D.drag(100, 250, 300, 450); D.ok(await n() === 1, "a finger draws a line"); await D.press("#pa-undo"); D.ok(await n() === 0, "Undo"); await D.press("#pa-redo"); D.ok(await n() === 1, "Redo");

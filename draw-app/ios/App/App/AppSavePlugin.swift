@@ -34,9 +34,14 @@ public class AppSavePlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate, U
 
     /// Light or dark chosen in the menu also counts for the clock at the top, the keyboard and the save window.
     @objc func bars(_ call: CAPPluginCall) {
-        let look = call.getString("look") ?? "auto"
+        let look = call.getString("look") ?? "auto", hex = (call.getString("bg") ?? "").dropFirst(), v = hex.count == 6 ? UInt32(hex, radix: 16) : nil
         DispatchQueue.main.async {
             self.bridge?.viewController?.view.window?.overrideUserInterfaceStyle = look == "dark" ? .dark : look == "light" ? .light : .unspecified
+            // behind the page (round corners of the keyboard, turning the phone): the toolbar's colour, not the colour of the start screen
+            if let v = v, let web = self.bridge?.webView {
+                let c = UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
+                web.backgroundColor = c; web.scrollView.backgroundColor = c; self.bridge?.viewController?.view.backgroundColor = c
+            }
             call.resolve()
         }
     }
@@ -101,6 +106,7 @@ public class AppSavePlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate, U
                 self.printCall = call
                 let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 612, height: 792))
                 web.navigationDelegate = self
+                web.overrideUserInterfaceStyle = .light
                 self.printView = web
                 web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
                 return
@@ -111,8 +117,10 @@ public class AppSavePlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate, U
                 self.pickCall = call
                 self.present(picker, vc)
             } else {
-                self.present(UIActivityViewController(activityItems: [url], applicationActivities: nil), vc)
-                call.resolve([:])
+                let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                var told = false
+                av.completionWithItemsHandler = { _, done, _, _ in if !told { told = true; call.resolve(["saved": done]) } }
+                self.present(av, vc)
             }
         }
     }
@@ -155,7 +163,12 @@ enum OpenedFiles {
             let ok = u.startAccessingSecurityScopedResource()
             defer { if ok { u.stopAccessingSecurityScopedResource() } }
             let dest = dir.appendingPathComponent(UUID().uuidString.prefix(8) + "-" + u.lastPathComponent)
-            if (try? FileManager.default.copyItem(at: u, to: dest)) != nil { queue.append(dest); added = true }
+            // the Files app hands over the file itself (LSSupportsOpeningDocumentsInPlace, needed for its "Open With" list): read it
+            // through the coordinator, so that a file still in iCloud is downloaded first
+            var err: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: u, options: [], error: &err) { src in
+                if (try? FileManager.default.copyItem(at: src, to: dest)) != nil { queue.append(dest); added = true }
+            }
         }
         if added { NotificationCenter.default.post(name: note, object: nil) }
     }

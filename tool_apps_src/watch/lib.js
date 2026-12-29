@@ -32,6 +32,14 @@
 		for (var i = 0; i < v.length; i++) if (v[i].w && v[i].w >= need * 0.9) return v[i].url;
 		return v[v.length - 1].url;
 	};
+	/* quality: the versions of a video [{w, h, br, ...}] as a list, best first, one per number of lines (the short side: an upright 720 x 1280 is 720p too) */
+	W.qLines = function (w, h) { return Math.min(+w || 0, +h || 0) || +h || +w || 0; };
+	W.qList = function (vs) {
+		var by = {}; (vs || []).forEach(function (v) { var p = v && W.qLines(v.w, v.h); if (p && (!by[p] || (v.br || 0) > (by[p].br || 0))) by[p] = v; });
+		return Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (p) { var o = {}; for (var k in by[p]) o[k] = by[p][k]; o.p = p; return o; });
+	};
+	/* the version for a chosen number of lines: that one, else the next smaller, else the smallest. Nothing chosen = null (automatic) */
+	W.qPick = function (list, p) { if (!p || !list || !list.length) return null; return list.filter(function (q) { return q.p <= p; })[0] || list[list.length - 1]; };
 	W.vmSpeed = function (r) { return Math.max(0.5, Math.min(2, r)); };   // Vimeo's player: 0.5x to 2x
 	W.SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 	W.ytMax = 2;   // YouTube's embed offers up to 2x; raised on ready if getAvailablePlaybackRates() offers more

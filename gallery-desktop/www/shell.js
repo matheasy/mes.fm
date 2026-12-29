@@ -20,12 +20,20 @@
 
 	/* ---- the two pages ---- */
 	var tab = "gallery", gal = null, wat = null, watQ = [], full = {};
+	/* a picture that fills a phone held sideways: the clock and Android's own buttons go away (they lay over our speed buttons); a swipe from the edge
+	   shows them for a moment. Upright they stay, so Back keeps working with one swipe. */
+	var barsOff = false;
+	function bars() {
+		var B = phone && C && C.Plugins && C.Plugins.SystemBars, off = document.body.classList.contains("immersive") && window.innerWidth > window.innerHeight; if (!B || off === barsOff) return;
+		barsOff = off; (off ? B.hide({}) : B.show({})).catch(function () {});
+	}
+	window.addEventListener("resize", bars);
 	function show(t) {
 		tab = t; var w = $("f-watch"); if (t === "watch" && !w.src) w.src = w.dataset.src;
 		$("f-gallery").hidden = t !== "gallery"; w.hidden = t !== "watch"; $("t-gallery").setAttribute("aria-selected", String(t === "gallery")); $("t-watch").setAttribute("aria-selected", String(t === "watch"));
 		if (t !== "gallery" && gal) try { $("f-gallery").contentWindow.document.querySelectorAll("#mgv video").forEach(function (v) { v.pause(); }); } catch (e) {}
 		if (t !== "watch" && wat) wat.pause();
-		document.body.classList.toggle("immersive", !!full[t]); $("b-lib").hidden = !(opened && t === "gallery");
+		document.body.classList.toggle("immersive", !!full[t]); bars(); $("b-lib").hidden = !(opened && t === "gallery");
 	}
 	$("t-gallery").onclick = function () { show("gallery"); }; $("t-watch").onclick = function () { show("watch"); };
 
@@ -141,7 +149,7 @@
 
 	window.MESShell = {
 		gallery: gallery, watch: watch, dark: dark, phone: phone, desktop: !!D,
-		full: function (page, on) { full[page] = on; if (page === tab) document.body.classList.toggle("immersive", on); if (!on && page === "gallery" && opened && phone && gal && gal.count() === 1) library(); },
+		full: function (page, on) { full[page] = on; if (page === tab) { document.body.classList.toggle("immersive", on); bars(); } if (!on && page === "gallery" && opened && phone && gal && gal.count() === 1) library(); },
 		paint: paint, open: function (u) { if (D) D.openExternal(u); else if (M) M.browse({ url: u }); }
 	};
 	paint(); $("f-gallery").src = "gallery.html";   // only now: the page looks for MESShell while it loads

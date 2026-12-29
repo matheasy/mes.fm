@@ -40,6 +40,9 @@ Private by design: your photos and videos stay on your phone. No account, no ads
 
 Made by Math Easy Solutions (mes.fm). The same gallery works in any browser at mes.fm/gallery.
 
+## What's new in 1.0.4
+The Watch tab has a Quality button: videos that come in several qualities let you choose, and for YouTube it brings up YouTube's own settings, also when you hold the phone upright or the picture is zoomed.
+
 ## What's new in 1.0.3
 The Watch tab gives you the whole picture: while a video plays, the buttons and the speed column fade away after three seconds and come back with a tap. Sideways, the buttons keep clear of the camera cut-out.
 

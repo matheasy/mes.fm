@@ -136,12 +136,12 @@
   }
  },
  "draw": {
-  "v": "1.0.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.0.2",
+  "what": "The eraser on a pen button lets go when you release it, and the page stays still while you draw with a pen.",
   "sha": {
-   "mac": "7a83cea938a635172afecd898340713fcbda88bc5e6824b0df6ef01525df9d98",
-   "windows": "4a503f1b91bd80f5edced2e92fbd109809035285f7f6529f960b6881b7a0b0a3",
-   "mac-intel": "d49b7149946fbc7d9b262d3e4904b32daa5160efcfc41442d2845ed280fdae24"
+   "mac": "6a90b17f40806b34508a77577776ea9a4eae0ccce098d4e79401b1522d0c7ab4",
+   "windows": "51045cef1feb3cb167960b902dd9f1726a86dd10a4265d7427f9ae179af6aae8",
+   "mac-intel": "366aedbb340a1594c92165c2265b1cdd6a9ece5207b45bf01e915e4e6bc3b033"
   }
  },
  "math": {
@@ -199,12 +199,12 @@
   }
  },
  "gallery": {
-  "v": "1.0.2",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.0.3",
+  "what": "Watch has a Quality button, also for YouTube.",
   "sha": {
-   "mac": "15f5f987c3cee38025f0a851807ddb87072c1951df52e2edccfb88ebbdeef9df",
-   "mac-intel": "1505cf5b0c9904638f97383dd463c8ecbbd243cf0b3ddb76ca976bbfa305bf1d",
-   "windows": "61fd7760cc93876e1d820f3a34b8c55ea7d12b2c992cbaf325df3861c7a2c584"
+   "mac": "2237800c876357904d221553ead25b90e8bebc2d3736e9d33c89473ac4cae16e",
+   "mac-intel": "0183197c64a5e686e8e8a23b45e20779c258630318366537904fabad2eebdc9e",
+   "windows": "3d76fe4e79fcd0842a3c36e2b2b8ba56d27bef493970b03e754f3b1027ef2103"
   }
  },
  "storage": {
