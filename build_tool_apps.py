@@ -481,7 +481,7 @@ APPS = {
                  tag="Lock your keys away, online and on paper.", accent="#146c54", dark="#0e5240", tint="#e1efe9",
                  desc="Free encrypted vault for private keys, recovery phrases, passwords, SSH keys and key PDFs. Everything is locked in your browser with AES-256 before it is stored. Pick the keys out of a PDF, a photo or a QR code, use several passwords, keep the vault on a USB stick, on paper as QR codes, in a folder or in your own cloud, and open it without internet. No account, nothing is sent to mes.fm.",
                  meta_desc="Free encrypted vault for private keys, recovery phrases and key files. Locked in your browser; keep it on USB, on paper or in your own cloud. Works offline.",
-                 js_v="3", no_ads=True, no_comments=True, no_sidebar=True, secure=True, lib_from=["password-check"], js_parts=["bip39.js", "import.js"],
+                 js_v="4", no_ads=True, no_comments=True, no_sidebar=True, secure=True, lib_from=["password-check"], js_parts=["bip39.js", "import.js"],
                  pre_js=["/keys/js/vendor/argon2.js?v=1", "/main_js/cloud-files.js?v=6", "/main_js/desktop-card.js?v=1", "/main_js/app-links.js?v=4"],
                  head_extra='<link rel="prefetch" href="/keys/js/reader-html.js?v=2"><link rel="prefetch" href="/keys/js/vendor/jsqr.js"><link rel="prefetch" href="/keys/js/vendor/qrcode.js"><link rel="prefetch" href="/keys/js/vendor/pdf.min.js"><link rel="prefetch" href="/keys/js/vendor/pdf.worker.min.js"><link rel="prefetch" href="/main_js/photo-prep.js?v=3">' + PAGE3_HEAD),
     # MES Crypto Explorer (2026-12-26, mes.fm/crypto-explorer, /edits 2eca58d63978): XRP, Hive and Bitcoin accounts / transactions / blocks from the chains' own

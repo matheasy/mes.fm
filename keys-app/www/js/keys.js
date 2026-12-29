@@ -971,9 +971,11 @@ var MESBip39 = (
 	function quiet(ms) { quietUntil = Date.now() + (ms || 180000); }
 	var hidAt = 0;
 	document.addEventListener("visibilitychange", function () { if (document.hidden) { hidAt = Date.now(); return; } var gone = hidAt ? Date.now() - hidAt : 0; hidAt = 0; tick(gone); });
-	window.addEventListener("pageshow", function (e) { if (e.persisted && v) lock("Locked."); }); window.addEventListener("pagehide", function () { if (v && !D.loose) lock(null, true); });
+	/* leaving the page locks AND draws the locked screen: the browser may keep the page as it is and show it again later (back button, tab groups) */
+	window.addEventListener("pagehide", function () { if (v && !D.loose) lock(); }); window.addEventListener("pageshow", function (e) { if (!e.persisted) return; if (v) lock("Locked."); else if (D) draw(); });
 	function tick(gone) {
-		if (!v) return; var now = Date.now(); if (hidAt && !gone) gone = now - hidAt;
+		if (!v) { if (R.classList.contains("is-open")) draw(); return; }      // never an open screen without an open vault
+		var now = Date.now(); if (hidAt && !gone) gone = now - hidAt;
 		if (prefs.hide && gone > 20000 && now > quietUntil) return lock("Locked, because you left the app.");
 		if (prefs.idle && now - last > prefs.idle * 60000) return lock("Locked after " + many(prefs.idle, "minute") + " without use.");
 		var e = $("kv-left"); if (e && prefs.idle) { var s = Math.max(0, Math.round((prefs.idle * 60000 - (now - last)) / 1000)); e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
