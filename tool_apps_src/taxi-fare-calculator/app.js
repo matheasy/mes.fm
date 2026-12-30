@@ -13,7 +13,7 @@
 		try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (TX.city(o.c)) S.c = o.c; S.km = clamp(o.km, 0, 300, 8); S.w = clamp(o.w, 0, 90, 5); if (o.u === "km" || o.u === "mi") S.u = o.u; S.tip = clamp(o.tip, 0, 50, 0); if (o.own && typeof o.own === "object") S.own = o.own; } catch (e) {}
 		var q = new URLSearchParams(location.search), a; if (TX.city(q.get("c"))) { S.c = q.get("c"); } if (q.get("own")) { a = q.get("own").split(","); S.own = { flag: a[0], km: a[1], min: a[2], least: a[3], cur: a[4] }; S.c = "own"; } if (q.has("km")) S.km = clamp(q.get("km"), 0, 300, 8); if (q.has("w")) S.w = clamp(q.get("w"), 0, 90, 5); if (q.has("m")) S.m = clamp(q.get("m"), 0, 120, null); if (q.has("tip")) S.tip = clamp(q.get("tip"), 0, 50, 0); if (q.has("t")) S.t = clamp(q.get("t"), 0, 9, 0) | 0; if (q.has("f")) S.f = clamp(q.get("f"), 0, 20, null); if (q.has("x")) { S.x = {}; q.get("x").split(",").forEach(function (p) { p = p.split(":"); if (/^\d+$/.test(p[0])) S.x[p[0]] = clamp(p[1], 0, 20, 1); }); }
 	})();
-	function C() { return S.c === "own" ? TX.own(S.own || {}) : TX.city(S.c); }
+	function C() { return S.c === "own" ? TX.own(S.own || {}) : TX.now(TX.city(S.c), day()); }
 	function unit() { return S.u || (/^(USA|United Kingdom)$/.test(C().c) ? "mi" : "km"); } function U(km) { return unit() === "mi" ? km / TX.MI : km; } function K(v) { return unit() === "mi" ? v * TX.MI : v; }
 	function n1(v) { return (+v.toFixed(v < 20 ? 1 : 0)).toLocaleString("en-US"); }
 	function save() { try { localStorage.setItem(KEY, JSON.stringify({ c: S.c === "own" ? "vancouver" : S.c, km: S.km, w: S.w, u: S.u, tip: S.tip, own: S.own })); } catch (e) {} }

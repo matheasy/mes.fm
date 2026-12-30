@@ -5,7 +5,11 @@
 - **Rates only from an official source** (`s`, `sn`) with the day it was read (`chk`). No official rate = city left out. Left out in December 2026: Kamloops, Whistler, Mississauga, London ON, Moncton, Fredericton, Charlottetown, Yellowknife,
   Chicago, Dallas, Austin, Portland, Honolulu, Paris, Berlin, Hamburg, Zurich, Lisbon, Mexico City, Singapore.
 - To change a rate: read the source again, edit the city's line, set `chk` (and `eff`), run the tests. A rate known in advance goes in `next: {from, t}`; the page changes over by itself (Amsterdam, 1 January 2027).
-- To look at again: Philadelphia fuel surcharge (monthly), Copenhagen (new figures from 1 January 2027), Madrid (2027 rise announced), Vancouver (a 3.92% rise was offered in May 2026, not in the November 2026 manual), Las Vegas fuel surcharge tier, Quebec (hearing on 17 February 2027).
+- **Checked on 29 December 2026** (/edits 79b0738edb0f, js_v 4): *Madrid* 2027 rates are official (BOCM 297 of 11 December 2026, notice 52) and are in `next`: 2.60 + 1.50/km + 29/h, nights 3.25 + 1.70/km + 31/h, airport 34, New Year's supplement 7.50.
+  *Philadelphia* unchanged: $1.15 for January 2027 (philapark.org refuses curl; open it in the browser pane). The February figure comes on the third Friday of January. *Copenhagen*: fstyr.dk still shows only the 2026 ceiling. The 2027 one was not worked out
+  from the 2.7% wage index: 2025 to 2026 the page says 3%, but the table went up 1.6%.
+- `next` can hold everything that changes, not only `t` (also `x`, `f`, `nt`, `s`): `TX.now(city, day)` gives the city as it is on a day.
+- To look at again: Philadelphia fuel surcharge (monthly), Copenhagen (from 1 January 2027 on), Vancouver (a 3.92% rise was offered in May 2026, not in the November 2026 manual), Las Vegas fuel surcharge tier, Quebec (hearing on 17 February 2027).
 - Least sure: Houston and Denver (unit of the waiting rate assumed), Brussels (time while driving not stated), Halifax (default rate; brokers may differ), Saint John (undated PDF), Tokyo (no late-night surcharge in the document).
 - The fare is worked out without the meter's small steps: Calgary's, Vienna's and the Dutch government's own examples come out to the cent that way (they are in the tests). A real meter can be one step higher.
 - `both: 1` (Vienna, Amsterdam, Copenhagen) = time is charged for the whole ride: a third slider appears, 30 km/h until it is moved.

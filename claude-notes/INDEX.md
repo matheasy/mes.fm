@@ -74,7 +74,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `falling-plank-simulator.md`: MES Falling Plank Simulator; `plankTime`
-- `fav.md`: MES Favourites
+- `fav.md`: MES Favourites; My bookmarks tab
 - `feeds.md`: RSS feeds + Podping
 - `file-check.md`: MES File Safety Check
 - `files.md`: MES Files
@@ -276,7 +276,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `strategy.md`: Pretend-money tests
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
-- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
+- `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; Checked on 29 December 2026; `next`; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
