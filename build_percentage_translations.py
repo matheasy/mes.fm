@@ -60,8 +60,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Reordena este cálculo: arrástralo o usa las flechas arriba y abajo",
         "Expand: {n}": "Mostrar: {n}", "Expand": "Mostrar", "Collapse": "Plegar", "Expand this calculation": "Mostrar este cálculo",
         "Collapse this calculation": "Plegar este cálculo", "Expand all": "Mostrar todo", "Collapse all": "Plegar todo",
-        "Empty every calculation": "Vaciar todos los cálculos", "Clear all": "Borrar todo", "Custom layout": "Personalizar orden",
-        "Reset layout": "Orden original", "Hide icons": "Ocultar iconos", "Label: e.g. Personal taxes, Business, Discount": "Etiqueta: p. ej. Impuestos, Negocio, Descuento",
+        "Empty every calculation": "Vaciar todos los cálculos", "Clear all": "Borrar todo",
+        "Reset layout": "Orden original", "Label: e.g. Personal taxes, Business, Discount": "Etiqueta: p. ej. Impuestos, Negocio, Descuento",
         "Label for calculation {n}": "Etiqueta del cálculo {n}", "Keep the current numbers under a name": "Guarda los números actuales con un nombre",
         "Save": "Guardar", "Saved calculations": "Cálculos guardados"},
 ),
@@ -99,8 +99,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Reordene este cálculo: arraste ou use as setas para cima e para baixo",
         "Expand: {n}": "Mostrar: {n}", "Expand": "Mostrar", "Collapse": "Recolher", "Expand this calculation": "Mostrar este cálculo",
         "Collapse this calculation": "Recolher este cálculo", "Expand all": "Mostrar tudo", "Collapse all": "Recolher tudo",
-        "Empty every calculation": "Esvaziar todos os cálculos", "Clear all": "Limpar tudo", "Custom layout": "Personalizar ordem",
-        "Reset layout": "Ordem original", "Hide icons": "Ocultar ícones", "Label: e.g. Personal taxes, Business, Discount": "Rótulo: ex. Impostos, Empresa, Desconto",
+        "Empty every calculation": "Esvaziar todos os cálculos", "Clear all": "Limpar tudo",
+        "Reset layout": "Ordem original", "Label: e.g. Personal taxes, Business, Discount": "Rótulo: ex. Impostos, Empresa, Desconto",
         "Label for calculation {n}": "Rótulo do cálculo {n}", "Keep the current numbers under a name": "Guarde os números atuais com um nome",
         "Save": "Salvar", "Saved calculations": "Cálculos salvos"},
 ),
@@ -138,8 +138,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Urutkan perhitungan ini: seret, atau gunakan tombol panah atas dan bawah",
         "Expand: {n}": "Tampilkan: {n}", "Expand": "Tampilkan", "Collapse": "Lipat", "Expand this calculation": "Tampilkan perhitungan ini",
         "Collapse this calculation": "Lipat perhitungan ini", "Expand all": "Tampilkan semua", "Collapse all": "Lipat semua",
-        "Empty every calculation": "Kosongkan semua perhitungan", "Clear all": "Hapus semua", "Custom layout": "Atur urutan",
-        "Reset layout": "Urutan awal", "Hide icons": "Sembunyikan ikon", "Label: e.g. Personal taxes, Business, Discount": "Label: mis. Pajak, Usaha, Diskon",
+        "Empty every calculation": "Kosongkan semua perhitungan", "Clear all": "Hapus semua",
+        "Reset layout": "Urutan awal", "Label: e.g. Personal taxes, Business, Discount": "Label: mis. Pajak, Usaha, Diskon",
         "Label for calculation {n}": "Label untuk perhitungan {n}", "Keep the current numbers under a name": "Simpan angka saat ini dengan sebuah nama",
         "Save": "Simpan", "Saved calculations": "Perhitungan tersimpan"},
 ),
@@ -177,8 +177,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Réordonnez ce calcul : faites-le glisser ou utilisez les flèches haut et bas",
         "Expand: {n}": "Afficher : {n}", "Expand": "Afficher", "Collapse": "Replier", "Expand this calculation": "Afficher ce calcul",
         "Collapse this calculation": "Replier ce calcul", "Expand all": "Tout afficher", "Collapse all": "Tout replier",
-        "Empty every calculation": "Vider tous les calculs", "Clear all": "Tout effacer", "Custom layout": "Personnaliser l'ordre",
-        "Reset layout": "Ordre d'origine", "Hide icons": "Masquer les icônes", "Label: e.g. Personal taxes, Business, Discount": "Étiquette : ex. Impôts, Entreprise, Remise",
+        "Empty every calculation": "Vider tous les calculs", "Clear all": "Tout effacer",
+        "Reset layout": "Ordre d'origine", "Label: e.g. Personal taxes, Business, Discount": "Étiquette : ex. Impôts, Entreprise, Remise",
         "Label for calculation {n}": "Étiquette du calcul {n}", "Keep the current numbers under a name": "Garder les nombres actuels sous un nom",
         "Save": "Enregistrer", "Saved calculations": "Calculs enregistrés"},
 ),
@@ -216,8 +216,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Rechnung verschieben: ziehen oder die Pfeiltasten nach oben und unten verwenden",
         "Expand: {n}": "Aufklappen: {n}", "Expand": "Aufklappen", "Collapse": "Zuklappen", "Expand this calculation": "Diese Rechnung aufklappen",
         "Collapse this calculation": "Diese Rechnung zuklappen", "Expand all": "Alle aufklappen", "Collapse all": "Alle zuklappen",
-        "Empty every calculation": "Alle Rechnungen leeren", "Clear all": "Alles löschen", "Custom layout": "Reihenfolge ändern",
-        "Reset layout": "Ursprüngliche Reihenfolge", "Hide icons": "Symbole ausblenden", "Label: e.g. Personal taxes, Business, Discount": "Beschriftung: z. B. Steuern, Firma, Rabatt",
+        "Empty every calculation": "Alle Rechnungen leeren", "Clear all": "Alles löschen",
+        "Reset layout": "Ursprüngliche Reihenfolge", "Label: e.g. Personal taxes, Business, Discount": "Beschriftung: z. B. Steuern, Firma, Rabatt",
         "Label for calculation {n}": "Beschriftung für Rechnung {n}", "Keep the current numbers under a name": "Aktuelle Zahlen unter einem Namen speichern",
         "Save": "Speichern", "Saved calculations": "Gespeicherte Rechnungen"},
 ),
@@ -255,8 +255,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "इस गणना का क्रम बदलें: खींचें या ऊपर-नीचे तीर कुंजियाँ दबाएँ",
         "Expand: {n}": "खोलें: {n}", "Expand": "खोलें", "Collapse": "समेटें", "Expand this calculation": "यह गणना खोलें",
         "Collapse this calculation": "यह गणना समेटें", "Expand all": "सब खोलें", "Collapse all": "सब समेटें",
-        "Empty every calculation": "हर गणना खाली करें", "Clear all": "सब साफ़ करें", "Custom layout": "अपना क्रम",
-        "Reset layout": "मूल क्रम", "Hide icons": "आइकन छिपाएँ", "Label: e.g. Personal taxes, Business, Discount": "लेबल: जैसे टैक्स, कारोबार, छूट",
+        "Empty every calculation": "हर गणना खाली करें", "Clear all": "सब साफ़ करें",
+        "Reset layout": "मूल क्रम", "Label: e.g. Personal taxes, Business, Discount": "लेबल: जैसे टैक्स, कारोबार, छूट",
         "Label for calculation {n}": "गणना {n} का लेबल", "Keep the current numbers under a name": "अभी की संख्याओं को एक नाम से रखें",
         "Save": "सेव करें", "Saved calculations": "सेव की गई गणनाएँ"},
 ),
@@ -294,8 +294,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Sắp xếp phép tính này: kéo thả, hoặc dùng phím mũi tên lên và xuống",
         "Expand: {n}": "Mở rộng: {n}", "Expand": "Mở rộng", "Collapse": "Thu gọn", "Expand this calculation": "Mở rộng phép tính này",
         "Collapse this calculation": "Thu gọn phép tính này", "Expand all": "Mở rộng tất cả", "Collapse all": "Thu gọn tất cả",
-        "Empty every calculation": "Xóa trống mọi phép tính", "Clear all": "Xóa tất cả", "Custom layout": "Tùy chỉnh thứ tự",
-        "Reset layout": "Thứ tự ban đầu", "Hide icons": "Ẩn biểu tượng", "Label: e.g. Personal taxes, Business, Discount": "Nhãn: ví dụ Thuế, Kinh doanh, Giảm giá",
+        "Empty every calculation": "Xóa trống mọi phép tính", "Clear all": "Xóa tất cả",
+        "Reset layout": "Thứ tự ban đầu", "Label: e.g. Personal taxes, Business, Discount": "Nhãn: ví dụ Thuế, Kinh doanh, Giảm giá",
         "Label for calculation {n}": "Nhãn cho phép tính {n}", "Keep the current numbers under a name": "Lưu các số hiện tại với một cái tên",
         "Save": "Lưu", "Saved calculations": "Phép tính đã lưu"},
 ),
@@ -333,8 +333,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "Bu hesaplamanın sırasını değiştirin: sürükleyin ya da yukarı ve aşağı ok tuşlarını kullanın",
         "Expand: {n}": "Aç: {n}", "Expand": "Aç", "Collapse": "Daralt", "Expand this calculation": "Bu hesaplamayı aç",
         "Collapse this calculation": "Bu hesaplamayı daralt", "Expand all": "Tümünü aç", "Collapse all": "Tümünü daralt",
-        "Empty every calculation": "Tüm hesaplamaları boşalt", "Clear all": "Tümünü temizle", "Custom layout": "Sırayı özelleştir",
-        "Reset layout": "Orijinal sıra", "Hide icons": "Simgeleri gizle", "Label: e.g. Personal taxes, Business, Discount": "Etiket: örn. Vergiler, İş, İndirim",
+        "Empty every calculation": "Tüm hesaplamaları boşalt", "Clear all": "Tümünü temizle",
+        "Reset layout": "Orijinal sıra", "Label: e.g. Personal taxes, Business, Discount": "Etiket: örn. Vergiler, İş, İndirim",
         "Label for calculation {n}": "{n}. hesaplamanın etiketi", "Keep the current numbers under a name": "Şu anki sayıları bir adla sakla",
         "Save": "Kaydet", "Saved calculations": "Kayıtlı hesaplamalar"},
 ),
@@ -372,8 +372,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "この計算を並べ替え：ドラッグするか上下の矢印キーを使います",
         "Expand: {n}": "開く：{n}", "Expand": "開く", "Collapse": "たたむ", "Expand this calculation": "この計算を開く",
         "Collapse this calculation": "この計算をたたむ", "Expand all": "すべて開く", "Collapse all": "すべてたたむ",
-        "Empty every calculation": "すべての計算を空にする", "Clear all": "すべてクリア", "Custom layout": "並べ替え",
-        "Reset layout": "元の順番", "Hide icons": "アイコンを隠す", "Label: e.g. Personal taxes, Business, Discount": "ラベル：例 税金、仕事、割引",
+        "Empty every calculation": "すべての計算を空にする", "Clear all": "すべてクリア",
+        "Reset layout": "元の順番", "Label: e.g. Personal taxes, Business, Discount": "ラベル：例 税金、仕事、割引",
         "Label for calculation {n}": "計算 {n} のラベル", "Keep the current numbers under a name": "今の数字に名前を付けて保存",
         "Save": "保存", "Saved calculations": "保存した計算"},
 ),
@@ -411,8 +411,8 @@ LANGS = {
         "Reorder this calculation: drag, or use the up and down arrow keys": "أعد ترتيب هذا الحساب: اسحبه أو استخدم مفتاحي السهم لأعلى ولأسفل",
         "Expand: {n}": "عرض: {n}", "Expand": "عرض", "Collapse": "طي", "Expand this calculation": "عرض هذا الحساب",
         "Collapse this calculation": "طي هذا الحساب", "Expand all": "عرض الكل", "Collapse all": "طي الكل",
-        "Empty every calculation": "إفراغ كل الحسابات", "Clear all": "مسح الكل", "Custom layout": "ترتيب مخصص",
-        "Reset layout": "الترتيب الأصلي", "Hide icons": "إخفاء الأيقونات", "Label: e.g. Personal taxes, Business, Discount": "تسمية: مثل الضرائب، العمل، الخصم",
+        "Empty every calculation": "إفراغ كل الحسابات", "Clear all": "مسح الكل",
+        "Reset layout": "الترتيب الأصلي", "Label: e.g. Personal taxes, Business, Discount": "تسمية: مثل الضرائب، العمل، الخصم",
         "Label for calculation {n}": "تسمية الحساب {n}", "Keep the current numbers under a name": "احفظ الأعداد الحالية باسم",
         "Save": "حفظ", "Saved calculations": "الحسابات المحفوظة"},
 ),
@@ -702,6 +702,25 @@ _HOW = {
 }
 HOW_JS = {code: {"How?": v[0], "Show how the answer is worked out": v[1]} for code, v in _HOW.items()}
 
+# the bar of buttons on every calculation: drag, fold, hide (2026-12-29, /edits e8298bea6c4a)
+LAY_KEYS = ["Buttons for: {n}", "Move up", "Move down", "Hide this calculation", "Move, fold, hide…", "Hidden calculations:", "Show this calculation again", "Show all",
+            "Hidden. Click here to bring it back.", "Put every calculation back in its first place and size",
+            "Every calculation has its own buttons: point at it (on a phone tap its <b>⋯</b>) to drag it to another place, make it wide or big, fold it or hide it."]
+_LAY = {
+"es": ["Botones de: {n}", "Subir", "Bajar", "Ocultar este cálculo", "Mover, plegar, ocultar…", "Cálculos ocultos:", "Mostrar este cálculo otra vez", "Mostrar todos", "Oculto. Haz clic aquí para recuperarlo.", "Devolver cada cálculo a su lugar y tamaño originales", "Cada cálculo tiene sus propios botones: pasa el ratón por encima (en el móvil toca <b>⋯</b>) para arrastrarlo a otro lugar, hacerlo ancho o grande, plegarlo u ocultarlo."],
+"pt": ["Botões de: {n}", "Mover para cima", "Mover para baixo", "Ocultar este cálculo", "Mover, recolher, ocultar…", "Cálculos ocultos:", "Mostrar este cálculo de novo", "Mostrar todos", "Oculto. Clique aqui para trazê-lo de volta.", "Colocar cada cálculo de volta no lugar e tamanho originais", "Cada cálculo tem seus próprios botões: passe o mouse sobre ele (no celular toque em <b>⋯</b>) para arrastá-lo, deixá-lo largo ou grande, recolhê-lo ou ocultá-lo."],
+"id": ["Tombol untuk: {n}", "Pindah ke atas", "Pindah ke bawah", "Sembunyikan perhitungan ini", "Pindah, lipat, sembunyikan…", "Perhitungan tersembunyi:", "Tampilkan lagi perhitungan ini", "Tampilkan semua", "Disembunyikan. Klik di sini untuk menampilkannya lagi.", "Kembalikan semua perhitungan ke tempat dan ukuran semula", "Setiap perhitungan punya tombolnya sendiri: arahkan mouse ke sana (di ponsel ketuk <b>⋯</b>) untuk menyeret, melebarkan, memperbesar, melipat, atau menyembunyikannya."],
+"fr": ["Boutons de : {n}", "Monter", "Descendre", "Masquer ce calcul", "Déplacer, replier, masquer…", "Calculs masqués :", "Afficher de nouveau ce calcul", "Tout afficher", "Masqué. Cliquez ici pour le faire revenir.", "Remettre chaque calcul à sa place et à sa taille d’origine", "Chaque calcul a ses propres boutons : passez la souris dessus (sur téléphone, touchez <b>⋯</b>) pour le déplacer, l’élargir, l’agrandir, le replier ou le masquer."],
+"de": ["Knöpfe für: {n}", "Nach oben", "Nach unten", "Diese Rechnung ausblenden", "Verschieben, einklappen, ausblenden…", "Ausgeblendete Rechnungen:", "Diese Rechnung wieder zeigen", "Alle zeigen", "Ausgeblendet. Hier klicken, um sie zurückzuholen.", "Alle Rechnungen an ihren alten Platz und in ihre alte Größe zurücksetzen", "Jede Rechnung hat ihre eigenen Knöpfe: mit der Maus darauf zeigen (am Handy auf <b>⋯</b> tippen), um sie zu verschieben, breit oder groß zu machen, einzuklappen oder auszublenden."],
+"hi": ["इसके बटन: {n}", "ऊपर ले जाएँ", "नीचे ले जाएँ", "यह गणना छिपाएँ", "खिसकाएँ, समेटें, छिपाएँ…", "छिपी हुई गणनाएँ:", "यह गणना फिर दिखाएँ", "सब दिखाएँ", "छिपा दी गई। वापस लाने के लिए यहाँ क्लिक करें।", "हर गणना को उसकी पहली जगह और आकार पर लौटाएँ", "हर गणना के अपने बटन हैं: उस पर माउस ले जाएँ (फ़ोन पर <b>⋯</b> दबाएँ) और उसे खिसकाएँ, चौड़ा या बड़ा करें, समेटें या छिपाएँ।"],
+"vi": ["Các nút của: {n}", "Chuyển lên", "Chuyển xuống", "Ẩn phép tính này", "Di chuyển, thu gọn, ẩn…", "Phép tính đang ẩn:", "Hiện lại phép tính này", "Hiện tất cả", "Đã ẩn. Bấm vào đây để hiện lại.", "Đưa mọi phép tính về vị trí và kích thước ban đầu", "Mỗi phép tính có các nút riêng: rê chuột lên nó (trên điện thoại chạm <b>⋯</b>) để kéo sang chỗ khác, mở rộng, phóng to, thu gọn hoặc ẩn đi."],
+"tr": ["Şunun düğmeleri: {n}", "Yukarı taşı", "Aşağı taşı", "Bu hesabı gizle", "Taşı, daralt, gizle…", "Gizli hesaplar:", "Bu hesabı yeniden göster", "Tümünü göster", "Gizlendi. Geri getirmek için buraya tıklayın.", "Her hesabı ilk yerine ve boyutuna döndür", "Her hesabın kendi düğmeleri var: üzerine gelin (telefonda <b>⋯</b> simgesine dokunun) ve taşıyın, genişletin, büyütün, daraltın ya da gizleyin."],
+"ja": ["ボタン: {n}", "上へ移動", "下へ移動", "この計算を隠す", "移動・折りたたみ・非表示…", "隠した計算:", "この計算をもう一度表示", "すべて表示", "隠しました。ここをクリックすると元に戻ります。", "すべての計算を最初の位置と大きさに戻す", "計算ごとにボタンがあります。マウスを重ねる（スマホでは<b>⋯</b>をタップする）と、移動、幅の変更、拡大、折りたたみ、非表示ができます。"],
+"ar": ["أزرار: {n}", "نقل إلى أعلى", "نقل إلى أسفل", "إخفاء هذا الحساب", "نقل، طي، إخفاء…", "الحسابات المخفية:", "إظهار هذا الحساب مجددًا", "إظهار الكل", "تم الإخفاء. انقر هنا لإعادته.", "إعادة كل حساب إلى مكانه وحجمه الأصليين", "لكل حساب أزراره الخاصة: مرّر الفأرة فوقه (وعلى الهاتف المس <b>⋯</b>) لسحبه إلى مكان آخر أو توسيعه أو تكبيره أو طيّه أو إخفائه."],
+}
+LAY_JS = {code: dict(zip(LAY_KEYS, vals)) for code, vals in _LAY.items()}
+assert all(len(v) == len(LAY_KEYS) for v in _LAY.values())
+
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
@@ -840,9 +859,7 @@ def ask_js(code):
             "\t\t\tvar eq = document.getElementById('equation-' + r.eq); if (!eq) return;\n"
             "\t\t\tvar ins = eq.querySelectorAll('.eq-text input.input'); if (ins.length < 2) return;\n"
             "\t\t\t(r.c == null ? [r.a, r.b] : [r.a, r.b, r.c]).forEach(function (v, i) { ins[i].value = num(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });\n"
-            "\t\t\tvar body = eq.closest('.pc-item') || eq; if (body.classList.contains('pc-collapsed')) { var tg = body.querySelector('.pc-toggle'); if (tg) tg.click(); }\n"
-            "\t\t\teq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');\n"
-            "\t\t\ttry { eq.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}\n"
+            "\t\t\tif (window.PCLayout) { PCLayout.reveal(eq); PCLayout.flash(eq); }\n"
             "\t\t\tsetTimeout(function () { var a = eq.querySelector('.answer'), ans = a ? a.textContent.trim() : '';\n"
             "\t\t\t\tout.innerHTML = C.filled.replace('{name}', esc(C.names[r.eq])).replace('{a}', num(r.a)).replace('{b}', num(r.b) + (r.c == null ? '' : ', ' + num(r.c))) + (ans ? C.answer.replace('{ans}', esc(ans)) : '') + (C.end || '.'); }, 120);\n"
             '\t\t}\n'
@@ -936,7 +953,7 @@ def translate(src, code):
     h, nst = re.subn(r"<!-- PC-STUCK -->.*?<!-- /PC-STUCK -->", lambda m: '<!-- PC-STUCK --><p class="pc-stuck">%s</p><!-- /PC-STUCK -->' % _HOW[code][2], h, flags=re.S)
     assert nst == 1, code
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg.update(HOW_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg.update(HOW_JS[code]); cfg.update(LAY_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script src="/percentagecalculator/js/pc-kit.js',   # all page scripts are deferred (2026-12-05), so this inline one runs first
         '<script>window.PC_I18N = %s;</script><script src="/percentagecalculator/js/pc-kit.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):

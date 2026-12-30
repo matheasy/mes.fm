@@ -251,28 +251,43 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	/* PC-LAYOUT: per-calculation collapse + reorder controls (js/percentagecalculator.js) */
 	.equation {position:relative;}
 	.equation .input-row {padding-left:0.8em;padding-right:0.8em;}
-	.pc-customizing .equation .input-row {padding-left:2.3em;padding-right:2.3em;}
-	.pc-eq-tools {position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:0.1em;}
-	.pc-move {left:0.3em;display:none;}
-	.pc-customizing .pc-move {display:flex;}
-	.pc-fold {right:0.3em;top:0.55em;transform:none;display:none;}
-	.pc-customizing .pc-fold {display:flex;}
-	.pc-tool {display:flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;padding:0;border:0;border-radius:0.3em;background:transparent;color:#1479c7;line-height:1;cursor:pointer;}
+	.pc-hid {display:none !important;}
+	/* the bar of one calculation: shown while pointed at (or reached with Tab); a faint "..." at rest. Touch screens: the "..." opens it */
+	.pc-ctl {position:absolute;top:-0.95em;inset-inline-end:0.6em;z-index:4;display:flex;gap:1px;padding:2px 3px;line-height:1;border:1px solid #1479c7;border-radius:0.6em;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.22);opacity:0;visibility:hidden;transition:opacity 0.12s;}
+	.pc-dots {position:absolute;top:0.05em;inset-inline-end:0.5em;z-index:3;display:flex;align-items:center;justify-content:center;width:2em;height:1em;padding:0;border:0;background:none;color:#5a6b7b;cursor:pointer;opacity:0.75;}
+	.pc-ctl-open > .pc-ctl, .pc-dragging > .pc-ctl {opacity:1;visibility:visible;}
+	.pc-ctl:focus-within {visibility:visible;} .pc-ctl:has(:focus-visible) {opacity:1;visibility:visible;}
+	.pc-ctl .pc-up, .pc-ctl .pc-dn {display:none;}
+	@media (hover:hover) {
+		.equation:hover > .pc-ctl, .pc-mine-card:hover > .pc-ctl {opacity:1;visibility:visible;}
+		.pc-ctl {visibility:visible;pointer-events:none;} .equation:hover > .pc-ctl, .pc-mine-card:hover > .pc-ctl, .pc-ctl-open > .pc-ctl, .pc-ctl:has(:focus-visible) {pointer-events:auto;}
+		.pc-sorting .equation:not(.pc-dragging) > .pc-ctl, .pc-sorting .pc-mine-card:not(.pc-dragging) > .pc-ctl {opacity:0;}
+	}
+	@media (hover:none) {
+		.pc-eqs > .equation:not(.pc-collapsed) .input-row {padding-right:2.4em;padding-left:0.8em;} [dir=rtl] .pc-eqs > .equation:not(.pc-collapsed) .input-row {padding-right:0.8em;padding-left:2.4em;}
+		.pc-dots {top:0;inset-inline-end:0;width:2.6em;height:2.6em;opacity:1;color:#1479c7;}
+		.pc-ctl {top:-1.3em;} .pc-ctl .pc-tool {width:2.5em;height:2.5em;} .pc-ctl .pc-up, .pc-ctl .pc-dn {display:flex;}
+	}
+	body.pc-show-labels .equation > .pc-ctl {top:-1.6em;} body.pc-show-labels .equation:not(.pc-collapsed) > .pc-dots {top:3em;}
+	.pc-hidstrip {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em;margin:0.2em 0 1.1em;font-size:0.92em;} .pc-hidstrip[hidden] {display:none;}
+	.pc-hidstrip-l {font-weight:700;color:#444;}
+	.pc-hidchip {font:inherit;max-width:100%;padding:0.35em 0.85em;border:1px dashed #1479c7;border-radius:999px;background:transparent;color:#1d5a91;cursor:pointer;text-align:start;} .pc-hidchip:hover {background:rgba(20,121,199,0.1);}
+	body.dark-mode .pc-ctl {background:#0f1720;border-color:#6cb6f5;box-shadow:0 3px 12px rgba(0,0,0,0.6);} body.dark-mode .pc-ctl .pc-tool {color:#9cc8f0;}
+	body.dark-mode .pc-dots {color:#9aa9b7;} body.dark-mode .pc-hidstrip-l {color:#d5dde5;} body.dark-mode .pc-hidchip {color:#9cc8f0;border-color:#6cb6f5;}
+	.pc-tool {display:flex;align-items:center;justify-content:center;width:1.8em;height:1.8em;font:inherit;font-weight:700;padding:0;border:0;border-radius:0.3em;background:transparent;color:#1479c7;line-height:1;cursor:pointer;}
 	.pc-tool svg {width:15px;height:15px;}
 	.pc-tool:hover:not(:disabled) {background:rgba(20,121,199,0.15);}
 	.pc-tool:disabled {opacity:0.25;cursor:default;}
-	.pc-grip {cursor:grab;touch-action:none;width:2em;height:2.4em;}
+	.pc-grip {cursor:grab;touch-action:none;width:2.2em;}
 	.pc-grip svg {width:18px;height:18px;}
 	.pc-sorting, .pc-sorting * {user-select:none;-webkit-user-select:none;cursor:grabbing !important;}
-	.pc-dragging .input-row, .pc-dragging .pc-summary {border-color:#1479c7;box-shadow:0 14px 32px rgba(0,0,0,0.38);}
+	.pc-dragging .input-row, .pc-dragging .pc-summary, .pc-mine-card.pc-dragging {border-color:#1479c7;box-shadow:0 14px 32px rgba(0,0,0,0.38);}
 	.pc-dragging {cursor:grabbing;will-change:transform;}
 	.pc-tool:focus-visible, .pc-summary:focus-visible, .pc-link:focus-visible {outline:2px solid #1479c7;outline-offset:1px;}
 	.pc-summary {display:none;width:100%;margin:0 0 1em 0;padding:0.75em 1em 0.75em 1em;text-align:left;font:inherit;color:inherit;cursor:pointer;background-color:#ededed;border:1px solid #cbcbcb;border-radius:0.5em;}
-	.pc-collapsed .pc-summary {display:block;}
-	.pc-customizing .pc-summary {padding-left:4.2em;padding-right:2.6em;}
+	.pc-collapsed .pc-summary {display:flex;align-items:center;justify-content:space-between;}
+	.pc-collapsed .pc-summary::after {content:'\25BE';margin-inline:0.6em 1.6em;color:#1479c7;} body.dark-mode .pc-collapsed .pc-summary::after {color:#9cc8f0;}
 	.pc-collapsed .input-row {display:none;}
-	.pc-collapsed .pc-move {top:calc(50% - 0.5em);}
-	.pc-collapsed .pc-move {flex-direction:row;}
 	.pc-toolbar {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.15em 1.2em;margin:0.6em 0 0.4em 0;}   /* wraps onto a second line on a phone instead of running off the left edge */
 	.pc-link {border:0;background:none;padding:0.2em 0;color:#1479c7;font:inherit;font-size:0.9em;cursor:pointer;text-decoration:underline;white-space:nowrap;}
 	body.dark-mode .pc-summary {background-color:#1f1f1f;border-color:#3a3a3a;color:#eeeeee;}
@@ -407,11 +422,13 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.pc-ask__go {flex:0 0 auto;cursor:pointer;border:0;border-radius:0.4em;background:#2a6db0;color:#fff;font:inherit;font-weight:700;padding:0.4em 1em;min-height:38px;}
 	.pc-ask__out {margin-top:0.1em;font-size:0.92em;color:#3a4552;min-height:1.2em;}
 	.pc-ask__out b {color:#1e2733;}
-	.equation.pc-flash {animation:pcflash 1.6s ease-out;}
-	@keyframes pcflash {0%,40% {box-shadow:0 0 0 3px #2a6db0;border-radius:6px;} 100% {box-shadow:0 0 0 3px transparent;}}
+	/* the calculation that was just filled in: a yellow frame for four seconds (a colour change only, so it stays with "reduce motion") */
+	.pc-flash .input-row, .pc-flash .pc-summary, .pc-mine-card.pc-flash {animation:pcflash 4.2s ease-in;}
+	@keyframes pcflash {0%,75% {box-shadow:0 0 0 4px #f5a623,0 0 22px 4px rgba(245,166,35,0.55);border-color:#f5a623;background-color:#fff3d6;} 100% {box-shadow:0 0 0 4px transparent,0 0 22px 4px transparent;}}
+	@keyframes pcflashd {0%,75% {box-shadow:0 0 0 4px #ffc14d,0 0 26px 5px rgba(255,193,77,0.5);border-color:#ffc14d;background-color:#3a2f16;} 100% {box-shadow:0 0 0 4px transparent,0 0 26px 5px transparent;}}
+	body.dark-mode .pc-flash .input-row, body.dark-mode .pc-flash .pc-summary, body.dark-mode .pc-mine-card.pc-flash {animation-name:pcflashd;}
 	body.dark-mode .pc-ask {background:#16222e;border-color:#3b6f9e;} body.dark-mode .pc-ask__l {color:#9cc8f0;}
 	body.dark-mode .pc-ask__in {background:#0f1720;color:#eef2f6;border-color:#3f5568;} body.dark-mode .pc-ask__out {color:#b8c4d0;} body.dark-mode .pc-ask__out b {color:#f1f3f5;}
-	@media (prefers-reduced-motion: reduce) {.equation.pc-flash {animation:none;}}
 	/* /PC-ASK */
 </style>
         <meta property="fb:app_id" content="1398196443773284" />
@@ -802,7 +819,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
             hide_search:true,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/percentagecalculator/js/pc-kit.js?v=9" defer></script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5" defer></script><script src="/percentagecalculator/js/percentagecalculator.js?v=3.32" defer></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=6" defer></script><script>
+	<script src="/percentagecalculator/js/pc-kit.js?v=9" defer></script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5" defer></script><script src="/percentagecalculator/js/percentagecalculator.js?v=3.40" defer></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=6" defer></script><script>
 (function () {
 	function go() {
 		var box = document.getElementById('pc-ask'); if (!box || !window.MESAsk) return; box.hidden = false;
@@ -816,9 +833,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 			var eq = document.getElementById('equation-' + r.eq); if (!eq) return;
 			var ins = eq.querySelectorAll('.eq-text input.input'); if (ins.length < 2) return;
 			(r.c == null ? [r.a, r.b] : [r.a, r.b, r.c]).forEach(function (v, i) { ins[i].value = String(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });
-			var body = eq.closest('.pc-item') || eq; if (body.classList.contains('pc-collapsed')) { var tg = body.querySelector('.pc-toggle'); if (tg) tg.click(); }
-			eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
-			try { eq.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}
+			if (window.PCLayout) { PCLayout.reveal(eq); PCLayout.flash(eq); }
 			setTimeout(function () { var a = eq.querySelector('.answer'); out.innerHTML = 'Filled in <b>' + NAMES[r.eq] + '</b> with ' + r.a + (r.c == null ? ' and ' + r.b : ', ' + r.b + ' and ' + r.c) + (a && a.textContent.trim() ? ': answer <b>' + a.textContent.trim() + '</b>' : '') + '.'; }, 120);
 		}
 		document.getElementById('pc-ask-go').addEventListener('click', fill);
