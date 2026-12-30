@@ -190,12 +190,12 @@
   }
  },
  "loudness": {
-  "v": "1.0.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.1.0",
+  "what": "Tempo, key and notes of a song, a moving spectrogram while listening, and the spectrogram as a picture.",
   "sha": {
-   "windows": "ee696724764b24e1ee4c818bb8d4b2d80e6c33bf1dfb1b461dca4d10d871af9e",
-   "mac": "1a63393ce42a8761188cb7ac663ce5fd181ab6a2e319261c4e40b3dbd21c91f6",
-   "mac-intel": "65b62fbc319a74ec1e56bb1f22d2d8bd2a04d7558e9770531ad7751f691dc10c"
+   "mac": "39fb83f5509d4b5a55818e2b4420a07819850a0dd064d095f3757c82022b8519",
+   "mac-intel": "03e93691c68181e5f34a3cd46e3b840bfa0837ff677b053ad1ceb794544d97c7",
+   "windows": "6699b3d46ae008d96bc5dad49f7035af7bc64ed0dcf7791c022a565e4aa3fe4c"
   }
  },
  "gallery": {
