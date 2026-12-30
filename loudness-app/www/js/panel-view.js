@@ -10,10 +10,13 @@
    Pages with their own Fill window can use the same layout: MESPanel.side(section, {stage, open: fn, onChange, close}).
    Stepping (2026-11-28): while a card is open and the page has 2+ cards on show, its bar also has "‹ Prev", a "3 / 9 · title" list
    and "Next ›" to go to the page's other cards without leaving Fill window / full screen (Alt+← / Alt+→; PageUp / PageDown once the
-   card is scrolled to its top / bottom). Titles = opts.title, else the card's first heading. opts.step: false leaves a card out. */
+   card is scrolled to its top / bottom). Titles = opts.title, else the card's first heading. opts.step: false leaves a card out.
+   opts.remember = a name: a refresh of the tab while the card fills the window opens it filled again (sessionStorage mes-panel:fill:<name>). */
 (function () {
   'use strict';
   if (window.MESPanel) return;
+  /* the card's padding is never less than the phone's camera cut-out / rounded corners (0 where there are none), so no button lies under them;
+     with the panel hidden the picture alone uses the whole width */
   var css = '.mes-pbtns{display:inline-flex;gap:.35em;flex-wrap:wrap}' +
     '.mes-pbtn,.mes-ptb{font:inherit;font-size:.82em;line-height:1.2;padding:.3em .7em;border-radius:999px;border:1px solid #b9c2cc;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}' +
     /* 2026-11-26: Fill window / Full screen stand out like /photo's: a solid pill in the page's accent (--accent on tool pages, else blue),
@@ -26,26 +29,28 @@
     'body.dark-mode .mes-pbtn{background:#6ea8fe;background:color-mix(in srgb,var(--accent,#6ea8fe) 85%,#fff);border-color:transparent;color:#111}' +
     'body.dark-mode .mes-pbtn[aria-pressed="true"]{box-shadow:0 0 0 2px #1a1a1a inset,0 0 0 2px var(--accent,#6ea8fe)}' +
     '.mes-pfill{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;max-width:none!important;width:auto!important;height:auto!important;' +
-    'border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;padding:12px 16px!important;background:#fff!important;display:flex!important;flex-direction:column}' +
+    'border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))!important;background:#fff!important;display:flex!important;flex-direction:column}' +
     'body.dark-mode .mes-pfill{background:#1a1a1a!important}' +
-    '.mes-pfill:fullscreen{padding:16px 20px!important}' +
+    '.mes-pfill:fullscreen{padding:max(16px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))!important}' +
     'html.mes-pfill-on,html.mes-pfill-on body{overflow:hidden!important}' +
     'html.mes-pfill-on ins.adsbygoogle[data-anchor-status],html.mes-pfill-on ins.adsbygoogle[data-vignette-loaded],html.mes-pfill-on .google-auto-placed,:fullscreen ins.adsbygoogle[data-anchor-status]{display:none!important}' +
     '@media (max-width:600px){.mes-pbtn{font-size:.78em;padding:.3em .55em}}' +
-    '@media (max-height:520px){.mes-pfill{padding:6px 10px!important}.mes-pfill:fullscreen{padding:8px 12px!important}}' +
+    '@media (max-height:520px){.mes-pfill{padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))!important}.mes-pfill:fullscreen{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))!important}}' +
     '.mes-ptools{display:none}' +
-    '.mes-pside{display:grid!important;grid-template-columns:var(--mes-pw,240px) minmax(0,1fr);grid-template-rows:repeat(40,min-content) 1fr;row-gap:0;column-gap:12px;align-content:start}' +
+    '.mes-pside{display:grid!important;grid-template-columns:var(--mes-pw,240px) minmax(0,1fr)!important;grid-template-rows:repeat(40,min-content) 1fr;row-gap:0;column-gap:12px;align-content:start}' +
     '.mes-pside>*{grid-column:1;min-width:0;max-width:100%;margin-left:0!important;margin-right:0!important;box-sizing:border-box}' +
     '.mes-pside>[data-mes-stage]{grid-column:2;grid-row:1/-1;align-self:start;position:sticky;top:0;max-height:none!important;overflow:auto;margin:0!important}' +
-    '.mes-pside.mes-pright{grid-template-columns:minmax(0,1fr) var(--mes-pw,240px)}' +
+    '.mes-pside.mes-pright{grid-template-columns:minmax(0,1fr) var(--mes-pw,240px)!important}' +
     '.mes-pside.mes-pright>*{grid-column:2}.mes-pside.mes-pright>[data-mes-stage]{grid-column:1}' +
     '.mes-pside>.mes-ptools{display:flex;flex-wrap:wrap;gap:.35em;margin:0 0 .45em!important}' +
     /* hidden panel = the stage gets everything; only a small tab on the panel's edge (and its X) is left */
     '.mes-pside.mes-pmini{grid-template-columns:minmax(0,1fr)!important;padding:0!important}' +
     '.mes-pmini>*:not([data-mes-stage]):not(.mes-ptools){display:none!important}' +
     '.mes-pside.mes-pmini>[data-mes-stage]{grid-column:1!important}' +
-    '.mes-pside.mes-pmini>.mes-ptools{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:30;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0!important;opacity:.55;transition:opacity .2s}' +
-    '.mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:0;align-items:flex-end}' +
+    '.mes-pside.mes-pmini>.mes-ptools{position:absolute;left:env(safe-area-inset-left,0px);top:50%;transform:translateY(-50%);z-index:30;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0!important;opacity:.55;transition:opacity .2s}' +
+    '.mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:env(safe-area-inset-right,0px);align-items:flex-end}' +
+    /* Android keeps a strip free beside a small camera hole: the tab may sit there, right at the edge. iPhones have the wide notch: keep clear of it */
+    '@supports not (-webkit-touch-callout:none){.mes-pside.mes-pmini>.mes-ptools{left:0}.mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:0}}' +
     '.mes-pside.mes-pmini>.mes-ptools:hover,.mes-pside.mes-pmini>.mes-ptools:focus-within{opacity:1}' +
     '.mes-pmini>.mes-ptools>.mes-pflip,.mes-pmini>.mes-ptools>.mes-pgo{display:none!important}' +
     '.mes-pmini>.mes-ptools .mes-ptb{min-height:0;padding:0;width:26px;font-size:15px;line-height:1;border-radius:0 9px 9px 0;border-left:0}' +
@@ -53,7 +58,7 @@
     '.mes-pmini.mes-pright>.mes-ptools .mes-ptb{border-radius:9px 0 0 9px;border-left:1px solid #b9c2cc;border-right:0}' +
     '.mes-ptools>.mes-pgo{display:none}' +
     '.mes-pgone>.mes-ptools{display:none!important}' +
-    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);min-height:34px}' +
+    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);color:#1f2933;min-height:34px}' +
     'body.dark-mode .mes-ptools .mes-ptb{background:rgba(30,32,36,.92);color:#e3e7ec;border-color:#555}' +
     '.mes-pgrip{display:none}' +
     '.mes-pside:not(.mes-pmini)>.mes-pgrip{display:block;position:absolute;grid-column:auto!important;grid-row:auto!important;top:0;bottom:0;width:14px;margin:0!important;z-index:25;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0}' +
@@ -276,6 +281,8 @@
     if (on && open && open !== p) setFill(open, false);
     p.sec.classList.toggle('mes-pfill', on);
     document.documentElement.classList.toggle('mes-pfill-on', on);
+    // opts.remember (a name): a refresh of this browser tab comes back in Fill window (sessionStorage, so a new visit starts on the page)
+    if (p.opts.remember) { try { if (on) sessionStorage.setItem('mes-panel:fill:' + p.opts.remember, '1'); else sessionStorage.removeItem('mes-panel:fill:' + p.opts.remember); } catch (e) {} }
     open = on ? p : null;
     paint(p); changed(p);
     if (on) { try { p.sec.focus({ preventScroll: true }); } catch (e) {} }
@@ -311,7 +318,7 @@
   // a tap on the card's own buttons (Close / Back to full screen / Hide panel) does what that button says: resuming here first made
   // Close ask for full screen again, so the card came straight back (a phone after the screen was turned off and on)
   document.addEventListener('pointerup', function (e) {
-    if (!resumeP || document.hidden) return;
+    if (!resumeP || document.hidden || document.documentElement.dataset.mesRec) return;   // not in the middle of a recording: it would change the size of what is filmed
     var t = e.target; if (t && t.closest && t.closest('.mes-pbtns, .mes-ptb')) return;
     tryResume();
   }, true);
@@ -319,9 +326,17 @@
     if (document.hidden) { hidAt = Date.now(); return; }
     visAt = Date.now(); var el = fsEl(); if (fsP && el !== fsP.sec && !resumeP) armResume(fsP);
   });
+  /* the browser leaves full screen by itself to show its own window ("Choose what to share"): keepFull() just before keeps the card covering
+     the window meanwhile, backFull() afterwards asks for full screen again. If the browser wants a click for that, the next one does it. */
+  var keepTill = 0;
+  function keepFull() { if (fsP) keepTill = Date.now() + 180000; }
+  function backFull() {
+    keepTill = 0; var p = resumeP; if (!p || fsEl()) return Promise.resolve(false);
+    try { var r = (p.sec.requestFullscreen || p.sec.webkitRequestFullscreen).call(p.sec); return Promise.resolve(r).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
   function onFs() {
     var el = fsEl();
-    if (fsP && el !== fsP.sec && (document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
+    if (fsP && el !== fsP.sec && (Date.now() < keepTill || document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
     fsP = el && el.__mesPanel ? el.__mesPanel : null;
     if (el) resumeP = null;
     if (open && el !== open.sec) { var p = open; open = null; p.sec.classList.remove('mes-pfill'); document.documentElement.classList.remove('mes-pfill-on'); paint(p); changed(p); }
@@ -383,10 +398,11 @@
     sec.__mesPanel = p; all.push(p);
     bar.appendChild(g);
     paint(p);
+    if (opts.remember) { var was = null; try { was = sessionStorage.getItem('mes-panel:fill:' + opts.remember); } catch (e) {} if (was && !open) setTimeout(function () { if (!open) setFill(p, true); }, 0); }
     if (opts.stage) side(sec, { stage: opts.stage, open: function () { return sec.classList.contains('mes-pfill'); },
       onChange: function (on) { try { if (opts.onChange) opts.onChange(true, on); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} },
       close: function () { if (fsEl() === sec) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else setFill(p, false); } });
     return p;
   }
-  window.MESPanel = { add: add, side: side, close: function () { if (open) setFill(open, false); } };
+  window.MESPanel = { add: add, side: side, keepFull: keepFull, backFull: backFull, close: function () { if (open) setFill(open, false); } };
 })();

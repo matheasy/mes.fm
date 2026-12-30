@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -424,6 +426,26 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.ya-quiet input {width:1.15em;height:1.15em;margin:0;accent-color:var(--ya-acc, #c2410c);}
 	.ya-frame video {position:absolute;inset:0;width:100%;height:100%;background:#000;}
 
+	/* tempo, key, tone (2026-12-29) */
+	.ya-try {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.8em;margin:0.8em 0 0;} .ya-try .tu-btn {min-height:44px;}
+	.ya-musgrid {display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 14em), 1fr));gap:0.7em;margin:0.7em 0 0;}
+	.ya-musgrid--2 {grid-template-columns:repeat(auto-fit, minmax(min(100%, 20em), 1fr));gap:0.4em 1.6em;}
+	.ya-mt {display:flex;flex-direction:column;align-items:flex-start;gap:0.15em;background:var(--ya-cbg);border-radius:0.6em;padding:0.7em 0.9em;}
+	.ya-mv {font-size:1.75em;font-weight:800;line-height:1.2;} .ya-ms {font-size:0.9em;line-height:1.4;color:var(--ya-muted);} .ya-chord {margin-top:0.4em;min-height:36px;padding:0.25em 0.8em;}
+	.ya-notes {display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));gap:3px;}
+	.ya-note {font:inherit;display:flex;flex-direction:column;gap:3px;align-items:stretch;padding:2px 0;border:0;border-radius:0.35em;background:transparent;cursor:pointer;min-width:0;} .ya-note:focus-visible {outline:2px solid var(--accent);}
+	.ya-nb {display:flex;align-items:flex-end;height:7.5em;background:var(--ya-cbg);border-radius:0.3em;overflow:hidden;} .ya-nb i {display:block;width:100%;background:#94a3b8;}
+	.ya-note--s .ya-nb i {background:#2563eb;} .ya-note--t .ya-nb i {background:#c2410c;} .ya-note:hover .ya-nb {outline:1px solid var(--accent);}
+	.ya-nn {font-size:0.82em;font-weight:700;text-align:center;color:var(--ya-muted);} .ya-note--t .ya-nn {color:var(--accent);}
+	.ya-band {display:grid;grid-template-columns:minmax(9.5em, 40%) 1fr 2.8em;gap:0.6em;align-items:center;margin:0.35em 0;font-size:0.92em;} .ya-bn small {color:var(--ya-muted);white-space:nowrap;} .ya-bp {text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+	.ya-bb {height:0.95em;background:var(--ya-cbg);border-radius:0.3em;overflow:hidden;} .ya-bb i {display:block;height:100%;background:var(--accent);}
+	.ya-livecap {display:flex;flex-wrap:wrap;gap:0.2em 0.7em;align-items:baseline;margin:0.6em 0 0.3em;} .ya-livemus {margin-left:auto;font-weight:800;}
+	.ya-livesg {display:block;width:100%;height:14em;border-radius:0.4em;}
+	.ya-tl.ya-bigspec:not(.mes-pfill) .ya-lane[data-l="spec"] canvas {height:min(70vh, 34em);}
+	@media (max-width: 600px) {.ya-nn {font-size:0.68em;} .ya-band {grid-template-columns:9em 1fr 2.6em;} .ya-bn small {display:block;} .ya-livesg {height:10em;}}
+	body.dark-mode #ya .ya-note--s .ya-nb i {background:#6ea8fe;} body.dark-mode #ya .ya-note--t .ya-nb i {background:#fb923c;} body.dark-mode #ya .ya-nb i {background:#64748b;}
+	#ya .tu-seo ol {list-style:decimal;padding-left:1.6em;} #ya .tu-seo ol li {display:list-item;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -563,6 +585,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .ya-up{color:#73e89f}
 	body.dark-mode .ya-nocap{color:#ee8d6d}
 	body.dark-mode .ya-frame video{background:#525252}
+	body.dark-mode .ya-nb i{background:#212731}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -646,6 +669,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 					<input class="tu-input tu-input--big" id="ya-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://3speak.tv/watch?v=…  (or Odysee, or a .mp3 / .mp4 link)">
 					<button type="submit" class="tu-btn tu-btn--primary ya-go">Open</button>
 				</form>
+				<p class="ya-try"><button type="button" class="tu-btn tu-btn--ghost" id="ya-demo">▶ See an example first</button> <span class="ya-dim">A short tune made by this page: spectrogram, tempo, key and loudness in a second.</span></p>
 				<div class="ya-sites" aria-hidden="true"><span>3Speak</span><span>Odysee</span><span>.mp3 / .mp4 / .wav links</span></div>
 				<p class="ya-msg" id="ya-linkmsg" role="status" aria-live="polite"></p>
 			</div>
@@ -698,6 +722,9 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 				<div class="ya-ln ya-ln--main"><span class="ya-lnl">Integrated so far</span><span class="ya-lnv" id="ya-li">−∞</span><span class="ya-lnu">LUFS</span></div>
 				<div class="ya-ln"><span class="ya-lnl">True peak</span><span class="ya-lnv" id="ya-lt">−∞</span><span class="ya-lnu">dBTP</span></div>
 			</div>
+			<div class="ya-livecap"><b>Spectrogram, live</b> <span class="ya-dim">the last 20 seconds, low notes at the bottom</span> <span class="ya-livemus" id="ya-livemus"></span></div>
+			<canvas class="ya-livesg" id="ya-livesg" role="img" aria-label="Live spectrogram of the last 20 seconds"></canvas>
+			<div class="ya-livecap"><b>Spectrum right now</b></div>
 			<canvas class="ya-livespec" id="ya-livespec" role="img" aria-label="Live spectrum"></canvas>
 			<p class="tu-note" id="ya-livenote">Silence while nothing plays is fine: quiet parts below −70 LUFS are left out of the loudness, as the standard says.</p>
 		</section>
@@ -713,12 +740,27 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 				<div class="tu-row"><label class="tu-label" for="ya-cl">Content loudness</label><input class="tu-input ya-num" id="ya-cl" type="text" inputmode="decimal" placeholder="4.3"><span>dB</span><span class="ya-clout" id="ya-clout" aria-live="polite"></span></div>
 			</div>
 
+			<section class="tu-card ya-mus" id="ya-mus">
+				<h2 class="ya-h">Tempo, key and tone</h2>
+				<div class="ya-musgrid">
+					<div class="ya-mt"><span class="ya-lnl">Tempo</span><span class="ya-mv" id="ya-bpm">–</span><span class="ya-ms" id="ya-bpms"></span></div>
+					<div class="ya-mt"><span class="ya-lnl">Key</span><span class="ya-mv" id="ya-key">–</span><span class="ya-ms" id="ya-keys"></span><button type="button" class="tu-btn tu-btn--ghost ya-chord" id="ya-chord" hidden>♪ Hear its chord</button></div>
+					<div class="ya-mt"><span class="ya-lnl">Sound reaches up to</span><span class="ya-mv" id="ya-top">–</span><span class="ya-ms" id="ya-tops"></span></div>
+				</div>
+				<div class="ya-musgrid ya-musgrid--2">
+					<div><h3 class="ya-h3">Notes used most</h3><div class="ya-notes" id="ya-notes" role="group" aria-label="How much each note is used. Press one to hear it."></div></div>
+					<div><h3 class="ya-h3">Bass to treble</h3><div class="ya-bands" id="ya-bands"></div></div>
+				</div>
+				<p class="tu-note">Tempo and key are estimates by a program. They work best with at least 20 seconds of music with a clear beat; for speech they mean little.</p>
+			</section>
+
 			<section class="tu-card ya-tl" id="ya-tl">
 				<div class="ya-chead"><h2 class="ya-h">Over time</h2><span id="ya-tlbtns"></span></div>
 				<div class="ya-tlbar">
 					<div class="tu-seg" id="ya-lanes" role="group" aria-label="Charts to show">
 						<button type="button" data-lane="wave" aria-pressed="true">Waveform</button><button type="button" data-lane="loud" aria-pressed="true">Loudness</button><button type="button" data-lane="spec" aria-pressed="true">Spectrogram</button>
 					</div>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-onlyspec" aria-pressed="false">Large spectrogram</button>
 					<div class="tu-seg" id="ya-wscale" role="group" aria-label="Waveform scale"><button type="button" data-ws="lin" aria-pressed="true">Linear</button><button type="button" data-ws="db" aria-pressed="false">dB</button></div>
 					<label class="ya-check"><input type="checkbox" id="ya-split"> Left / right apart</label>
 					<span class="ya-zoom"><button type="button" class="tu-btn tu-btn--ghost" id="ya-zout" aria-label="Zoom out">−</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zall">All</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zin" aria-label="Zoom in">+</button></span>
@@ -774,10 +816,12 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-copy">Copy the summary</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-csv">Loudness every 0.1 s (CSV)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-png">Charts as a picture (PNG)</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-specpng">Spectrogram as a picture (PNG)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-dlrec" hidden>Download the recording</button>
 				</div>
 			</div>
 		</div>
+		<div class="mes-deskcard" data-desktop-app="youtube-audio" data-name="MES Loudness" hidden>MES Loudness is this page as a program for your computer: whole folders measured at once, an hour of sound in seconds, and copies made at the right loudness. Your files never leave the computer.</div>
 		<div class="tu-toast" id="ya-toast" role="status" aria-live="polite"></div>
 
 		</div>
@@ -785,7 +829,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 <div id="app-foot">
   <p><strong>Everything is measured on this phone.</strong> Files you pick are never uploaded; for a 3Speak or Odysee link the app reads the video's sound straight from that site. No accounts, no ads, no tracking.</p>
   <p><a href="https://mes.fm/privacy-policy#loudness-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/youtube-audio" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
 <script>
@@ -814,6 +858,6 @@ window.MESAppLink = function (L) {
   th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
 })();
 </script>
-<script src="js/app-update.js" data-app="loudness" data-ios="6841188103" data-android="fm.mes.loudness" data-v-ios="1.0" data-v-android="1.0" data-code-android="3"></script>
+<script src="js/app-update.js" data-app="loudness" data-ios="6841188103" data-android="fm.mes.loudness" data-v-ios="1.0" data-v-android="1.1" data-code-android="5"></script>
 </body>
 </html>
