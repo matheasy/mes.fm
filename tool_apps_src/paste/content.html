@@ -7,6 +7,7 @@
 				<select id="pb-lang" class="tu-select pb-lang" aria-label="Language of the text"></select>
 			</div>
 			<div class="pb-bar">
+				<button type="button" class="tu-chip" id="pb-jump" hidden>My pastes</button>
 				<button type="button" class="tu-chip" id="pb-open" title="Open a text or code file from this device">Open a file</button>
 				<button type="button" class="tu-chip" id="pb-clear" title="Start an empty paste">New</button>
 				<button type="button" class="tu-chip" id="pb-prev" aria-pressed="false" hidden>Preview</button>
@@ -17,6 +18,7 @@
 			</div>
 			<div class="pb-stage" id="pb-stage">
 				<div class="pb-code" id="pb-code"><div class="pb-in"><div class="pb-lines" id="pb-lines" aria-hidden="true"></div><textarea id="pb-text" data-mes-mic="text" data-mes-mic-at="#pb-open" class="pb-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Text to share" placeholder="Paste or type your text or code here, or drop a file."></textarea></div></div>
+				<button type="button" class="tu-btn tu-btn--primary pb-pastebtn" id="pb-pastebtn" hidden>&#128203; Paste</button>
 				<article class="pb-prev" id="pb-prevbox" hidden></article>
 				<div class="pb-over" aria-hidden="true">Drop the file to open it</div>
 			</div>
@@ -43,6 +45,7 @@
 			<div class="pb-save">
 				<span class="tu-label">Save it</span>
 				<button type="button" class="tu-chip" data-dl="txt">Text file</button><button type="button" class="tu-chip" data-dl="src" id="pb-dlsrc" hidden></button><button type="button" class="tu-chip" data-dl="pdf">PDF</button><button type="button" class="tu-chip" data-dl="docx">Word</button>
+				<button type="button" class="tu-chip" id="pb-keep" title="Keeps the text under My pastes in this browser, without making a link">Keep it here</button>
 				<span id="pb-cloudend"></span>
 				<button type="button" class="tu-chip" id="pb-hivebtn" aria-expanded="false" aria-controls="pb-hive">Hive blockchain</button>
 			</div>
@@ -77,11 +80,20 @@
 		</section>
 
 		<section class="tu-card pb-mine" id="pb-mine" hidden aria-labelledby="pb-mine-h">
-			<div class="pb-minetop"><h2 id="pb-mine-h">My pastes</h2><input type="search" id="pb-q" class="tu-input" placeholder="Search my pastes" aria-label="Search my pastes" hidden></div>
-			<ul class="pb-list" id="pb-minelist"></ul>
+			<div class="pb-minetop"><h2 id="pb-mine-h">My pastes</h2>
+				<input type="search" id="pb-q" class="tu-input" placeholder="Search my pastes" aria-label="Search my pastes" hidden>
+				<label class="pb-f" id="pb-sortw" hidden>Order <select id="pb-sort" class="tu-select"><option value="new">Newest first</option><option value="end">Ends soonest</option><option value="name">Name</option><option value="lang">Language</option><option value="big">Biggest first</option></select></label>
+				<div class="tu-seg pb-view" role="group" aria-label="Show as"><button type="button" id="pb-vtiles" aria-pressed="true">Tiles</button><button type="button" id="pb-vlist" aria-pressed="false">List</button></div>
+				<button type="button" class="tu-chip" id="pb-pick" aria-pressed="false" hidden>Choose several</button>
+			</div>
+			<div class="pb-folders" id="pb-folders" role="group" aria-label="Folders" hidden></div>
+			<div class="pb-bulk" id="pb-bulk" hidden><b id="pb-bulkn" aria-live="polite"></b><button type="button" class="tu-chip" data-b="all">Choose all shown</button><button type="button" class="tu-chip" data-b="links">Copy their links</button><select class="tu-select" id="pb-bulkmove" aria-label="Move the chosen pastes to a folder"></select><button type="button" class="tu-chip" data-b="del">Delete</button></div>
+			<ul class="pb-shelf" id="pb-minelist"></ul>
 			<p class="tu-note">This list, with the keys that let you edit and delete, is kept only in this browser. <button type="button" class="pb-lk" id="pb-exportkeys">Back it up</button> &middot; <button type="button" class="pb-lk" id="pb-importkeys">Restore</button></p>
 			<input type="file" id="pb-keyfile" accept=".json,application/json" hidden>
 		</section>
+
+		<section class="pb-start" id="pb-start" aria-label="Start with" hidden><p class="tu-note">Or start with one of these. What you share or keep shows up here as tiles you can sort into folders.</p><div class="pb-shelf"></div></section>
 
 		<section class="tu-card pb-review" id="pb-review" hidden aria-labelledby="pb-review-h">
 			<h2 id="pb-review-h">Reported pastes</h2>
@@ -104,6 +116,8 @@
 		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud.</p>
 		<h4>Can I edit or delete a paste?</h4>
 		<p>Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device.</p>
+		<h4>How do I keep my pastes in order?</h4>
+		<p>Everything you share or keep shows up under My pastes as tiles with the first lines, or as a list. Put them in folders (drag a tile onto a folder, or use its &#8943; button), pin the ones you use most, search inside them, and choose several to copy their links, move or delete them together. <b>Keep it here</b> saves a text in this browser without making a link, and someone else's paste can be kept from its own page.</p>
 		<h4>Can mes.fm read my private paste?</h4>
 		<p>No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password.</p>
 		<h4>How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?</h4>

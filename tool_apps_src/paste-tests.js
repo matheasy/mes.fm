@@ -139,5 +139,13 @@ const used = () => Number(store.get("paste:total") || 0);
   }
   for (const [p, s, rf] of [["/pb/abcd2345", "", "https://news.test/"], ["/pb/abcd2345/raw", "", "https://a.test/"], ["/paste-view", "?p=abcd2345", "https://a.test/"], ["/paste", "?x=abcd2345", "https://mes.fm/pb/abcd2345"]]) { const g = sent(p, s, rf); ok(/path=%2Fpaste(&|$)/.test(g), "counted as /paste: " + p + " " + g); ok(!/abcd2345/.test(g) && !g.includes(lk), "no id: " + p); }
 
+  // My pastes: order, folders, search
+  const L = [{ id: "a", t: "Soup", l: "text", c: 1, e: 900, n: 5, g: "Recipes", s: "tomato" }, { id: "b", t: "parser", l: "python", c: 2, e: 100, n: 50, pin: 1 }, { id: "c", t: "", l: "json", c: 3, n: 9, g: "work" }, { id: "d", t: "Bread", l: "text", c: 4, e: 500, g: "Recipes" }], ids = (o) => P.shelf(L, o).map((m) => m.id).join("");
+  ok(ids({}) === "bdca", "pinned first, then newest"); ok(ids({ sort: "end" }) === "bdac", "ends soonest, without an end last"); ok(ids({ sort: "name" }) === "bdac", "by name"); ok(ids({ sort: "big" }) === "bcad", "biggest");
+  ok(ids({ g: "Recipes" }) === "da" && ids({ g: "*pin" }) === "b" && ids({ q: "TOMATO" }) === "a" && ids({ q: "python" }) === "b" && ids({ q: "recipes bread" }) === "d", "folder, pins, search");
+  ok(JSON.stringify(P.folders(L)) === '[["Recipes",2],["work",1]]' && P.folders([{ g: "__proto__" }])[0][0] === "__proto__", "folders"); ok(P.folderName("  *pin\n x ") === "pin x", "folder name");
+  ok(P.snip("\n\n\ta\n" + "b".repeat(200)).split("\n")[1].length === 90 && P.snip("x\n".repeat(50)).split("\n").length === 9 && P.firstLine("# Hello there\nx") === "Hello there", "first lines");
+  P.STARTERS.forEach((s) => ok(P.okLang(s[2]) && s[3], "starter " + s[0]));
+
   console.log(f ? f + " FAILED of " + n : n + " checks passed"); process.exit(f ? 1 : 0);
 })();

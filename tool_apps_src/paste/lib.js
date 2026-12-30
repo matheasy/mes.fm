@@ -207,6 +207,33 @@
 	P.parseLink = function (href) { var m = /\/pb\/([a-z0-9]{8})(?:[/?][^#]*)?(?:#([A-Za-z0-9_-]{43}))?/.exec(String(href)); return m ? { id: m[1], lk: m[2] || "" } : null; };
 	P.link = function (id, lk) { return "https://mes.fm/pb/" + id + (lk ? "#" + lk : ""); };
 
+	/* ---------- My pastes (tiles, folders, order): only in the visitor's browser ---------- */
+	/** the first lines for a tile */
+	P.snip = function (x) { return String(x || "").replace(/^\s*\n/, "").replace(/\t/g, "  ").split("\n").slice(0, 9).map(function (l) { return l.slice(0, 90); }).join("\n").slice(0, 420).replace(/\s+$/, ""); };
+	P.firstLine = function (x) { return P.title((String(x || "").match(/[^\s#/*<>-][^\n]*/) || [""])[0]).slice(0, 60); };
+	P.folderName = function (s) { return P.title(s).replace(/^[*+]+/, "").trim().slice(0, 40); };
+	/** a colour per language that stays the same */
+	P.hue = function (l) { if (!l || l === "text") return 14; var h = 7; for (var i = 0; i < l.length; i++) h = (h * 31 + l.charCodeAt(i)) >>> 0; return h % 24 * 15; };
+	/** [[folder, how many]] A-Z */
+	P.folders = function (list) { var c = {}; list.forEach(function (m) { if (m.g) c["$" + m.g] = (c["$" + m.g] || 0) + 1; }); return Object.keys(c).map(function (k) { return [k.slice(1), c[k]]; }).sort(function (a, b) { return a[0].localeCompare(b[0], undefined, { sensitivity: "base", numeric: true }); }); };
+	/** what the shelf shows. o = {q words, g folder or "*pin", sort new|end|name|big|lang}; pinned ones first */
+	P.shelf = function (list, o) {
+		o = o || {}; var w = String(o.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+		var name = function (a, b) { return String(a.t || "Untitled").localeCompare(String(b.t || "Untitled"), undefined, { sensitivity: "base", numeric: true }); };
+		var by = { end: function (a, b) { return (a.e || Infinity) - (b.e || Infinity) || 0; }, name: name, big: function (a, b) { return (b.n || 0) - (a.n || 0); }, lang: function (a, b) { return P.langName(a.l).localeCompare(P.langName(b.l)) || name(a, b); } }[o.sort];
+		return list.filter(function (m) {
+			if (o.g === "*pin" ? !m.pin : o.g && m.g !== o.g) return false;
+			var hay = ((m.t || "untitled") + " " + P.langName(m.l) + " " + (m.g || "") + " " + (m.s || "")).toLowerCase(); return w.every(function (x) { return hay.indexOf(x) >= 0; });
+		}).sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || (by ? by(a, b) : 0) || (b.c || 0) - (a.c || 0); });
+	};
+	/* [button, title, language, text]: tiles on an empty page */
+	P.STARTERS = [
+		["To-do list", "To do", "markdown", "- [ ] First thing\n- [ ] Second thing\n- [ ] \n"],
+		["Meeting notes", "Meeting notes", "markdown", "# Meeting notes\n\n**Who:** \n**About:** \n\n## Decided\n- \n\n## Next steps\n- "],
+		["Bug report", "Bug report", "markdown", "## What happened\n\n\n## What should happen\n\n\n## How to see it\n1. \n2. \n\n## Device and version\n"],
+		["JSON", "", "json", "{\n  \"name\": \"example\",\n  \"items\": [1, 2, 3],\n  \"on\": true\n}\n"]
+	];
+
 	root.MESPaste = P;
 	if (typeof module !== "undefined" && module.exports) module.exports = P;
 })(typeof window !== "undefined" ? window : globalThis);

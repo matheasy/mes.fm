@@ -25,6 +25,38 @@
     if (bom) return { text: td(bom, b.subarray(bom === "utf-8" ? 3 : 2)), enc: bom, bom: bom };
     try { return { text: td("utf-8", b, true), enc: "utf-8", bom: "" }; } catch (e) { return { text: cp1252(b), enc: "windows-1252", bom: "" }; }
   }
+  /* The way back (2026-12-23): an edited file is written as it was found: same line endings, same characters, same byte-order mark.
+     eolOf = the line ending most lines have; toLf = the text as an edit box holds it (\n only); withEol puts the file's own back. */
+  function eolOf(t) { t = String(t || ""); var rn = (t.match(/\r\n/g) || []).length, r = (t.match(/\r(?!\n)/g) || []).length, n = (t.match(/\n/g) || []).length - rn; return rn && rn >= n && rn >= r ? "\r\n" : r > n ? "\r" : "\n"; }
+  function toLf(t) { return String(t || "").replace(/\r\n?/g, "\n"); }
+  function withEol(t, eol) { t = toLf(t); return eol && eol !== "\n" ? t.replace(/\n/g, eol) : t; }
+  var TABLES = {};
+  function tableOf(enc) {   // letter -> bytes for a one or two byte character set, made by reading every byte (pair) once
+    if (TABLES[enc]) return TABLES[enc]; var m = new Map(), i, j, c, d;
+    if (enc === "windows-1252") { for (i = 0; i < 256; i++) m.set(cp1252([i]), [i]); return (TABLES[enc] = m); }
+    d = new TextDecoder(enc); for (i = 0; i < 256; i++) { c = d.decode(new Uint8Array([i])); if (c.length === 1 && c !== "\ufffd" && !m.has(c)) m.set(c, [i]); }
+    if (/^(shift_jis|gbk|big5|euc-kr)$/.test(enc)) for (i = 0x81; i < 0xff; i++) for (j = 0x40; j < 0xff; j++) { c = d.decode(new Uint8Array([i, j])); if (c.length === 1 && c !== "\ufffd" && !m.has(c)) m.set(c, [i, j]); }
+    return (TABLES[enc] = m);
+  }
+  /* encode(text, enc, bom) -> {bytes, enc}: enc comes back as "utf-8" when the text has a letter the old character set can't hold */
+  function encode(text, enc, bom) {
+    var t = String(text == null ? "" : text), out, i, k = 0;
+    if (enc === "utf-16le" || enc === "utf-16be") {
+      out = new Uint8Array(t.length * 2 + (bom ? 2 : 0)); var be = enc === "utf-16be"; if (bom) { out[0] = be ? 0xfe : 0xff; out[1] = be ? 0xff : 0xfe; k = 2; }
+      for (i = 0; i < t.length; i++, k += 2) { var u = t.charCodeAt(i); out[k + (be ? 1 : 0)] = u & 255; out[k + (be ? 0 : 1)] = u >> 8; }
+      return { bytes: out, enc: enc };
+    }
+    if (enc && enc !== "utf-8" && enc !== "auto") {
+      try {
+        var tb = tableOf(enc), arr = [], ok = true;
+        for (i = 0; i < t.length; i++) { var b = tb.get(t[i]); if (!b) { ok = false; break; } arr.push(b[0]); if (b.length > 1) arr.push(b[1]); }
+        if (ok) return { bytes: Uint8Array.from(arr), enc: enc };
+      } catch (e) { /* unknown name: UTF-8 */ }
+      return { bytes: new TextEncoder().encode(t), enc: "utf-8" };
+    }
+    var u8 = new TextEncoder().encode(t); if (bom) { out = new Uint8Array(u8.length + 3); out.set([0xef, 0xbb, 0xbf]); out.set(u8, 3); u8 = out; }
+    return { bytes: u8, enc: "utf-8" };
+  }
 
   // ---------- what kind of file ----------
   var LANG = {
@@ -251,7 +283,7 @@
     return String(html).replace(/<p>\s*MESTEX(\d+)Z\s*<\/p>/g, function (m, n) { var x = list[+n]; return x ? one(x, true) : m; })
       .replace(/MESTEX(\d+)Z/g, function (m, n) { var x = list[+n]; return x ? one(x, x.d) : m; });
   }
-  var api = { pullMath: pullMath, putMath: putMath, lineStarts: lineStarts, lineCol: lineCol, decode: decode, info: info, extOf: extOf, rtfToHtml: rtfToHtml, parseCsv: parseCsv, guessSep: guessSep, stats: stats, shouldUnwrap: shouldUnwrap, paragraphs: paragraphs, linkify: linkify, splitHtmlLines: splitHtmlLines, escapeHtml: escapeHtml, isJson: isJson, LANG: LANG };
+  var api = { pullMath: pullMath, putMath: putMath, lineStarts: lineStarts, lineCol: lineCol, decode: decode, encode: encode, eolOf: eolOf, toLf: toLf, withEol: withEol, info: info, extOf: extOf, rtfToHtml: rtfToHtml, parseCsv: parseCsv, guessSep: guessSep, stats: stats, shouldUnwrap: shouldUnwrap, paragraphs: paragraphs, linkify: linkify, splitHtmlLines: splitHtmlLines, escapeHtml: escapeHtml, isJson: isJson, LANG: LANG };
   root.MESText = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -582,6 +614,33 @@ var MESImg = (function () {
 	/** {id, lk} from an address such as /pb/abcd2345#key */
 	P.parseLink = function (href) { var m = /\/pb\/([a-z0-9]{8})(?:[/?][^#]*)?(?:#([A-Za-z0-9_-]{43}))?/.exec(String(href)); return m ? { id: m[1], lk: m[2] || "" } : null; };
 	P.link = function (id, lk) { return "https://mes.fm/pb/" + id + (lk ? "#" + lk : ""); };
+
+	/* ---------- My pastes (tiles, folders, order): only in the visitor's browser ---------- */
+	/** the first lines for a tile */
+	P.snip = function (x) { return String(x || "").replace(/^\s*\n/, "").replace(/\t/g, "  ").split("\n").slice(0, 9).map(function (l) { return l.slice(0, 90); }).join("\n").slice(0, 420).replace(/\s+$/, ""); };
+	P.firstLine = function (x) { return P.title((String(x || "").match(/[^\s#/*<>-][^\n]*/) || [""])[0]).slice(0, 60); };
+	P.folderName = function (s) { return P.title(s).replace(/^[*+]+/, "").trim().slice(0, 40); };
+	/** a colour per language that stays the same */
+	P.hue = function (l) { if (!l || l === "text") return 14; var h = 7; for (var i = 0; i < l.length; i++) h = (h * 31 + l.charCodeAt(i)) >>> 0; return h % 24 * 15; };
+	/** [[folder, how many]] A-Z */
+	P.folders = function (list) { var c = {}; list.forEach(function (m) { if (m.g) c["$" + m.g] = (c["$" + m.g] || 0) + 1; }); return Object.keys(c).map(function (k) { return [k.slice(1), c[k]]; }).sort(function (a, b) { return a[0].localeCompare(b[0], undefined, { sensitivity: "base", numeric: true }); }); };
+	/** what the shelf shows. o = {q words, g folder or "*pin", sort new|end|name|big|lang}; pinned ones first */
+	P.shelf = function (list, o) {
+		o = o || {}; var w = String(o.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+		var name = function (a, b) { return String(a.t || "Untitled").localeCompare(String(b.t || "Untitled"), undefined, { sensitivity: "base", numeric: true }); };
+		var by = { end: function (a, b) { return (a.e || Infinity) - (b.e || Infinity) || 0; }, name: name, big: function (a, b) { return (b.n || 0) - (a.n || 0); }, lang: function (a, b) { return P.langName(a.l).localeCompare(P.langName(b.l)) || name(a, b); } }[o.sort];
+		return list.filter(function (m) {
+			if (o.g === "*pin" ? !m.pin : o.g && m.g !== o.g) return false;
+			var hay = ((m.t || "untitled") + " " + P.langName(m.l) + " " + (m.g || "") + " " + (m.s || "")).toLowerCase(); return w.every(function (x) { return hay.indexOf(x) >= 0; });
+		}).sort(function (a, b) { return (b.pin || 0) - (a.pin || 0) || (by ? by(a, b) : 0) || (b.c || 0) - (a.c || 0); });
+	};
+	/* [button, title, language, text]: tiles on an empty page */
+	P.STARTERS = [
+		["To-do list", "To do", "markdown", "- [ ] First thing\n- [ ] Second thing\n- [ ] \n"],
+		["Meeting notes", "Meeting notes", "markdown", "# Meeting notes\n\n**Who:** \n**About:** \n\n## Decided\n- \n\n## Next steps\n- "],
+		["Bug report", "Bug report", "markdown", "## What happened\n\n\n## What should happen\n\n\n## How to see it\n1. \n2. \n\n## Device and version\n"],
+		["JSON", "", "json", "{\n  \"name\": \"example\",\n  \"items\": [1, 2, 3],\n  \"on\": true\n}\n"]
+	];
 
 	root.MESPaste = P;
 	if (typeof module !== "undefined" && module.exports) module.exports = P;
@@ -1297,7 +1356,7 @@ var MESImg = (function () {
 
 /* mes.fm/paste (data-mode "edit") and the shared-paste page mes.fm/pb/<id> (data-mode "view"). Rules, encryption and Hive operations: lib.js
    (MESPaste). Server: mes.fm/api/paste.js. Text of a shared paste is only ever shown escaped (highlight.js escapes too), never as HTML or links.
-   This browser: localStorage mes-paste:v1 = {o: options, mine: [{id, key, lk, t, l, c, e, b}] or [{h: "author/permlink"}], vid}, mes-paste:draft,
+   This browser: localStorage mes-paste:v1 = {o: options, mine: [a record: see "my pastes" below, vid}, mes-paste:draft,
    mes-paste:fz; sessionStorage mes-paste:go hands a text or a paste to edit from the shared page to the editor (never through the address).
    127.0.0.1 / ?mock=1: an in-browser stand-in for the server. */
 (function () {
@@ -1432,7 +1491,7 @@ var MESImg = (function () {
 		var sel = $("lang"); sel.innerHTML = '<option value="auto">Find the language</option>' + P.LANGS.map(function (l) { return '<option value="' + l[0] + '" data-search="' + esc(l[3] + " " + l[2]) + '">' + esc(l[1]) + "</option>"; }).join("");
 		if (window.MESSelect) MESSelect.enhance(sel, { placeholder: "Search languages…", noun: "languages" });
 		function doc() { return { t: P.title($("title").value), x: P.text(ta.value), l: D.l === "auto" ? D.real : D.l }; }
-		function stat() { var s = P.stats(ta.value); $("stat").textContent = s.chars ? s.lines.toLocaleString() + (s.lines === 1 ? " line · " : " lines · ") + s.words.toLocaleString() + " words · " + P.kb(s.bytes) + (s.bytes > P.MAX_TEXT ? " (" + P.kb(P.MAX_TEXT) + " at most for a link)" : "") + (D.l === "auto" && D.real !== "text" ? " · " + P.langName(D.real) : "") + (s.chars > COLOUR_MAX && (D.l === "auto" ? D.real : D.l) !== "text" ? " · too long for colours" : "") : "Empty"; }
+		function stat() { var s = P.stats(ta.value); $("pastebtn").hidden = !!s.chars || !(navigator.clipboard && navigator.clipboard.readText); $("start").hidden = !!s.chars || !!S.mine.length; $("stat").textContent = s.chars ? s.lines.toLocaleString() + (s.lines === 1 ? " line · " : " lines · ") + s.words.toLocaleString() + " words · " + P.kb(s.bytes) + (s.bytes > P.MAX_TEXT ? " (" + P.kb(P.MAX_TEXT) + " at most for a link)" : "") + (D.l === "auto" && D.real !== "text" ? " · " + P.langName(D.real) : "") + (s.chars > COLOUR_MAX && (D.l === "auto" ? D.real : D.l) !== "text" ? " · too long for colours" : "") : "Empty"; }
 		function found(l) { D.real = l; var r = D.l === "auto" ? l : D.l; srcButton(r); $("prev").hidden = r !== "markdown"; if (r !== "markdown" && prev) preview(false); stat(); }
 		function recolour(wait) { clearTimeout(timer); timer = setTimeout(function () { colour(ta.value, D.l, found); }, wait); }
 		function changed() {
@@ -1478,6 +1537,9 @@ var MESImg = (function () {
 		}
 		function sure() { return !ta.value.trim() || !D.dirty || D.kept || confirm("Replace the text that is here now?"); }
 		$("open").onclick = function () { $("file").value = ""; $("file").click(); }; $("file").onchange = function () { openFile(this.files[0]); };
+		$("pastebtn").onclick = function () { navigator.clipboard.readText().then(function (t) { if (!t) { toast("The clipboard is empty."); return; } setE(null); setDoc($("title").value, P.text(t), "auto"); touched(); paintMine(); }, function () { ta.focus(); toast("Your browser didn’t allow it: press and hold in the box, then Paste."); }); };
+		/* Ctrl+V anywhere on the page lands in the box */
+		document.addEventListener("paste", function (e) { var a = e.target; if (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable || !e.clipboardData) return; var t = e.clipboardData.getData("text/plain"), f = e.clipboardData.files[0]; if (!t && f) { e.preventDefault(); openFile(f); return; } if (!t) return; e.preventDefault(); ta.focus(); document.execCommand("insertText", false, t); $("work").scrollIntoView({ block: "nearest" }); });
 		$("clear").onclick = function () { if (!sure()) return; setE(null); setDoc("", "", "auto"); D.dirty = false; store(DRAFT, null); $("draft").textContent = ""; ta.focus(); };
 		var depth = 0;
 		root.addEventListener("dragenter", function (e) { if (Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0) { depth++; root.classList.add("is-drag"); } });
@@ -1526,12 +1588,13 @@ var MESImg = (function () {
 				return api(b);
 			}).then(function (r) {
 				if (!r.id) throw new Error("It was not saved. Try again.");
-				fresh(); var rec = { id: r.id, key: was ? was.key : r.key, lk: lk, t: d.t, l: d.l, c: was ? was.c : now, e: e, b: burn ? 1 : 0, p: pass ? 1 : 0 };
+				fresh(); var rec = { id: r.id, key: was ? was.key : r.key, lk: lk, t: d.t, l: d.l, c: was ? was.c : now, e: e, b: burn ? 1 : 0, p: pass ? 1 : 0, s: pass || burn ? "" : P.snip(d.x), n: P.bytes(d.x) }, o0 = was && own(was.id) || {}; if (o0.pin) rec.pin = 1; if (o0.g) rec.g = o0.g; else if (!was && folder && folder !== "*pin") rec.g = folder;
 				S.mine = [rec].concat(S.mine.filter(function (m) { return m.id !== r.id; })); save(); paintMine();
 				D.dirty = false; D.kept = true; if (was) setE(rec);
 				say(""); $("done").hidden = false; $("donet").textContent = was ? "Changes saved. The link" + (was.lk === lk ? " is the same" : " is new, because you changed who can read it") : "Your link is ready"; $("link").value = shareLink(r.id, lk); $("openlink").href = burn ? "#" : $("link").value; $("openlink").hidden = burn; $("sharelink").hidden = !navigator.share;
 				$("donenote").textContent = (burn ? "The first person to open it deletes it, so don't try it yourself. " : "") + (pass ? "Send the password separately. " : "") + "It ends " + day(e) + ". You can edit or delete it under My pastes.";
 				$("pass").value = ""; $("link").focus(); $("link").select(); $("done").scrollIntoView({ block: "nearest" });
+				if (navigator.clipboard && document.hasFocus()) navigator.clipboard.writeText($("link").value).then(function () { $("donet").textContent += " (copied)"; }, function () {});
 			}).catch(function (er) { say(er.message, "err"); }).then(function () { busy = false; $("go").disabled = false; });
 		}
 		$("go").onclick = function () { make(); };
@@ -1540,28 +1603,112 @@ var MESImg = (function () {
 		$("link").onfocus = function () { this.select(); };
 		wireDownloads(doc);
 
-		/* ----- my pastes ----- */
-		function paintMine() {
-			var now = Date.now(), n = S.mine.length; S.mine = S.mine.filter(function (m) { return m.h || m.e > now; }); if (S.mine.length !== n) save();
-			$("mine").hidden = !S.mine.length; $("q").hidden = S.mine.length < 6;
-			var q = $("q").value.trim().toLowerCase(), list = S.mine.filter(function (m) { return !q || ((m.t || "untitled") + " " + P.langName(m.l)).toLowerCase().indexOf(q) >= 0; });
-			$("minelist").innerHTML = list.map(function (m) {
-				if (m.h) return '<li data-h="' + esc(m.h) + '"><span class="pb-n"><b>' + esc(m.t || "Untitled") + "</b><small>Public Hive post · " + esc(day(m.c)) + '</small></span><span class="pb-acts"><a class="tu-chip" href="https://peakd.com/@' + esc(m.h) + '" target="_blank" rel="noopener">Open</a><button type="button" class="tu-chip" data-m="forget">Remove from list</button></span></li>';
-				return '<li data-id="' + m.id + '"><span class="pb-n"><b>' + esc(m.t || "Untitled") + "</b><small>" + (m.lk ? "Private" + (m.p ? " with password" : "") : "Anyone with the link") + " · " + esc(P.langName(m.l)) + (m.b ? " · deleted after the first reader" : "") + " · ends in " + esc(P.left(m.e - now)) + '</small></span><span class="pb-acts"><button type="button" class="tu-chip" data-m="copy">Copy link</button><button type="button" class="tu-chip" data-m="edit">Edit</button><button type="button" class="tu-chip" data-m="del">Delete</button></span></li>';
-			}).join("") || "<li>Nothing matches.</li>";
+		/* ----- my pastes: tiles or a list, folders, pins (all of it only in this browser). A record of S.mine is
+		   - a link of yours {id, key, lk, t, l, c, e, b, p}   - a Hive post {h, t, l, c}
+		   - a text kept here without a link {id: "keep-…", loc: 1}, its text in localStorage mes-paste:k:<id>
+		   - someone else's paste you kept from its page {id, lk, f: 1}, no key
+		   and any of them can have g = folder, pin = 1, s = first lines for the tile, n = bytes. ----- */
+		var folder = "", picking = false, picked = {}, moreId = "", KEEP = "mes-paste:k:";
+		function rid(m) { return m.h || m.id; }
+		function rec(id) { return S.mine.filter(function (m) { return rid(m) === id; })[0]; }
+		function folderOpts(cur) { return '<option value="">No folder</option>' + P.folders(S.mine).map(function (g) { return '<option' + (g[0] === cur ? " selected" : "") + ">" + esc(g[0]) + "</option>"; }).join("") + '<option value="+">New folder…</option>'; }
+		function ask4(cur) { var n = prompt("Name of the folder:", cur || ""); return n == null ? null : P.folderName(n); }
+		function act(m, a, label, main) { return '<button type="button" class="tu-chip' + (main ? " pb-chip--main" : "") + '" data-m="' + a + '">' + label + "</button>"; }
+		function tile(m, now) {
+			var id = rid(m), on = !!picked[id], left = m.e ? P.left(m.e - now) : "", kind = m.h ? "Hive post" : m.loc ? "Kept here, no link" : m.f ? "Someone else’s" : m.lk ? "🔒 Private" + (m.p ? " + password" : "") : "Link";
+			var first = m.h ? '<a class="tu-chip" href="https://peakd.com/@' + esc(m.h) + '" target="_blank" rel="noopener">Open</a>' : m.loc ? act(m, "load", "Open", 1) + act(m, "copyx", "Copy text") : act(m, "copy", "Copy link", 1) + (m.f ? '<a class="tu-chip" href="' + esc(shareLink(m.id, m.lk)) + '" target="_blank" rel="noopener">Open</a>' : act(m, "edit", "Edit"));
+			var more = moreId === id;
+			return '<li class="pb-tile' + (m.pin ? " is-pin" : "") + (on ? " is-on" : "") + '" data-id="' + esc(id) + '" draggable="' + !picking + '" style="--th:' + P.hue(m.l || "text") + '">'
+				+ (picking ? '<label class="pb-tick"><input type="checkbox" data-m="tick"' + (on ? " checked" : "") + ' aria-label="Choose ' + esc(m.t || "Untitled") + '"></label>' : '<button type="button" class="pb-pin" data-m="pin" aria-pressed="' + !!m.pin + '" title="' + (m.pin ? "Unpin" : "Keep at the front") + '" aria-label="' + (m.pin ? "Unpin " : "Keep at the front: ") + esc(m.t || "Untitled") + '">' + (m.pin ? "★" : "☆") + "</button>")
+				+ '<div class="pb-snip" data-m="peek" data-l="' + esc(m.l || "text") + '">' + (m.s ? esc(m.s) : '<i>' + (m.p ? "Locked with a password" : m.b ? "Deleted after the first reader" : "No preview") + "</i>") + "</div>"
+				+ '<div class="pb-n"><b>' + esc(m.t || "Untitled") + '</b><small><span class="pb-tag">' + esc(P.langName(m.l)) + "</span> " + kind + (m.b ? " · read once" : "") + (left ? " · ends in " + esc(left) : "") + (m.n ? " · " + P.kb(m.n) : "") + (m.g ? ' · <button type="button" class="pb-lk" data-m="folder">📁 ' + esc(m.g) + "</button>" : "") + "</small>"
+				+ (m.e && m.c ? '<i class="pb-life" title="Time left"><i style="width:' + Math.max(2, Math.min(100, Math.round(100 * (m.e - now) / Math.max(1, m.e - m.c)))) + '%"></i></i>' : "") + "</div>"
+				+ (picking ? "" : '<div class="pb-acts">' + first + '<button type="button" class="tu-chip pb-dots" data-m="more" aria-expanded="' + more + '" aria-label="More for ' + esc(m.t || "Untitled") + '">⋯</button></div>'
+					+ (more ? '<div class="pb-acts pb-moreacts"><label>Folder <select class="tu-select" data-m="move">' + folderOpts(m.g) + "</select></label>" + (m.h || m.f ? act(m, "forget", "Remove from list") : act(m, "del", "Delete")) + "</div>" : "")) + "</li>";
 		}
+		function paintMine() {
+			var now = Date.now(), n = S.mine.length; S.mine = S.mine.filter(function (m) { return m.h || m.loc || m.e > now; }); if (S.mine.length !== n) save();
+			var all = S.mine, gs = P.folders(all), o = S.o; if (folder && folder !== "*pin" && !gs.some(function (g) { return g[0] === folder; })) folder = "";
+			$("mine").hidden = !all.length; $("jump").hidden = !all.length; $("jump").textContent = "My pastes (" + all.length + ")"; $("start").hidden = !!all.length || !!ta.value;
+			if (!all.length) picking = false;
+			$("q").hidden = all.length < 4; $("sortw").hidden = all.length < 3; $("pick").hidden = all.length < 2; if (all.length < 4) $("q").value = "";
+			var pins = all.filter(function (m) { return m.pin; }).length, chip = function (v, t, c) { return '<button type="button" class="tu-chip" data-g="' + esc(v) + '" aria-pressed="' + (folder === v) + '">' + t + " <b>" + c + "</b></button>"; };
+			$("folders").hidden = !gs.length && !pins; $("folders").innerHTML = chip("", "All", all.length) + (pins ? chip("*pin", "★ Pinned", pins) : "") + gs.map(function (g) { return chip(g[0], "📁 " + esc(g[0]), g[1]); }).join("");
+			var list = P.shelf(all, { q: $("q").value, g: folder, sort: o.sort });
+			$("minelist").className = "pb-shelf" + (o.view === "list" ? " is-list" : ""); $("vtiles").setAttribute("aria-pressed", String(o.view !== "list")); $("vlist").setAttribute("aria-pressed", String(o.view === "list")); $("sort").value = o.sort || "new";
+			$("minelist").innerHTML = list.map(function (m) { return tile(m, now); }).join("") || '<li class="pb-none">Nothing matches.</li>';
+			var pn = Object.keys(picked).filter(rec); $("pick").setAttribute("aria-pressed", String(picking)); $("pick").textContent = picking ? "Stop choosing" : "Choose several";
+			$("bulk").hidden = !picking; if (picking) { $("bulkn").textContent = pn.length ? pn.length + " chosen" : "Tick the ones you want"; $("bulkmove").innerHTML = '<option value="-" selected disabled>Move to folder…</option>' + folderOpts(null); root.querySelectorAll("#pb-bulk button[data-b]").forEach(function (b) { if (b.dataset.b !== "all") b.disabled = !pn.length; }); $("bulkmove").disabled = !pn.length; }
+			tint();
+		}
+		/* colours in the tiles, once the highlighter is there; it is only fetched when a tile holds code */
+		function tint() {
+			var els = Array.prototype.filter.call($("minelist").querySelectorAll(".pb-snip[data-l]"), function (e) { return e.dataset.l !== "text" && !e.querySelector("i"); }); if (!els.length) return;
+			hl().then(function (H) { els.forEach(function (e) { if (e.isConnected && !e.__c) { e.__c = 1; try { e.innerHTML = H.highlight(e.textContent, { language: e.dataset.l, ignoreIllegals: true }).value; } catch (x) {} } }); }, function () {});
+		}
+		/* links made before tiles existed have no first lines yet: read your own again, a few per visit */
+		function fillSnips() {
+			var todo = S.mine.filter(function (m) { return m.key && !m.p && !m.b && m.s === undefined; }).slice(0, 12);
+			todo.reduce(function (pr, m) {
+				return pr.then(function () { return api({ act: "get", id: m.id, key: m.key }); }).then(function (r) { return r.p.d ? P.decrypt(r.p, m.lk, "") : r.p; })
+					.then(function (d) { fresh(); var x = own(m.id); if (x) { x.s = P.snip(d.x); x.n = P.bytes(d.x); save(); } }, function () { fresh(); var x = own(m.id); if (x) { x.s = ""; save(); } });
+			}, Promise.resolve()).then(function () { if (todo.length) paintMine(); });
+		}
+		function put(ids, f) { fresh(); ids.forEach(function (id) { var m = rec(id); if (m) f(m); }); save(); paintMine(); }
+		function moveTo(ids, v) { if (v === "+") { v = ask4(); if (v == null) { paintMine(); return; } } put(ids, function (m) { if (v) m.g = v; else delete m.g; }); toast(v ? "Moved to " + v : "Out of the folder"); }
 		$("q").oninput = paintMine; window.addEventListener("storage", function (e) { if (e.key === KEY) { fresh(); paintMine(); } });
-		$("minelist").onclick = function (ev) {
-			var b = ev.target.closest("[data-m]"); if (!b) return; var li = b.closest("li"), a = b.dataset.m;
-			if (a === "forget") { S.mine = S.mine.filter(function (m) { return m.h !== li.dataset.h; }); save(); paintMine(); return; }
-			var m = own(li.dataset.id); if (!m) return;
-			if (a === "copy") copy(shareLink(m.id, m.lk), "Link copied");
-			else if (a === "edit") { if (sure()) edit(m); }
-			else if (confirm("Delete “" + (m.t || "Untitled") + "”? Its link stops working. This can't be undone.")) {
-				b.disabled = true;
-				api({ act: "del", id: m.id, key: m.key }).catch(function (e) { if (e.status !== 404) throw e; }).then(function () { fresh(); S.mine = S.mine.filter(function (x) { return x.id !== m.id; }); save(); paintMine(); if (E && E.id === m.id) setE(null); if ($("link").value.indexOf(m.id) >= 0) $("done").hidden = true; toast("Deleted"); }).catch(function (e) { b.disabled = false; say(e.message, "err"); });
+		$("vtiles").onclick = function () { S.o.view = "tiles"; save(); paintMine(); }; $("vlist").onclick = function () { S.o.view = "list"; save(); paintMine(); };
+		$("sort").onchange = function () { S.o.sort = this.value; save(); paintMine(); };
+		$("jump").onclick = function () { if (window.MESPanel && $("work").classList.contains("mes-pfill")) MESPanel.close(); $("mine").scrollIntoView({ block: "start", behavior: "smooth" }); };
+		$("folders").onclick = function (e) { var b = e.target.closest("[data-g]"); if (b) { folder = b.dataset.g; paintMine(); } };
+		$("pick").onclick = function () { picking = !picking; picked = {}; paintMine(); };
+		$("bulkmove").onchange = function () { moveTo(Object.keys(picked), this.value); };
+		$("bulk").onclick = function (e) {
+			var b = e.target.closest("[data-b]"); if (!b) return; var a = b.dataset.b, ms = Object.keys(picked).map(rec).filter(Boolean);
+			if (a === "all") { P.shelf(S.mine, { q: $("q").value, g: folder, sort: S.o.sort }).forEach(function (m) { picked[rid(m)] = 1; }); paintMine(); }
+			else if (a === "links") { var L = ms.filter(function (m) { return !m.loc; }); if (!L.length) { toast("Texts kept here have no link."); return; } copy(L.map(function (m) { return (m.t || "Untitled") + "\n" + (m.h ? "https://peakd.com/@" + m.h : shareLink(m.id, m.lk)); }).join("\n\n"), L.length + (L.length === 1 ? " link copied" : " links copied")); }
+			else if (a === "del" && ms.length && confirm("Delete " + ms.length + (ms.length === 1 ? " paste" : " pastes") + "? Their links stop working. This can't be undone." + (ms.some(function (m) { return m.h || m.f; }) ? "\n\nHive posts and other people's pastes are only taken off this list." : ""))) {
+				b.disabled = true; ms.reduce(function (pr, m) { return pr.then(function (bad) { return remove(m).then(function () { return bad; }, function () { return bad + 1; }); }); }, Promise.resolve(0)).then(function (bad) { picked = {}; b.disabled = false; paintMine(); toast(bad ? bad + " could not be deleted. Try again." : "Deleted"); });
 			}
 		};
+		function off(m) { fresh(); S.mine = S.mine.filter(function (x) { return rid(x) !== rid(m); }); save(); if (m.loc) { store(KEEP + m.id, null); if (D.loc === m.id) D.loc = ""; } }
+		function remove(m) {
+			if (!m.key) { off(m); return Promise.resolve(); }
+			return api({ act: "del", id: m.id, key: m.key }).catch(function (e) { if (e.status !== 404) throw e; }).then(function () { off(m); if (E && E.id === m.id) setE(null); if ($("link").value.indexOf(m.id) >= 0) $("done").hidden = true; });
+		}
+		function kept(m) { var d = load(KEEP + m.id); if (!d) toast("That text is no longer in this browser."); return d; }
+		$("minelist").onclick = function (ev) {
+			var b = ev.target.closest("[data-m]"), li = ev.target.closest("li[data-id]"); if (!li) return; var id = li.dataset.id, m = rec(id), a = b && b.dataset.m; if (!m) return;
+			if (picking) { if (a !== "tick" && ev.target.closest(".pb-tick")) return; if (picked[id]) delete picked[id]; else picked[id] = 1; paintMine(); return; }
+			if (!a || a === "move") return;
+			if (a === "peek") a = m.loc ? "load" : m.key ? "edit" : "go";
+			if (a === "go") window.open(m.h ? "https://peakd.com/@" + m.h : shareLink(m.id, m.lk), "_blank", "noopener");
+			else if (a === "pin") put([id], function (x) { if (x.pin) delete x.pin; else x.pin = 1; });
+			else if (a === "more") { moreId = moreId === id ? "" : id; paintMine(); var d = $("minelist").querySelector('[data-m="more"][aria-expanded="true"]'); if (d) d.focus(); }
+			else if (a === "folder") { folder = m.g; paintMine(); }
+			else if (a === "forget") { off(m); paintMine(); }
+			else if (a === "copy") copy(shareLink(m.id, m.lk), "Link copied");
+			else if (a === "copyx") { var k = kept(m); if (k) copy(k.x, "Text copied"); }
+			else if (a === "load") { var t = kept(m); if (t && sure()) { setE(null); setDoc(t.t, t.x, t.l); D.loc = m.id; D.dirty = false; $("work").scrollIntoView({ block: "start" }); ta.focus({ preventScroll: true }); } }
+			else if (a === "edit") { if (sure()) edit(m); }
+			else if (a === "del" && confirm("Delete “" + (m.t || "Untitled") + "”? " + (m.loc ? "" : "Its link stops working. ") + "This can't be undone.")) { b.disabled = true; remove(m).then(function () { paintMine(); toast("Deleted"); }, function (e) { b.disabled = false; say(e.message, "err"); }); }
+		};
+		$("minelist").addEventListener("change", function (e) { if (e.target.dataset.m === "move") moveTo([e.target.closest("li").dataset.id], e.target.value); });
+		/* drag a tile onto a folder */
+		$("minelist").addEventListener("dragstart", function (e) { var li = e.target.closest && e.target.closest("li[data-id]"); if (li) { e.dataTransfer.setData("text/x-mes-paste", li.dataset.id); e.dataTransfer.effectAllowed = "move"; } });
+		$("folders").addEventListener("dragover", function (e) { var c = e.target.closest("[data-g]"); if (c && c.dataset.g !== "*pin" && Array.prototype.indexOf.call(e.dataTransfer.types, "text/x-mes-paste") >= 0) e.preventDefault(); });
+		$("folders").addEventListener("drop", function (e) { var c = e.target.closest("[data-g]"), id = e.dataTransfer.getData("text/x-mes-paste"); if (c && id) { e.preventDefault(); moveTo([id], c.dataset.g); } });
+		/* keep a text here without making a link */
+		$("keep").onclick = function () {
+			var d = doc(); if (!d.x.trim()) { say("Type or paste some text first.", "err"); ta.focus(); return; }
+			fresh(); var old = D.loc && rec(D.loc), id = old ? old.id : "keep-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+			if (!store(KEEP + id, d)) { say("This browser has no room left for it. Save it as a file or to your cloud instead.", "err"); return; }
+			var m = Object.assign({}, old || {}, { id: id, loc: 1, t: d.t || P.firstLine(d.x), l: d.l, c: old ? old.c : Date.now(), s: P.snip(d.x), n: P.bytes(d.x) }); if (!old && folder && folder !== "*pin") m.g = folder;
+			S.mine = [m].concat(S.mine.filter(function (x) { return x.id !== id; })); save(); D.loc = id; D.dirty = false; D.kept = true; paintMine(); toast(old ? "Updated under My pastes" : "Kept under My pastes, in this browser");
+		};
+		/* an empty page: things to start with */
+		$("start").onclick = function (e) { var b = e.target.closest("[data-st]"), s = b && P.STARTERS[+b.dataset.st]; if (!s || !sure()) return; setE(null); setDoc(s[1], s[3], s[2]); touched(); ta.focus({ preventScroll: true }); ta.setSelectionRange(s[3].length, s[3].length); paintMine(); };
+		$("start").querySelector("div").innerHTML = P.STARTERS.map(function (s, i) { return '<button type="button" class="pb-tile" data-st="' + i + '" style="--th:' + P.hue(s[2]) + '"><span class="pb-snip">' + esc(P.snip(s[3])) + "</span><b>" + esc(s[0]) + "</b></button>"; }).join("");
 		function edit(m) {
 			say("Opening your paste…");
 			return api({ act: "get", id: m.id, key: m.key }).then(function (r) {
@@ -1574,13 +1721,13 @@ var MESImg = (function () {
 					say(e.status === 404 ? "That paste has ended" + (m.b ? " or was already opened by its reader" : "") + "." : e.message, "err");
 				});
 		}
-		$("exportkeys").onclick = function () { download(new Blob([JSON.stringify({ app: "mes-paste", v: 1, mine: S.mine }, null, 1)], { type: "application/json" }), "my-pastes-keys.json"); };
+		$("exportkeys").onclick = function () { download(new Blob([JSON.stringify({ app: "mes-paste", v: 1, mine: S.mine.map(function (m) { return m.loc ? Object.assign({ x: (load(KEEP + m.id) || {}).x || "" }, m) : m; }) }, null, 1)], { type: "application/json" }), "my-pastes-keys.json"); };
 		$("importkeys").onclick = function () { $("keyfile").value = ""; $("keyfile").click(); };
 		$("keyfile").onchange = function () {
 			var f = this.files[0]; if (!f) return;
 			f.text().then(function (s) {
 				var j = JSON.parse(s); if (j.app !== "mes-paste" || !Array.isArray(j.mine)) throw 0;
-				fresh(); var add = j.mine.filter(function (m) { return m && (typeof m.h === "string" ? /^[a-z0-9.-]+\/[a-z0-9-]+$/.test(m.h) && !S.mine.some(function (x) { return x.h === m.h; }) : P.ID_RE.test(m.id) && P.HEX_RE.test(m.key) && (!m.lk || P.okLinkKey(m.lk)) && !own(m.id)); }).map(function (m) { return { id: m.id, h: m.h, key: m.key, lk: m.lk || "", t: P.title(m.t).slice(0, 255), l: P.okLang(m.l) ? m.l : "text", c: +m.c || 0, e: +m.e || 0, b: m.b ? 1 : 0, p: m.p ? 1 : 0 }; });
+				fresh(); var add = j.mine.filter(function (m) { return m && (typeof m.h === "string" ? /^[a-z0-9.-]+\/[a-z0-9-]+$/.test(m.h) && !S.mine.some(function (x) { return x.h === m.h; }) : m.loc ? /^keep-[a-z0-9]{6,20}$/.test(m.id) && typeof m.x === "string" && !rec(m.id) && store(KEEP + m.id, { t: P.title(m.t), x: P.text(m.x), l: P.okLang(m.l) ? m.l : "text" }) : P.ID_RE.test(m.id) && (m.f ? !m.key : P.HEX_RE.test(m.key)) && (!m.lk || P.okLinkKey(m.lk)) && !own(m.id)); }).map(function (m) { return { id: m.id, h: m.h, key: m.key, lk: m.lk || "", t: P.title(m.t).slice(0, 255), l: P.okLang(m.l) ? m.l : "text", c: +m.c || 0, e: +m.e || 0, b: m.b ? 1 : 0, p: m.p ? 1 : 0 }; });
 				S.mine = S.mine.concat(add).sort(function (a, b) { return b.c - a.c; }); save(); paintMine(); toast(add.length ? "Restored " + add.length : "Nothing new in that file");
 			}).catch(function () { say("That is not a backup of My pastes.", "err"); });
 		};
@@ -1680,10 +1827,11 @@ var MESImg = (function () {
 		paintMine();
 		var go = null; try { go = JSON.parse(sessionStorage.getItem(GO) || "null"); sessionStorage.removeItem(GO); } catch (e) {}
 		var dr = load(DRAFT);
-		if (go && go.edit && own(go.edit)) edit(own(go.edit));
+		if (go && go.edit && own(go.edit) && own(go.edit).key) edit(own(go.edit));
 		else if (go && typeof go.x === "string") { setDoc(P.title(go.t), go.x, P.okLang(go.l) ? go.l : "auto"); touched(); say("This is your own copy. The original stays as it is."); }
-		else if (dr && dr.x) { setDoc(dr.t || "", dr.x, dr.l); if (dr.e && own(dr.e)) setE(own(dr.e)); $("draft").textContent = "Your draft from last time"; }
-		else plain("");
+		else if (dr && dr.x) { setDoc(dr.t || "", dr.x, dr.l); if (dr.e && own(dr.e) && own(dr.e).key) setE(own(dr.e)); $("draft").textContent = "Your draft from last time"; }
+		else { plain(""); stat(); if (matchMedia("(hover:hover) and (pointer:fine)").matches && !location.hash) ta.focus({ preventScroll: true }); }
+		setTimeout(fillSnips, 1500);
 		window.MESPasteDebug = { set: function (t, x, l) { setDoc(t, x, l); touched(); }, doc: doc, make: make, state: function () { return { D: D, E: E, S: S }; }, cloud: function () { return cloud; } };
 	}
 
@@ -1706,7 +1854,7 @@ var MESImg = (function () {
 		fresh(); var me = own(at.id); if (me && !at.lk && me.lk) at.lk = me.lk;
 		(at.lk ? P.linkCheck(at.lk) : Promise.resolve("")).then(function (k) { kc = k; return ask(false); }).catch(fail);
 		function ask(open) {
-			var b = { act: "get", id: at.id }; if (kc) b.kc = kc; if (me) b.key = me.key; if (open) b.open = true;
+			var b = { act: "get", id: at.id }; if (kc) b.kc = kc; if (me && me.key) b.key = me.key; if (open) b.open = true;
 			return api(b).then(function (r) {
 				if (r.burn) { var g = gate("This paste can be read once. Opening it deletes it from mes.fm.", '<button type="button" class="tu-btn tu-btn--primary">Open it now</button>'); g.querySelector("button").onclick = function () { this.disabled = true; ask(true).catch(fail); }; return; }
 				gone = !!r.burnt;
@@ -1727,7 +1875,7 @@ var MESImg = (function () {
 			if (gone) say("This paste is now deleted from mes.fm and this link no longer works. Copy or download it if you need it.");
 			else if (p.hidden) say("This paste was reported and is hidden. Only you can still see it.", "err");
 			else if (p.mine && p.b) say("Only you see this without deleting it. The next person to open it will be the last.");
-			raw = []; shown = []; plain(d.x); colour(d.x, d.l); srcButton(d.l); $("edit").hidden = !p.mine; $("copylink").hidden = $("report").hidden = gone; if (p.mine) $("report").hidden = true;
+			raw = []; shown = []; plain(d.x); colour(d.x, d.l); srcButton(d.l); $("edit").hidden = !p.mine; at.e = p.e; at.s = p.s; $("keepv").hidden = gone || p.mine || !!p.b; if (own(at.id)) { $("keepv").setAttribute("aria-pressed", "true"); $("keepv").textContent = "★ In My pastes"; } $("copylink").hidden = $("report").hidden = gone; if (p.mine) $("report").hidden = true;
 			$("raw").onclick = function () {
 				if (!MOCK && !p.d && !p.b) { window.open("/pb/" + at.id + "/raw", "_blank", "noopener"); return; }
 				var u = URL.createObjectURL(new Blob([cur.x], { type: "text/plain;charset=utf-8" })); window.open(u, "_blank"); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
@@ -1736,7 +1884,11 @@ var MESImg = (function () {
 		function hand(o) { try { sessionStorage.setItem(GO, JSON.stringify(o)); location.href = LOCAL ? "/paste/" : "/paste"; } catch (e) { copy(cur.x, "Too big to hand over: the text is copied, paste it in the editor."); } }
 		$("copy").onclick = function () { copy(cur.x, "Text copied"); };
 		$("copylink").onclick = function () { copy(shareLink(at.id, at.lk), "Link copied"); };
-		$("fork").onclick = function () { hand(cur); }; $("edit").onclick = function () { hand({ edit: at.id }); };
+		$("fork").onclick = function () { hand(cur); };
+		$("keepv").onclick = function () {
+			fresh(); if (own(at.id)) { toast("It is already under My pastes."); return; }
+			S.mine.unshift({ id: at.id, lk: at.lk, f: 1, t: cur.t || P.firstLine(cur.x), l: cur.l, c: Date.now(), e: at.e, s: at.s ? "" : P.snip(cur.x), n: P.bytes(cur.x) }); save(); this.setAttribute("aria-pressed", "true"); this.textContent = "★ In My pastes"; toast("Find it at mes.fm/paste under My pastes, in this browser");
+		}; $("edit").onclick = function () { hand({ edit: at.id }); };
 		wireDownloads(function () { return cur; });
 		$("report").onclick = function () {
 			var b = $("repbox"), o = b.hidden; b.hidden = !o; this.setAttribute("aria-expanded", String(o)); if (!o) return;

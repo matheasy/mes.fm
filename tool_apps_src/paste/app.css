@@ -76,13 +76,32 @@ html body.dark-mode #pb.pb { --pb-line:#454b55; --pb-soft:#2a2e35; --pb-bg:#1d20
 #pb .hljs-attr, #pb .hljs-property, #pb .hljs-params, #pb .hljs-link, #pb .hljs-meta { color:var(--k6); }
 #pb .hljs-comment, #pb .hljs-quote { color:var(--k7); }
 
+/* My pastes: tiles or a list */
+#pb .pb-pastebtn { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:2; font-size:1.15em; font-weight:700; padding:.8em 1.8em; border-radius:2em; box-shadow:0 6px 22px rgba(0,0,0,.22); }
+#pb .pb-folders, #pb .pb-bulk { display:flex; flex-wrap:wrap; gap:.4em; align-items:center; margin:.7em 0 0; } #pb .pb-folders b { font-weight:600; opacity:.75; margin-left:.35em; } #pb .pb-bulk { background:var(--pb-soft); border-radius:.5em; padding:.55em .7em; } #pb .pb-bulk .tu-select { width:auto; padding:.4em .5em; font-size:.92em; }
+#pb .pb-minetop h2 { flex:1 1 auto; } #pb .pb-view button { padding:.4em .9em; }
+#pb .pb-shelf { list-style:none; margin:.8em 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 14.5em), 1fr)); gap:.8em; }
+#pb .pb-tile { --tc:hsl(var(--th, 14) 62% 42%); position:relative; display:flex; flex-direction:column; min-width:0; margin:0; padding:0 0 .65em; text-align:left; font:inherit; color:var(--pb-ink); background:var(--pb-soft); border:1px solid var(--pb-line); border-top:4px solid var(--tc); border-radius:.6em; overflow:hidden; transition:box-shadow .15s, transform .15s; }
+html body.dark-mode #pb.pb .pb-tile { --tc:hsl(var(--th, 14) 60% 62%); background:var(--pb-soft); color:var(--pb-ink); }
+#pb .pb-tile:hover { box-shadow:0 5px 16px rgba(0,0,0,.18); transform:translateY(-1px); } #pb .pb-tile.is-on { outline:2px solid var(--accent); } #pb .pb-tile.is-pin { border-color:var(--tc); }
+#pb .pb-snip { display:block; height:8.2em; overflow:hidden; margin:0 0 .6em; padding:.7em .8em; background:var(--pb-bg); color:var(--pb-ink); font:400 .78em/1.45 ui-monospace, Menlo, Consolas, monospace; white-space:pre; cursor:pointer; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+#pb .pb-snip span { font:inherit; } #pb .pb-snip i { font-style:normal; color:var(--pb-num); white-space:normal; font-family:inherit; }
+#pb .pb-tile > b, #pb .pb-tile .pb-n { padding:0 .8em; } #pb .pb-tile .pb-n { min-width:0; } #pb .pb-tile .pb-n > b { display:block; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#pb .pb-tile small { display:block; margin:.25em 0 0; font-size:.82em; line-height:1.5; color:var(--pb-num); } #pb .pb-tag { color:var(--tc); font-weight:700; }
+#pb .pb-life { display:block; height:3px; margin:.5em 0 0; border-radius:3px; background:var(--pb-line); overflow:hidden; } #pb .pb-life i { display:block; height:100%; background:var(--tc); }
+#pb .pb-tile .pb-acts { display:flex; flex-wrap:wrap; gap:.35em; padding:.65em .8em 0; margin-top:auto; align-items:center; } #pb .pb-tile .pb-dots { margin-left:auto; font-weight:700; } #pb .pb-moreacts label { font-size:.88em; } #pb .pb-moreacts .tu-select { width:auto; max-width:9.5em; padding:.35em .4em; font-size:1em; }
+#pb .pb-pin, #pb .pb-tick { position:absolute; right:.35em; top:.35em; z-index:1; display:flex; align-items:center; justify-content:center; width:2.1em; height:2.1em; padding:0; border:0; border-radius:50%; background:var(--pb-soft); color:var(--pb-num); font-size:1em; cursor:pointer; } #pb .pb-tile.is-pin .pb-pin { color:#c98a00; } html body.dark-mode #pb.pb .pb-pin { background:var(--pb-soft); color:var(--pb-num); } html body.dark-mode #pb.pb .pb-tile.is-pin .pb-pin { color:#ffcf5c; } #pb .pb-tick input { width:1.25em; height:1.25em; accent-color:var(--accent); }
+#pb .pb-none { padding:.6em 0; }
+#pb .pb-shelf.is-list { display:block; } #pb .pb-shelf.is-list .pb-tile { flex-direction:row; flex-wrap:wrap; align-items:center; border:0; border-top:1px solid var(--pb-line); border-left:4px solid var(--tc); border-radius:0; background:none; padding:.55em 2.6em .55em 0; box-shadow:none; transform:none; } #pb .pb-shelf.is-list .pb-snip { display:none; } #pb .pb-shelf.is-list .pb-n { flex:1 1 14em; } #pb .pb-shelf.is-list .pb-life { max-width:9em; } #pb .pb-shelf.is-list .pb-acts { margin:0; padding:0 .4em 0 .8em; } #pb .pb-shelf.is-list .pb-pin, #pb .pb-shelf.is-list .pb-tick { background:none; top:.6em; }
+#pb .pb-start { margin-top:1em; } #pb .pb-start > .tu-note { margin:0; } #pb .pb-start .pb-tile { cursor:pointer; } #pb .pb-start .pb-snip { height:6.6em; } #pb .pb-start .pb-shelf { grid-template-columns:repeat(auto-fill, minmax(min(100%, 10em), 1fr)); }
+
 /* Fill window / Full screen: the text gets whatever the rows leave */
 #pb .pb-work.mes-pfill { background:var(--pb-bg) !important; overflow:auto !important; }
 #pb .pb-work.mes-pfill .pb-stage { flex:1 1 12em; min-height:12em; } #pb .pb-work.mes-pfill :is(.pb-code, .pb-prev) { height:auto; max-height:none; } #pb .pb-work.mes-pfill > :not(.pb-stage) { flex:none; }
 @media (max-width:700px) {
 	#pb .pb-in, #pb .pb-lines, #pb .pb-ta { font-size:calc(16px * var(--pb-z, 1)); } #pb .pb-in { --pb-g:calc(var(--pb-d, 2) * 1ch + 1.2em); } #pb .pb-l::before { width:calc(var(--pb-g) - .75em); } #pb .pb-in::before { width:calc(var(--pb-g) - .4em); }
 	#pb .pb-top { flex-wrap:wrap; } #pb .pb-top .ss { flex:1 1 100%; } #pb .pb-code, #pb .pb-prev { height:52vh; } #pb .pb-go { margin-left:0; flex:1 1 100%; min-height:44px; }
-	#pb .pb-vis { width:100%; } #pb .pb-vis button { flex:1 1 0; padding:.6em .4em; } #pb .tu-chip { padding:.5em .85em; } #pb .pb-bar .pb-sp { display:none; }
+	#pb .pb-vis { width:100%; } #pb .pb-vis button { flex:1 1 0; padding:.6em .4em; } #pb .tu-chip { padding:.5em .85em; } #pb .pb-minetop .tu-input { flex:1 1 100%; order:5; } #pb .pb-pin { width:2.6em; height:2.6em; } #pb .pb-bar .pb-sp { display:none; }
 }
 @media (max-width:700px), (max-height:560px) {   /* Fill window on a phone: one-line rows, half the screen or more for the text */
 	#pb .pb-work.mes-pfill .pb-top { flex-wrap:nowrap; } #pb .pb-work.mes-pfill .pb-top .ss { flex:0 1 9em; min-width:7em; }

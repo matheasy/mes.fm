@@ -385,13 +385,32 @@ html body.dark-mode #pb.pb { --pb-line:#454b55; --pb-soft:#2a2e35; --pb-bg:#1d20
 #pb .hljs-attr, #pb .hljs-property, #pb .hljs-params, #pb .hljs-link, #pb .hljs-meta { color:var(--k6); }
 #pb .hljs-comment, #pb .hljs-quote { color:var(--k7); }
 
+/* My pastes: tiles or a list */
+#pb .pb-pastebtn { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:2; font-size:1.15em; font-weight:700; padding:.8em 1.8em; border-radius:2em; box-shadow:0 6px 22px rgba(0,0,0,.22); }
+#pb .pb-folders, #pb .pb-bulk { display:flex; flex-wrap:wrap; gap:.4em; align-items:center; margin:.7em 0 0; } #pb .pb-folders b { font-weight:600; opacity:.75; margin-left:.35em; } #pb .pb-bulk { background:var(--pb-soft); border-radius:.5em; padding:.55em .7em; } #pb .pb-bulk .tu-select { width:auto; padding:.4em .5em; font-size:.92em; }
+#pb .pb-minetop h2 { flex:1 1 auto; } #pb .pb-view button { padding:.4em .9em; }
+#pb .pb-shelf { list-style:none; margin:.8em 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 14.5em), 1fr)); gap:.8em; }
+#pb .pb-tile { --tc:hsl(var(--th, 14) 62% 42%); position:relative; display:flex; flex-direction:column; min-width:0; margin:0; padding:0 0 .65em; text-align:left; font:inherit; color:var(--pb-ink); background:var(--pb-soft); border:1px solid var(--pb-line); border-top:4px solid var(--tc); border-radius:.6em; overflow:hidden; transition:box-shadow .15s, transform .15s; }
+html body.dark-mode #pb.pb .pb-tile { --tc:hsl(var(--th, 14) 60% 62%); background:var(--pb-soft); color:var(--pb-ink); }
+#pb .pb-tile:hover { box-shadow:0 5px 16px rgba(0,0,0,.18); transform:translateY(-1px); } #pb .pb-tile.is-on { outline:2px solid var(--accent); } #pb .pb-tile.is-pin { border-color:var(--tc); }
+#pb .pb-snip { display:block; height:8.2em; overflow:hidden; margin:0 0 .6em; padding:.7em .8em; background:var(--pb-bg); color:var(--pb-ink); font:400 .78em/1.45 ui-monospace, Menlo, Consolas, monospace; white-space:pre; cursor:pointer; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+#pb .pb-snip span { font:inherit; } #pb .pb-snip i { font-style:normal; color:var(--pb-num); white-space:normal; font-family:inherit; }
+#pb .pb-tile > b, #pb .pb-tile .pb-n { padding:0 .8em; } #pb .pb-tile .pb-n { min-width:0; } #pb .pb-tile .pb-n > b { display:block; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#pb .pb-tile small { display:block; margin:.25em 0 0; font-size:.82em; line-height:1.5; color:var(--pb-num); } #pb .pb-tag { color:var(--tc); font-weight:700; }
+#pb .pb-life { display:block; height:3px; margin:.5em 0 0; border-radius:3px; background:var(--pb-line); overflow:hidden; } #pb .pb-life i { display:block; height:100%; background:var(--tc); }
+#pb .pb-tile .pb-acts { display:flex; flex-wrap:wrap; gap:.35em; padding:.65em .8em 0; margin-top:auto; align-items:center; } #pb .pb-tile .pb-dots { margin-left:auto; font-weight:700; } #pb .pb-moreacts label { font-size:.88em; } #pb .pb-moreacts .tu-select { width:auto; max-width:9.5em; padding:.35em .4em; font-size:1em; }
+#pb .pb-pin, #pb .pb-tick { position:absolute; right:.35em; top:.35em; z-index:1; display:flex; align-items:center; justify-content:center; width:2.1em; height:2.1em; padding:0; border:0; border-radius:50%; background:var(--pb-soft); color:var(--pb-num); font-size:1em; cursor:pointer; } #pb .pb-tile.is-pin .pb-pin { color:#c98a00; } html body.dark-mode #pb.pb .pb-pin { background:var(--pb-soft); color:var(--pb-num); } html body.dark-mode #pb.pb .pb-tile.is-pin .pb-pin { color:#ffcf5c; } #pb .pb-tick input { width:1.25em; height:1.25em; accent-color:var(--accent); }
+#pb .pb-none { padding:.6em 0; }
+#pb .pb-shelf.is-list { display:block; } #pb .pb-shelf.is-list .pb-tile { flex-direction:row; flex-wrap:wrap; align-items:center; border:0; border-top:1px solid var(--pb-line); border-left:4px solid var(--tc); border-radius:0; background:none; padding:.55em 2.6em .55em 0; box-shadow:none; transform:none; } #pb .pb-shelf.is-list .pb-snip { display:none; } #pb .pb-shelf.is-list .pb-n { flex:1 1 14em; } #pb .pb-shelf.is-list .pb-life { max-width:9em; } #pb .pb-shelf.is-list .pb-acts { margin:0; padding:0 .4em 0 .8em; } #pb .pb-shelf.is-list .pb-pin, #pb .pb-shelf.is-list .pb-tick { background:none; top:.6em; }
+#pb .pb-start { margin-top:1em; } #pb .pb-start > .tu-note { margin:0; } #pb .pb-start .pb-tile { cursor:pointer; } #pb .pb-start .pb-snip { height:6.6em; } #pb .pb-start .pb-shelf { grid-template-columns:repeat(auto-fill, minmax(min(100%, 10em), 1fr)); }
+
 /* Fill window / Full screen: the text gets whatever the rows leave */
 #pb .pb-work.mes-pfill { background:var(--pb-bg) !important; overflow:auto !important; }
 #pb .pb-work.mes-pfill .pb-stage { flex:1 1 12em; min-height:12em; } #pb .pb-work.mes-pfill :is(.pb-code, .pb-prev) { height:auto; max-height:none; } #pb .pb-work.mes-pfill > :not(.pb-stage) { flex:none; }
 @media (max-width:700px) {
 	#pb .pb-in, #pb .pb-lines, #pb .pb-ta { font-size:calc(16px * var(--pb-z, 1)); } #pb .pb-in { --pb-g:calc(var(--pb-d, 2) * 1ch + 1.2em); } #pb .pb-l::before { width:calc(var(--pb-g) - .75em); } #pb .pb-in::before { width:calc(var(--pb-g) - .4em); }
 	#pb .pb-top { flex-wrap:wrap; } #pb .pb-top .ss { flex:1 1 100%; } #pb .pb-code, #pb .pb-prev { height:52vh; } #pb .pb-go { margin-left:0; flex:1 1 100%; min-height:44px; }
-	#pb .pb-vis { width:100%; } #pb .pb-vis button { flex:1 1 0; padding:.6em .4em; } #pb .tu-chip { padding:.5em .85em; } #pb .pb-bar .pb-sp { display:none; }
+	#pb .pb-vis { width:100%; } #pb .pb-vis button { flex:1 1 0; padding:.6em .4em; } #pb .tu-chip { padding:.5em .85em; } #pb .pb-minetop .tu-input { flex:1 1 100%; order:5; } #pb .pb-pin { width:2.6em; height:2.6em; } #pb .pb-bar .pb-sp { display:none; }
 }
 @media (max-width:700px), (max-height:560px) {   /* Fill window on a phone: one-line rows, half the screen or more for the text */
 	#pb .pb-work.mes-pfill .pb-top { flex-wrap:nowrap; } #pb .pb-work.mes-pfill .pb-top .ss { flex:0 1 9em; min-width:7em; }
@@ -521,6 +540,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode .pb{--pb-oki:#3bce68;--pb-eri:#d93730;--k1:#d138cf;--k2:#4fbc4d;--k3:#ffaf0a;--k4:#3365d7;--k5:#d24437;--k6:#0cb7fd}
+	body.dark-mode #pb .pb-tile.is-pin .pb-pin{color:#ffcc5c}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -538,7 +558,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Paste", "url": "https://mes.fm/paste", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up."}
     </script>
     <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long is a paste kept?", "acceptedAnswer": {"@type": "Answer", "text": "As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud."}}, {"@type": "Question", "name": "Can I edit or delete a paste?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device."}}, {"@type": "Question", "name": "Can mes.fm read my private paste?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password."}}, {"@type": "Question", "name": "How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?", "acceptedAnswer": {"@type": "Answer", "text": "Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file."}}, {"@type": "Question", "name": "What does saving to Hive do?", "acceptedAnswer": {"@type": "Answer", "text": "A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good."}}, {"@type": "Question", "name": "What is not allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it."}}, {"@type": "Question", "name": "How big can a paste be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 500 KB of text, about 10,000 lines of code. A public Hive post can hold 55 KB."}}]}
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long is a paste kept?", "acceptedAnswer": {"@type": "Answer", "text": "As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud."}}, {"@type": "Question", "name": "Can I edit or delete a paste?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device."}}, {"@type": "Question", "name": "How do I keep my pastes in order?", "acceptedAnswer": {"@type": "Answer", "text": "Everything you share or keep shows up under My pastes as tiles with the first lines, or as a list. Put them in folders (drag a tile onto a folder, or use its ⋯ button), pin the ones you use most, search inside them, and choose several to copy their links, move or delete them together. Keep it here saves a text in this browser without making a link, and someone else's paste can be kept from its own page."}}, {"@type": "Question", "name": "Can mes.fm read my private paste?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password."}}, {"@type": "Question", "name": "How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?", "acceptedAnswer": {"@type": "Answer", "text": "Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file."}}, {"@type": "Question", "name": "What does saving to Hive do?", "acceptedAnswer": {"@type": "Answer", "text": "A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good."}}, {"@type": "Question", "name": "What is not allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it."}}, {"@type": "Question", "name": "How big can a paste be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 500 KB of text, about 10,000 lines of code. A public Hive post can hold 55 KB."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -735,6 +755,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<select id="pb-lang" class="tu-select pb-lang" aria-label="Language of the text"></select>
 			</div>
 			<div class="pb-bar">
+				<button type="button" class="tu-chip" id="pb-jump" hidden>My pastes</button>
 				<button type="button" class="tu-chip" id="pb-open" title="Open a text or code file from this device">Open a file</button>
 				<button type="button" class="tu-chip" id="pb-clear" title="Start an empty paste">New</button>
 				<button type="button" class="tu-chip" id="pb-prev" aria-pressed="false" hidden>Preview</button>
@@ -745,6 +766,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="pb-stage" id="pb-stage">
 				<div class="pb-code" id="pb-code"><div class="pb-in"><div class="pb-lines" id="pb-lines" aria-hidden="true"></div><textarea id="pb-text" data-mes-mic="text" data-mes-mic-at="#pb-open" class="pb-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Text to share" placeholder="Paste or type your text or code here, or drop a file."></textarea></div></div>
+				<button type="button" class="tu-btn tu-btn--primary pb-pastebtn" id="pb-pastebtn" hidden>&#128203; Paste</button>
 				<article class="pb-prev" id="pb-prevbox" hidden></article>
 				<div class="pb-over" aria-hidden="true">Drop the file to open it</div>
 			</div>
@@ -771,6 +793,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="pb-save">
 				<span class="tu-label">Save it</span>
 				<button type="button" class="tu-chip" data-dl="txt">Text file</button><button type="button" class="tu-chip" data-dl="src" id="pb-dlsrc" hidden></button><button type="button" class="tu-chip" data-dl="pdf">PDF</button><button type="button" class="tu-chip" data-dl="docx">Word</button>
+				<button type="button" class="tu-chip" id="pb-keep" title="Keeps the text under My pastes in this browser, without making a link">Keep it here</button>
 				<span id="pb-cloudend"></span>
 				<button type="button" class="tu-chip" id="pb-hivebtn" aria-expanded="false" aria-controls="pb-hive">Hive blockchain</button>
 			</div>
@@ -805,11 +828,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</section>
 
 		<section class="tu-card pb-mine" id="pb-mine" hidden aria-labelledby="pb-mine-h">
-			<div class="pb-minetop"><h2 id="pb-mine-h">My pastes</h2><input type="search" id="pb-q" class="tu-input" placeholder="Search my pastes" aria-label="Search my pastes" hidden></div>
-			<ul class="pb-list" id="pb-minelist"></ul>
+			<div class="pb-minetop"><h2 id="pb-mine-h">My pastes</h2>
+				<input type="search" id="pb-q" class="tu-input" placeholder="Search my pastes" aria-label="Search my pastes" hidden>
+				<label class="pb-f" id="pb-sortw" hidden>Order <select id="pb-sort" class="tu-select"><option value="new">Newest first</option><option value="end">Ends soonest</option><option value="name">Name</option><option value="lang">Language</option><option value="big">Biggest first</option></select></label>
+				<div class="tu-seg pb-view" role="group" aria-label="Show as"><button type="button" id="pb-vtiles" aria-pressed="true">Tiles</button><button type="button" id="pb-vlist" aria-pressed="false">List</button></div>
+				<button type="button" class="tu-chip" id="pb-pick" aria-pressed="false" hidden>Choose several</button>
+			</div>
+			<div class="pb-folders" id="pb-folders" role="group" aria-label="Folders" hidden></div>
+			<div class="pb-bulk" id="pb-bulk" hidden><b id="pb-bulkn" aria-live="polite"></b><button type="button" class="tu-chip" data-b="all">Choose all shown</button><button type="button" class="tu-chip" data-b="links">Copy their links</button><select class="tu-select" id="pb-bulkmove" aria-label="Move the chosen pastes to a folder"></select><button type="button" class="tu-chip" data-b="del">Delete</button></div>
+			<ul class="pb-shelf" id="pb-minelist"></ul>
 			<p class="tu-note">This list, with the keys that let you edit and delete, is kept only in this browser. <button type="button" class="pb-lk" id="pb-exportkeys">Back it up</button> &middot; <button type="button" class="pb-lk" id="pb-importkeys">Restore</button></p>
 			<input type="file" id="pb-keyfile" accept=".json,application/json" hidden>
 		</section>
+
+		<section class="pb-start" id="pb-start" aria-label="Start with" hidden><p class="tu-note">Or start with one of these. What you share or keep shows up here as tiles you can sort into folders.</p><div class="pb-shelf"></div></section>
 
 		<section class="tu-card pb-review" id="pb-review" hidden aria-labelledby="pb-review-h">
 			<h2 id="pb-review-h">Reported pastes</h2>
@@ -832,6 +864,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud.</p>
 		<h4>Can I edit or delete a paste?</h4>
 		<p>Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device.</p>
+		<h4>How do I keep my pastes in order?</h4>
+		<p>Everything you share or keep shows up under My pastes as tiles with the first lines, or as a list. Put them in folders (drag a tile onto a folder, or use its &#8943; button), pin the ones you use most, search inside them, and choose several to copy their links, move or delete them together. <b>Keep it here</b> saves a text in this browser without making a link, and someone else's paste can be kept from its own page.</p>
 		<h4>Can mes.fm read my private paste?</h4>
 		<p>No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password.</p>
 		<h4>How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?</h4>
@@ -910,7 +944,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
