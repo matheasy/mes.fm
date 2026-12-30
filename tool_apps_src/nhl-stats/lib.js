@@ -1,7 +1,7 @@
 /* MESNHL: numbers behind mes.fm/nhl-stats (pure logic; tests: node tool_apps_src/nhl-stats-tests.js).
-   load(databank, wikipedia) -> DB. Season = starting year (1992 = 1992-93).
-   DB.S[y] = skater rows {p, y, tm, gp, g, a, pts, pim, pm, ppg, sog}, DB.G[y] = goalie rows {p, y, tm, gp, min, w, l, ot, so, ga, sa}, DB.T[y] = team rows,
-   DB.L[y] = league averages. null = not counted in that season.
+   load(databank, wikipedia, assists) -> DB. Season = starting year (1992 = 1992-93).
+   DB.S[y] = skater rows {p, y, tm, gp, g, a, pts, pim, pm, ppg, sog, a1, a2, near}, DB.G[y] = goalie rows {p, y, tm, gp, min, w, l, ot, so, ga, sa}, DB.T[y] = team rows,
+   DB.L[y] = league averages. null = not counted in that season. a1 / a2 = first and second assists (2009-10 on; near = 1: their sum is a little off the real assists).
    factors(DB, row, rules) gives one multiplier per stat; adjust(DB, row, rules) the adjusted row. Everything the page shows comes from here. */
 (function (root) {
 	"use strict";
@@ -9,17 +9,22 @@
 	function label(y) { return y + "-" + ("0" + (y + 1) % 100).slice(-2); }
 	function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, ""); }
 	/* what a schedule looked like: most games by any team */
-	function load(a, b) {
+	function load(a, b, c) {
 		var DB = { P: [], S: {}, G: {}, T: {}, L: {}, ys: [], by: {}, byG: {} };
 		DB.base = b ? b.base : a.P.length;
 		[a, b].forEach(function (f, fi) { if (!f) return; f.P.forEach(function (p, i) { DB.P[(fi ? f.base : 0) + i] = { id: (fi ? f.base : 0) + i, n: p[0], pos: p[1] || "?", born: p[2] || 0, key: norm(p[0]) }; });
 			Object.keys(f.T).forEach(function (ys) { var y = +ys; DB.ys.push(y);
 				DB.T[y] = f.T[ys].map(function (t) { return { tm: t[0], n: t[1], y: y, gp: t[2], w: t[3], l: t[4], t: t[5] || 0, ot: t[6] || 0, pts: t[7], gf: t[8], ga: t[9], po: t[10] ? 1 : 0 }; });
-				DB.S[y] = !f.S[ys] ? [] : f.S[ys].split("\n").map(function (l) { var c = l.split(","); return { p: +c[0], y: y, tm: c[1], gp: +c[2], g: +c[3] || 0, a: +c[4] || 0, pts: (+c[3] || 0) + (+c[4] || 0), pim: n(c[5]), pm: n(c[6]), ppg: n(c[7]), sog: n(c[8]) }; });
+				DB.S[y] = !f.S[ys] ? [] : f.S[ys].split("\n").map(function (l) { var c = l.split(","); return { p: +c[0], y: y, tm: c[1], gp: +c[2], g: +c[3] || 0, a: +c[4] || 0, pts: (+c[3] || 0) + (+c[4] || 0), pim: n(c[5]), pm: n(c[6]), ppg: n(c[7]), sog: n(c[8]), a1: null, a2: null }; });
 				DB.G[y] = !f.G[ys] ? [] : f.G[ys].split("\n").map(function (l) { var c = l.split(","); return { p: +c[0], y: y, tm: c[1], gp: +c[2], min: +c[3] || 0, w: n(c[4]) || 0, l: n(c[5]) || 0, ot: n(c[6]) || 0, so: n(c[7]) || 0, ga: n(c[8]) || 0, sa: n(c[9]) || null }; }); }); });
-		DB.ys.sort(function (x, y) { return x - y; }); DB.first = DB.ys[0]; DB.last = DB.ys[DB.ys.length - 1];
+		splits(DB, c); DB.ys.sort(function (x, y) { return x - y; }); DB.first = DB.ys[0]; DB.last = DB.ys[DB.ys.length - 1];
 		DB.ys.forEach(function (y) { DB.L[y] = league(DB, y); DB.S[y].forEach(function (r) { (DB.by[r.p] = DB.by[r.p] || []).push(r); }); DB.G[y].forEach(function (r) { (DB.byG[r.p] = DB.byG[r.p] || []).push(r); }); });
 		return DB;
+	}
+	/* newer players stand in the file by name and year of birth: their numbers change when the data is built again */
+	function splits(DB, c) {
+		DB.a1 = c ? c.first : Infinity; if (!c) return; var id = {}; DB.P.forEach(function (p) { if (p && p.id >= DB.base) id[p.key.replace(/ /g, "-") + "-" + p.born] = p.id; });
+		Object.keys(c.A).forEach(function (y) { if (!DB.S[y]) return; var m = {}; c.A[y].split("\n").forEach(function (l) { var x = l.split(","); m[/^\d+$/.test(x[0]) ? +x[0] : id[x[0]]] = x; }); DB.S[y].forEach(function (r) { var x = m[r.p]; if (x) { r.a1 = +x[1]; r.a2 = +x[2]; if (r.a1 + r.a2 !== r.a) r.near = 1; } else if (!r.a) r.a1 = r.a2 = 0; }); });
 	}
 	function sum(l, k) { var s = 0; l.forEach(function (r) { s += r[k] || 0; }); return s; }
 	/* how many skaters a team could dress: NHL rule changes, rounded to one number a season */
@@ -76,7 +81,7 @@
 	function factors(DB, row, r) { var f = base(DB, row, r), k; for (k in f) f[k] = Math.pow(f[k], r.str); f.g *= r.mg; f.a *= r.ma; f.sog *= r.ms; f.gp = games(DB, row, r); return f; }
 	function adjust(DB, row, r) {
 		var f = factors(DB, row, r), o = { p: row.p, y: row.y, tm: row.tm, gp: row.gp * f.gp }, m = f.gp; o.g = row.g * f.g * m; o.a = row.a * f.a * m; o.pts = o.g * r.wg + o.a * r.wa;
-		o.pim = row.pim == null ? null : row.pim * f.pim * m; o.pm = row.pm == null ? null : row.pm * m * f.g; o.ppg = row.ppg == null ? null : row.ppg * f.g * m; o.sog = row.sog == null ? null : row.sog * f.sog * m; o.f = f; return o;
+		o.pim = row.pim == null ? null : row.pim * f.pim * m; o.pm = row.pm == null ? null : row.pm * m * f.g; o.ppg = row.ppg == null ? null : row.ppg * f.g * m; o.sog = row.sog == null ? null : row.sog * f.sog * m; o.a1 = row.a1 == null ? null : row.a1 * f.a * m; o.a2 = row.a2 == null ? null : row.a2 * f.a * m; o.f = f; return o;
 	}
 	/* goalies: goals against and the share of shots that go in are scaled the same way */
 	function gStats(r) { return { gaa: r.min ? r.ga * 60 / r.min : null, sv: r.sa ? 1 - r.ga / r.sa : null }; }
@@ -91,8 +96,10 @@
 
 	/* careers: seasons from..to added up, raw and adjusted */
 	function career(DB, id, r, from, to, goalie) {
-		var l = ((goalie ? DB.byG : DB.by)[id] || []).filter(function (x) { return x.y >= from && x.y <= to; }), k = goalie ? ["gp", "min", "w", "l", "ot", "so", "ga", "sa", "gsaa"] : ["gp", "g", "a", "pts", "pim", "pm", "ppg", "sog"], R = {}, A = {}, tm = []; k.forEach(function (c) { R[c] = A[c] = null; });
+		var l = ((goalie ? DB.byG : DB.by)[id] || []).filter(function (x) { return x.y >= from && x.y <= to; }), k = goalie ? ["gp", "min", "w", "l", "ot", "so", "ga", "sa", "gsaa"] : ["gp", "g", "a", "pts", "pim", "pm", "ppg", "sog", "a1", "a2"], R = {}, A = {}, tm = []; k.forEach(function (c) { R[c] = A[c] = null; });
 		l.forEach(function (x) { var a = goalie ? adjustG(DB, x, r) : adjust(DB, x, r); k.forEach(function (c) { if (x[c] != null) R[c] = (R[c] || 0) + x[c]; if (a[c] != null) A[c] = (A[c] || 0) + a[c]; }); x.tm.split("/").forEach(function (t) { if (tm.indexOf(t) < 0) tm.push(t); }); });
+		/* the split counts for a career only when every season of it has one: a part would look like a small total */
+		if (!goalie) { if (l.some(function (x) { return x.a1 == null; })) R.a1 = A.a1 = R.a2 = A.a2 = null; else if (l.some(function (x) { return x.near; })) R.near = 1; }
 		if (goalie) { R.gsaa = l.some(function (x) { return x.sa && DB.L[x.y].sv; }) ? sum(l.map(function (x) { return adjustG(DB, x, Object.assign({}, r, { games: 0 })); }), "gsaa") : null; [R, A].forEach(function (o) { o.gaa = o.min ? o.ga * 60 / o.min : null; }); var ok = l.filter(function (x) { return x.sa; }); R.sv = ok.length ? 1 - sum(ok, "ga") / sum(ok, "sa") : null; var w = 0, s = 0; ok.forEach(function (x) { var a = adjustG(DB, x, r); if (a.sv != null) { w += x.sa; s += a.sv * x.sa; } }); A.sv = w ? s / w : null; }
 		R.p = A.p = id; R.tm = tm.join("/"); return { raw: R, adj: A, n: l.length, from: l.length ? l[0].y : 0, to: l.length ? l[l.length - 1].y : 0 };
 	}
@@ -114,8 +121,8 @@
 		}
 		var f = add(); if (i < t.length) throw new Error("“" + (t[i].o || t[i].v || t[i].n) + "” does not fit there."); return f;
 	}
-	var NAMES = ["g", "a", "pts", "gp", "pim", "pm", "ppg", "shots", "rawg", "rawa", "rawgp", "lgg", "lga", "teams", "schedule", "year"];
-	function vars(DB, row, adj) { var L = DB.L[row.y]; return { g: adj.g, a: adj.a, pts: adj.pts, gp: adj.gp, pim: adj.pim, pm: adj.pm, ppg: adj.ppg, shots: adj.sog, rawg: row.g, rawa: row.a, rawgp: row.gp, lgg: L.g, lga: L.a, teams: L.teams, schedule: L.sched, year: row.y }; }
+	var NAMES = ["g", "a", "pts", "gp", "pim", "pm", "ppg", "shots", "a1", "a2", "rawg", "rawa", "rawgp", "lgg", "lga", "teams", "schedule", "year"];
+	function vars(DB, row, adj) { var L = DB.L[row.y]; return { g: adj.g, a: adj.a, pts: adj.pts, gp: adj.gp, pim: adj.pim, pm: adj.pm, ppg: adj.ppg, shots: adj.sog, a1: adj.a1, a2: adj.a2, rawg: row.g, rawa: row.a, rawgp: row.gp, lgg: L.g, lga: L.a, teams: L.teams, schedule: L.sched, year: row.y }; }
 
 	var PRE = [
 		["today", "In today's NHL", "Scoring of the newest season, 82 games.", { how: "league", to: "last", games: 82 }],
