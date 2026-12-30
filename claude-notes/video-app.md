@@ -28,3 +28,4 @@
 - **1.2 for phones, 1.1.0 for computers: narration in sections** (2026-12-29). iPhone 1.2 build 4 (waiting for review, automatic release), Android code 4 (Play Alpha, sent for review; 1.1 code 3 was released there on 2026-12-28), GitHub `video-v1.1.0`. Mac App Store: the 1.1.0 .pkg is uploaded, not submitted, because 1.0.0 is still in review (it takes the place of 1.0.3); afterwards `node asc-submit.mjs video --apply`. Microsoft: not sent, not before 2027-01-14. After Google approves: `latest.json` video -> 4 / 1.2.
   - The first 1.2 build said "Update available 1.1" on iPhone: see `app_update.py` in `shared-mobile-apps.md`.
   - Not tried: a real phone, Windows, pause and stop on the iPhone simulator.
+- **Phones 1.3 (5), 2026-12-29:** copy / paste animations, pane tabs (tablets only: `html.ph` hides them); submitted to both stores. Copying and pasting was tried in the real Android app. After Google shows it as available: raise it in `mes.fm/apps/latest.json`.

@@ -11,3 +11,4 @@
   - The system's MP3 decoder cuts peaks above full scale, so the true peak of an over-loud MP3 reads about 0 instead of +1 or +2.
   - **Direct links:** some servers hide the file size (no `Content-Range` for other sites). `fetchWhole` then reads until a part is shorter than asked or a 416 comes; before, such links ended with "stopped part way" on the page too.
   - **Odysee answers 401** to every request that does not come from odysee.com (found 2026-12-24), so Odysee links can't be measured, on the page and in the apps. The page now says so instead of a wrong error; its texts still name Odysee.
+- **MES Loudness for Android 1.1 (code 5), 2026-12-29:** tempo, key, notes, bands, large spectrogram, example; sent to Play Alpha; everything is worked out on the device. **iPhone update still to do:** 1.0 (5) was in review at Apple; once approved raise the iOS project to 1.1 (6) and submit. After Google shows it as available: raise it in `mes.fm/apps/latest.json`.

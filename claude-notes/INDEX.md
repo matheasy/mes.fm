@@ -11,7 +11,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Co...
-- `app-screenshots.md`: MES App Store Screenshot Maker
+- `app-screenshots.md`: MES App Store Screenshot Maker; Percentage Calculator
 - `art.md`: Allen Forrest: Art on Hive; Cell Phones and Masks filters
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: 1.2 for phones, 1.1.0 for computers: pause and sections; Pause and sections while recording; Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
@@ -25,10 +25,10 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
-- `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit; BMI Tracker
+- `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit; BMI Tracker; App 1.3 (8), iPhone and Android, 2026-12-29
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brave-setup.md`: MES Setup for Brave
-- `brick-builder.md`: MES Brick Builder; First row "Start with"
+- `brick-builder.md`: MES Brick Builder; First row "Start with"; Android app 1.1 (code 2), 2026-12-29
 - `bridge-builder.md`: My bridges, phone buttons
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots; Dark Mode is in the store
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
@@ -83,14 +83,14 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture; Newtonian and non-Newtonian fluids
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
-- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26; Zoom
+- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26; Zoom; App 1.2 (iPhone build 5, Android code 3), 2026-12-29
 - `ftl-shadow-simulator.md`: Shadow Simulator
 - `galleries.md`: MES Galleries
 - `gallery.md`: MES Gallery; MES Gallery search + apps; Mac window buttons; Phones 1.0.2
 - `gnm.md`: German New Medicine Explorer; GNM chart; GNM: Read a report or article
 - `go.md`: Short Links
 - `golf.md`: MES Golf
-- `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first
+- `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first; App 1.3 (5), iPhone and Android, 2026-12-29
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
 - `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right sit on the equations list; 2D:...
@@ -298,5 +298,5 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `workout-planner.md`: Workout Planner; Inline add box
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
-- `youtube-audio.md`: MES YouTube Audio Analyzer; Tempo, key, spectrogram first; MES Loudness for Mac and Windows
+- `youtube-audio.md`: MES YouTube Audio Analyzer; Tempo, key, spectrogram first; MES Loudness for Mac and Windows; MES Loudness for Android 1.1 (code 5), 2026-12-29
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?; Drag the charts, sliders, picture

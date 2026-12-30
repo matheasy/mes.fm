@@ -20,3 +20,7 @@
   - Copies: CSV; cloud-files.js (a CSV in `MES Apps/BMI Tracker`) and hive-store.js (always encrypted: no public option on purpose, it is health data). Both scripts load only when "OneDrive, Dropbox, Drive, Hive" is opened, or when a cloud file was linked before. That button is hidden in the apps (`window.Capacitor`, `mesDesktop`).
   - Layout: container queries on `.bt`, not screen widths. In the calculator's Fill window the card spans the result columns with `column-span:all` (`data-dash="skip"` overlapped the inputs). Dark rules carry `:is(#bm,#bk)`, or TOOL-DARK wins. `.tu .bt [hidden]` is needed: `/bmi-tracker` has no other `[hidden]` rule.
   - The example ("See an example") swaps `st.history` in memory only; any real action puts the real diary back first.
+- **App 1.3 (8), iPhone and Android, 2026-12-29:** the BMI Tracker; submitted to both stores. After Google shows it as available: raise it in `mes.fm/apps/latest.json`.
+  - Privacy checked in the code and in the running app: with `window.Capacitor` the "OneDrive, Dropbox, Drive, Hive" button is hidden and `cloud-files.js` / `hive-store.js` are never loaded, so "no data collected" stays right. If the apps ever get that button, the answers of BMI, Fitness and Calculators must change first.
+  - `summary` ("All entries") needs its own dark colour in the BMI and GPA app builds (`build-www.py`): the site's rule is not in the app.
+  - Small thing left: the app says "stays in this browser", and "Save as CSV" is hidden there.
