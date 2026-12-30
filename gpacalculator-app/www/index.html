@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -510,6 +512,13 @@ html body.dark-mode #gp .gp-cmk line {stroke:#fff;} html body.dark-mode #gp .gp-
 }
 	@media (pointer:coarse) {.tu .mes-optbar .mes-optbtn {min-height:36px;padding:0.35em 0.5em;}}
 
+/* quick box: percentages to GPA */
+#gp #gp-quick {margin-bottom:1em;border:2px solid var(--accent);} #gp .gp-qgpa {color:inherit;} html body.dark-mode #gp .gp-qgpa {color:#f0f0f0;}
+.tu .gp-qlab {display:block;font-weight:700;font-size:1.1em;margin:0 0 0.4em;}
+.tu .gp-qrow {display:flex;gap:0.7em 1em;align-items:center;flex-wrap:wrap;} .tu .gp-qrow .tu-input {flex:1 1 12em;min-width:0;font-size:1.2em;}
+.tu .gp-qgpa {font-size:1.1em;line-height:1.15;white-space:nowrap;} .tu .gp-qgpa b {font-size:1.7em;} .tu .gp-qgpa small {display:block;font-size:0.72em;opacity:0.8;}
+.tu .gp-qhint {margin:0.5em 0 0;} .tu .gp-qchips {display:flex;flex-wrap:wrap;gap:0.35em;margin:0.8em 0 0;} .tu .gp-qchip {border:1px solid;border-left-width:5px;border-radius:6px;padding:0.2em 0.55em;font-size:0.92em;font-variant-numeric:tabular-nums;} .tu .gp-qavg {align-self:center;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -767,7 +776,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 .tu label.gp-check small{text-transform:none;letter-spacing:normal;font-weight:400;color:inherit;opacity:.75;}
 /* the page's reset paints every bare div/span/b/strong #333, and the web build leaves dark mode to display-controls.js;
    :where() keeps this at type-selector specificity so any class that sets its own colour (category colours, chips) still wins */
-:where(body.dark-mode #gp) :is(div,span,b,strong,p,li,small,label,td,th,i,em,output){color:#e6e6e6;}
+:where(body.dark-mode #gp) :is(div,span,b,strong,p,li,small,label,td,th,i,em,output,summary){color:#e6e6e6;}
 </style>
 </head>
 <body>
@@ -806,6 +815,13 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 <div class="tu" id="gp" data-calc-dash data-dash-iw="31em">
 		<nav class="gp-lang" aria-label="Language"><details><summary>&#127760; English</summary><ul><li><a href="https://mes.fm/gpacalculator" target="_blank" rel="noopener" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="https://mes.fm/calculadora-gpa" target="_blank" rel="noopener" hreflang="es" lang="es">Español</a></li><li><a href="https://mes.fm/calculateur-gpa" target="_blank" rel="noopener" hreflang="fr" lang="fr">Français</a></li><li><a href="https://mes.fm/calculadora-gpa-pt" target="_blank" rel="noopener" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="https://mes.fm/gpa-jisuanqi" target="_blank" rel="noopener" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="https://mes.fm/gpa-calculator-hindi" target="_blank" rel="noopener" hreflang="hi" lang="hi">हिन्दी</a></li></ul></details></nav>
 		<div id="gp-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
+
+		<div class="tu-card gp-quick" id="gp-quick" data-dash="in">
+			<label for="gp-qin" class="gp-qlab">Percentages to GPA</label>
+			<div class="gp-qrow"><input id="gp-qin" class="tu-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="400" placeholder="e.g. 92 85 78 88" aria-describedby="gp-qhint"><output id="gp-qgpa" class="gp-qgpa" for="gp-qin" hidden></output></div>
+			<p class="tu-note gp-qhint" id="gp-qhint">Type your percentages with a space between them. Different credits? Write 92x4 for 92% in a 4-credit course. Letters work too.</p>
+			<div id="gp-qout" aria-live="polite" hidden></div>
+		</div>
 
 		<div class="tu-card" id="gp-opts">
 			<div class="mes-optbar"><span id="gp-optsum" class="mes-optsum" hidden></span><button type="button" id="gp-opttoggle" class="mes-optbtn" aria-expanded="true">Hide options</button></div>
@@ -905,7 +921,14 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<p>GPA is a credit-weighted average of grade points. Each grade is turned into points on your school&rsquo;s scale, multiplied by the course&rsquo;s credits, added up and divided by the total credits:</p>
 			<p style="text-align:center;"><b>GPA = &Sigma; (grade points &times; credits) &divide; &Sigma; credits</b></p>
 			<p>For example an A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (4.0&times;3 + 3.0&times;4) &divide; 7 = <b>3.43</b>. A cumulative GPA works the same way across all your terms, which is why adding your earlier GPA and credits above gives your new overall figure.</p>
-			<h3>GPA from percentages</h3>
+			<h3>How to calculate GPA with percentages</h3>
+			<ol>
+				<li><b>Turn each percentage into grade points.</b> On the 4.0 scale 92% is an A- (3.7), 85% a B (3.0) and 78% a C+ (2.3).</li>
+				<li><b>Multiply by the credits</b> of the course (or count every course once if your school does not use credits).</li>
+				<li><b>Add up and divide</b> by the total credits: (3.7 + 3.0 + 2.3) &divide; 3 = <b>3.0</b>.</li>
+			</ol>
+			<p>Type <b>92 85 78</b> in the <em>Percentages to GPA</em> box at the top to see exactly that. Do not average the percentages first and then convert the average: that can give a different GPA, because schools give points course by course.</p>
+			<h3>Percentage to GPA table</h3>
 			<p>Type a percentage like <b>87</b> instead of a letter and the calculator turns it into grade points with the scale you picked. Percentages are rounded to the nearest whole number first, so 89.5% counts as 90%. You can mix letters and percentages in one term. If your school uses different cut-offs, choose <em>Custom</em> and type its own table.</p>
 			<div class="tu-table-wrap"><table class="tu-table">
 				<thead><tr><th>Percentage</th><th>Letter</th><th>4.0 scale</th></tr></thead>
@@ -932,6 +955,10 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<p>A weighted GPA adds a bonus for harder courses. Tick <em>Weighted GPA</em> and mark each course Honors (+0.5) or AP / IB (+1.0). The bonus is not added to an F.</p>
 			<h4>What GPA do I need next term?</h4>
 			<p>Use <em>What GPA do I need next?</em>: enter the cumulative GPA you want and the credits you will take, and the calculator tells you what your next term has to average, or that the goal is out of reach. The chart shows the answer for every number of credits, so you can see how a heavier term helps.</p>
+			<h4>Can I use exact percentages like 89.6%?</h4>
+			<p>Yes. The usual US way is to round to the nearest whole number and read the table, so 89.6% counts as 90% and gives an A- (3.7). A few schools round down or use their own cut-offs: choose <em>Custom</em> and type your school&rsquo;s table.</p>
+			<h4>Is it the same for high school and college?</h4>
+			<p>The sum is the same. High schools often count every class once and add a bonus for honors and AP classes (<em>Weighted GPA</em>). Colleges multiply by credit hours, so fill in the credits.</p>
 			<h4>How do I turn a percentage into a GPA?</h4>
 			<p>Find the percentage in your school&rsquo;s table (above for the common 4.0 scale) and read its grade points. To get a GPA from several courses, multiply each course&rsquo;s points by its credits, add them up and divide by the total credits, which is what this calculator does for you.</p>
 			<h4>Is my data private?</h4>
@@ -946,7 +973,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   <p><strong>How it is calculated.</strong> GPA = &Sigma;(grade points &times; credits) &divide; &Sigma;credits. Percentages are rounded to a whole number and turned into points with the scale&rsquo;s table; honors adds 0.5 and AP / IB adds 1.0 when Weighted GPA is on (never to an F).</p>
   <p><strong>Your data stays on this device.</strong> Terms, courses and grades are stored only on this device, inside the app. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/gpacalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.3 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/gpacalculator.js"></script>
 <script>
@@ -979,6 +1006,6 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.2" data-v-android="1.2" data-code-android="4"></script>
+<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.3" data-v-android="1.3" data-code-android="5"></script>
 </body>
 </html>

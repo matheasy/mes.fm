@@ -22,3 +22,9 @@ What is my GPA? Type each course's grade as a letter (A, B+, C-) or a percentage
 * Private: no account, no ads, no tracking. Everything stays on your device and works offline.
 
 Results are estimates from the numbers you enter. Schools differ on letter-grade points, A+ values and rounding, so check your school's own scale before relying on a result.
+
+## What's new in 1.3
+
+* Percentages to GPA: type "92 85x4 B+" and see your GPA at once, then put the grades in the table with one tap.
+* Works on every scale: 4.0, 4.33, 5.0, 10 and your own.
+* Clearer colours in dark mode.
