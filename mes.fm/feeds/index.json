@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-29T22:18:35-07:00",
-   "newest": "BMI Tracker",
+   "updated": "2026-12-29T23:04:36-07:00",
+   "newest": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
    "latest": [
+    {
+     "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
+     "l": "https://mes.fm/new-hive-apps",
+     "d": "2026-12-29"
+    },
     {
      "t": "BMI Tracker",
      "l": "https://mes.fm/bmi-tracker",
@@ -30,11 +35,6 @@
     {
      "t": "Vancouver Train Ride",
      "l": "https://mes.fm/vancouver-train-ride",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Taxi Fare Calculator",
-     "l": "https://mes.fm/taxi-fare-calculator",
      "d": "2026-12-28"
     }
    ]
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-22T20:37:09-07:00",
-   "newest": "New punching bag world record wow 🥊🥊🥊",
+   "updated": "2026-12-29T23:04:36-07:00",
+   "newest": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
    "latest": [
+    {
+     "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
+     "l": "https://mes.fm/new-hive-apps",
+     "d": "2026-12-29"
+    },
     {
      "t": "New punching bag world record wow 🥊🥊🥊",
      "l": "https://mes.fm/punching-bag-record",
@@ -108,11 +113,6 @@
     {
      "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
      "l": "https://mes.fm/judy-wood-dust-baggie-question",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
-     "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
      "d": "2026-12-14"
     }
    ]
@@ -437,10 +437,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/crypto.xml",
-   "count": 12,
-   "updated": "2026-11-27T14:44:56-07:00",
-   "newest": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
+   "count": 13,
+   "updated": "2026-12-29T23:04:36-07:00",
+   "newest": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
    "latest": [
+    {
+     "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
+     "l": "https://mes.fm/new-hive-apps",
+     "d": "2026-12-29"
+    },
     {
      "t": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
      "l": "https://mes.fm/ai-free-features",
@@ -460,11 +465,6 @@
      "t": "New Hive Games & Apps on mes.fm: Chess, Billiards, Tic-Tac-Toe, Connect Four, Quantum-Safe Backups (Testers Wanted)",
      "l": "https://mes.fm/hive-games-apps",
      "d": "2026-11-16"
-    },
-    {
-     "t": "MES Premium: Remove All Ads on mes.fm for 1 HBD a Month (Plus the Other Hive Features on mes.fm)",
-     "l": "https://mes.fm/hbd-no-ads",
-     "d": "2026-11-02"
     }
    ]
   },

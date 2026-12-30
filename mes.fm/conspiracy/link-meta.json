@@ -568,6 +568,22 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35774"
+      },
+      {
+        "label": "Follow MES Truth",
+        "href": "https://peakd.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 2",
+        "href": "https://www.youtube.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 3",
+        "href": "https://mes.fm/truth"
+      },
+      {
+        "label": "MES Conspiracy",
+        "href": "https://mes.fm/conspiracy"
       }
     ]
   },
@@ -962,6 +978,24 @@
       }
     ]
   },
+  "https://mes.fm/usa-bombs-cuba": {
+    "image": "https://mes.fm/usa-bombs-cuba/img/trump-cuba-black-lives-matter-minnesota.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-106474/@mestruth/ww3-checkup-usa-bombs-cuba-and-trump-accuses-cuba-of-funding-black-lives-matter--4ym"
+      },
+      {
+        "label": "InLeo",
+        "href": "https://inleo.io/@mestruth/ww3-checkup-usa-bombs-cuba-and-trump-accuses-cuba-of-funding-black-lives-matter--4ym"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35789"
+      }
+    ]
+  },
   "https://mes.fm/wesley-clark-ai-911-2027": {
     "image": "https://mes.fm/wesley-clark-ai-911-2027/img/thumbnail.jpg",
     "watchLinks": [
@@ -978,19 +1012,32 @@
         "href": "https://rumble.com/v7k6192-gen.-wesley-clark-warns-of-a-911-of-ai-in-2027-his-2007-7-countries-in-5-ye.html"
       },
       {
-        "label": "BitChute",
-        "href": "https://www.bitchute.com/video/jXN2dcry6c2f/"
-      },
-      {
         "label": "Odysee",
         "href": "https://odysee.com/@mestruth:9/wesley-clark-ai-911-2027:c"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/jXN2dcry6c2f/"
       },
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35783"
       }
     ],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Wesley Clark on Piers Morgan show",
+        "href": "https://x.com/PiersUncensored/status/2133307427583832434"
+      },
+      {
+        "label": "Wesley Clark on Democracy Now show",
+        "href": "https://mes.fm/911truth-12-wesley-clark-middle-east"
+      },
+      {
+        "label": "More links",
+        "href": "https://mes.fm/911"
+      }
+    ]
   },
   "https://mes.fm/yuri-bezmenov-ideological-subversion-quote": {
     "image": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote/img/thumb.jpg",

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 05:18:35 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 06:04:36 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault &amp; More (Android Testers Wanted)</title>
+    <link>https://mes.fm/new-hive-apps</link>
+    <guid isPermaLink="true">https://mes.fm/new-hive-apps</guid>
+    <pubDate>Wed, 30 Dec 2026 06:04:36 GMT</pubDate>
+    <category>Crypto</category>
+    <description>What is new for Hive on mes.fm: Hive comments, an account security check, encrypted email, a key vault, games with leaderboards, and how to help test the Android apps.</description>
+    <media:thumbnail url="https://mes.fm/new-hive-apps/img/share.jpg"/>
+  </item>
   <item>
     <title>BMI Tracker</title>
     <link>https://mes.fm/bmi-tracker</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>While working on some bombshell videos, I came across a 45 minute video of World Trade Center Building 1 (WTC 1, Tower 1, or the North Tower) LITERALLY…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23z7JHh7kt2t66BEkKbCjb31HQBoCPbFZmj3C2ppw1vom5ryjQH2HstxdSt4DjXvC9DqS.jpeg"/>
-  </item>
-  <item>
-    <title>Part 7: How Controlled Opposition Works: Alex Jones, Cali DEW Fires, Flat Earth + MORE</title>
-    <link>https://mes.fm/911truth-7-controlled-opposition-alex-jones</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-7-controlled-opposition-alex-jones</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 7 I go over the strategy employed by Controlled Opposition Groups and their main goal: stray people away from looking at the facts as much…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23z7MyCnQ1b2HcapHeFNXZ8CPfqNDQah23KoKzyEAHr1HwD75avvmip4nYVGDRiB8S9QA.jpg"/>
   </item>
 </channel>
 </rss>
