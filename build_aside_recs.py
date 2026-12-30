@@ -80,6 +80,7 @@ CALC = {   # path -> (kind, tags)
     "/grade-6-math-practice-test": ("Tool", ["school", "everyday"]),
     "/grade-8-math-practice-test": ("Tool", ["school", "everyday"]),
     "/grade-10-numeracy-practice-test": ("Tool", ["school", "everyday"]),
+    "/bmi-tracker": ("Calculator", ["health", "everyday"]),
     "/bmi-calculator-kids": ("Calculator", ["health", "everyday"]),
     "/materials": ("Calculator", ["physics", "science", "engineering"]),
     "/youngs-modulus-calculator": ("Calculator", ["physics", "science", "engineering"]),

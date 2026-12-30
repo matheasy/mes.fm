@@ -26,10 +26,11 @@
 	function lowerFirst(s) { return s.charAt(0).toLocaleLowerCase(LOC) + s.slice(1); }
 	var EXAMPLES = (T.examples || EN.examples).map(function (x) { return [x[0], { kg: x[1], cm: x[2] }]; });
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-	var st = { kg: "", cm: "", units: T.defUnits || "b", scale: T.defScale || "who", oh: false, history: [] };
+	var st = { kg: "", cm: "", units: T.defUnits || "b", scale: T.defScale || "who", oh: false, history: [], goal: null };
+	var track = null;      // English page: the BMI tracker (track.js) takes the place of the simple list below; other languages keep the list, the entries are shared
 	function load() {
 		if (!EN_PAGE) return loadShared();
-		try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { st.kg = String(s.kg || ""); st.cm = String(s.cm || ""); st.units = s.ru === "m" || s.ru === "i" ? s.ru : "b"; st.scale = okScale(s.scale) || "who"; st.oh = s.oh === true; st.history = (Array.isArray(s.history) ? s.history : []).map(BM.cleanEntry).filter(Boolean); } } catch (e) { memOnly = true; }
+		try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { st.kg = String(s.kg || ""); st.cm = String(s.cm || ""); st.units = s.ru === "m" || s.ru === "i" ? s.ru : "b"; st.scale = okScale(s.scale) || "who"; st.oh = s.oh === true; st.goal = s.goal && s.goal.bmi > 0 ? { bmi: +s.goal.bmi } : null; st.history = (Array.isArray(s.history) ? s.history : []).map(BM.cleanEntry).filter(Boolean); } } catch (e) { memOnly = true; }
 	}
 	// translated pages: weight, height and the measurements live in the English page's object (so every language shares them); units / scale / options in PKEY
 	function loadShared() {
@@ -48,7 +49,7 @@
 			}
 			memOnly = false;
 		} catch (e) { memOnly = true; }
-		$("bm-store-note").textContent = memOnly ? t("storeBlocked") : plural("saved", st.history.length);
+		if (!track) $("bm-store-note").textContent = memOnly ? t("storeBlocked") : plural("saved", st.history.length);
 	}
 	function toast(msg) {
 		var t = $("bm-toast"); if (!t) { t = document.createElement("div"); t.id = "bm-toast"; t.className = "tu-toast"; document.body.appendChild(t); }
@@ -175,7 +176,7 @@
 
 	/* ---------- history ---------- */
 	function today() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
-	$("bm-save").onclick = function () { $("bm-hist-card").hidden = false; $("bm-addrow").hidden = false; $("bm-date").value = today(); $("bm-note").value = ""; $("bm-hist-card").scrollIntoView({ behavior: "smooth", block: "center" }); $("bm-note").focus(); };
+	$("bm-save").onclick = function () { if (track) { track.prefill(cur.kg, cur.cm); return; } $("bm-hist-card").hidden = false; $("bm-addrow").hidden = false; $("bm-date").value = today(); $("bm-note").value = ""; $("bm-hist-card").scrollIntoView({ behavior: "smooth", block: "center" }); $("bm-note").focus(); };
 	$("bm-addcancel").onclick = function () { $("bm-addrow").hidden = true; renderHistory(); };
 	$("bm-add").onclick = function () {
 		if (!cur) { toast(t("enterFirst")); return; }
@@ -185,6 +186,7 @@
 		$("bm-addrow").hidden = true; save(); renderHistory(); toast(t("savedOn", { d: dt(e.d) }));
 	};
 	function renderHistory() {
+		if (track) { track.render(); return; }
 		var card = $("bm-hist-card"), list = BM.sortEntries(st.history);
 		card.hidden = !list.length && $("bm-addrow").hidden; if (card.hidden) return;
 		var rows = list.slice().reverse().map(function (e, i) {
@@ -243,6 +245,10 @@
 		if (okScale(q.get("scale"))) st.scale = okScale(q.get("scale")); history.replaceState(null, "", location.pathname);
 	}
 	$("bm-scale").value = st.scale; showUnits(); showOpts(); fillOthers(); save(); update();
+	if (EN_PAGE && window.BMTrack) (function () {
+		var card = $("bm-hist-card"), host = document.createElement("div"); card.hidden = false; card.querySelector("h2").textContent = "BMI tracker"; card.querySelector(".tu-card").hidden = true; host.id = "bm-track"; card.appendChild(host);
+		track = window.BMTrack.mount(host, { st: st, page: "calc", save: function () { save(); return !memOnly; }, onEntry: function () { fillOthers(); save(); update(); }, link: function (b) { copy(shareUrl(true), t("linkCopiedAll"), b); } });
+	})();
 	if (m && !q.get("s")) loadOld(m[1]);
 	/* ---------- ask in words: "I'm 5 foot 10 and 180 pounds" / "mido 1,75 m y peso 70 kilos" (every language page; main_js/mes-ask.js is loaded here, never in the app) ---------- */
 	if (!window.Capacitor) (function () {

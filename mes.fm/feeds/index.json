@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-29T11:45:10-07:00",
-   "newest": "MES Keys",
+   "updated": "2026-12-29T22:18:08-07:00",
+   "newest": "MES Setup for Brave",
    "latest": [
+    {
+     "t": "MES Setup for Brave",
+     "l": "https://mes.fm/brave-setup",
+     "d": "2026-12-29"
+    },
     {
      "t": "MES Keys",
      "l": "https://mes.fm/keys",
@@ -30,11 +35,6 @@
     {
      "t": "Shared DNA Calculator",
      "l": "https://mes.fm/shared-dna-calculator",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Alternating Series Calculator",
-     "l": "https://mes.fm/alternating-series-calculator",
      "d": "2026-12-28"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-29T11:45:10-07:00",
-   "newest": "MES Keys",
+   "updated": "2026-12-29T22:18:08-07:00",
+   "newest": "MES Setup for Brave",
    "latest": [
+    {
+     "t": "MES Setup for Brave",
+     "l": "https://mes.fm/brave-setup",
+     "d": "2026-12-29"
+    },
     {
      "t": "MES Keys",
      "l": "https://mes.fm/keys",
@@ -69,11 +74,6 @@
     {
      "t": "Shared DNA Calculator",
      "l": "https://mes.fm/shared-dna-calculator",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Alternating Series Calculator",
-     "l": "https://mes.fm/alternating-series-calculator",
      "d": "2026-12-28"
     }
    ]

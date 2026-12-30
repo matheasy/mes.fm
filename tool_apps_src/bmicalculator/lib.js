@@ -69,6 +69,86 @@
 		return { d: d, kg: Math.round(kg * 100) / 100, cm: Math.round(cm * 10) / 10, n: String((e && e.n) || "").slice(0, 60) };
 	}
 
+	/* ---------- tracker (track.js): trend, goal, CSV in and out (2026-12-29) ---------- */
+	var DAY = 864e5;
+	function dayNo(d) { return Math.round(Date.parse(d + "T00:00:00Z") / DAY); }
+	function isoDay(n) { return new Date(n * DAY).toISOString().slice(0, 10); }
+	// straight line through the entries of the last `days` days (default 60): kg per week, or null with too little to go on (3 entries over 10 days)
+	function trend(list, days) {
+		var L = sortEntries(list || []); if (!L.length) return null;
+		var end = dayNo(L[L.length - 1].d); L = L.filter(function (e) { return dayNo(e.d) >= end - (days || 60); });
+		if (L.length < 3 || end - dayNo(L[0].d) < 10) return null;
+		var n = L.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+		L.forEach(function (e) { var x = dayNo(e.d) - end; sx += x; sy += e.kg; sxx += x * x; sxy += x * e.kg; });
+		var b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n;
+		return { perWeek: b * 7, now: a, n: n, from: L[0].d };
+	}
+	// the day the goal weight is reached if the trend goes on; null = not going there, or more than two years away
+	function eta(list, goalKg) {
+		var t = trend(list), L = sortEntries(list || []); if (!t || !(goalKg > 0)) return null;
+		var last = L[L.length - 1], diff = goalKg - last.kg; if (Math.abs(diff) < 0.05) return last.d;
+		if (diff * t.perWeek <= 0) return null;
+		var days = Math.ceil(diff / t.perWeek * 7); return days > 730 ? null : isoDay(dayNo(last.d) + Math.max(1, days));
+	}
+	// average of the entries of the 7 days up to and including each entry: evens out day-to-day water weight
+	function smooth(list) {
+		var L = sortEntries(list || []);
+		return L.map(function (e) { var d = dayNo(e.d), s = 0, n = 0; L.forEach(function (o) { var x = d - dayNo(o.d); if (x >= 0 && x < 7) { s += o.kg; n++; } }); return { d: e.d, kg: s / n }; });
+	}
+	function mergeEntries(a, b) {      // same day + same note = the same measurement; b wins
+		var m = {}, out = []; (a || []).concat(b || []).forEach(function (e) { e = cleanEntry(e); if (e) m[e.d + "|" + e.n] = e; });
+		Object.keys(m).forEach(function (k) { out.push(m[k]); }); return sortEntries(out);
+	}
+	function csvCell(t) { t = String(t == null ? "" : t); if (/^[=+\-@]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+	function toCsv(list) {
+		return ["Date,Weight (kg),Weight (lb),Height (cm),BMI,Note"].concat(sortEntries(list).map(function (e) { return [e.d, trim(e.kg, 2), trim(kgToLb(e.kg), 1), trim(e.cm, 1), fix(bmi(e.kg, e.cm), 1), csvCell(e.n)].join(","); })).join("\r\n") + "\r\n";
+	}
+	function csvRows(text) {
+		text = String(text || "").replace(/^\ufeff/, "").replace(/\r\n?/g, "\n"); var head = text.split("\n")[0], sep = head.indexOf("\t") >= 0 ? "\t" : (head.split(";").length > head.split(",").length ? ";" : ",");
+		var rows = [], row = [], cur = "", q = false;
+		for (var i = 0; i <= text.length; i++) {
+			var c = i < text.length ? text.charAt(i) : "\n";
+			if (q) { if (c === '"') { if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; } else if (i < text.length) cur += c; }
+			else if (c === '"') q = true;
+			else if (c === sep) { row.push(cur.trim()); cur = ""; }
+			else if (c === "\n") { row.push(cur.trim()); cur = ""; if (row.some(Boolean)) rows.push(row); row = []; }
+			else cur += c;
+		}
+		return { rows: rows, sep: sep };
+	}
+	var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+	function ymd(y, m, d) { y = +y; m = +m; d = +d; if (y < 100) y += 2000; var t = new Date(Date.UTC(y, m - 1, d)); return y > 1900 && y < 2200 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : ""; }
+	function anyDate(s, dayFirst) {
+		s = String(s || "").trim(); var m;
+		if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))) return ymd(m[1], m[2], m[3]);
+		if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/.exec(s))) return dayFirst ? ymd(m[3], m[2], m[1]) : ymd(m[3], m[1], m[2]);
+		if ((m = /^(?:[a-z]{3,9},?\s+)?([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i.exec(s)) && MON[m[1].toLowerCase()]) return ymd(m[3], MON[m[1].toLowerCase()], m[2]);
+		if ((m = /^(\d{1,2})\.?[\s-]+([a-z]{3})[a-z]*\.?,?[\s-]+(\d{4})/i.exec(s)) && MON[m[2].toLowerCase()]) return ymd(m[3], MON[m[2].toLowerCase()], m[1]);
+		return "";
+	}
+	// a table from this page, a scale's app or a spreadsheet. o = { unit: "kg" | "lb" (when the file does not say), cm: height for rows without one }
+	function parseCsv(text, o) {
+		o = o || {}; var R = csvRows(text), rows = R.rows, res = { entries: [], skipped: 0, unit: "", dayFirst: false }; if (!rows.length) return res;
+		var h = rows[0].map(function (x) { return x.toLowerCase(); }), find = function (re, no) { for (var i = 0; i < h.length; i++) if (re.test(h[i]) && !(no && no.test(h[i]))) return i; return -1; };
+		var iD = find(/date|time|day|datum|fecha/), body = rows.slice(1), notW = /goal|target|change|fat|lean|muscle|bone|water/;
+		if (iD < 0) { if (anyDate(rows[0][0])) { iD = 0; body = rows; h = rows[0].map(function () { return ""; }); } else return res; }
+		var iW = find(/weight.*kg|^kg$|weight.*kilo/, notW), unit = "kg";
+		if (iW < 0) { iW = find(/weight.*(lb|pound)|^lbs?$/, notW); unit = "lb"; }
+		if (iW < 0) { iW = find(/weight|peso|gewicht|poids/, notW); unit = ""; }
+		if (iW < 0 && h.join("") === "") { iW = 1; unit = ""; }
+		if (iW < 0) return res;
+		var iH = find(/height/), hIn = iH >= 0 && /\(in|inch/.test(h[iH]), iN = find(/note|comment|remark/), iU = find(/^units?$/);
+		body.forEach(function (r) { var m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.]\d{2,4}/.exec(r[iD] || ""); if (m && +m[1] > 12) res.dayFirst = true; });
+		if (!res.dayFirst && o.dayFirst && !body.some(function (r) { var m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.]\d{2,4}/.exec(r[iD] || ""); return m && +m[2] > 12; })) res.dayFirst = true;
+		body.forEach(function (r) {
+			var raw = String(r[iW] || ""), v = numLoc(raw.replace(/\s*(kgs?|lbs?|pounds?)\.?$/i, ""), R.sep === ";"), u = /lb|pound/i.test(raw) ? "lb" : /kg/i.test(raw) ? "kg" : (iU >= 0 && /lb|pound/i.test(r[iU]) ? "lb" : iU >= 0 && /kg/i.test(r[iU]) ? "kg" : unit || o.unit || "kg");
+			res.unit = u; var ht = iH >= 0 ? num(String(r[iH] || "").replace(/[^\d.,]/g, "")) : null; if (ht && hIn) ht *= IN; if (ht && ht < 3) ht *= 100;
+			var e = cleanEntry({ d: anyDate(r[iD], res.dayFirst), kg: v == null ? null : u === "lb" ? lbToKg(v) : v, cm: ht || o.cm, n: iN >= 0 ? String(r[iN] || "").replace(/^'(?=[=+\-@])/, "") : "" });
+			if (e) res.entries.push(e); else res.skipped++;
+		});
+		res.entries = mergeEntries([], res.entries); return res;
+	}
+
 	/* ---------- sharing ---------- */
 	function b64e(str) { var b = typeof Buffer !== "undefined" ? Buffer.from(str, "utf8").toString("base64") : btoa(unescape(encodeURIComponent(str))); return b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 	function b64d(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return typeof Buffer !== "undefined" ? Buffer.from(s, "base64").toString("utf8") : decodeURIComponent(escape(atob(s))); }
@@ -168,7 +248,7 @@
 		return { cm: R.h0 + (sx - ml) / pw * (R.h1 - R.h0), kg: R.w0 + (mt + ph - sy) / ph * (R.w1 - R.w0) };
 	}
 
-	var BM = { chartSvg: chartSvg, chartPoint: chartPoint, chartRange: chartRange, groupEdges: groupEdges, num: num, numLoc: numLoc, fix: fix, trim: trim, lbToKg: lbToKg, kgToLb: kgToLb, ftInToCm: ftInToCm, cmToFtIn: cmToFtIn, bmi: bmi, weightAt: weightAt, SCALES: SCALES, category: category, healthyRange: healthyRange, toNormal: toNormal,
+	var BM = { trend: trend, eta: eta, smooth: smooth, mergeEntries: mergeEntries, toCsv: toCsv, parseCsv: parseCsv, anyDate: anyDate, dayNo: dayNo, isoDay: isoDay, chartSvg: chartSvg, chartPoint: chartPoint, chartRange: chartRange, groupEdges: groupEdges, num: num, numLoc: numLoc, fix: fix, trim: trim, lbToKg: lbToKg, kgToLb: kgToLb, ftInToCm: ftInToCm, cmToFtIn: cmToFtIn, bmi: bmi, weightAt: weightAt, SCALES: SCALES, category: category, healthyRange: healthyRange, toNormal: toNormal,
 		prime: prime, ponderal: ponderal, sortEntries: sortEntries, cleanEntry: cleanEntry, encode: encode, decode: decode, fromOldShare: fromOldShare };
 	if (typeof module !== "undefined" && module.exports) module.exports = BM; else root.BM = BM;
 })(typeof window !== "undefined" ? window : globalThis);

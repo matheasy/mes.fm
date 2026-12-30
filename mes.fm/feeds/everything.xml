@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 29 Dec 2026 18:45:10 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 05:18:08 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Setup for Brave</title>
+    <link>https://mes.fm/brave-setup</link>
+    <guid isPermaLink="true">https://mes.fm/brave-setup</guid>
+    <pubDate>Wed, 30 Dec 2026 05:18:08 GMT</pubDate>
+    <category>Tools</category>
+    <description>Turn off Brave&#x27;s wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.</description>
+    <media:thumbnail url="https://mes.fm/img/brave-setup-logo.png"/>
+  </item>
   <item>
     <title>MES Keys</title>
     <link>https://mes.fm/keys</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 6 I go over an extensive review of some of the blatant disinformation in the so called 9/11 “Truth” Movement to illustrate the multi layered…</description>
     <media:thumbnail url="https://cdn.steemitimages.com/DQmNR7ZdLMfoEeq6hfGxsPQ6nQQj3f7R2PBB3psv3fRb7tR/#911Truth%20Part%206%20Controlled%20Opposition.jpeg"/>
-  </item>
-  <item>
-    <title>Part 5: 9/11 Ushered in the Global World Government #NWO Charlottesville NorthKorea</title>
-    <link>https://mes.fm/911truth-5-nwo-world-government</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-5-nwo-world-government</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 5 I explain my view that the New World Order (NWO) is ALREADY here and was ushered in on September 11, 2001.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/242DLp3A2BR2bFU6hwgd5FyVdYuzLMyPLkTH4mhpoLjuy5cQ32orHzrzpow2aPhYCrsxq.jpeg"/>
   </item>
 </channel>
 </rss>

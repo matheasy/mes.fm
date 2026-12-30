@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 29 Dec 2026 18:45:10 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 05:18:08 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Setup for Brave</title>
+    <link>https://mes.fm/brave-setup</link>
+    <guid isPermaLink="true">https://mes.fm/brave-setup</guid>
+    <pubDate>Wed, 30 Dec 2026 05:18:08 GMT</pubDate>
+    <category>Tools</category>
+    <description>Turn off Brave&#x27;s wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.</description>
+    <media:thumbnail url="https://mes.fm/img/brave-setup-logo.png"/>
+  </item>
   <item>
     <title>MES Keys</title>
     <link>https://mes.fm/keys</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.</description>
     <media:thumbnail url="https://mes.fm/img/droplet-logo.png"/>
-  </item>
-  <item>
-    <title>Hive Security Check</title>
-    <link>https://mes.fm/hive-security</link>
-    <guid isPermaLink="true">https://mes.fm/hive-security</guid>
-    <pubDate>Mon, 14 Dec 2026 03:24:05 GMT</pubDate>
-    <category>Tools</category>
-    <description>Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.</description>
-    <media:thumbnail url="https://mes.fm/img/hive-security-logo.png"/>
   </item>
 </channel>
 </rss>

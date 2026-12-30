@@ -1,0 +1,3 @@
+	/* mes.fm/bmi-tracker: everything else is in tool_apps_src/bmicalculator/track.css */
+	#bk .bk-top {display:flex;gap:0.6em;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 0.8em;font-size:0.9em;} #bk .bk-top .tu-select {width:auto;max-width:100%;}
+	@media print { .tu-seo, .bk-top {display:none !important;} }

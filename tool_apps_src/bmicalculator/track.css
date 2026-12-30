@@ -1,0 +1,59 @@
+/* BMI Tracker (track.js): in the BMI Calculator (#bm) and on /bmi-tracker (#bk). Sizes follow the tracker's own box (container queries), not the screen. */
+.tu .bt [hidden] {display:none !important;}
+.tu .bt {container-type:inline-size;}
+.tu .bt .bt-form {display:flex;flex-wrap:wrap;gap:0.8em 1em;align-items:flex-end;margin:0;}
+.tu .bt .bt-f {flex:0 1 11em;min-width:0;} .tu .bt .bt-f label {display:block;font-size:0.82em;font-weight:700;margin:0 0 0.25em;}
+.tu .bt .bt-f:nth-child(2) {flex-basis:14em;} .tu .bt .bt-nbox {flex:1 1 11em;} .tu .bt .bt-go {flex:0 0 auto;display:flex;gap:0.5em;}
+.tu .bt .bt-wrow {display:flex;gap:0.4em;align-items:center;margin:0;} .tu .bt .bt-wrow > :not(.tu-seg):not(button) {flex:1 1 5.6em;min-width:5.6em;} .tu .bt .bt-wrow .tu-input {width:100%;min-width:0;}
+#bm .mcd-out > #bm-hist-card {column-span:all;}   /* Dashboard / Fill window of the calculator: the diary runs across all result columns */
+.tu .bt .bt-u {flex:0 0 auto;margin:0;} .tu .bt .bt-u button {padding:0.45em 0.7em;}
+.tu .bt .bt-live {margin:0.7em 0 0;min-height:1.5em;}
+.tu .bt .bt-body > *, .tu .bt .bt-keep {margin-top:1em;}
+.tu .bt .bt-tag {display:inline-block;padding:0 0.5em;border-radius:1em;font-size:0.9em;font-weight:700;white-space:nowrap;color:#1e2733;}
+.tu .bt .bt-tag--under {background:#f6dd9a;} .tu .bt .bt-tag--normal {background:#a7dcb7;} .tu .bt .bt-tag--over {background:#f5c597;} .tu .bt .bt-tag--obese {background:#efa7a3;}
+.tu .bt .bt-bar {display:flex;flex-wrap:wrap;gap:0.5em 1em;justify-content:space-between;} .tu .bt .bt-bar .tu-seg {margin:0;max-width:100%;}
+.tu .bt .bt-bar .tu-seg button {padding:0.4em 0.75em;white-space:nowrap;}
+.tu .bt .bt-read {margin:0.7em 0 0.4em;min-height:1.5em;}
+.tu .bt .bt-chart {direction:ltr;} .tu .bt .bt-chart svg {display:block;width:100%;height:auto;cursor:pointer;}
+.tu .bt .bm-line {fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;} .tu .bt .bm-dot {fill:var(--accent);stroke:#fff;stroke-width:1.5;} .tu .bt .bm-dot.is-sel {stroke-width:3;stroke:#1e2733;}
+.tu .bt .bm-gl {stroke:#c3c9d2;stroke-width:0.5;} .tu .bt .bm-ct {fill:#5b6570;font-size:12px;}
+.tu .bt .bm-cb--under {fill:#f0c75e;opacity:0.28;} .tu .bt .bm-cb--normal {fill:#5cb87a;opacity:0.28;} .tu .bt .bm-cb--over {fill:#ee9a4d;opacity:0.28;} .tu .bt .bm-cb--obese {fill:#e0605a;opacity:0.28;}
+.tu .bt .bt-bl {fill:#3a424d;font-size:12px;opacity:0.8;} .tu .bt .bt-goalline {stroke:#1e2733;stroke-width:1.6;stroke-dasharray:7 5;} .tu .bt .bt-goalt {fill:#1e2733;font-size:12px;font-weight:700;}
+.tu .bt .bt-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;align-items:start;} .tu .bt .bt-two > .tu-card {margin:0;}
+.tu .bt .bt-gl {margin:0.3em 0;font-size:1.1em;}
+.tu .bt .bt-gs {-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;border-radius:7px;margin:0.8em 0 1em;padding:0;border:0;cursor:pointer;}
+.tu .bt .bt-gs::-webkit-slider-thumb {-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1e2733;box-shadow:0 1px 4px rgba(0,0,0,0.35);}
+.tu .bt .bt-gs::-moz-range-thumb {width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1e2733;}
+.tu .bt .bt-grow {display:flex;flex-wrap:wrap;gap:0.6em;align-items:center;} .tu .bt .bt-gw {display:inline-block;width:5.5em;}
+.tu .bt .bt-prog {height:0.7em;border-radius:0.4em;background:#e3e7ec;overflow:hidden;margin:0.9em 0 0.4em;} .tu .bt .bt-prog i {display:block;height:100%;background:#2e9b57;}
+.tu .bt .bt-warn {font-weight:700;color:#b42318;}
+.tu .bt .bt-calhead {display:flex;justify-content:space-between;align-items:center;gap:0.5em;} .tu .bt .bt-calhead .tu-chip {margin:0;min-width:2.4em;font-size:1.05em;}
+.tu .bt .bt-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:0.6em;text-align:center;} .tu .bt .bt-days > span {font-size:0.75em;font-weight:700;opacity:0.7;}
+.tu .bt .bt-days button {font:inherit;height:2.9em;padding:0;border:1px solid #dfe4ea;border-radius:7px;background:transparent;color:inherit;cursor:pointer;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.tu .bt .bt-days button b {font-weight:500;font-size:0.85em;} .tu .bt .bt-days button small {font-size:0.72em;font-weight:700;} .tu .bt .bt-days button:disabled {opacity:0.35;cursor:default;} .tu .bt .bt-days button:not(:disabled):hover {border-color:var(--accent);}
+.tu .bt .bt-days .bt-has, .tu .bt .bt-days .bt-has b, .tu .bt .bt-days .bt-has small {color:#1e2733;} .tu .bt .bt-days .bt-has--under {background:#f6dd9a;} .tu .bt .bt-days .bt-has--normal {background:#a7dcb7;} .tu .bt .bt-days .bt-has--over {background:#f5c597;} .tu .bt .bt-days .bt-has--obese {background:#efa7a3;}
+.tu .bt .bt-days .is-now {border:2px solid var(--accent);} .tu .bt .bt-days .is-sel {outline:3px solid #1e2733;outline-offset:-1px;}
+.tu .bt details > summary {cursor:pointer;font-weight:700;} .tu .bt .bt-tw {max-height:26em;overflow:auto;margin-top:0.7em;} .tu .bt #bt-table td {font-variant-numeric:tabular-nums;}
+.tu .bt #bt-table tr.is-sel td {background:var(--tint);} .tu .bt .bt-acts {white-space:nowrap;} .tu .bt .bt-acts button {border:0;background:transparent;color:#5b6570;font-size:1.05em;padding:0.3em 0.5em;cursor:pointer;} .tu .bt .bt-acts button:hover {color:#b42318;}
+.tu .bt .bt-priv {margin-top:0.3em;} .tu .bt .bm-btns {display:flex;gap:0.5em;flex-wrap:wrap;margin-top:0.8em;}
+.tu .bt .bt-more {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:1.4em;margin-top:1.2em;border-top:1px solid #e3e7ec;padding-top:1em;} .tu .bt .bt-hvl {list-style:none;margin:0.5em 0 0;padding:0;} .tu .bt .bt-hvl li {margin:0.4em 0;}
+.tu .bt .bt-enc {display:flex;gap:0.5em;align-items:center;font-size:0.92em;} .tu .bt .bt-demo {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;}
+.bt-toast button {margin-left:0.8em;font:inherit;font-weight:700;background:none;border:0;border-bottom:1px solid;color:inherit;cursor:pointer;padding:0;}
+.tu .bt .bt-stats {grid-template-columns:repeat(4,minmax(0,1fr));}
+@container (max-width:760px) { .tu .bt .bt-stats {grid-template-columns:repeat(2,minmax(0,1fr));} }
+@container (max-width:640px) { .tu .bt .bt-two {grid-template-columns:minmax(0,1fr);} }
+@container (max-width:520px) {
+	.tu .bt .bt-f, .tu .bt .bt-f:nth-child(2), .tu .bt .bt-nbox {flex:1 1 100%;} .tu .bt .bt-go, .tu .bt .bt-go .tu-btn--primary {flex:1 1 100%;}
+	.tu .bt .bt-bar .tu-seg {display:flex;flex:1 1 100%;} .tu .bt .bt-bar .tu-seg button {flex:1 1 auto;padding:0.5em 0.35em;}
+	.tu .bt .bt-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:0.55em;} .tu .bt .bt-stats .tu-stat {padding:0.6em 0.7em;} .tu .bt .bt-stats .tu-stat__value {font-size:1.25em;} .tu .bt .bt-stats .tu-stat__sub {font-size:0.8em;}
+}
+html body.dark-mode :is(#bm,#bk) .bt .bm-gl {stroke:#555;} html body.dark-mode :is(#bm,#bk) .bt .bm-ct, html body.dark-mode :is(#bm,#bk) .bt .bt-bl {fill:#b8c0c8;} html body.dark-mode :is(#bm,#bk) .bt .bm-dot {stroke:#232323;} html body.dark-mode :is(#bm,#bk) .bt .bm-dot.is-sel {stroke:#fff;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-goalline {stroke:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-goalt {fill:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-warn {color:#ff9d94;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has b, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has small {color:#16181c;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-days button {border-color:#4a4f57;} html body.dark-mode :is(#bm,#bk) .bt .bt-days .is-sel {outline-color:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-days .is-now {border-color:var(--accent);}
+html body.dark-mode :is(#bm,#bk) .bt .bt-prog {background:#444;} html body.dark-mode :is(#bm,#bk) .bt .bt-acts button {color:#c0c7cf;} html body.dark-mode :is(#bm,#bk) .bt #bt-table tr.is-sel td {background:rgba(255,255,255,0.1);} html body.dark-mode :is(#bm,#bk) .bt .bt-more {border-top-color:#444;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--under, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--under {background:#f0d07a;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--normal, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--normal {background:#8fd3a5;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--over, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--over {background:#f0b57d;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--obese, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--obese {background:#ee9893;}
+@media print { .bt-add, .bt-keep, .bt-acts, .bt-cal .bt-calhead button {display:none !important;} }

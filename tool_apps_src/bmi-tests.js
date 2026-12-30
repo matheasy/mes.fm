@@ -63,4 +63,13 @@ for (const code of I.langs) {
 	const seo = fs.readFileSync(path.join(__dirname, "bmicalculator", "seo", code + ".html"), "utf8"); eq(seo.includes('id="bm-ref"'), true, code + " seo has the category table");
 }
 eq(new Set(I.langs.map(c => I.table[c].path)).size, I.langs.length, "paths are unique");
+/* ---------- tracker: trend, goal date, CSV (track.js) ---------- */
+const TL = [{ d: "2026-01-01", kg: 80, cm: 180, n: "=x" }, { d: "2026-01-15", kg: 79, cm: 180, n: "" }, { d: "2026-01-29", kg: 78, cm: 180, n: 'a,"b"' }];
+eq(Math.round(BM.trend(TL).perWeek * 1000), -500, "trend -0.5 kg a week"); eq(BM.trend(TL.slice(0, 2)), null, "no trend from two entries");
+eq(BM.eta(TL, 75), "2026-03-12", "goal date: 3 kg at 0.5 a week = 42 days"); eq(BM.eta(TL, 85), null, "going the other way: no date"); eq(BM.eta(TL, 20), null, "over two years: no date");
+eq(JSON.stringify(BM.parseCsv(BM.toCsv(TL)).entries), JSON.stringify(TL), "CSV round trip"); eq(BM.toCsv(TL).includes("'=x"), true, "a note cannot become a formula");
+eq(BM.parseCsv("Date,Weight (lb)\n12/28/2026,165.2\nx,1", { cm: 175 }).entries[0].kg, 74.93, "US dates, pounds"); eq(BM.parseCsv("Date,Weight (lb)\n12/28/2026,165.2\nx,1", { cm: 175 }).skipped, 1, "bad line counted");
+eq(BM.parseCsv("Datum;Gewicht (kg)\n13.01.2026;80,5", { cm: 180 }).entries[0].kg, 80.5, "semicolons, decimal comma"); eq(BM.parseCsv("date,weight\n2026-01-01,170", { unit: "lb", cm: 180 }).entries[0].kg, 77.11, "unit from the page when the file has none");
+eq(BM.parseCsv("a,b\n1,2", { cm: 180 }).entries.length, 0, "not a diary"); eq(BM.parseCsv("2026-01-01,80").entries.length, 0, "no height anywhere: nothing"); eq(BM.mergeEntries(TL, TL).length, 3, "same day is not counted twice");
+eq(BM.smooth([{ d: "2026-01-01", kg: 80 }, { d: "2026-01-03", kg: 82 }, { d: "2026-01-20", kg: 70 }]).map(e => e.kg).join(), "80,81,70", "7-day average");
 console.log(f ? f + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(f ? 1 : 0);
