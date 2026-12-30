@@ -267,3 +267,11 @@ html body.dark-mode #bb .tu-seo h2, html body.dark-mode #bb .tu-seo h3, html bod
 #bb .bb-dlgw {padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));}
 #bb .bb-dlg {max-height:100%;}
 @media (max-width:560px) {#bb .bb-egrid {grid-template-columns:repeat(2, minmax(0, 1fr)) !important;gap:8px;} #bb .bb-ex {font-size:0.88em;padding:6px;}}
+
+	/* first row: one tap to an example (hidden in Fill window and while smashing) */
+	#bb .bb-start {display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+	#bb .bb-startl {flex:none;font-weight:700;font-size:0.9em;color:#334155;padding-right:2px;}
+	#bb .bb-sc {flex:none;font:inherit;font-size:0.88em;font-weight:600;min-height:34px;padding:0.3em 0.75em;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e293b;cursor:pointer;white-space:nowrap;} #bb .bb-sc:hover {border-color:#fb923c;}
+	#bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+	#bb.bb-fill .bb-start, #bb.bb-smash .bb-start {display:none;}
+	html body.dark-mode #bb .bb-startl {color:#e8edf4;} html body.dark-mode #bb .bb-sc {background:#263244;color:#f1f5f9;border-color:#4b5a6e;} html body.dark-mode #bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}

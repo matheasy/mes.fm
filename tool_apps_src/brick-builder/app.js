@@ -703,6 +703,7 @@
 		$('bb-ghost').onchange = function () { S.ghost = this.checked; saveS(); };
 		$('bb-studs').onchange = function () { S.studs = this.checked; saveS(); if (T) buildBase(); };
 		$('bb-file').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; f.text().then(function (t) { openObj(JSON.parse(t)); toast('Opened ' + f.name); }).catch(function (e) { toast('Could not open it: ' + e.message, 4000); }); };
+		$('bb-start').addEventListener('click', function (e) { var c = e.target.closest('[data-act]'); if (c) { if (c.dataset.act === 'new' && playT) play(); return act(c.dataset.act); } var x = e.target.closest('[data-ex]'); if (!x) return; if (playT) play(); if (root.classList.contains('bb-smash')) mode('build'); loadExample(x.dataset.ex); view.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
 		$('bb-dlgw').addEventListener('click', function (e) {
 			if (e.target === this || e.target.closest('[data-close]')) return closeDlg();
 			var t = e.target.closest('[data-ecat]'); if (t) return examplesDlg(t.dataset.ecat);
@@ -739,6 +740,7 @@
 		else if (a === 'rotate') { S.rot = (S.rot + 1) & 3; saveS(); if (ghost && ghost.visible && hover) { var h = hover; placeMesh(ghost, { t: S.part, x: h.x, y: h.y, z: h.z, r: S.rot }); dirty = true; } toast('Turned: ' + ['0°', '90°', '180°', '270°'][S.rot], 900); }
 		else if (a === 'shot') shot(); else if (a === 'stl') stl();
 		else if (a === 'crash') mode('smash');
+		else if (a === 'watch') { if (!W.parts.length) loadExample('house'); if (root.classList.contains('bb-smash')) mode('build'); if (playT) play(); tab('steps'); setStep(0); play(); view.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 		else if (a === 'fill') fill(); else if (a === 'full') full(); else if (a === 'menus') menus(true, true); else if (a === 'help') help();
 	}
 

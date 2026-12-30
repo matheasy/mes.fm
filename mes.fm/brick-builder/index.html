@@ -1,7 +1,7 @@
 <!DOCTYPE html>    <html lang="en">
 <!-- MES Brick Builder -- mes.fm/brick-builder -->
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
-<head>                    <link rel="icon" href="/brick-builder/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/brick-builder" />                    <title>MES Brick Builder | Math Easy Solutions</title>
+<head>                    <link rel="icon" href="/brick-builder/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/brick-builder" />                    <title>Brick Builder: Build with Bricks Online in 3D, Free | MES</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
         <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
 ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -575,6 +577,14 @@ html body.dark-mode #bb .tu-seo h2, html body.dark-mode #bb .tu-seo h3, html bod
 #bb .bb-dlg {max-height:100%;}
 @media (max-width:560px) {#bb .bb-egrid {grid-template-columns:repeat(2, minmax(0, 1fr)) !important;gap:8px;} #bb .bb-ex {font-size:0.88em;padding:6px;}}
 
+	/* first row: one tap to an example (hidden in Fill window and while smashing) */
+	#bb .bb-start {display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+	#bb .bb-startl {flex:none;font-weight:700;font-size:0.9em;color:#334155;padding-right:2px;}
+	#bb .bb-sc {flex:none;font:inherit;font-size:0.88em;font-weight:600;min-height:34px;padding:0.3em 0.75em;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e293b;cursor:pointer;white-space:nowrap;} #bb .bb-sc:hover {border-color:#fb923c;}
+	#bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+	#bb.bb-fill .bb-start, #bb.bb-smash .bb-start {display:none;}
+	html body.dark-mode #bb .bb-startl {color:#e8edf4;} html body.dark-mode #bb .bb-sc {background:#263244;color:#f1f5f9;border-color:#4b5a6e;} html body.dark-mode #bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -707,21 +717,28 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #bb .bb-vbtn{background:rgba(26,26,26,0.12);border:1px solid rgba(51,51,51,0.22)}
 	body.dark-mode #bb .bb-vbtn[aria-pressed="true"]{border-color:#c75505;color:#eeeeee}
 	body.dark-mode #bb .bb-vbtn:hover{background:rgba(26,26,26,0.22)}
+	body.dark-mode #bb .bb-startl{color:#b3bac4}
+	body.dark-mode #bb .bb-sc{border:1px solid #293747;background:#1a1a1a;color:#93a7c8}
+	body.dark-mode #bb .bb-sc:hover{border-color:#c85c04}
+	body.dark-mode #bb .bb-sc--w{border-color:#f0500f}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/brick-builder" />            <meta property="og:title" content="MES Brick Builder | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/brick-builder/img/logo-big.png" />
-        <meta property="og:description" content="Free 3D brick builder: stack virtual bricks, start from example builds for kids and bridges, test how much weight your build holds, follow steps and get a parts list." />
+        <meta property="og:url" content="https://mes.fm/brick-builder" />            <meta property="og:title" content="Brick Builder: Build with Bricks Online in 3D, Free | MES" />        <meta property="og:image" content="https://mes.fm/brick-builder/img/logo-big.png" />
+        <meta property="og:description" content="Build with bricks online in 3D, free and without an account. Start from a house, car, dinosaur or bridge, watch it being built, test its strength or smash it." />
 
-        <meta name="description" content="Free 3D brick builder: stack virtual bricks, start from example builds for kids and bridges, test how much weight your build holds, follow steps and get a parts list.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
-        <meta name="twitter:title" content="MES Brick Builder">
-        <meta name="twitter:description" content="Free 3D brick builder: stack virtual bricks, start from example builds for kids and bridges, test how much weight your build holds, follow steps and get a parts list.">
+        <meta name="description" content="Build with bricks online in 3D, free and without an account. Start from a house, car, dinosaur or bridge, watch it being built, test its strength or smash it.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="Brick Builder: Build with Bricks Online in 3D, Free | MES">
+        <meta name="twitter:description" content="Build with bricks online in 3D, free and without an account. Start from a house, car, dinosaur or bridge, watch it being built, test its strength or smash it.">
         <meta name="twitter:image" content="https://mes.fm/brick-builder/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Brick Builder">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Brick Builder", "url": "https://mes.fm/brick-builder", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free virtual brick builder in your browser: stack bricks, plates, slopes, arches and wheels in 3D, start from 20+ example builds for kids (house, car, rocket, castle) and engineering (beam, arch and cantilever bridges, crane, corbel arch), follow them step by step, put weights on your build and find its breaking load, then take the parts list or an STL file. No sign-up, nothing to install."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Brick Builder", "url": "https://mes.fm/brick-builder", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free virtual brick builder in your browser: stack bricks, plates, slopes, arches and wheels in 3D, start from 25+ example builds for kids (house, car, airplane, dinosaur, train, castle) and engineering (beam, arch and cantilever bridges, crane, corbel arch), follow them step by step, put weights on your build and find its breaking load, then take the parts list or an STL file. No sign-up, nothing to install."}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it work with real bricks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: the sizes are the usual ones (a stud is 8 mm, a plate 3.2 mm, a brick three plates), so a build here can be made with LEGO®-compatible bricks you already have. The Parts list tab tells you what you need, and the Steps tab shows the order."}}, {"@type": "Question", "name": "Is it free, and do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "It is free, with no account and no download. Your build is kept in your browser, so it is still there when you come back on the same device."}}, {"@type": "Question", "name": "Does it work on a phone or tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tap where the brick should go and press Place here. One finger turns the view, two fingers move and zoom it."}}, {"@type": "Question", "name": "How do I share my build?", "acceptedAnswer": {"@type": "Answer", "text": "Press Share link and send it: the whole build is inside the link. Save makes a file you can open again on any computer."}}, {"@type": "Question", "name": "Can I 3D print my build?", "acceptedAnswer": {"@type": "Answer", "text": "Press STL to download the whole build as one model for a 3D printer's slicer."}}, {"@type": "Question", "name": "Is it the official LEGO app?", "acceptedAnswer": {"@type": "Answer", "text": "No. MES Brick Builder is an independent, free project and is not made, sponsored or endorsed by the LEGO Group. LEGO® is a trademark of the LEGO Group."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -908,10 +925,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Brick Builder: Free 3D Building Brick Simulator with Bridges and Strength Test</h1>                                        <p class="page-description">Free virtual brick builder in your browser: stack bricks, plates, slopes, arches and wheels in 3D, start from 20+ example builds for kids (house, car, rocket, castle) and engineering (beam, arch and cantilever bridges, crane, corbel arch), follow them step by step, put weights on your build and find its breaking load, then take the parts list or an STL file. No sign-up, nothing to install.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Brick Builder: Build with 3D Bricks Online, Free</h1>                                        <p class="page-description">Free virtual brick builder in your browser: stack bricks, plates, slopes, arches and wheels in 3D, start from 25+ example builds for kids (house, car, airplane, dinosaur, train, castle) and engineering (beam, arch and cantilever bridges, crane, corbel arch), follow them step by step, put weights on your build and find its breaking load, then take the parts list or an STL file. No sign-up, nothing to install.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 	<div class="tu bb" id="bb" data-start="">
+		<div class="bb-start" id="bb-start" role="group" aria-label="Start with an example">
+			<span class="bb-startl">Start with</span>
+			<button type="button" class="bb-sc" data-ex="house">🏠 House</button><button type="button" class="bb-sc" data-ex="car">🏎️ Car</button><button type="button" class="bb-sc" data-ex="plane">✈️ Airplane</button><button type="button" class="bb-sc" data-ex="dino">🦕 Dinosaur</button><button type="button" class="bb-sc" data-ex="train">🚂 Train</button><button type="button" class="bb-sc" data-ex="bus">🚌 Bus</button><button type="button" class="bb-sc" data-ex="castle">🏰 Castle</button><button type="button" class="bb-sc" data-ex="arch-bridge">🌉 Bridge</button><button type="button" class="bb-sc" data-act="new">⬜ Empty plate</button>
+			<button type="button" class="bb-sc bb-sc--w" data-act="watch" title="Take it apart and watch it being built, one brick at a time">▶ Watch it being built</button>
+		</div>
 		<div class="bb-bar" id="bb-bar" role="toolbar" aria-label="Brick Builder tools">
 			<div class="bb-mode" role="group" aria-label="Build or smash">
 				<button type="button" class="bb-mb" data-mode="build" aria-pressed="true" title="Build with bricks">🧱 Build</button>
@@ -1095,8 +1117,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="bb-toast" id="bb-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
-			<h2>A free virtual brick builder for kids and grown-ups</h2>
+			<h2>Build with bricks online, free</h2>
 			<p>MES Brick Builder is a 3D building-brick simulator that runs in your browser. Pick bricks, plates, slopes, arches and wheels, choose a colour and click to stack them on the baseplate. Start from one of the example builds, follow them step by step with your own bricks, or test how strong your bridge is. Nothing is uploaded and there is nothing to install.</p>
+			<h3>Start in one tap</h3>
+			<p>The row at the top loads a finished build: a house, a car, an airplane, a dinosaur, a train, a bus, a castle or a bridge. Press <b>▶ Watch it being built</b> to see it go up brick by brick, then change it, or choose <b>Empty plate</b> and make your own.</p>
 			<h3>How to build</h3>
 			<ol>
 				<li>Choose a part on the left (for example Brick 2x4) and a colour.</li>
@@ -1105,12 +1129,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li>Drag to look around, right-drag to move the view, scroll or pinch to zoom.</li>
 			</ol>
 			<h3>Bridges and engineering</h3>
-			<p>Press <b>💥 Crash test</b> to send your build, or a ready-made car, into a concrete wall, a brick wall or another car and watch which studs let go.</p>
+			<p>Press <b>💥 Smash</b> to send your build, or a ready-made car, into a concrete wall, a brick wall or another car and watch which studs let go.</p>
 			<p>The Strength tab colours every part by how hard it is working. Put weights on your build with the ⚖ Weight tool and press <b>Find the breaking load</b> to see how much it can hold and which part gives up first. The engineering examples show why bridges have piers, why a thick deck beats a thin one, how arches and corbel arches work, why bricks are laid in a staggered pattern, and how a crane's counterweight stops it tipping. Then try the challenges: cross the river with a bridge that holds 1 kg, or reach out 10 studs from a wall.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Does it work with real bricks?</dt>
 				<dd>Yes: the sizes are the usual ones (a stud is 8 mm, a plate 3.2 mm, a brick three plates), so a build here can be made with LEGO®-compatible bricks you already have. The Parts list tab tells you what you need, and the Steps tab shows the order.</dd>
+				<dt>Is it free, and do I need an account?</dt>
+				<dd>It is free, with no account and no download. Your build is kept in your browser, so it is still there when you come back on the same device.</dd>
+				<dt>Does it work on a phone or tablet?</dt>
+				<dd>Yes. Tap where the brick should go and press Place here. One finger turns the view, two fingers move and zoom it.</dd>
 				<dt>How do I share my build?</dt>
 				<dd>Press Share link and send it: the whole build is inside the link. Save makes a file you can open again on any computer.</dd>
 				<dt>Can I 3D print my build?</dt>
@@ -1187,7 +1215,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/brick-builder/js/brick-builder.js?v=6" defer></script>
+	<script src="/brick-builder/js/brick-builder.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

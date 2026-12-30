@@ -1,6 +1,11 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 	<div class="tu bb" id="bb" data-start="{{START}}">
+		<div class="bb-start" id="bb-start" role="group" aria-label="Start with an example">
+			<span class="bb-startl">Start with</span>
+			<button type="button" class="bb-sc" data-ex="house">🏠 House</button><button type="button" class="bb-sc" data-ex="car">🏎️ Car</button><button type="button" class="bb-sc" data-ex="plane">✈️ Airplane</button><button type="button" class="bb-sc" data-ex="dino">🦕 Dinosaur</button><button type="button" class="bb-sc" data-ex="train">🚂 Train</button><button type="button" class="bb-sc" data-ex="bus">🚌 Bus</button><button type="button" class="bb-sc" data-ex="castle">🏰 Castle</button><button type="button" class="bb-sc" data-ex="arch-bridge">🌉 Bridge</button><button type="button" class="bb-sc" data-act="new">⬜ Empty plate</button>
+			<button type="button" class="bb-sc bb-sc--w" data-act="watch" title="Take it apart and watch it being built, one brick at a time">▶ Watch it being built</button>
+		</div>
 		<div class="bb-bar" id="bb-bar" role="toolbar" aria-label="Brick Builder tools">
 			<div class="bb-mode" role="group" aria-label="Build or smash">
 				<button type="button" class="bb-mb" data-mode="build" aria-pressed="true" title="Build with bricks">🧱 Build</button>

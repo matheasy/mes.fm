@@ -614,6 +614,53 @@
 				return b.done();
 			} },
 
+		{ id: 'plane', cat: 'kids', name: 'Airplane', emoji: '✈️', desc: 'Long wings, a tail fin and four wheels. The wings are held between two layers of the body.',
+			make: function () {
+				var b = B();
+				b.put('wheel', 13, 14, 1, BLK); b.put('wheel', 13, 17, 1, BLK); b.put('wheel', 21, 15, 1, BLK); b.put('wheel', 21, 16, 1, BLK);
+				b.put('p4x8', 11, 14, 0, LG); b.put('p2x4', 20, 15, 0, LG);
+				b.put('b2x8', 14, 15, 0, WHT, 6); b.put('b2x2', 22, 15, 0, WHT, 6); b.put('b2x8', 6, 15, 0, WHT, 6);
+				b.put('p4x12', 13, 4, 1, BLUE, 9); b.put('p4x12', 13, 16, 1, BLUE, 9);
+				b.put('p2x6', 17, 15, 0, WHT, 9); b.put('p2x4', 9, 15, 0, WHT, 9); b.put('p2x2', 7, 15, 0, WHT, 9); b.put('p2x8', 5, 12, 1, BLUE, 9);
+				b.put('b2x8', 7, 15, 0, WHT); b.put('b2x4', 15, 15, 0, WHT); b.put('b2x2', 19, 15, 0, GLS); b.put('s2x2', 21, 15, 3, WHT);
+				b.put('s1x2', 9, 15, 3, BLUE); b.put('b1x2', 7, 15, 0, BLUE); b.put('b1x2', 7, 15, 0, BLUE); b.put('b1x1', 7, 15, 0, YEL);
+				return b.done();
+			} },
+		{ id: 'bus', cat: 'kids', name: 'School bus', emoji: '🚌', desc: 'A yellow bus with a row of windows all the way round.',
+			make: function () {
+				var b = B();
+				[9, 18].forEach(function (x) { b.put('wheel', x, 13, 1, BLK); b.put('wheel', x, 18, 1, BLK); });
+				b.put('p6x10', 8, 13, 0, DG); b.put('p4x6', 18, 13, 1, DG);
+				b.walls(8, 13, 14, 6, 3, YEL, 6, function (x, z, row) { if (row !== 1) return 0; if (x === 8 || x === 21) return z > 13 && z < 18 ? 2 : 0; return x % 4 === 0 ? 0 : 2; });
+				b.put('p4x6', 8, 13, 1, YEL); b.put('p6x10', 12, 13, 0, YEL);
+				b.put('t2x4', 13, 15, 0, WHT); b.put('rp1x1', 21, 13, 0, RED); b.put('rp1x1', 21, 18, 0, RED);
+				return b.done();
+			} },
+		{ id: 'dino', cat: 'kids', name: 'Dinosaur', emoji: '🦕', desc: 'A friendly long-necked dinosaur on four round legs.',
+			make: function () {
+				var b = B();
+				[[12, 14], [12, 16], [18, 14], [18, 16]].forEach(function (q) { b.put('r2x2', q[0], q[1], 0, DGR); b.put('r2x2', q[0], q[1], 0, DGR); });
+				b.put('p4x8', 12, 14, 0, GRN);
+				b.put('b2x10', 10, 15, 0, GRN); b.put('b1x8', 12, 14, 0, GRN); b.put('b1x8', 12, 17, 0, GRN);
+				b.put('b2x8', 8, 15, 0, GRN); b.put('b2x4', 16, 15, 0, GRN); b.put('b1x6', 13, 14, 0, LIME); b.put('b1x6', 13, 17, 0, LIME);
+				b.put('s2x2', 8, 15, 1, GRN); b.put('b2x4', 12, 15, 0, LIME);
+				b.put('b2x3', 18, 15, 0, GRN); b.put('b2x2', 19, 15, 0, GRN); b.put('b2x2', 19, 15, 0, GRN); b.put('b2x2', 19, 15, 0, GRN);
+				b.put('b2x4', 19, 15, 0, GRN); b.put('b1x2', 20, 15, 1, LIME);
+				b.put('t1x1', 19, 15, 0, BLK); b.put('t1x1', 19, 16, 0, BLK);
+				return b.done();
+			} },
+		{ id: 'train', cat: 'kids', name: 'Steam train', emoji: '🚂', desc: 'An engine with six wheels, a round chimney and a cab with windows.',
+			make: function () {
+				var b = B();
+				[10, 14, 19].forEach(function (x) { b.put('wheel', x, 14, 1, RED); b.put('wheel', x, 17, 1, RED); });
+				b.put('p4x12', 10, 14, 0, BLK);
+				b.put('b2x4', 10, 14, 1, BLUE); b.put('b2x4', 12, 14, 1, BLUE); b.put('b2x8', 14, 15, 0, DBL);
+				b.put('b2x2', 12, 15, 0, BLUE); b.put('b2x8', 14, 15, 0, DBL); b.put('b1x4', 10, 14, 1, BLUE); b.put('b1x2', 11, 14, 0, GLS); b.put('b1x2', 11, 17, 0, GLS); b.put('b1x1', 13, 14, 0, BLUE); b.put('b1x1', 13, 17, 0, BLUE);
+				b.put('p4x4', 10, 14, 0, RED); b.put('t4x4', 10, 14, 0, RED);
+				b.put('p2x8', 14, 15, 0, GLD); b.put('r2x2', 19, 15, 0, BLK); b.put('r2x2', 19, 15, 0, BLK); b.put('rp1x1', 16, 15, 0, GLD); b.put('cone', 16, 15, 0, GLD);
+				b.put('t1x1', 21, 14, 0, YEL); b.put('t1x1', 21, 17, 0, YEL);
+				return b.done();
+			} },
 		// ---------------- engineering ----------------
 		{ id: 'beam-bridge', cat: 'eng', name: 'Beam bridge', emoji: '🌉', desc: 'Two piers and a flat deck. The deck bends like a beam: try the Strength test and press "Find the breaking load".',
 			make: function () {
@@ -2057,6 +2104,7 @@
 		$('bb-ghost').onchange = function () { S.ghost = this.checked; saveS(); };
 		$('bb-studs').onchange = function () { S.studs = this.checked; saveS(); if (T) buildBase(); };
 		$('bb-file').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; f.text().then(function (t) { openObj(JSON.parse(t)); toast('Opened ' + f.name); }).catch(function (e) { toast('Could not open it: ' + e.message, 4000); }); };
+		$('bb-start').addEventListener('click', function (e) { var c = e.target.closest('[data-act]'); if (c) { if (c.dataset.act === 'new' && playT) play(); return act(c.dataset.act); } var x = e.target.closest('[data-ex]'); if (!x) return; if (playT) play(); if (root.classList.contains('bb-smash')) mode('build'); loadExample(x.dataset.ex); view.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
 		$('bb-dlgw').addEventListener('click', function (e) {
 			if (e.target === this || e.target.closest('[data-close]')) return closeDlg();
 			var t = e.target.closest('[data-ecat]'); if (t) return examplesDlg(t.dataset.ecat);
@@ -2093,6 +2141,7 @@
 		else if (a === 'rotate') { S.rot = (S.rot + 1) & 3; saveS(); if (ghost && ghost.visible && hover) { var h = hover; placeMesh(ghost, { t: S.part, x: h.x, y: h.y, z: h.z, r: S.rot }); dirty = true; } toast('Turned: ' + ['0°', '90°', '180°', '270°'][S.rot], 900); }
 		else if (a === 'shot') shot(); else if (a === 'stl') stl();
 		else if (a === 'crash') mode('smash');
+		else if (a === 'watch') { if (!W.parts.length) loadExample('house'); if (root.classList.contains('bb-smash')) mode('build'); if (playT) play(); tab('steps'); setStep(0); play(); view.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 		else if (a === 'fill') fill(); else if (a === 'full') full(); else if (a === 'menus') menus(true, true); else if (a === 'help') help();
 	}
 
