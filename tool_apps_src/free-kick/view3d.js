@@ -712,6 +712,7 @@
 			e3 = new THREE.Vector3(F.target.x + F.dist * cp * Math.sin(F.yaw), F.target.y + F.dist * Math.sin(F.pitch), F.target.z + F.dist * cp * Math.cos(F.yaw));
 			l3 = F.target.clone(); fov = F.fov;
 		}
+		else if (this.lens && this.lens !== 1) fov = Math.min(110, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * this.lens) * 180 / Math.PI);
 		// keep every camera inside the stadium: in front of the stands, under the roofs (it used to fly out behind the crowd)
 		clampEye(e3);
 		var lerp = this.camInit ? (this.free ? 0.45 : 0.14) : 1; this.camInit = true;
@@ -755,7 +756,7 @@
 		var dir = this.look.clone().sub(this.eye).normalize(), tgt = this.look.clone();
 		if (dir.y < -0.02) { var k = (this.eye.y - 1.0) / -dir.y; if (k > 1 && k < 45) tgt = this.eye.clone().addScaledVector(dir, k); }
 		var d = this.eye.clone().sub(tgt), dist = Math.max(2, d.length());
-		this.free = { target: tgt, dist: dist, yaw: Math.atan2(d.x, d.z), pitch: Math.asin(Math.max(-0.99, Math.min(0.99, d.y / dist))), fov: this.cam.fov };
+		this.free = { target: tgt, dist: dist, yaw: Math.atan2(d.x, d.z), pitch: Math.asin(Math.max(-0.99, Math.min(0.99, d.y / dist))), fov: this.cam.fov }; this.lens = 1;   // the lens is in this fov now
 		if (this.free.target.y < 0) this.free.target.y = 0;
 	};
 	View.prototype.orbit = function (dx, dy) {
@@ -770,9 +771,17 @@
 		F.target.x = Math.max(-34, Math.min(34, F.target.x)); F.target.z = Math.max(-3, Math.min(95, F.target.z));
 		this.kick();
 	};
-	View.prototype.zoom = function (f) { this.ensureFree(); this.free.dist = Math.max(1.5, Math.min(70, this.free.dist * f)); this.kick(); };
-	View.prototype.resetView = function () { this.free = null; this.kick(); };
+	/** f > 1 = further away. While the camera follows the game it is a lens, so it keeps following; after a drag it moves the camera.
+	    false = already at the end of the range */
+	View.prototype.zoom = function (f) {
+		var o = this.free ? this.free.dist : this.lens || 1, n = this.free ? Math.max(1.5, Math.min(70, o * f)) : Math.max(0.3, Math.min(1.7, o * f));
+		if (this.free) this.free.dist = n; else this.lens = Math.abs(n - 1) < 0.004 ? 1 : n;
+		this.kick(); return Math.abs(n / o - 1) > 1e-4;
+	};
+	View.prototype.resetView = function () { this.free = null; this.lens = 1; this.kick(); };
 	View.prototype.isFree = function () { return !!this.free; };
+	/** true when "Reset view" has something to do */
+	View.prototype.moved = function () { return !!this.free || (this.lens || 1) !== 1; };
 	View.prototype.kick = function () { this.dirty = true; if (!this.loopOn) this.draw(); this.startLoop(); };
 	View.prototype.pickGoal = function (cx, cy) {
 		var r = this.renderer.domElement.getBoundingClientRect(), G = this.G;

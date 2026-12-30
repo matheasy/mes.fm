@@ -504,6 +504,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bl .bl-ov > * {pointer-events:auto;}
 	#bl .bl-ov.is-wait .bl-opow, #bl .bl-ov.is-wait .bl-ohit, #bl .bl-ov.is-wait .bl-ospin {opacity:0.4;}
 	#bl .bl-otop {position:absolute;top:10px;right:10px;display:flex;gap:6px;}
+	#bl .bl-ozz {top:58px;} #bl .bl-ov.is-narrow .bl-ozz, #bl .bl-ov.is-short .bl-ozz {right:62px;} #bl .bl-ov.is-left .bl-ozz {right:10px;} #bl .bl-ozz [data-ov="zin"], #bl .bl-ozz [data-ov="zout"] {font-size:1.25em;line-height:1;}
+	#bl .bl-ov.is-spinpop .bl-ozz {display:none;}
+	#bl .bl-whint {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:rgba(8,12,20,0.82);color:#fff;font-weight:600;font-size:15px;line-height:1.35;padding:0.55em 1em;border-radius:12px;text-align:center;max-width:80%;}
 	#bl .bl-otop button {min-width:42px;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,0.35);background:rgba(0,0,0,0.55);color:#fff;font:inherit;font-weight:700;cursor:pointer;}
 	#bl .bl-opow {position:absolute;right:12px;top:64px;bottom:96px;width:46px;border-radius:23px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.35);overflow:hidden;touch-action:none;cursor:ns-resize;}
 	#bl .bl-opowfill {position:absolute;left:0;right:0;top:0;height:35%;background:linear-gradient(180deg,#2f9e44,#f59f00 60%,#e03131);}
@@ -1245,7 +1248,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:2
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/billiards/js/billiards.js?v=33" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/billiards/js/billiards.js?v=34" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

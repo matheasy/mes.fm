@@ -722,6 +722,7 @@
 		var is3 = S.dim === "3d";
 		if (is3 && !v3) ensure3d();
 		$("fk-3d").hidden = !(is3 && v3);
+		$("fk-zoom").hidden = !(is3 && v3);
 		cv.hidden = is3 && !!v3;
 		$("fk-dim").textContent = is3 ? "2D" : "3D";
 		$("fk-cam").hidden = !is3;
@@ -746,7 +747,7 @@
 			dv: diveTimes(), targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
 			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, caught: caughtNow(), res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
 		});
-		$("fk-camreset").hidden = !v3.isFree();
+		$("fk-camreset").hidden = !v3.moved();
 		if (!(S.dim === "3d" && v3 && mode === "local" && M && M.v === "PF")) placeOverlays(0, 0, null);
 	}
 
@@ -770,16 +771,15 @@
 		return false;
 	}
 	/* pointers: in the goal = aim (or dive); anywhere else in 3D = orbit the camera (right / middle button or Shift = move it,
-	   two fingers = pinch to zoom and move, wheel = zoom). In 2D: the pitch from above = move the free-kick spot. */
-	var drag = null, ptrs = {}, pinch = null, lastScroll = 0;
-	window.addEventListener("scroll", function () { lastScroll = performance.now(); }, { passive: true });
+	   two fingers = pinch to zoom and move, − / + buttons and keys, wheel = see wheelZoom). In 2D: the pitch from above = move the free-kick spot. */
+	var drag = null, ptrs = {}, pinch = null;
 	function in3d(e) { return S.dim === "3d" && v3 && e.target.closest && e.target.closest("#fk-3d"); }
 	function pinchInfo() { var ids = Object.keys(ptrs); if (ids.length < 2) return null; var a = ptrs[ids[0]], b = ptrs[ids[1]]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
 	$("fk-stage").addEventListener("pointerdown", function (e) {
 		if (e.target.closest(".fk-banner") || e.target.closest("button, select, input, .fk-meter")) return;
 		var p = stagePoint(e);
 		ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
-		if (in3d(e) && Object.keys(ptrs).length >= 2) { drag = null; pinch = pinchInfo(); e.preventDefault(); return; }
+		if (in3d(e) && Object.keys(ptrs).length >= 2) { drag = null; pinch = pinchInfo(); pinch.x0 = pinch.x; pinch.y0 = pinch.y; e.preventDefault(); return; }
 		// dragging the ball on the pitch (2D) / the mini map (3D)
 		if (root.classList.contains("fk-candrag") && e.button === 0) {
 			if (e.target === mapCv && MAP) { drag = { map: true }; mapCv.setPointerCapture(e.pointerId); moveSpot(e); e.preventDefault(); return; }
@@ -804,7 +804,7 @@
 	});
 	window.addEventListener("pointermove", function (e) {
 		if (ptrs[e.pointerId]) { ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
-		if (pinch && v3) { var q = pinchInfo(); if (q) { if (q.d > 10 && pinch.d > 10) v3.zoom(pinch.d / q.d); v3.pan(q.x - pinch.x, q.y - pinch.y); pinch = q; draw(); } return; }
+		if (pinch && v3) { var q = pinchInfo(); if (q) { if (q.d > 10 && pinch.d > 10) v3.zoom(pinch.d / q.d); q.x0 = pinch.x0; q.y0 = pinch.y0; if (v3.isFree() || Math.hypot(q.x - q.x0, q.y - q.y0) > 30) v3.pan(q.x - pinch.x, q.y - pinch.y); pinch = q; $("fk-camreset").hidden = !v3.moved(); draw(); } return; }   // a plain pinch keeps following the game
 		if (!drag) { if (v3 && S.dim === "3d" && e.target.closest && e.target.closest("#fk-3d")) v3.hover(e.clientX, e.clientY, root.classList.contains("fk-candrag") && nearBall3d(e)); return; }
 		if (drag.cam) {
 			var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -825,14 +825,28 @@
 	window.addEventListener("pointerup", ptrUp);
 	window.addEventListener("pointercancel", ptrUp);
 	$("fk-3d").addEventListener("contextmenu", function (e) { e.preventDefault(); });
-	$("fk-3d").addEventListener("dblclick", function (e) { if (v3 && v3.isFree() && !goalPick(e)) resetCam(); });
-	$("fk-3d").addEventListener("wheel", function (e) {
-		if (!v3 || S.dim !== "3d") return;
-		if (performance.now() - lastScroll < 350 && !e.ctrlKey) return;     // the page is being scrolled past the game
-		e.preventDefault();
-		v3.zoom(Math.exp((e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY) * 0.0012));
-		$("fk-camreset").hidden = false;
-	}, { passive: false });
+	$("fk-3d").addEventListener("dblclick", function (e) { if (v3 && v3.moved() && !goalPick(e)) resetCam(); });
+	/* the wheel rule of the sports pages (sport3d.js): in Fill window it always zooms; in the page only with Ctrl / Cmd or for 5 s after a press on the
+	   picture, and at the end of the range the page scrolls on, so nobody gets stuck on the picture. go(f) = zoom, f > 1 is closer; false = at the end */
+	function wheelZoom(el, holder, full, usable, go) {
+		var armed = 0, hinted = false;
+		el.addEventListener("pointerdown", function () { armed = performance.now(); }, true);
+		el.addEventListener("pointerleave", function (e) { if (!e.buttons) armed = 0; });
+		el.addEventListener("wheel", function (e) {
+			if (!usable() || !e.deltaY) return;
+			var key = e.ctrlKey || e.metaKey, all = full(), now = performance.now(), on = armed && now - armed < 5000;
+			if (!key && !all && !on) {
+				if (hinted) return; hinted = true; var h = document.createElement("div"); h.className = "fk-whint"; h.textContent = "To zoom with the wheel, click the picture first (or hold Ctrl)";
+				holder.appendChild(h); setTimeout(function () { h.remove(); }, 2200); return;
+			}
+			var d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY, did = go(Math.exp(-Math.max(-0.25, Math.min(0.25, d * (e.ctrlKey && Math.abs(d) < 40 ? 0.01 : 0.0015)))), e);
+			if (key || all || did) e.preventDefault();
+			if (on && did) armed = now;
+		}, { passive: false });
+	}
+	function zoomBy(f) { if (!v3 || S.dim !== "3d") return false; var did = v3.zoom(1 / f); $("fk-camreset").hidden = !v3.moved(); return did; }
+	wheelZoom($("fk-3d"), $("fk-stage"), function () { return $("fk-view").classList.contains("mes-pfill"); }, function () { return !!v3 && S.dim === "3d"; }, zoomBy);
+	$("fk-zin").addEventListener("click", function () { zoomBy(1.25); }); $("fk-zout").addEventListener("click", function () { zoomBy(0.8); });
 	/* is the pointer on (or close to) the ball in the 3D picture? */
 	function nearBall3d(e) {
 		if (!v3 || A) return false;
@@ -1089,9 +1103,9 @@
 		if (k === "v" || k === "V") $("fk-dim").click();
 		else if ((k === "c" || k === "C") && S.dim === "3d") { var o = ["behind", "ball", "keeper", "tv", "high"]; S.cam = o[(o.indexOf(S.cam) + 1) % o.length]; $("fk-cam").value = S.cam; save(); draw(); }
 		else if ((k === "r" || k === "R") && !$("fk-fkset").hidden) randomSpot();
-		else if ((k === "0" || k === "Home") && v3 && v3.isFree()) resetCam();
+		else if ((k === "0" || k === "Home") && v3 && v3.moved()) resetCam();
 		else if (k === "m" || k === "M") $("fk-snd").click();
-		else if ((k === "+" || k === "=" || k === "-") && v3 && S.dim === "3d") { v3.zoom(k === "-" ? 1.15 : 0.87); }
+		else if ((k === "+" || k === "=" || k === "-") && v3 && S.dim === "3d") zoomBy(k === "-" ? 0.8 : 1.25);
 		else if (k === "n" || k === "N") $("fk-new").click();
 		else if (k === "g" || k === "G") openSheet();
 	});

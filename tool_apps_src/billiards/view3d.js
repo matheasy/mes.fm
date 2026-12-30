@@ -223,7 +223,13 @@
 		this.render();
 	};
 	View.prototype.setCam = function (m) { this.camMode = m; this.tilt = 0; this.render(); };
-	View.prototype.zoom = function (f) { this.zoomF = Math.max(0.35, Math.min(3, this.zoomF * f)); if (this.camMode === "orbit") this.orb.d = Math.max(0.4, Math.min(9, this.orb.d * f)); this.render(); };
+	/** f > 1 = further away. false = already at the end of the range */
+	View.prototype.zoom = function (f) {
+		var z0 = this.zoomF, z = Math.max(0.35, Math.min(3, z0 * f));
+		if (this.camMode === "orbit") { var d = Math.max(0.4, Math.min(9, this.orb.d * z / z0)); z = z0 * d / this.orb.d; this.orb.d = d; }
+		this.zoomF = Math.abs(z - 1) < 0.004 ? 1 : z; this.render(); return Math.abs(z / z0 - 1) > 1e-4;
+	};
+	View.prototype.zoomReset = function () { if (this.camMode === "orbit") this.orb.d = Math.max(0.4, Math.min(9, this.orb.d / this.zoomF)); this.zoomF = 1; this.render(); };
 	View.prototype.orbit = function (dx, dy) {
 		if (this.camMode !== "orbit") {   // start the orbit from where the camera is now
 			var e = this.cur.eye, lk = this.cur.look, v = e.clone().sub(lk);

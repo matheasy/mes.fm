@@ -21,7 +21,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `basketball.md`: MES Basketball; `lib.js`
 - `bible.md`: MES Bible
 - `bike-ride.md`: MES Bike Ride; A ride = place + length + seed
-- `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
+- `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone; Zoom
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
@@ -82,7 +82,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator; Phones: buttons under the picture; Newtonian and non-Newtonian fluids
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
-- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26
+- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26; Zoom
 - `ftl-shadow-simulator.md`: Shadow Simulator
 - `galleries.md`: MES Galleries
 - `gallery.md`: MES Gallery; MES Gallery search + apps; Mac window buttons; Phones 1.0.2

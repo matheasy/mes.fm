@@ -1284,7 +1284,13 @@
 		this.render();
 	};
 	View.prototype.setCam = function (m) { this.camMode = m; this.tilt = 0; this.render(); };
-	View.prototype.zoom = function (f) { this.zoomF = Math.max(0.35, Math.min(3, this.zoomF * f)); if (this.camMode === "orbit") this.orb.d = Math.max(0.4, Math.min(9, this.orb.d * f)); this.render(); };
+	/** f > 1 = further away. false = already at the end of the range */
+	View.prototype.zoom = function (f) {
+		var z0 = this.zoomF, z = Math.max(0.35, Math.min(3, z0 * f));
+		if (this.camMode === "orbit") { var d = Math.max(0.4, Math.min(9, this.orb.d * z / z0)); z = z0 * d / this.orb.d; this.orb.d = d; }
+		this.zoomF = Math.abs(z - 1) < 0.004 ? 1 : z; this.render(); return Math.abs(z / z0 - 1) > 1e-4;
+	};
+	View.prototype.zoomReset = function () { if (this.camMode === "orbit") this.orb.d = Math.max(0.4, Math.min(9, this.orb.d / this.zoomF)); this.zoomF = 1; this.render(); };
 	View.prototype.orbit = function (dx, dy) {
 		if (this.camMode !== "orbit") {   // start the orbit from where the camera is now
 			var e = this.cur.eye, lk = this.cur.look, v = e.clone().sub(lk);
@@ -2163,7 +2169,7 @@
 		ov.classList.toggle("is-narrow", sr.width < 520);
 		ov.classList.toggle("is-short", sr.height < 520);
 	}
-	/* ---------- 2D zoom and pan (pinch / two fingers, Ctrl + wheel or the wheel in Fill window, right- or middle-drag pans) ---------- */
+	/* ---------- zoom (− / + buttons and keys, wheel, pinch) and 2D pan (two fingers, right- or middle-drag) ---------- */
 	var zv = { z: 1, x: 0, y: 0 };
 	function zoomApply(quiet) {
 		if (!LY) return;
@@ -2174,18 +2180,43 @@
 		var mx = Math.max(0, (tw - LY.w) / 2) + LY.w * 0.3, my = Math.max(0, (th - LY.h) / 2) + LY.h * 0.3;
 		zv.x = Math.max(-mx, Math.min(mx, zv.x)); zv.y = Math.max(-my, Math.min(my, zv.y));
 		LY.k = LY.k0 * zv.z; LY.cx = LY.w / 2 + zv.x; LY.cy = LY.h / 2 + zv.y;
-		var zb = ov && ov.querySelector('[data-ov="zoom"]');
-		if (zb) { zb.hidden = (zv.z === 1 && !zv.x && !zv.y) || S.dim === "3d"; zb.textContent = (Math.round(zv.z * 10) / 10) + "×"; }
+		zoomPaint();
 		if (!quiet) { staticCv = null; sprites = {}; need(); }
 	}
-	// zoom by factor f keeping the canvas point (px, py) still
+	// the "1.6×" button next to − and +: only while the picture is not at its normal size
+	function zoomPaint() {
+		var zb = ov && ov.querySelector('[data-ov="zoom"]'); if (!zb) return;
+		var z = S.dim === "3d" ? (v3 ? 1 / v3.zoomF : 1) : zv.z;
+		zb.hidden = z === 1 && (S.dim === "3d" || (!zv.x && !zv.y)); zb.textContent = (Math.round(z * 10) / 10) + "×";
+	}
+	// the − and + buttons and keys, in both views (f > 1 = closer)
+	function zoomStep(f) { if (S.dim === "3d") { if (v3) { v3.zoom(1 / f); zoomPaint(); draw(); } } else if (LY) zoomAt(f, LY.w / 2, LY.h / 2); }
+	/* the wheel rule of the sports pages (sport3d.js): in Fill window it always zooms; in the page only with Ctrl / Cmd or for 5 s after a press on the
+	   picture, and at the end of the range the page scrolls on, so nobody gets stuck on the picture. go(f) = zoom, f > 1 is closer; false = at the end */
+	function wheelZoom(el, holder, full, usable, go) {
+		var armed = 0, hinted = false;
+		el.addEventListener("pointerdown", function () { armed = performance.now(); }, true);
+		el.addEventListener("pointerleave", function (e) { if (!e.buttons) armed = 0; });
+		el.addEventListener("wheel", function (e) {
+			if (!usable() || !e.deltaY) return;
+			var key = e.ctrlKey || e.metaKey, all = full(), now = performance.now(), on = armed && now - armed < 5000;
+			if (!key && !all && !on) {
+				if (hinted) return; hinted = true; var h = document.createElement("div"); h.className = "bl-whint"; h.textContent = "To zoom with the wheel, click the picture first (or hold Ctrl)";
+				holder.appendChild(h); setTimeout(function () { h.remove(); }, 2200); return;
+			}
+			var d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY, did = go(Math.exp(-Math.max(-0.25, Math.min(0.25, d * (e.ctrlKey && Math.abs(d) < 40 ? 0.01 : 0.0015)))), e);
+			if (key || all || did) e.preventDefault();
+			if (on && did) armed = now;
+		}, { passive: false });
+	}
+	// zoom by factor f keeping the canvas point (px, py) still; false = at the end of the range
 	function zoomAt(f, px, py) {
 		if (!LY || S.dim === "3d") return;
 		var z0 = zv.z, z1 = Math.max(1, Math.min(5, z0 * f)), ox = px - (LY.w / 2 + zv.x), oy = py - (LY.h / 2 + zv.y);
 		zv.x = px - LY.w / 2 - ox * z1 / z0; zv.y = py - LY.h / 2 - oy * z1 / z0; zv.z = z1;
-		zoomApply();
+		zoomApply(); return Math.abs(z1 - z0) > 1e-6;
 	}
-	function zoomReset() { zv = { z: 1, x: 0, y: 0 }; zoomApply(); }
+	function zoomReset() { if (S.dim === "3d") { if (v3) { v3.zoomReset(); zoomPaint(); draw(); } return; } zv = { z: 1, x: 0, y: 0 }; zoomApply(); }
 	function w2s(x, y) { return LY.up ? [LY.cx + y * LY.k, LY.cy - x * LY.k] : [LY.cx + x * LY.k, LY.cy + y * LY.k]; }
 	function s2w(px, py) { return LY.up ? [(LY.cy - py) / LY.k, (px - LY.cx) / LY.k] : [(px - LY.cx) / LY.k, (py - LY.cy) / LY.k]; }
 	function buildStatic() {
@@ -2578,7 +2609,7 @@
 	})();
 	function addHint() {
 		var h = document.createElement("div"); h.className = "bl-3dhint";
-		h.textContent = "Behind the cue: drag sideways to aim, up / down to tilt the view (Page Up / Down) · other cameras: press where to aim · right-drag or two fingers: turn the camera · Ctrl + wheel / pinch: zoom";
+		h.textContent = "Behind the cue: drag sideways to aim, up / down to tilt the view (Page Up / Down) · other cameras: press where to aim · right-drag or two fingers: turn the camera · − / +, pinch or wheel: zoom";
 		box3.appendChild(h); setTimeout(function () { h.remove(); }, 7000);
 	}
 	segWire("bl-dim", function (v) { setDim(v); });
@@ -2614,7 +2645,7 @@
 		if (d3.kind === "two") {
 			var ids = Object.keys(pts3); if (ids.length < 2) return;
 			var a = pts3[ids[0]], b = pts3[ids[1]], dist = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-			if (d3.dist > 10) v3.zoom(d3.dist / Math.max(10, dist));
+			if (d3.dist > 10) { v3.zoom(d3.dist / Math.max(10, dist)); zoomPaint(); }
 			v3.orbit(mx - d3.mx, my - d3.my); syncCamSel();
 			d3.dist = dist; d3.mx = mx; d3.my = my; draw(); return;
 		}
@@ -2647,12 +2678,7 @@
 	}
 	box3.addEventListener("pointerup", end3);
 	box3.addEventListener("pointercancel", end3);
-	box3.addEventListener("wheel", function (e) {
-		if (!v3) return;
-		if (!(e.ctrlKey || view.classList.contains("mes-pfill"))) return;
-		e.preventDefault();
-		v3.zoom(e.deltaY > 0 ? 1.08 : 1 / 1.08); draw();
-	}, { passive: false });
+	wheelZoom(box3, stage, function () { return view.classList.contains("mes-pfill"); }, function () { return !!v3 && S.dim === "3d"; }, function (f) { var did = v3.zoom(1 / f); zoomPaint(); draw(); return did; });
 	function syncCamSel() { if (v3 && v3.camMode === "orbit" && S.cam !== "orbit") { S.cam = "orbit"; save(); $("bl-cam").value = "orbit"; } }
 
 	/* ===================================================================== music / video while playing ===================================================================== */
@@ -2726,7 +2752,8 @@
 	var ov = document.createElement("div");
 	ov.className = "bl-ov"; ov.id = "bl-ov";
 	ov.innerHTML = '<div class="bl-ochip" id="bl-ochip" aria-live="polite"></div>' +
-		'<div class="bl-otop"><button type="button" data-ov="zoom" class="bl-ozoom" hidden title="Zoomed or moved: tap to put the whole table back in the middle (0)">1×</button><button type="button" data-ov="rot" class="bl-orot" title="Turn the table: upright / across (O)">⟳</button><button type="button" data-ov="side" class="bl-oside" title="Move HIT and the power bar to the other side (L)">⇄</button><button type="button" data-ov="vis" class="bl-ovis" title="Buttons on the table: shown, see-through or hidden (H)">👁</button><button type="button" data-ov="guide" class="bl-oguide" title="Aiming guide: full, short or off (G)">Guide</button><button type="button" data-ov="dim" title="Switch 2D / 3D (V)">3D</button><button type="button" data-ov="cam" title="Next camera (K)">🎥</button><button type="button" data-ov="help" title="How to shoot">?</button><button type="button" data-ov="fill" title="Fill the window">⤢</button></div>' +
+		'<div class="bl-otop"><button type="button" data-ov="rot" class="bl-orot" title="Turn the table: upright / across (O)">⟳</button><button type="button" data-ov="side" class="bl-oside" title="Move HIT and the power bar to the other side (L)">⇄</button><button type="button" data-ov="vis" class="bl-ovis" title="Buttons on the table: shown, see-through or hidden (H)">👁</button><button type="button" data-ov="guide" class="bl-oguide" title="Aiming guide: full, short or off (G)">Guide</button><button type="button" data-ov="dim" title="Switch 2D / 3D (V)">3D</button><button type="button" data-ov="cam" title="Next camera (K)">🎥</button><button type="button" data-ov="help" title="How to shoot">?</button><button type="button" data-ov="fill" title="Fill the window">⤢</button></div>' +
+		'<div class="bl-otop bl-ozz" role="group" aria-label="Zoom"><button type="button" data-ov="zoom" class="bl-ozoom" hidden title="Back to the normal size (0)">1×</button><button type="button" data-ov="zout" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" data-ov="zin" title="Zoom in (+)" aria-label="Zoom in">+</button></div>' +
 		'<div class="bl-opow" id="bl-opow" role="slider" aria-label="Power: drag down to pull the cue back, let go to shoot" aria-valuemin="1" aria-valuemax="100"><div class="bl-opowfill" id="bl-opowfill"></div><span class="bl-opowt">PULL<br>↓</span><span class="bl-opowv" id="bl-opowv"></span></div>' +
 		'<div class="bl-opill" id="bl-opill" hidden></div>' +
 		'<button type="button" class="bl-ospin" id="bl-ospin" title="Spin: drag the red dot, or tap for the big picker and jump shots"><canvas class="bl-spincv" width="96" height="96"></canvas></button>' +
@@ -2740,10 +2767,10 @@
 		'<div class="bl-ohelp" id="bl-ohelp" hidden><b>How to shoot</b><ol><li><b>Aim:</b> drag the <b>aim strip</b> at the bottom left or right (slowly = a hair at a time), or press on the table and drag. The dotted line shows where the white ball goes.' + '<span class="bl-o3d"> In 3D behind the cue, dragging on the table sideways also aims, up / down looks higher or lower.</span></li>' +
 		'<li><b>Shoot (easiest):</b> press on the <b>cue stick</b> (or the white ball) and <b>pull back</b>. The further you pull, the harder the shot. <b>Let go to shoot</b>, or slide back to where you started to cancel.</li><li><b>Or:</b> pull the bar on the right <b>down</b> (like pulling the cue back) and <b>let go to shoot</b>. Or <b>hold HIT</b>: the power goes up and down, let go when it is right. A quick tap on HIT shoots at the power already set.</li>' +
 		'<li><b>Spin:</b> drag the red dot on the little white ball (bottom left), or tap it for the big picker. Top = the white ball keeps rolling after the hit, bottom = it comes back, sides = side spin off the cushions.</li>' +
-		'<li><b>Jump shot:</b> in the big spin picker raise the cue (30 to 50° jumps a ball in the way; hit firmly). Too hard and steep and the white ball can fly off the table, which is a foul.</li><li><b>Guide:</b> the Guide button top right switches the aiming line full / short / off.</li><li><b>Zoom (2D):</b> pinch with two fingers (or Ctrl + mouse wheel; the plain wheel in Fill window), drag with two fingers or the right mouse button to move the table around (also without zooming, e.g. to lift it clear of the buttons). Tap the <b>1×</b> / <b>2.0×</b> button to put it back. <b>👁</b> makes the buttons see-through, then hides them (pull the cue to shoot).</li><li><b>Turn the table:</b> the <b>⟳</b> button (or the O key) stands the 2D table upright or lays it across.</li><li><b>Left-handed?</b> The <b>⇄</b> button (or the L key) moves HIT and the power bar to the left side.</li><li><b>Ball in hand:</b> after a foul, drag the white ball to where you want it first.</li></ol><button type="button" class="bl-vb bl-vb--main" data-ov="helpok">Got it</button></div>';
+		'<li><b>Jump shot:</b> in the big spin picker raise the cue (30 to 50° jumps a ball in the way; hit firmly). Too hard and steep and the white ball can fly off the table, which is a foul.</li><li><b>Guide:</b> the Guide button top right switches the aiming line full / short / off.</li><li><b>Zoom:</b> the <b>−</b> / <b>+</b> buttons, a pinch with two fingers, or the mouse wheel after a click on the table (in Fill window always). In 2D drag with two fingers or the right mouse button to move the table around (also without zooming, e.g. to lift it clear of the buttons). Tap the <b>1×</b> / <b>2.0×</b> button to put it back. <b>👁</b> makes the buttons see-through, then hides them (pull the cue to shoot).</li><li><b>Turn the table:</b> the <b>⟳</b> button (or the O key) stands the 2D table upright or lays it across.</li><li><b>Left-handed?</b> The <b>⇄</b> button (or the L key) moves HIT and the power bar to the left side.</li><li><b>Ball in hand:</b> after a foul, drag the white ball to where you want it first.</li></ol><button type="button" class="bl-vb bl-vb--main" data-ov="helpok">Got it</button></div>';
 	stage.appendChild(ov);
 	drawSpin();
-	function ovDim() { if (!ov) return; var b = ov.querySelector('[data-ov="dim"]'); if (b) b.textContent = S.dim === "3d" ? "2D" : "3D"; ov.querySelector('[data-ov="cam"]').hidden = S.dim !== "3d"; ov.querySelector('[data-ov="rot"]').hidden = S.dim === "3d"; }
+	function ovDim() { if (!ov) return; var b = ov.querySelector('[data-ov="dim"]'); if (b) b.textContent = S.dim === "3d" ? "2D" : "3D"; ov.querySelector('[data-ov="cam"]').hidden = S.dim !== "3d"; ov.querySelector('[data-ov="rot"]').hidden = S.dim === "3d"; zoomPaint(); }
 	ovDim();
 	function showHelp(on) { $("bl-ohelp").hidden = !on; if (!on) { S.helpSeen = 1; save(); } }
 	ov.addEventListener("click", function (e) {
@@ -2756,6 +2783,8 @@
 		else if (a === "helpok") showHelp(false);
 		else if (a === "fill") panelBtn(0);
 		else if (a === "zoom") zoomReset();
+		else if (a === "zin") zoomStep(1.25);
+		else if (a === "zout") zoomStep(0.8);
 		else if (a === "vis") cycleVis();
 		else if (a === "side") setSide(S.ovL ? "r" : "l", true);
 		else if (a === "rot") turnTable();
@@ -2933,12 +2962,7 @@
 		pinch = { d0: Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), z0: zv.z, x0: zv.x, y0: zv.y, cx: (p[0] + q[0]) / 2, cy: (p[1] + q[1]) / 2 };
 	}
 	cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-	cv.addEventListener("wheel", function (e) {
-		if (S.dim === "3d") return;
-		if (!e.ctrlKey && !view.classList.contains("mes-pfill")) return;   // on the normal page the wheel scrolls the page
-		e.preventDefault();
-		var p = evXY(e); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p[0], p[1]);
-	}, { passive: false });
+	wheelZoom(cv, stage, function () { return view.classList.contains("mes-pfill"); }, function () { return S.dim !== "3d"; }, function (f, e) { var p = evXY(e); return zoomAt(f, p[0], p[1]); });
 	cv.addEventListener("pointerdown", function (e) {
 		var p0 = evXY(e);
 		if (e.isPrimary || e.pointerType !== "touch") { ptrs = {}; pinch = null; }   // forget pointers whose "up" got lost
@@ -3137,8 +3161,8 @@
 		else if (k === "h") cycleVis();
 		else if (k === "l") setSide(S.ovL ? "r" : "l", true);
 		else if (k === "o") turnTable();
-		else if (e.key === "+" || e.key === "=") { if (LY) zoomAt(1.25, LY.w / 2, LY.h / 2); }
-		else if (e.key === "-" || e.key === "_") { if (LY) zoomAt(0.8, LY.w / 2, LY.h / 2); }
+		else if (e.key === "+" || e.key === "=") zoomStep(1.25);
+		else if (e.key === "-" || e.key === "_") zoomStep(0.8);
 		else if (e.key === "0") zoomReset();
 		else if (k === "k") { if (S.dim === "3d") cycleCam(); }
 		else if ((e.key === "PageUp" || e.key === "PageDown") && S.dim === "3d" && v3) { e.preventDefault(); v3.tiltBy(e.key === "PageUp" ? 0.08 : -0.08); draw(); }
