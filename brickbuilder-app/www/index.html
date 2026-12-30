@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -578,6 +580,14 @@ html body.dark-mode #bb .tu-seo h2, html body.dark-mode #bb .tu-seo h3, html bod
 #bb .bb-dlg {max-height:100%;}
 @media (max-width:560px) {#bb .bb-egrid {grid-template-columns:repeat(2, minmax(0, 1fr)) !important;gap:8px;} #bb .bb-ex {font-size:0.88em;padding:6px;}}
 
+	/* first row: one tap to an example (hidden in Fill window and while smashing) */
+	#bb .bb-start {display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+	#bb .bb-startl {flex:none;font-weight:700;font-size:0.9em;color:#334155;padding-right:2px;}
+	#bb .bb-sc {flex:none;font:inherit;font-size:0.88em;font-weight:600;min-height:34px;padding:0.3em 0.75em;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e293b;cursor:pointer;white-space:nowrap;} #bb .bb-sc:hover {border-color:#fb923c;}
+	#bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+	#bb.bb-fill .bb-start, #bb.bb-smash .bb-start {display:none;}
+	html body.dark-mode #bb .bb-startl {color:#e8edf4;} html body.dark-mode #bb .bb-sc {background:#263244;color:#f1f5f9;border-color:#4b5a6e;} html body.dark-mode #bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -710,6 +720,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #bb .bb-vbtn{background:rgba(26,26,26,0.12);border:1px solid rgba(51,51,51,0.22)}
 	body.dark-mode #bb .bb-vbtn[aria-pressed="true"]{border-color:#c75505;color:#eeeeee}
 	body.dark-mode #bb .bb-vbtn:hover{background:rgba(26,26,26,0.22)}
+	body.dark-mode #bb .bb-startl{color:#b3bac4}
+	body.dark-mode #bb .bb-sc{border:1px solid #293747;background:#1a1a1a;color:#93a7c8}
+	body.dark-mode #bb .bb-sc:hover{border-color:#c85c04}
+	body.dark-mode #bb .bb-sc--w{border-color:#f0500f}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -782,6 +796,11 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 <main id="app-main">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 	<div class="tu bb" id="bb" data-start="">
+		<div class="bb-start" id="bb-start" role="group" aria-label="Start with an example">
+			<span class="bb-startl">Start with</span>
+			<button type="button" class="bb-sc" data-ex="house">🏠 House</button><button type="button" class="bb-sc" data-ex="car">🏎️ Car</button><button type="button" class="bb-sc" data-ex="plane">✈️ Airplane</button><button type="button" class="bb-sc" data-ex="dino">🦕 Dinosaur</button><button type="button" class="bb-sc" data-ex="train">🚂 Train</button><button type="button" class="bb-sc" data-ex="bus">🚌 Bus</button><button type="button" class="bb-sc" data-ex="castle">🏰 Castle</button><button type="button" class="bb-sc" data-ex="arch-bridge">🌉 Bridge</button><button type="button" class="bb-sc" data-act="new">⬜ Empty plate</button>
+			<button type="button" class="bb-sc bb-sc--w" data-act="watch" title="Take it apart and watch it being built, one brick at a time">▶ Watch it being built</button>
+		</div>
 		<div class="bb-bar" id="bb-bar" role="toolbar" aria-label="Brick Builder tools">
 			<div class="bb-mode" role="group" aria-label="Build or smash">
 				<button type="button" class="bb-mb" data-mode="build" aria-pressed="true" title="Build with bricks">🧱 Build</button>
@@ -969,7 +988,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 <div id="app-foot">
   <p><strong>Works offline.</strong> No accounts, no ads, no tracking. Your builds and settings stay on this phone.</p>
   <p><a href="https://mes.fm/privacy-policy#brickbuilder-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/brick-builder" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
 <script src="js/brick-builder.js"></script>
@@ -989,6 +1008,6 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
   th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
 })();
 </script>
-<script src="js/app-update.js" data-app="brickbuilder" data-ios="6848490759" data-android="fm.mes.brickbuilder" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="brickbuilder" data-ios="6848490759" data-android="fm.mes.brickbuilder" data-v-ios="1.0" data-v-android="1.1" data-code-android="2"></script>
 </body>
 </html>
