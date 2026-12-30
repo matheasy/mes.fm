@@ -82,12 +82,12 @@
   }
  },
  "games": {
-  "v": "1.0.3",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.0.4",
+  "what": "Buttons, keys and the mouse wheel zoom the pool and snooker table.",
   "sha": {
-   "mac": "9b853eebcad495bc662e6ff5ef9497b9caf84236d2abd2eb9885b3d3d418ea9f",
-   "mac-intel": "89bd4acf41bbce48a92a570fe09031eacd40e115a931f0fcc737ceef2a20c372",
-   "windows": "b76225d0c1f34304e38b4c535a97e82dfe56578552dc24ca8e2efe26f6028042"
+   "mac": "d7c46f8a09f6ca9c9d83a80bc19444d1e3c3a484009e7be04c0b69ef24af8344",
+   "mac-intel": "9ed5a5c9bacfc4ce652c6b6680bc56106b1cd61e187e4dbd4c2f3f34e2913efa",
+   "windows": "74a177bd26d04d4fa7258c598bf726e257f4741728935efae788d4cd2d3507f3"
   }
  },
  "simulators": {
