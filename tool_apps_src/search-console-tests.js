@@ -441,7 +441,7 @@ const sum = (start, end, extra) => Object.assign({ start, end,
 
   // ---- auth (middleware.js)
   const mw = fs.readFileSync(path.join(__dirname, '..', 'mes.fm', 'middleware.js'), 'utf8');
-  const src = mw.replace(/export const config/, 'const config').replace(/export default function middleware/, 'function middleware') + '\nmodule.exports = { config, middleware };';
+  const src = mw.replace(/export const config/, 'const config').replace(/export default (async )?function middleware/, '$1function middleware') + '\nmodule.exports = { config, middleware };';
   const m = {}; new Function('module', 'atob', src)(m, (s) => Buffer.from(s, 'base64').toString('binary'));
   const { config, middleware } = m.exports;
   ok(config.matcher.includes('/search-console') && config.matcher.includes('/search-console/:path*') && config.matcher.includes('/api/search-console'), 'page + data API are gated');
@@ -449,9 +449,9 @@ const sum = (start, end, extra) => Object.assign({ start, end,
   ok(!config.matcher.some((x) => /ingest/.test(x)), 'ingest endpoint is not gated (it has its own key)');
   const reqOf = (auth) => ({ url: 'https://mes.fm/search-console', headers: { get: (h) => (h === 'authorization' ? auth : null) } });
   global.Response = class { constructor(b, o) { this.status = o.status; } };
-  eq(middleware(reqOf('')).status, 401, 'no password -> 401');
-  eq(middleware(reqOf('Basic ' + Buffer.from('mes:wrong').toString('base64'))).status, 401, 'wrong password -> 401');
-  eq(middleware(reqOf('Basic ' + Buffer.from('mes:911').toString('base64'))), undefined, 'right password passes');
+  eq((await middleware(reqOf(''))).status, 401, 'no password -> 401');
+  eq((await middleware(reqOf('Basic ' + Buffer.from('mes:wrong').toString('base64')))).status, 401, 'wrong password -> 401');
+  eq(await middleware(reqOf('Basic ' + Buffer.from('mes:911').toString('base64'))), undefined, 'right password passes');
 
   // ---- the built page
   const page = path.join(__dirname, '..', 'mes.fm', 'search-console', 'index.html');
