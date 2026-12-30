@@ -391,7 +391,23 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#sp .sp-toast {position:fixed;left:50%;bottom:5em;transform:translateX(-50%);z-index:2147483300;background:#1d2433;color:#fff;border-radius:0.5em;padding:0.6em 1em;font-size:0.95em;max-width:90vw;}
 	#sp .sp-foot .sp-bar {justify-content:space-between;}
 	#sp .sp-view.mes-pfill {background:var(--sp-card) !important;}
+	/* Fill window: one bar with words on its buttons, a panel that is seen as a panel, and room at every edge */
+	#sp .sp-fbar {display:none;} #sp .sp-view.mes-pfill .sp-fbar {display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;gap:0.45em 0.6em;margin:0 0 0.7em;padding:0 0 0.7em;border-bottom:1px solid var(--sp-line);}
+	#sp .sp-view.mes-pfill .sp-stage > .sp-fbar {flex:0 0 auto;}
+	#sp .sp-fbar .sp-btn {min-height:38px;font-size:0.92em;} #sp .sp-fbar .sp-fp {flex:0 0 auto;background:var(--sp-acc);border-color:var(--sp-acc);color:var(--sp-accfg);font-weight:700;} #sp .sp-fbar .sp-fx {font-weight:700;border-color:var(--sp-in);} #sp .sp-fbar .sp-btn:focus-visible {outline:2px solid var(--sp-acc);outline-offset:2px;}
+	#sp select.ss-native {width:1px !important;min-width:0;}
+	#sp .sp-fr {display:inline-flex;flex-wrap:wrap;gap:0.35em;margin-left:auto;} #sp .sp-ftabs:empty {display:none;}
+	#sp .sp-view.mes-pfill .mes-pbtns, #sp .sp-view.mes-pfill > .mes-ptools {display:none !important;}
+	#sp .sp-view.mes-pfill.sp-nof > .sp-filters {display:none;}
+	#sp .sp-view.sp-side:not(.mes-pmini) {background:linear-gradient(to right, var(--sp-soft) calc(25px + var(--mes-pw, 240px)), var(--sp-line) 0 calc(26px + var(--mes-pw, 240px)), var(--sp-card) 0) !important;}
+	#sp .sp-view.sp-side.mes-pright:not(.mes-pmini) {background:linear-gradient(to left, var(--sp-soft) calc(25px + var(--mes-pw, 240px)), var(--sp-line) 0 calc(26px + var(--mes-pw, 240px)), var(--sp-card) 0) !important;}
+	#sp .sp-view.sp-side > .sp-stage {box-sizing:border-box;padding-left:6px;} #sp .sp-view.sp-side.mes-pright > .sp-stage {padding:0 6px 0 0;} #sp .sp-view.sp-side.mes-pmini > .sp-stage {padding:12px max(18px, env(safe-area-inset-right, 0px)) 12px max(18px, env(safe-area-inset-left, 0px));}
+	#sp .sp-view.sp-side:not(.mes-pmini) #sp-top .sp-tabs {display:grid;grid-template-columns:repeat(auto-fit, minmax(7.6em, 1fr));width:100%;} #sp .sp-view.sp-side:not(.mes-pmini) #sp-top .sp-tabs button {border-radius:0.5em;min-height:42px;text-align:left;}
+	#sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters {display:grid;grid-template-columns:minmax(0, 1fr);gap:0.7em;margin-top:0.4em;} #sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters .sp-lab:not(.sp-tick) {display:block;} #sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters .sp-lab:not(.sp-tick) > span:first-child {display:block;font-weight:600;margin:0 0 0.2em;}
+	#sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters select, #sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters .ss, #sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters .ss > button {display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:42px;}
+	#sp .sp-view.sp-side:not(.mes-pmini) > .sp-filters .ss > button {display:flex;justify-content:space-between;align-items:center;}
 	#sp .sp-view.mes-pfill .sp-stage {flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto;} #sp .sp-view.mes-pfill .sp-stage > div {flex:1 1 auto;min-height:0;} #sp .sp-view.mes-pfill #sp-p-table, #sp .sp-view.mes-pfill #sp-p-map {display:flex;flex-direction:column;} #sp .sp-view.mes-pfill #sp-p-table .sp-twrap, #sp .sp-view.mes-pfill .sp-map {flex:1 1 auto;min-height:0;max-height:none;height:auto;}
+	@media (max-width: 640px), (max-height: 480px) { #sp .sp-w {display:none;} #sp .sp-view.mes-pfill .sp-fbar {flex-wrap:nowrap;} #sp .sp-fbar .sp-btn {padding:0.3em 0.55em;min-width:38px;} #sp .sp-fr {flex-wrap:nowrap;gap:0.25em;} }
 	@media (max-width: 640px) {
 		#sp .sp-tabs {display:grid;grid-template-columns:repeat(3, 1fr);width:100%;} #sp .sp-tabs button {padding:0.35em 0.2em;font-size:0.85em;}
 		#sp .sp-filters {display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));} #sp .sp-find, #sp .sp-tick {grid-column:1 / -1;} #sp .sp-filters .sp-lab:not(.sp-tick) {display:block;} #sp .sp-filters select {width:100%;max-width:none;} #sp .sp-filters .ss {display:block;width:100%;} #sp .sp-filters .ss > button {width:100%;max-width:100%;box-sizing:border-box;}
@@ -399,7 +415,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#sp .sp-c1 {width:9.2em;gap:0;} #sp .sp-star {width:1.7em;} #sp .sp-map {height:70vh;}
 		#sp .sp-secr {grid-template-columns:1fr;gap:0.2em;} #sp .sp-dlg {padding:0;} #sp .sp-dbox {border-radius:0;height:100%;border:0;padding:0.8em 0.9em 1.5em;} #sp .sp-dh .p {margin-left:0;text-align:left;}
 	}
-	@media (max-height: 480px) and (orientation: landscape) { #sp .sp-view.mes-pfill #sp-mapnote {display:none;} #sp .sp-view.mes-pfill .sp-map {min-height:0;} #sp .sp-view.mes-pfill .sp-sub {margin-bottom:0.3em;} #sp .sp-map, #sp .sp-chart {height:82vh;} #sp .sp-twrap {max-height:88vh;} #sp .sp-dlg {padding:0;} #sp .sp-dbox {border-radius:0;} #sp .sp-dbox .sp-chart {height:62vh;} }
+	@media (max-height: 480px) and (orientation: landscape) { #sp .sp-view.mes-pfill .sp-fbar {flex-wrap:nowrap;margin:0 0 0.4em;padding:0 0 0.4em;} #sp .sp-fbar .sp-btn {min-height:34px;padding:0.2em 0.65em;} #sp .sp-view.mes-pfill .sp-sub {flex-wrap:nowrap;} #sp .sp-view.mes-pfill .sp-chips {flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;} #sp .sp-view.mes-pfill .sp-right {flex-wrap:nowrap;flex:0 0 auto;} #sp .sp-view.mes-pfill #sp-count {display:none;} #sp .sp-ftabs {scrollbar-width:none;} #sp .sp-view.sp-side:not(.mes-pmini) #sp-top .sp-tabs {grid-template-columns:repeat(auto-fit, minmax(6.4em, 1fr));font-size:0.88em;} #sp .sp-view.sp-side:not(.mes-pmini) #sp-top .sp-tabs button {min-height:36px;padding:0.2em 0.5em;} #sp .sp-ftabs {min-width:0;overflow-x:auto;} #sp .sp-ftabs .sp-tabs {flex-wrap:nowrap;} #sp .sp-fr {flex-wrap:nowrap;} #sp .sp-view.sp-side.mes-pmini > .sp-stage {padding-top:6px;padding-bottom:6px;} #sp .sp-view.mes-pfill #sp-mapnote {display:none;} #sp .sp-view.mes-pfill .sp-map {min-height:0;} #sp .sp-view.mes-pfill .sp-sub {margin-bottom:0.3em;} #sp .sp-map, #sp .sp-chart {height:82vh;} #sp .sp-twrap {max-height:88vh;} #sp .sp-dlg {padding:0;} #sp .sp-dbox {border-radius:0;} #sp .sp-dbox .sp-chart {height:62vh;} }
 
 
 	@media print {
@@ -736,6 +752,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="sp-kpis" id="sp-kpis"></div>
 
 		<div class="tu-card sp-view" id="sp-view">
+			<div class="sp-fbar" id="sp-fbar" role="toolbar" aria-label="Window buttons">
+				<button type="button" class="sp-btn sp-fp" id="sp-fp" aria-pressed="false"></button>
+				<span class="sp-ftabs" id="sp-ftabs"></span>
+				<span class="sp-fr"><button type="button" class="sp-btn" data-f="flip" title="Put the side panel on the other side" aria-label="Put the side panel on the other side">&#x21C4;</button><button type="button" class="sp-btn" data-f="less" title="Smaller text" aria-label="Smaller text">A&minus;</button><button type="button" class="sp-btn" data-f="more" title="Bigger text" aria-label="Bigger text">A+</button><button type="button" class="sp-btn" data-f="dark" id="sp-fdark"></button><button type="button" class="sp-btn" data-f="full" id="sp-ffull"></button><button type="button" class="sp-btn sp-fx" data-f="close" title="Back to the page (Esc)" aria-label="Close">&#x2715;<span class="sp-w"> Close</span></button></span>
+			</div>
 			<div class="sp-bar" id="sp-top">
 				<div class="sp-tabs" id="sp-tabs" role="group" aria-label="View">
 					<button type="button" data-v="table">&#x2630; Table</button><button type="button" data-v="map">&#x25A6; Heat map</button><button type="button" data-v="tiles">&#x25A3; Tiles</button><button type="button" data-v="sectors">&#x2501; Sectors</button><button type="button" data-v="chart">&#x1F4C8; Compare</button><button type="button" data-v="lists">&#x2605; My lists</button>
@@ -895,7 +916,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/sp500/js/sp500.js?v=2" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/sp500/js/sp500.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

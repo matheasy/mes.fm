@@ -272,7 +272,27 @@
 	/* ---------- size changes, start ---------- */
 	function redraw() { if (!D) return; if (V.view === "map") map(rows()); ["sp-cchart", "sp-dchart"].forEach(function (id) { var b = $(id); if (b && b._c && b.offsetParent) chart(b, b._c[0], b._c[1], b._c[2]); }); }
 	var rT; window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(redraw, 120); }); window.addEventListener("hashchange", function () { if (D && location.hash.length > 1) { fromHash(); draw(); } });
-	if (window.MESPanel) window.MESPanel.add($("sp-view"), { bar: $("sp-top"), stage: $("sp-stage"), title: "S&P 500", onChange: function () { setTimeout(redraw, 60); } });
+	if (window.MESPanel) window.MESPanel.add($("sp-view"), { bar: $("sp-top"), stage: $("sp-stage"), title: "S&P 500", onChange: function () { fbar(); setTimeout(redraw, 60); } });
+	/* the bar of Fill window / full screen (2026-12-29): panel, text size, dark mode, full screen and close always in the same place, with words on them.
+	   It replaces panel-view.js's own small side tab and buttons on this page; with the side panel hidden the views move into it. */
+	function fbar() {
+		var v = $("sp-view"), b = $("sp-fbar"), tabs = $("sp-tabs"), on = v.classList.contains("mes-pfill"), side = on && v.classList.contains("mes-pside"), mini = v.classList.contains("mes-pmini"), fs = document.fullscreenElement === v;
+		if (side ? b.parentNode !== $("sp-stage") : b.parentNode !== v) { if (side) $("sp-stage").insertBefore(b, $("sp-stage").firstChild); else v.insertBefore(b, v.firstChild); }
+		var home = side && mini ? $("sp-ftabs") : $("sp-top"); if (tabs.parentNode !== home) home.insertBefore(tabs, home.firstChild);
+		v.classList.toggle("sp-side", side); if (!on) v.classList.remove("sp-nof");
+		var off = side ? mini : v.classList.contains("sp-nof"); $("sp-fp").innerHTML = (off ? "\u2630 Show" : "\u2039 Hide") + (side ? '<span class="sp-w"> side</span> panel' : " filters"); $("sp-fp").setAttribute("aria-pressed", String(!off));
+		var d = document.body.classList.contains("dark-mode"); $("sp-fdark").textContent = d ? "\u2600\uFE0E" : "\u263E"; $("sp-fdark").title = d ? "Light mode" : "Dark mode"; $("sp-fdark").setAttribute("aria-label", $("sp-fdark").title);
+		$("sp-ffull").hidden = !(v.requestFullscreen || v.webkitRequestFullscreen); $("sp-ffull").innerHTML = '\u26F6<span class="sp-w"> ' + (fs ? "Exit full" : "Full") + " screen</span>"; $("sp-ffull").title = fs ? "Exit full screen" : "Full screen"; $("sp-ffull").setAttribute("aria-label", $("sp-ffull").title);
+		b.querySelector('[data-f="close"]').hidden = fs; b.querySelector('[data-f="flip"]').hidden = !side || mini;
+	}
+	$("sp-fp").onclick = function () { var v = $("sp-view"), t = v.querySelector(".mes-phide"); if (v.classList.contains("mes-pside") && t) t.click(); else v.classList.toggle("sp-nof"); fbar(); };
+	$("sp-fbar").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-f]"), p = $("sp-view").__mesPanel, press = function (id) { var x = $(id); if (x) x.click(); }; if (!b) return;
+		({ less: function () { press("textSizeDownBtn"); }, more: function () { press("textSizeUpBtn"); }, dark: function () { press("themeToggleBtn"); }, flip: function () { var x = $("sp-view").querySelector(".mes-pflip"); if (x) x.click(); },
+			full: function () { if (p && p.fs) p.fs.click(); }, close: function () { if (window.MESPanel) window.MESPanel.close(); } })[b.dataset.f]();
+		setTimeout(function () { fbar(); redraw(); }, 60);
+	});
+	fbar();
 	window.__sp = { V: V, open: open, close: close, draw: draw, get D() { return D; }, get lists() { return lists; } };
 	load();
 })();
