@@ -6,6 +6,7 @@
    The open list is laid over the page in the browser's top layer (popover), so nothing clips it and no fixed bar, Fill window or full
    screen covers it; place() keeps it inside the part of the window that can be seen (also above a phone's keyboard) and it follows its button.
      MESSelect.enhance(select, {placeholder: "Search countries…", noun: "countries"})
+       recent: function () { return [values]; }   optional: quick buttons for these choices above the list (asked each time it opens)
      MESSelect.auto(root, min = 10)   enhances every select under root with >= min options (skip one with data-native) */
 (function () {
 	"use strict";
@@ -37,6 +38,9 @@
 		".ss .ss-panel{position:fixed;inset:auto;margin:0;height:auto;overflow:visible;z-index:2147483600;font-size:1em;background:#fff;color:#222;border:1px solid #b9c1cc;border-radius:.5em;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:.5em;width:min(20em,92vw);box-sizing:border-box}" +
 		".ss .ss-panel[hidden]{display:none}" +
 		".ss .ss-search{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.45em .7em;border:1px solid #b9c1cc;border-radius:.4em;background:#fff;color:#222}" +
+		".ss .ss-rec{display:flex;flex-wrap:wrap;gap:.35em;margin:.5em 0 .1em}.ss .ss-rec[hidden]{display:none}" +
+		".ss .ss-rec button{font:inherit;font-size:.9em;padding:.3em .75em;border:1px solid var(--accent,#2563eb);border-radius:2em;background:none;color:#222;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+		".ss .ss-rec button:hover,.ss .ss-rec button:focus-visible{background:rgba(37,99,235,.12)}body.dark-mode .ss .ss-rec button{color:#eee;background:none;border-color:#8aa4c8}body.dark-mode .ss .ss-rec button:hover{background:rgba(108,182,245,.22)}" +
 		".ss .ss-count{font-size:.8em;color:#5f6773;margin:.35em .2em}" +
 		".ss .ss-list{max-height:16em;overflow:auto;overscroll-behavior:contain;position:relative;margin:0;padding:0;list-style:none}" +
 		".ss .ss-group{font-size:.75em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5f6773;padding:.5em .4em .15em;position:sticky;top:0;background:#fff}" +
@@ -64,7 +68,8 @@
 		var search = el("input", "ss-search"); search.type = "search"; search.placeholder = opts.placeholder || "Type to search…";
 		search.setAttribute("aria-label", opts.placeholder || "Search"); search.autocomplete = "off"; search.spellcheck = false;
 		var count = el("div", "ss-count"), list = el("ul", "ss-list"); list.setAttribute("role", "listbox");
-		panel.appendChild(search); panel.appendChild(count); panel.appendChild(list);
+		var rec = el("div", "ss-rec"); rec.hidden = true; rec.setAttribute("role", "group"); rec.setAttribute("aria-label", "Used last");
+		panel.appendChild(search); panel.appendChild(rec); panel.appendChild(count); panel.appendChild(list);
 		wrap.appendChild(btn); wrap.appendChild(panel);
 		sel.parentNode.insertBefore(wrap, sel.nextSibling);
 		sel.classList.add("ss-native"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
@@ -116,8 +121,16 @@
 			window[on]("resize", settle); window[on]("scroll", onScroll, true); document[on]("pointerdown", outside, true);
 			document[on]("fullscreenchange", shut);
 			if (vv) { vv[on]("resize", settle); vv[on]("scroll", settle); }
-			if (open) { opened = Date.now(); search.value = ""; render(); layout(); search.focus({ preventScroll: true }); }
+			if (open) { opened = Date.now(); search.value = ""; recents(); render(); layout(); search.focus({ preventScroll: true }); }
 		}
+		function recents() {
+			rec.innerHTML = "";
+			(opts.recent ? opts.recent() : []).forEach(function (v) {
+				for (var i = 0; i < rows.length; i++) if (rows[i].value === v && !rows[i].disabled) { var b = el("button", "", rows[i].text); b.type = "button"; b.dataset.i = i; rec.appendChild(b); return; }
+			});
+			rec.hidden = !rec.firstChild;
+		}
+		rec.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) choose(+b.dataset.i); });
 		var opened = 0;
 		function shut() { toggle(false); }
 		function outside(e) { if (!wrap.contains(e.target)) toggle(false); }
@@ -161,9 +174,9 @@
 			else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
 			else if (e.key === "PageDown") { e.preventDefault(); setActive(active + 8); }
 			else if (e.key === "PageUp") { e.preventDefault(); setActive(active - 8); }
-			else if (e.key === "Enter") { e.preventDefault(); if (o[active]) choose(+o[active].dataset.i); }
+			else if (e.key === "Enter") { if (rec.contains(e.target)) return; e.preventDefault(); if (o[active]) choose(+o[active].dataset.i); }
 			else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); toggle(false); btn.focus(); }
-			else if (e.key === "Tab") toggle(false);
+			else if (e.key === "Tab" && (rec.hidden || rec.contains(e.target) ? !(rec.contains(e.target) && e.target[e.shiftKey ? "previousSibling" : "nextSibling"]) : e.shiftKey)) toggle(false);
 		});
 		sel.addEventListener("change", label);
 		var queued = false;

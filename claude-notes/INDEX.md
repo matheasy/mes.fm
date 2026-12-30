@@ -64,7 +64,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `draw.md`: The first "e" of the eraser button; Pen fixes; MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
 - `dyeburst.md`: 1.2.1; MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
-- `edits.md`: MES Edits; Page and place on an item; Won't do button; Speak + Move to… list
+- `edits.md`: MES Edits; Page and place on an item; Won't do button; Speak + Move to… list; Lists used last
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
@@ -169,7 +169,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce; Room and reach
 - `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
-- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login
+- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login; Writing an edit
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller

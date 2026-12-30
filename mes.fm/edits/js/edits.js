@@ -322,6 +322,16 @@
         return KINDS.concat(Object.keys(own).sort());
     }
 
+    /* The lists used last, newest first, for the quick buttons where a list is picked: the lists of the newest items plus `log`
+       ({slug: ms}, lists picked by hand in this browser, also by moving an item). `skip` = slugs to leave out; Claude's own advice
+       list only counts when it was picked by hand. */
+    function recentKinds(items, log, skip, n) {
+        var at = {}; log = log && typeof log === "object" ? log : {};
+        items.forEach(function (it) { if (it.k !== "claude-advice" && okKind(it.k) && it.c > (at[it.k] || 0)) at[it.k] = it.c; });
+        Object.keys(log).forEach(function (k) { if (okKind(k) && +log[k] > (at[k] || 0)) at[k] = +log[k]; });
+        return Object.keys(at).filter(function (k) { return (skip || []).indexOf(k) < 0; }).sort(function (a, b) { return at[b] - at[a] || (a < b ? -1 : 1); }).slice(0, n || 3);
+    }
+
     /* ---------- Telegram Desktop export (result.json) ----------
        One chat ({name, id, messages}) or a full export ({chats: {list: [...]}}). Every top-level message = an item; replies
        (reply_to_message_id, followed up the chain) become replies on it. A message or reply starting with "DONE" marks the item done.
@@ -397,7 +407,7 @@
 
     return {
         PLATS: PLATS, PLAT_NAME: PLAT_NAME, cleanPage: cleanPage, cleanPlats: cleanPlats,
-        KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, cleanIcon: cleanIcon, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, orderTabs: orderTabs,
+        KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, cleanIcon: cleanIcon, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, recentKinds: recentKinds, orderTabs: orderTabs,
         orderKey: orderKey, between: between, STATE_NAME: STATE_NAME, MAX_T: MAX_T, MAX_IMPORT: MAX_IMPORT,
         randId: randId, cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
         esc: esc, linkify: linkify, links: links, imageOf: imageOf, previewOf: previewOf, previewLinks: previewLinks, siteName: siteName, tools: tools, itemTools: itemTools, filter: filter, counts: counts,
@@ -432,6 +442,14 @@
     var items = cache && Array.isArray(cache.items) ? cache.items : [];
     var meta = E.cleanMeta(cache && cache.meta);   /* list names (with the user's capitals), pinned lists, tab order mode: same on every device */
     function KN(k) { return E.kindName(k, meta.names); }
+    /* Lists used last (E.recentKinds): quick buttons beside the List box and at the top of every list picker. The same note is used by mes.fm/qc. */
+    var LAST_KEY = "mes-edits:lists";
+    function usedList(k) { var l = lsJson(LAST_KEY, {}) || {}; l[k] = Date.now(); lsSet(LAST_KEY, JSON.stringify(l)); }
+    function recentLists(skip) { return E.recentKinds(items, lsJson(LAST_KEY, {}), skip.concat(hideKs()), 3); }
+    function paintRecent() {
+        var L = items.length ? recentLists([$("ed-kind").value]) : [], b = $("ed-recent"); b.hidden = !L.length;
+        b.innerHTML = L.map(function (k) { return '<button type="button" class="ed-rchip" data-k="' + esc(k) + '" title="Put it in ' + esc(KN(k)) + '">' + esc(KN(k)) + "</button>"; }).join("");
+    }
     function byName(a, b) { return KN(a).localeCompare(KN(b), undefined, { sensitivity: "base", numeric: true }); }
     var loadedAt = cache && cache.at || 0, online = null, busy = 0;
     var open = {};          /* id -> "edit" | "reply" while a box is open (refreshes then wait) */
@@ -767,7 +785,8 @@
         paintTabs(kinds, c);
         var ks = $("ed-kind"), kh = kinds.slice().sort(byName).map(function (k) { return '<option value="' + esc(k) + '">' + esc(KN(k)) + "</option>"; }).join("");
         if (ks.__html !== kh) { var kv = ks.value; ks.innerHTML = kh; ks.__html = kh; if (kv) ks.value = kv; }
-        if (window.MESSelect && !ks.__ss && ks.options.length >= 10) MESSelect.enhance(ks, { placeholder: "Find a list…", noun: "lists" });
+        if (window.MESSelect && !ks.__ss && ks.options.length >= 10) MESSelect.enhance(ks, { placeholder: "Find a list…", noun: "lists", recent: function () { return recentLists([ks.value]); } });
+        paintRecent();
         root.querySelectorAll(".ed-chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.st === pref.st ? "true" : "false"); });
         $("ed-addlbl").textContent = meta.names[pref.k] && E.KINDS.indexOf(pref.k) >= 0 ? "New item in " + KN(pref.k) : pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
         $("ed-listact").hidden = pref.k === "all" || pref.k === "queue"; $("ed-dellist").hidden = !isUserList(pref.k);
@@ -798,6 +817,7 @@
         var ta = $("ed-t"), t = ta.value.trim();
         if (!t) { ta.focus(); return; }
         var k = $("ed-kind").value || (pref.k === "all" || pref.k === "queue" ? "fix" : pref.k);
+        usedList(k);
         change({ op: "add", k: k, t: t, star: $("ed-star").checked }).then(function (r) {
             if (!r) return;
             if (pref.k === "queue" && r.item) { var ql = queueList().filter(function (x) { return x.id !== r.item.id; }); change({ op: "update", id: r.item.id, qo: (ql.length ? ql[ql.length - 1].qo : 0) + 1 }); }
@@ -1191,7 +1211,9 @@
         if (e.key === "Escape") { this.value = ""; render(); }
         if (e.key === "Enter") { var b = $("ed-tablist").querySelector(".ed-tab[data-k]:not([aria-selected=true])"); if (b) { b.click(); } }
     });
-    function syncKind() { if (pref.k !== "all" && pref.k !== "queue") { var ks = $("ed-kind"); if ([].some.call(ks.options, function (o) { return o.value === pref.k; })) ks.value = pref.k; } }
+    function syncKind() { if (pref.k !== "all" && pref.k !== "queue") { var ks = $("ed-kind"); if ([].some.call(ks.options, function (o) { return o.value === pref.k; })) ks.value = pref.k; } paintRecent(); }
+    $("ed-kind").addEventListener("change", paintRecent);
+    $("ed-recent").addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (!b) return; $("ed-kind").value = b.dataset.k; $("ed-kind").dispatchEvent(new Event("change", { bubbles: true })); $("ed-t").focus(); });
     function isUserList(k) { return k !== "all" && k !== "queue" && E.KINDS.indexOf(k) < 0; }
     function saveKinds(a) { lsSet(KINDS_KEY, JSON.stringify(a)); }
     /* Rename: every item moves to the new list slug (the name shown is made from it). */
@@ -1245,7 +1267,7 @@
     /* "Move to…" gets a search box once there are 10+ lists (site rule): turned into a searchable list on first press. */
     $("ed-list").addEventListener("pointerdown", function (e) {
         var sel = e.target.closest && e.target.closest("select.ed-mv"); if (!sel || sel.__ss || sel.options.length < 10 || !window.MESSelect) return;
-        e.preventDefault(); MESSelect.enhance(sel, { placeholder: "Find a list…", noun: "lists" });
+        e.preventDefault(); MESSelect.enhance(sel, { placeholder: "Find a list…", noun: "lists", recent: function () { var li = sel.closest("[data-id]"), it = li && items[byId(li.dataset.id)]; return recentLists(it ? [it.k] : []); } });
         var b = sel.parentNode.querySelector(".ss-btn"); if (b) setTimeout(function () { b.click(); }, 0);
     });
     $("ed-cols").onchange = function () { var v = +this.value; pref.cols = isFinite(v) ? v : 1; savePref(); render(); };
@@ -1278,7 +1300,7 @@
     $("ed-list").addEventListener("change", function (e) {
         var mv = e.target.closest(".ed-mv");
         if (mv) {
-            var mid = mv.closest(".ed-it").dataset.id, old = items[byId(mid)], to = mv.value; if (!to || !old) return;
+            var mid = mv.closest(".ed-it").dataset.id, old = items[byId(mid)], to = mv.value; if (!to || !old) return; usedList(to);
             var from = old.k;
             change({ op: "update", id: mid, k: to }).then(function (r) { if (r) toast("Moved to " + KN(to), function () { change({ op: "update", id: mid, k: from }); }); });
             return;

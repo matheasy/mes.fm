@@ -322,6 +322,16 @@
         return KINDS.concat(Object.keys(own).sort());
     }
 
+    /* The lists used last, newest first, for the quick buttons where a list is picked: the lists of the newest items plus `log`
+       ({slug: ms}, lists picked by hand in this browser, also by moving an item). `skip` = slugs to leave out; Claude's own advice
+       list only counts when it was picked by hand. */
+    function recentKinds(items, log, skip, n) {
+        var at = {}; log = log && typeof log === "object" ? log : {};
+        items.forEach(function (it) { if (it.k !== "claude-advice" && okKind(it.k) && it.c > (at[it.k] || 0)) at[it.k] = it.c; });
+        Object.keys(log).forEach(function (k) { if (okKind(k) && +log[k] > (at[k] || 0)) at[k] = +log[k]; });
+        return Object.keys(at).filter(function (k) { return (skip || []).indexOf(k) < 0; }).sort(function (a, b) { return at[b] - at[a] || (a < b ? -1 : 1); }).slice(0, n || 3);
+    }
+
     /* ---------- Telegram Desktop export (result.json) ----------
        One chat ({name, id, messages}) or a full export ({chats: {list: [...]}}). Every top-level message = an item; replies
        (reply_to_message_id, followed up the chain) become replies on it. A message or reply starting with "DONE" marks the item done.
@@ -397,7 +407,7 @@
 
     return {
         PLATS: PLATS, PLAT_NAME: PLAT_NAME, cleanPage: cleanPage, cleanPlats: cleanPlats,
-        KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, cleanIcon: cleanIcon, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, orderTabs: orderTabs,
+        KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, cleanIcon: cleanIcon, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, recentKinds: recentKinds, orderTabs: orderTabs,
         orderKey: orderKey, between: between, STATE_NAME: STATE_NAME, MAX_T: MAX_T, MAX_IMPORT: MAX_IMPORT,
         randId: randId, cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
         esc: esc, linkify: linkify, links: links, imageOf: imageOf, previewOf: previewOf, previewLinks: previewLinks, siteName: siteName, tools: tools, itemTools: itemTools, filter: filter, counts: counts,

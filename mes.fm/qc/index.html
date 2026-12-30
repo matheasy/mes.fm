@@ -416,6 +416,20 @@ html body.dark-mode #qc :is(.qc-tab, .qc-chip, .qc-pf button) {background:var(--
 html body.dark-mode #qc :is(.qc-tab[aria-selected="true"], .qc-chip[aria-pressed="true"], .qc-pf button[aria-pressed="true"]) {background:var(--q-acc); color:var(--q-on); border-color:var(--q-acc);}
 html body.dark-mode #qc :is(.qc-txt a, .qc-rep a, .qc-help a, .qc-lk, .qc-path) {color:var(--q-link);}
 
+#qc .qc-kind {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em 0.6em; margin:0.55em 0 0;}
+#qc .qc-kind label {display:inline-flex; align-items:center; gap:0.45em; font-weight:600; max-width:100%;}
+#qc .qc-kind select {width:auto; max-width:14em;}
+#qc .qc-krec {display:inline-flex; flex-wrap:wrap; gap:0.35em;}
+#qc .qc-krec button, #qc .qc-lp button {font:inherit; font-size:0.88em; padding:0.3em 0.8em; border:1px solid var(--q-line); border-radius:2em; background:var(--q-bg); color:var(--q-fg); cursor:pointer;}
+#qc .qc-krec button:hover, #qc .qc-lp button:hover {border-color:var(--q-acc);}
+#qc .qc-opts {display:flex; flex-wrap:wrap; gap:0.3em 1.1em; margin:0.55em 0 0; font-size:0.9em;}
+#qc .qc-opts label {display:inline-flex; align-items:center; gap:0.4em; cursor:pointer;}
+#qc .qc-live {display:flex; flex-wrap:wrap; gap:0.5em; margin:0.4em 0 0; padding:0.5em; border:1px dashed var(--q-line); border-radius:0.5em;}
+#qc .qc-lp {display:inline-flex; flex-direction:column; gap:0.3em; max-width:100%;}
+#qc .qc-lp img {display:block; max-width:min(16em,100%); max-height:10em; border-radius:0.4em; border:1px solid var(--q-line);}
+#qc .qc-lp > span {display:flex; gap:0.3em;}
+html body.dark-mode #qc :is(.qc-krec button, .qc-lp button) {background:var(--q-bg); color:var(--q-fg); border-color:var(--q-line);}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -702,7 +716,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/qc/js/qc.js?v=4" defer></script>
+	<script src="/main_js/select-search.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/qc/js/qc.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

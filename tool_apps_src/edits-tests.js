@@ -247,3 +247,7 @@ console.log("edits meta tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });
 // 2026-12-13: All is first even when other lists are pinned
 if (require("./edits/lib.js").sortTabs(["fix", "queue", "all"], { pins: ["fix", "queue"] }, []).join() !== "all,fix,queue") throw new Error("All first");
+// 2026-12-29: the lists used last (quick buttons where a list is picked)
+{ const E = require("./edits/lib.js"), its = [{ k: "fix", c: 5 }, { k: "seo", c: 9 }, { k: "seo", c: 2 }, { k: "claude-advice", c: 99 }, { k: "hive", c: 7 }, { k: "app", c: 1 }];
+  if (E.recentKinds(its, {}, [], 3).join() !== "seo,hive,fix") throw new Error("recentKinds: newest items first, without Claude's advice");
+  if (E.recentKinds(its, { app: 50, "claude-advice": 100, "BAD KIND": 1e9 }, ["seo"], 3).join() !== "claude-advice,app,hive") throw new Error("recentKinds: picked by hand counts, skipped ones stay out"); }

@@ -254,7 +254,7 @@ APPS = {
     "3d-graphing-calculator": dict(title="MES 3D Graphing Calculator", page_title="3D Graphing Calculator",
                                    tag="Plot surfaces in 3D and rotate them", accent="#6a3fc4", dark="#4c2a94", tint="#ece6fa",
                                    desc="Free online 3D graphing calculator: plot surfaces z = f(x, y), equations in x, y and z like spheres and tori, parametric curves and surfaces, with sliders. Rotate, zoom, colour by height, share a link or save a PNG.",
-                                   js_v="9", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1"]),
+                                   js_v="10", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1"]),
     # days between two dates: own lib.js (DC, date maths) + the calendar's holiday engine (MESCal) via lib_from. Real page at the keyword URL; /days etc. redirect (mes.fm/vercel.json).
     # Ovulation / period / due date: one source (tool_apps_src/ovulation-calculator: lib.js = MESCycle, app.js, app.css, content.html with {{VIEWS}} / {{SEO}}),
     # three pages; tests: node tool_apps_src/ovulation-calculator-tests.js. Dates live only in localStorage mes-cycle:v1 (shared by the three pages).
@@ -1819,8 +1819,8 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="27", no_ads=True, no_comments=True,
-                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                js_v="28", no_ads=True, no_comments=True,
+                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Quality Control (private, mes.fm/qc, behind the middleware.js password like /edits; /edits 9a106775dba6): every page with dates, views,
     # checks and its edits. pages.json = build_qc_pages.py, checks + views = api/qc.js (lib.js copy at api/_qc-lib.js), edits = api/edits.js (list "qc").
@@ -1828,8 +1828,8 @@ APPS = {
     "qc": dict(title="MES Quality Control", page_title="MES Quality Control: Every Page, Checked",
                 tag="Every page, what was checked, and what is left to fix.", accent="#0b6b5d", dark="#084d43", tint="#e3f5f1",
                 desc="Private list of every page on mes.fm with its dates, views, checks and edits.",
-                js_v="4", no_ads=True, no_comments=True, logo_from="edits", lib_from=["edits"],
-                pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                js_v="5", no_ads=True, no_comments=True, logo_from="edits", lib_from=["edits"],
+                pre_js=["/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
     # livestream, per channel (@mes / MES Truth): Days before / Day before / 1 hour before / Going live / After, editable lists (edits go into the
@@ -1868,8 +1868,8 @@ APPS = {
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     "dashboard": dict(title="MES Dashboard", page_title="MES Dashboard: Channels, Comments and Notifications",
                 tag="Every MES channel in one place.", accent="#4f46e5", dark="#3730a3", tint="#eef2ff",
-                desc="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram.",
-                js_v="8", no_ads=True, no_comments=True,
+                desc="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack.",
+                js_v="9", no_ads=True, no_comments=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES App Installs (public, mes.fm/installs): installs of the MES mobile apps on iPhone (App Store Connect Sales and Trends) and Android
     # (Google Play installs CSVs in the developer's Cloud Storage bucket), read by api/installs.js (env APPSTORE_* / PLAY_*; lib.js = MESInst,

@@ -106,3 +106,17 @@ html body.dark-mode #qc.qc {--q-bg:#1f242c; --q-fg:#e6e9ee; --q-mute:#a7b0bc; --
 html body.dark-mode #qc :is(.qc-tab, .qc-chip, .qc-pf button) {background:var(--q-bg); color:var(--q-fg); border-color:var(--q-line);}
 html body.dark-mode #qc :is(.qc-tab[aria-selected="true"], .qc-chip[aria-pressed="true"], .qc-pf button[aria-pressed="true"]) {background:var(--q-acc); color:var(--q-on); border-color:var(--q-acc);}
 html body.dark-mode #qc :is(.qc-txt a, .qc-rep a, .qc-help a, .qc-lk, .qc-path) {color:var(--q-link);}
+
+#qc .qc-kind {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em 0.6em; margin:0.55em 0 0;}
+#qc .qc-kind label {display:inline-flex; align-items:center; gap:0.45em; font-weight:600; max-width:100%;}
+#qc .qc-kind select {width:auto; max-width:14em;}
+#qc .qc-krec {display:inline-flex; flex-wrap:wrap; gap:0.35em;}
+#qc .qc-krec button, #qc .qc-lp button {font:inherit; font-size:0.88em; padding:0.3em 0.8em; border:1px solid var(--q-line); border-radius:2em; background:var(--q-bg); color:var(--q-fg); cursor:pointer;}
+#qc .qc-krec button:hover, #qc .qc-lp button:hover {border-color:var(--q-acc);}
+#qc .qc-opts {display:flex; flex-wrap:wrap; gap:0.3em 1.1em; margin:0.55em 0 0; font-size:0.9em;}
+#qc .qc-opts label {display:inline-flex; align-items:center; gap:0.4em; cursor:pointer;}
+#qc .qc-live {display:flex; flex-wrap:wrap; gap:0.5em; margin:0.4em 0 0; padding:0.5em; border:1px dashed var(--q-line); border-radius:0.5em;}
+#qc .qc-lp {display:inline-flex; flex-direction:column; gap:0.3em; max-width:100%;}
+#qc .qc-lp img {display:block; max-width:min(16em,100%); max-height:10em; border-radius:0.4em; border:1px solid var(--q-line);}
+#qc .qc-lp > span {display:flex; gap:0.3em;}
+html body.dark-mode #qc :is(.qc-krec button, .qc-lp button) {background:var(--q-bg); color:var(--q-fg); border-color:var(--q-line);}

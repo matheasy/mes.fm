@@ -11,8 +11,9 @@
     function lsJson(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } }
 
-    var pref = Object.assign({ tab: "pages", st: "all", q: "", sec: "", app: "", sort: "v30", rev: false, est: "open", epf: "", done: false }, lsJson(PREF, {}));
+    var pref = Object.assign({ tab: "pages", st: "all", q: "", sec: "", app: "", sort: "v30", rev: false, est: "open", epf: "", done: false, live: true, picEdit: (lsJson("mes-edits:v1", {}) || {}).picEdit !== false }, lsJson(PREF, {}));
     var drafts = lsJson(DRAFT, {});         // page -> { t, pf } not added yet
+    var meta = E.cleanMeta({}), LAST = "mes-edits:lists";   // list names and the lists used last, both shared with mes.fm/edits
     var data = null, state = {}, views = null, items = [], loaded = false, failed = "";
     var all = [], known = {}, byP = {}, shown = [], order = null, limit = STEP, elimit = STEP, openP = "", edit = {}, full = {}, listQ = "";
     function save() { lsSet(PREF, pref); }
@@ -94,6 +95,26 @@
         return on ? h + '<tr class="qc-det" data-p="' + esc(r.p) + '"><td colspan="10">' + detail(r) + "</td></tr>" : h;
     }
     function draftOf(p) { return drafts[p] || { t: "", pf: ["web"] }; }
+    /* List picker of a new edit or one being changed: E.recentKinds as buttons, everything else in the searchable list. */
+    function KN(k) { return E.kindName(k, meta.names); }
+    function kinds() { return E.kindsOf(items, ["qc"].concat(lsJson("mes-edits:kinds", []) || [])).sort(function (a, b) { return KN(a).localeCompare(KN(b), undefined, { sensitivity: "base", numeric: true }); }); }
+    function recent(cur) { return E.recentKinds(items, lsJson(LAST, {}), [cur].concat(meta.hidden), 3); }
+    function used(k) { var l = lsJson(LAST, {}) || {}; l[k] = Date.now(); lsSet(LAST, l); }
+    function kindHtml(k) {
+        return '<div class="qc-kind"><label>List <select class="tu-select" data-k-sel aria-label="List">' + kinds().map(function (x) { return '<option value="' + esc(x) + '"' + (x === k ? " selected" : "") + ">" + esc(KN(x)) + "</option>"; }).join("") + '</select></label><span class="qc-krec" role="group" aria-label="Lists you used last">' + recHtml(k) + "</span></div>";
+    }
+    function recHtml(k) { return recent(k).map(function (x) { return '<button type="button" data-krec="' + esc(x) + '" title="Put it in ' + esc(KN(x)) + '">' + esc(KN(x)) + "</button>"; }).join(""); }
+    /* Pictures of the text while it is typed, each with an Edit button (the editor can be left out when a picture is added). */
+    function liveHtml(t) {
+        if (pref.live === false) return "";
+        var seen = {};
+        return E.links(t).map(function (u) { return E.imageOf(u); }).filter(function (u) { if (!u || seen[u]) return false; return seen[u] = 1; }).slice(0, 8).map(function (u) {
+            return '<span class="qc-lp"><a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Picture in this text" referrerpolicy="no-referrer"></a><span><button type="button" data-lp="edit" data-u="' + esc(u) + '" title="Crop, turn or mark up this picture">✂ Edit</button><button type="button" data-lp="off" data-u="' + esc(u) + '" title="Take this picture out of the text" aria-label="Take this picture out of the text">✕</button></span></span>';
+        }).join("");
+    }
+    function live(ta) { var b = ta.closest(".qc-tbox"), h = liveHtml(ta.value); b = b && b.querySelector(".qc-live"); if (b && b.__h !== h) { b.innerHTML = h; b.__h = h; b.hidden = !h; } }
+    var LIVE = '<div class="qc-live" aria-label="Pictures in this text" hidden></div>';
+    function optHtml() { return '<div class="qc-opts"><label><input type="checkbox" data-o="picEdit"' + (pref.picEdit !== false ? " checked" : "") + '> Crop / edit pictures first</label><label><input type="checkbox" data-o="live"' + (pref.live !== false ? " checked" : "") + "> Previews while typing</label></div>"; }
     function pfHtml(sel, id) {
         return '<div class="qc-pf" role="group" aria-label="Where is it?"' + (id ? ' data-id="' + esc(id) + '"' : "") + "><span>Where:</span>" + E.PLATS.map(function (k) { return '<button type="button" data-a="pf" data-v="' + k + '" aria-pressed="' + (sel.indexOf(k) >= 0) + '">' + SHORT[k] + "</button>"; }).join("")
             + '<button type="button" data-a="pf" data-v="all" aria-pressed="' + (sel.length === E.PLATS.length) + '">All of them</button></div>';
@@ -101,8 +122,8 @@
     function detail(r) {
         var d = draftOf(r.p), closed = r.closed;
         return '<div class="qc-detg"><div><h3 class="qc-h">What is wrong or could be better?</h3>'
-            + '<textarea class="tu-input qc-ta" data-f="new" data-mes-mic="text" rows="3" placeholder="Paste a screenshot here too" aria-label="New edit for ' + esc(r.t) + '">' + esc(d.t) + "</textarea>" + pfHtml(d.pf)
-            + '<div class="qc-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="add">Add</button><button type="button" class="tu-btn tu-btn--ghost" data-a="addq">Add + queue</button><button type="button" class="tu-btn tu-btn--ghost" data-a="pic">📷 Picture</button></div></div>'
+            + '<div class="qc-tbox"><textarea class="tu-input qc-ta" data-f="new" data-mes-mic="text" rows="3" placeholder="Paste a screenshot here too" aria-label="New edit for ' + esc(r.t) + '">' + esc(d.t) + "</textarea>" + LIVE + "</div>" + pfHtml(d.pf) + kindHtml(d.k || "qc")
+            + '<div class="qc-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="add">Add</button><button type="button" class="tu-btn tu-btn--ghost" data-a="addq">Add + queue</button><button type="button" class="tu-btn tu-btn--ghost" data-a="pic">📷 Picture</button></div>' + optHtml() + "</div>"
             + '<div><h3 class="qc-h">This page</h3><div class="qc-acts" style="margin-top:0"><button type="button" class="tu-btn tu-btn--ghost" data-a="ckb" aria-pressed="' + !!r.ck + '">' + (r.ck ? "✓ Checked by me" : "Mark checked") + "</button>"
             + '<button type="button" class="tu-btn tu-btn--ghost" data-a="ask" aria-pressed="' + r.ask + '">' + (r.ask ? "✓ Claude will check it" : "Ask Claude to check") + "</button>"
             + '<button type="button" class="tu-btn tu-btn--ghost" data-a="skip" aria-pressed="' + r.skip + '">' + (r.skip ? "✓ Skipped" : "Skip this page") + "</button>"
@@ -125,14 +146,14 @@
     function itemHtml(it, withPage) {
         var open = Q.isOpen(it), mode = edit[it.id], long = it.t.length > 420 || it.t.split("\n").length > 6, rs = it.rs || [], more = rs.length > 1 && !full[it.id];
         var h = '<div class="qc-it st-' + it.st + '" data-id="' + esc(it.id) + '"><div class="qc-itop">' + (withPage && it.pg ? '<button type="button" class="qc-lk" data-a="goto" data-p="' + esc(it.pg) + '">' + esc(known[it.pg] || it.pg) + "</button>" : "")
-            + '<span class="qc-tag">' + esc(E.STATE_NAME[it.st]) + "</span>" + (it.qo && open ? '<span class="qc-tag is-q">queued</span>' : "") + (it.k !== "qc" ? '<a class="qc-tag" href="/edits#' + esc(it.k) + '">from ' + esc(E.kindName(it.k)) + "</a>" : "")
+            + '<span class="qc-tag">' + esc(E.STATE_NAME[it.st]) + "</span>" + (it.qo && open ? '<span class="qc-tag is-q">queued</span>' : "") + (it.k !== "qc" ? '<a class="qc-tag" href="/edits#' + esc(it.k) + '">from ' + esc(KN(it.k)) + "</a>" : "")
             + (it.pf || []).map(function (k) { return '<span class="qc-tag">' + SHORT[k] + "</span>"; }).join("") + '<span class="qc-ago" title="' + esc(new Date(it.c).toLocaleString()) + '">' + esc(ago(it.c)) + (it.d ? " · finished " + esc(ago(it.d)) : "") + "</span></div>";
-        if (mode === "edit") return h + '<textarea class="tu-input qc-ta" data-f="t" aria-label="Text">' + esc(it.t) + "</textarea>" + pfHtml(it.pf || [], it.id) + '<div class="qc-iacts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Save</button><button type="button" class="tu-btn tu-btn--ghost" data-a="ipic">📷 Picture</button><button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel</button></div></div>';
+        if (mode === "edit") return h + '<div class="qc-tbox"><textarea class="tu-input qc-ta" data-f="t" aria-label="Text">' + esc(it.t) + "</textarea>" + LIVE + "</div>" + pfHtml(it.pf || [], it.id) + kindHtml(it.k) + '<div class="qc-iacts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Save</button><button type="button" class="tu-btn tu-btn--ghost" data-a="ipic">📷 Picture</button><button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel</button></div>' + optHtml() + "</div>";
         h += '<div class="qc-txt' + (long && !full[it.id] ? " is-cut" : "") + '">' + E.linkify(it.t) + "</div>" + pics(it.t);
         if (it.note) h += '<div class="qc-rep"><b>Note:</b> ' + E.linkify(it.note) + "</div>";
         h += (more ? rs.slice(-1) : rs).map(function (x) { return '<div class="qc-rep by-' + x.by + '"><b>' + (x.by === "claude" ? "Claude" : "Me") + "</b> · " + esc(ago(x.at)) + "\n" + E.linkify(x.t) + pics(x.t) + "</div>"; }).join("");
         if (long || rs.length > 1) h += '<button type="button" class="qc-lk" data-a="full">' + (full[it.id] ? "Show less" : "Show all" + (more ? " (" + rs.length + " replies)" : "")) + "</button>";
-        if (mode === "reply") return h + '<textarea class="tu-input qc-ta" data-f="r" data-mes-mic="text" rows="2" aria-label="Reply" placeholder="Reply"></textarea><div class="qc-iacts"><button type="button" class="tu-btn tu-btn--primary" data-a="send">Add reply</button><button type="button" class="tu-btn tu-btn--ghost" data-a="ipic">📷 Picture</button><button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel</button></div></div>';
+        if (mode === "reply") return h + '<div class="qc-tbox"><textarea class="tu-input qc-ta" data-f="r" data-mes-mic="text" rows="2" aria-label="Reply" placeholder="Reply"></textarea>' + LIVE + '</div><div class="qc-iacts"><button type="button" class="tu-btn tu-btn--primary" data-a="send">Add reply</button><button type="button" class="tu-btn tu-btn--ghost" data-a="ipic">📷 Picture</button><button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel</button></div>' + optHtml() + "</div>";
         var b = function (a, t) { return '<button type="button" class="tu-btn tu-btn--ghost" data-a="' + a + '">' + t + "</button>"; };
         return h + '<div class="qc-iacts">' + (open ? b("done", "✓ Done") + b("wont", "✕ Won't do") + (it.qo ? b("qoff", "Take off the queue") : b("qon", "＋ Queue")) : b("reopen", "↺ Reopen")) + b("reply", "Reply") + b("edit", "Edit") + b("del", "Delete") + "</div></div>";
     }
@@ -152,11 +173,14 @@
     function keep(box, paint) {
         var a = document.activeElement, k = null;
         var key = function (t) { var i = t.closest("[data-id]"), r = t.closest("[data-p]"); return t.dataset.f + "|" + (i ? i.dataset.id : r ? r.dataset.p : ""); };
+        var sels = {}; box.querySelectorAll("[data-k-sel]").forEach(function (s) { var i = s.closest(".qc-it"); if (i) sels[i.dataset.id] = s.value; });
         var vals = {}; box.querySelectorAll("[data-f]").forEach(function (t) { vals[key(t)] = t.value; });
         if (a && box.contains(a) && a.dataset.f) k = { k: key(a), s: a.selectionStart, e: a.selectionEnd };
         paint();
+        box.querySelectorAll("[data-k-sel]").forEach(function (s) { var i = s.closest(".qc-it"), v = i && sels[i.dataset.id]; if (v && v !== s.value) { s.value = v; s.closest(".qc-kind").querySelector(".qc-krec").innerHTML = recHtml(v); } });
         box.querySelectorAll("[data-f]").forEach(function (t) {
             var q = key(t); if (q in vals && t.dataset.f !== "new") t.value = vals[q];
+            live(t);
             if (k && k.k === q) { t.focus({ preventScroll: true }); try { t.setSelectionRange(k.s, k.e); } catch (e) { /* not a text box */ } }
         });
     }
@@ -218,8 +242,8 @@
         if (!files.length) return false;
         var where = { f: ta.dataset.f, id: (ta.closest("[data-id]") || { dataset: {} }).dataset.id, p: (ta.closest("[data-p]") || { dataset: {} }).dataset.p };
         files.reduce(function (pr, f) {
-            return pr.then(editor).then(function (P) { return P ? P.open(f, { title: "Crop or mark up the picture", done: "Add this picture", mime: "image/jpeg", quality: 0.9, maxSide: 2400 }).then(function (r) { return r && r.blob; }) : f; })
-                .then(function (b) { if (!b) return; if (LOCAL) { toast("Pictures are saved on mes.fm itself: try it on the live page"); return; } return shrink(b).then(function (d) { return send("/api/edits", { op: "img", data: d }); }).then(function (j) { putLink(where, j.url); }); });
+            return pr.then(function () { return pref.picEdit === false ? null : editor(); }).then(function (P) { return P ? P.open(f, { title: "Crop or mark up the picture", done: "Add this picture", mime: "image/jpeg", quality: 0.9, maxSide: 2400 }).then(function (r) { return r && r.blob; }) : f; })
+                .then(function (b) { if (!b) return; if (LOCAL) { toast("Pictures are saved on mes.fm itself: try it on the live page"); return; } toast("Adding the picture…"); return shrink(b).then(function (d) { return send("/api/edits", { op: "img", data: d }); }).then(function (j) { putLink(where, j.url); }); });
         }, Promise.resolve()).catch(function (e) { toast("Could not add the picture: " + e.message); });
         return true;
     }
@@ -228,13 +252,29 @@
         if (!ta) { if (w.f === "new") { var d = draftOf(w.p); d.t = (d.t + " " + url).trim(); drafts[w.p] = d; lsSet(DRAFT, drafts); } return; }
         ta.value = (ta.value.replace(/\s+$/, "") + " " + url).trim(); ta.dispatchEvent(new Event("input", { bubbles: true }));
     }
+    /* ✂ Edit under the box: the changed picture is saved as a new one and its link takes the place of the old. */
+    function editPic(u, ta) {
+        toast("Opening the picture…");
+        Promise.all([editor(), fetch(u, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("answered " + r.status); return r.blob(); })]).then(function (a) {
+            if (!a[0]) throw new Error("the editor did not load");
+            return a[0].open(a[1], { title: "Edit picture", done: "Save the picture", mime: "image/jpeg", quality: 0.9, maxSide: 2400 });
+        }).then(function (r) {
+            if (!r || !r.edited) return; if (LOCAL) { toast("Pictures are saved on mes.fm itself: try it on the live page"); return; }
+            return shrink(r.blob).then(function (d) { return send("/api/edits", { op: "img", data: d }); }).then(function (j) { swap(ta, u, j.url); });
+        }).catch(function (e) { toast("Could not open the picture (" + e.message + "). Pictures from other sites may not allow it."); });
+    }
+    function swap(ta, u, by) {      // u may stand in the text as a page link (snipboard) whose picture address differs
+        var l = E.links(ta.value).filter(function (x) { return E.imageOf(x) === u; })[0]; if (!l) return;
+        ta.value = ta.value.split(l).join(by).replace(by ? /$^/ : / {2,}/g, " ").replace(/[ \t]+$/, ""); ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
     var picker = document.createElement("input"); picker.type = "file"; picker.accept = "image/*"; picker.multiple = true; picker.hidden = true; root.appendChild(picker);
     var pickFor = null; picker.onchange = function () { if (pickFor) addPics(picker.files, pickFor); picker.value = ""; };
 
     /* ---------- actions ---------- */
     function add(p, queue) {
         var d = draftOf(p); if (!d.t.trim()) { toast("Write what is wrong first"); return; }
-        send("/api/edits", { op: "add", k: "qc", t: d.t, pg: p, pf: d.pf }).then(function (j) {
+        var k = d.k || "qc"; used(k);
+        send("/api/edits", { op: "add", k: k, t: d.t, pg: p, pf: d.pf }).then(function (j) {
             putItem(j.item); delete drafts[p]; lsSet(DRAFT, drafts); refresh();
             if (queue) return setItem({ op: "update", id: j.item.id, qo: nextQo() }).then(function () { toast("Added and queued"); });
             toast("Added");
@@ -262,7 +302,7 @@
         else if (a === "full") { full[id] = !full[id]; refresh(); }
         else if (a === "edit" || a === "reply") { edit[id] = a; refresh(); var t = root.querySelector('.qc-it[data-id="' + id + '"] textarea'); if (t) t.focus(); }
         else if (a === "cancel") { delete edit[id]; refresh(); }
-        else if (a === "save") up({ t: val("t"), pf: [].filter.call(box.querySelectorAll('.qc-pf [aria-pressed="true"]'), function (b) { return b.dataset.v !== "all"; }).map(function (b) { return b.dataset.v; }) }).then(function () { delete edit[id]; refresh(); }, quiet);
+        else if (a === "save") { var ks = box.querySelector("[data-k-sel]"); if (ks.value !== it.k) used(ks.value); up({ t: val("t"), k: ks.value, pf: [].filter.call(box.querySelectorAll('.qc-pf [aria-pressed="true"]'), function (b) { return b.dataset.v !== "all"; }).map(function (b) { return b.dataset.v; }) }).then(function () { delete edit[id]; refresh(); }, quiet); }
         else if (a === "send") setItem({ op: "reply", id: id, t: val("r") }).then(function () { delete edit[id]; refresh(); }, quiet);
         else if (a === "del") setItem({ op: "delete", id: id }).then(function () { toast("Deleted", function () { send("/api/edits", { op: "import", items: [it] }).then(function () { putItem(it); refresh(); }, quiet); }); }, quiet);
     }
@@ -276,6 +316,9 @@
             if (!box.dataset.id && tr) { var d = draftOf(tr.dataset.p); d.pf = sel; drafts[tr.dataset.p] = d; lsSet(DRAFT, drafts); }
             return;
         }
+        var kr = e.target.closest("[data-krec]"), lp = e.target.closest("[data-lp]");
+        if (kr) { var ks = kr.closest(".qc-kind").querySelector("select"); ks.value = kr.dataset.krec; ks.dispatchEvent(new Event("change", { bubbles: true })); return; }
+        if (lp) { var ta = lp.closest(".qc-tbox").querySelector("textarea"); if (lp.dataset.lp === "edit") editPic(lp.dataset.u, ta); else swap(ta, lp.dataset.u, ""); return; }
         if (b && (b.dataset.a === "pic" || b.dataset.a === "ipic")) { pickFor = (it || tr).querySelector(it ? "textarea" : '[data-f="new"]'); picker.click(); return; }
         if (b && b.dataset.a === "goto") { show(b.dataset.p, true); return; }
         if (b && it) { itemAction(b.dataset.a, it.dataset.id, it); return; }
@@ -288,8 +331,15 @@
         var m = e.target.closest("[data-m]");
         if (m) { var n = m.dataset.m === "step" ? STEP : m.dataset.m === "all" ? 1e6 : 0; if (pref.tab === "pages") limit = n ? limit + n : STEP; else elimit = n ? elimit + n : STEP; refresh(); }
     });
+    /* The full list gets its search box on the first press (the pickers are drawn again with every repaint). */
+    root.addEventListener("pointerdown", function (e) {
+        var s = e.target.closest("[data-k-sel]"); if (!s || s.__ss || s.options.length < 10 || !window.MESSelect) return;
+        e.preventDefault(); window.MESSelect.enhance(s, { placeholder: "Find a list…", noun: "lists", recent: function () { return recent(s.value); } });
+        var b = s.parentNode.querySelector(".ss-btn"); if (b) setTimeout(function () { b.click(); }, 0);
+    });
     root.addEventListener("input", function (e) {
         var f = e.target.dataset.f, tr = e.target.closest("tr[data-p]");
+        if (f) live(e.target);
         if (f === "new" && tr) { var d = draftOf(tr.dataset.p); d.t = e.target.value; if (d.t.trim()) drafts[tr.dataset.p] = d; else delete drafts[tr.dataset.p]; lsSet(DRAFT, drafts); }
         else if (f === "lq" && tr) { listQ = e.target.value; var r = all.filter(function (x) { return x.p === tr.dataset.p; })[0]; tr.querySelector(".qc-items").innerHTML = itemsHtml(r); }
         else if (e.target.id === "qc-q") { pref.q = e.target.value; reorder(); }
@@ -297,6 +347,12 @@
     });
     root.addEventListener("change", function (e) {
         var f = e.target.dataset.f, tr = e.target.closest("tr[data-p]"), id = e.target.id;
+        if (e.target.dataset.o) { pref[e.target.dataset.o] = e.target.checked; save(); root.querySelectorAll('[data-o="' + e.target.dataset.o + '"]').forEach(function (x) { x.checked = e.target.checked; }); root.querySelectorAll(".qc-tbox textarea").forEach(live); return; }
+        if ("kSel" in e.target.dataset) {
+            e.target.closest(".qc-kind").querySelector(".qc-krec").innerHTML = recHtml(e.target.value);
+            if (!e.target.closest(".qc-it")) { var d = draftOf(tr.dataset.p); d.k = e.target.value; drafts[tr.dataset.p] = d; lsSet(DRAFT, drafts); }
+            return;
+        }
         if (f === "note" && tr) setPage(tr.dataset.p, { note: e.target.value });
         else if (id === "qc-sec" || id === "qc-app" || id === "qc-sort") { pref[id.slice(3)] = e.target.value; reorder(); }
         else if (id === "qc-est" || id === "qc-epf") { pref[id.slice(3)] = e.target.value; elimit = STEP; save(); paintEdits(); }
@@ -314,7 +370,7 @@
 
     /* ---------- start ---------- */
     function load() {
-        return Promise.all([call("/api/qc"), call("/api/edits")]).then(function (a) { state = a[0].pages || {}; items = a[1].items || []; loaded = true; failed = ""; sync(LOCAL ? "Practice copy on this device" : "Up to date"); refresh(); },
+        return Promise.all([call("/api/qc"), call("/api/edits")]).then(function (a) { state = a[0].pages || {}; items = a[1].items || []; meta = E.cleanMeta(a[1].meta); loaded = true; failed = ""; sync(LOCAL ? "Practice copy on this device" : "Up to date"); refresh(); },
             function (e) { failed = loaded ? "" : "Could not load your checks and edits: " + e.message; sync("Not up to date: " + e.message, true); refresh(); });
     }
     fetch("/qc/pages.json", { credentials: "same-origin", cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("the page list did not load (" + r.status + ")"); return r.json(); }).then(function (d) {

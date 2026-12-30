@@ -533,6 +533,11 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-acts .ss {min-width:0; width:13em; max-width:100%; font-size:0.85em;}
 #ed .ed-pg, #ed .ed-pf {display:inline-block; font-size:0.8em; padding:0.15em 0.6em; border-radius:1em; border:1px solid var(--ed-line); background:var(--ed-soft); color:var(--ed-fg); text-decoration:none;}
 #ed .ed-pg {border-color:var(--ed-acc); font-weight:600;}
+#ed .ed-recent {display:inline-flex; flex-wrap:wrap; gap:0.35em; max-width:100%;}
+#ed .ed-recent[hidden] {display:none;}
+#ed .ed-rchip {font:inherit; font-size:0.88em; padding:0.3em 0.8em; border:1px solid var(--ed-line); border-radius:2em; background:var(--ed-soft); color:inherit; cursor:pointer; max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#ed .ed-rchip:hover {border-color:currentColor;}
+html body.dark-mode #ed.ed .ed-rchip {background:var(--ed-soft); color:#e6e9ee; border-color:var(--ed-line);}
 
 
 	@media print {
@@ -740,6 +745,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<textarea id="ed-t" data-mes-mic="text" data-mes-mic-at="#ed-picbtn" class="tu-input ed-ta" rows="2" placeholder="What should change? Paste page links (mes.fm/photo). Paste a screenshot here or tap 📷 Picture." spellcheck="true"></textarea>
 			<div class="ed-addrow">
 				<label class="ed-kindpick" id="ed-kindwrap">List <select id="ed-kind" class="tu-select"><option value="fix">Fixes</option><option value="app">New apps</option><option value="mirror">Mirrors</option><option value="other">Other</option></select></label>
+				<span class="ed-recent" id="ed-recent" role="group" aria-label="Lists you used last" hidden></span>
 				<label class="ed-chk"><input type="checkbox" id="ed-star"> &#9733; Important</label>
 				<button type="button" class="tu-btn tu-btn--ghost ed-picbtn" id="ed-picbtn" title="Add a screenshot or photo (it is saved with this list and its link goes in the text)">&#128247;&#xFE0E; Picture</button>
 				<input type="file" id="ed-picin" accept="image/*" multiple hidden><input type="file" id="ed-picin2" accept="image/*" multiple hidden>
@@ -877,7 +883,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/edits/js/edits.js?v=27" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/edits/js/edits.js?v=28" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

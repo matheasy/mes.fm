@@ -224,3 +224,8 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-acts .ss {min-width:0; width:13em; max-width:100%; font-size:0.85em;}
 #ed .ed-pg, #ed .ed-pf {display:inline-block; font-size:0.8em; padding:0.15em 0.6em; border-radius:1em; border:1px solid var(--ed-line); background:var(--ed-soft); color:var(--ed-fg); text-decoration:none;}
 #ed .ed-pg {border-color:var(--ed-acc); font-weight:600;}
+#ed .ed-recent {display:inline-flex; flex-wrap:wrap; gap:0.35em; max-width:100%;}
+#ed .ed-recent[hidden] {display:none;}
+#ed .ed-rchip {font:inherit; font-size:0.88em; padding:0.3em 0.8em; border:1px solid var(--ed-line); border-radius:2em; background:var(--ed-soft); color:inherit; cursor:pointer; max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#ed .ed-rchip:hover {border-color:currentColor;}
+html body.dark-mode #ed.ed .ed-rchip {background:var(--ed-soft); color:#e6e9ee; border-color:var(--ed-line);}
