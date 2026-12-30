@@ -58,7 +58,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2; Audio 1.1.0 and Video 1.1.0; Update notice in every program and every kind of copy; Versions released only for the update notice; GitHub releases for many programs in one go; "Toggle Full...
+- `desktop-shell.md`: MES Sheets 1.0.8; "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2; Audio 1.1.0 and Video 1.1.0; Update notice in every program and every kind of copy; Versions released only for the update notice; GitHub releases for many programs in on...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum

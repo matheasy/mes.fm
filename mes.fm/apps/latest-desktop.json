@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.7",
-  "what": "Readable text over filled cells, borders shown as pictures, and borders of your own.",
+  "v": "1.0.8",
+  "what": "Spreadsheets open the way you left them, with their filters, and charts are kept.",
   "sha": {
-   "mac": "8fa3d611ea93edc1df852776fc0eaefd7dce805a1836406ebd29b40cce876359",
-   "mac-intel": "ea983725035a265566a42ecf21b2c8f632a6382c8213afd387d5f53016b9de4d",
-   "windows": "4938aa506932dad5b041ad618800f37b0a4274f73352430cf1131c1b674e7d75"
+   "mac": "4427d52c403baa57d7bfd0caf25133610a5e0d44edda45febb7edcdd184687fc",
+   "mac-intel": "805de0fa536c5fa4ecffb7f7f6033e7447c7d8cbe8b3b91fac7c7a6613e0aaf3",
+   "windows": "98d80ceb924790b5dbaa31c65de25b61e2c9ae8f86ecafba9c8f7321197929a9"
   }
  },
  "timer": {
