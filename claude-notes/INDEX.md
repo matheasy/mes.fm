@@ -263,7 +263,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-sports-games.md`: Shared parts of the sports pages; Zoom
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
-- `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
+- `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play 4975761589567270745; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today; Names never overlap
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits; Spider Solitaire card
 - `sp500.md`: MES S&P 500 Tracker; Fill window made clear
@@ -285,7 +285,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3; Wide by default
 - `tuner.md`: Tuner
-- `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
+- `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State; Google Play 4974836581482527908
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass; Phone app without its page's CSS, fixed; Mac 1.0.0 rejected
 - `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
@@ -294,7 +294,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `video.md`: Tabs on the side panes; Copy and paste animations; Narration recorded in sections; The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead lin...
 - `watch.md`: Comments unreadable in the phone app's dark mode; Quality; MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge; YouTube's own buttons on phones, captions for certain; Our buttons fade af...
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
-- `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
+- `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play 4972597202172610188; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner; Inline add box
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
