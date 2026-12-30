@@ -245,7 +245,18 @@ $(document).ready(function(){
 				}
 			},
 
-			// equations in their canonical order (equation-1 ... equation-10), whatever order the user has arranged them in on the page
+			// where C sits between A (0%) and B (100%): "if 13 is 0% and 24 is 100%, what % is 20.35?" (2026-12-22, equation-11). It is the LAST
+			// entry of saved data and share links: older ones have 10 entries, so this calculation just stays blank for them.
+			calcAnswerBetween: function (inputs) {
+				var A = inputs[0], B = inputs[1], C = inputs[2], a = inputs['answer'], f = inputs['formula'];
+				var answer = (C - A) / (B - A) * 100, p = function (x) { return x < 0 ? '(' + x + ')' : x; };
+				if (isNaN(answer) || !isFinite(answer)) { a.html(''); f.html('(C - A) / (B - A) * 100'); return; }
+				answer = CALCULATOR.preciseAnswer(answer);
+				a.html(answer + '%');
+				f.html('(' + C + ' - ' + p(A) + ') / (' + B + ' - ' + p(A) + ') * 100 = ' + answer + '%');
+			},
+
+			// equations in their canonical order (equation-1 ... equation-11), whatever order the user has arranged them in on the page
 			canonicalEquations: function () {
 				return $('.equation').get().sort(function (a, b) {
 					return parseInt(a.id.replace('equation-', ''), 10) - parseInt(b.id.replace('equation-', ''), 10);
@@ -271,6 +282,7 @@ $(document).ready(function(){
 					case 8: CALCULATOR.calcAnswer7(inputs); break;
 					case 9: CALCULATOR.calcAnswer8(inputs); break;
 					case 10: CALCULATOR.calcAnswer9(inputs); break;
+					case 11: CALCULATOR.calcAnswerBetween(inputs); break;
 				}
 				if (DEC !== '.') [inputs['answer'], inputs['formula']].forEach(function ($e) { $e.html($e.html().replace(/(\d)\.(\d)/g, '$1' + DEC + '$2')); });   // 12.5 -> 12,5
 				[inputs['answer'], inputs['formula']].forEach(function ($e) { var h = $e.html(), g = CALCULATOR.group(h); if (g !== h) $e.html(g); });   // 1234567.5 -> 1,234,567.5
@@ -300,7 +312,7 @@ $(document).ready(function(){
 				} catch (e) {}
 			},
 			// put saved / shared values back: add rows with the + button, fill the inputs, compute every row
-			apply: function (data) {
+			apply: function (data, keepLayout) {
 				if (!Array.isArray(data)) return false;
 				if (data.length === 9) data.splice(4, 0, [["", ""]]);        // links saved before the percentage-difference row was added
 				var eqs = CALCULATOR.canonicalEquations();
@@ -313,7 +325,7 @@ $(document).ready(function(){
 						$(this).find('.input').each(function (k) { $(this).val(vals[k] == null ? '' : String(vals[k])); });
 					});
 				}
-				if (window.PCLayout) window.PCLayout.expandAll();             // so the values are visible
+				if (window.PCLayout && !keepLayout) window.PCLayout.expandAll();             // so the values are visible (a plain reload keeps what was folded / hidden)
 				CALCULATOR.calcAll();
 				return true;
 			},
@@ -370,7 +382,7 @@ $(document).ready(function(){
 				return false;
 			},
 			restore: function () {
-				try { var d = JSON.parse(localStorage.getItem(CALCULATOR.STORE) || 'null'); if (d) CALCULATOR.apply(d); } catch (e) {}
+				try { var d = JSON.parse(localStorage.getItem(CALCULATOR.STORE) || 'null'); if (d) CALCULATOR.apply(d, true); } catch (e) {}
 			},
 			showLabels: function (on) {
 				document.body.classList.toggle('pc-show-labels', !!on);
@@ -477,7 +489,8 @@ $(document).ready(function(){
 			4: 'Going from {A} to {B} is an increase of {R}.', '4-': 'Going from {A} to {B} is a decrease of {R}.', '40': 'Going from {A} to {B} is no change.',
 			5: 'The percentage difference between {A} and {B} is {R}.', 6: '{A} and {B} over {C} is {R}.',
 			7: '{A} times {B}% is {R}.', 8: '{A} divided by {B}% is {R}.',
-			9: 'Increasing {A} by {B}% results in {R}.', 10: 'Decreasing {A} by {B}% results in {R}.'
+			9: 'Increasing {A} by {B}% results in {R}.', 10: 'Decreasing {A} by {B}% results in {R}.',
+			11: 'If {A} is 0% and {B} is 100%, {C} is {R}.'
 		};
 		var LANG = document.documentElement.getAttribute('lang') || 'en';
 		var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4 3.5a.6.6 0 0 0 1-.45V5.45a.6.6 0 0 0-1-.45L8 8.5H5a1 1 0 0 0-1 1zm12.1-2.6a1 1 0 0 0-.2 1.4 6.2 6.2 0 0 1 0 7.4 1 1 0 1 0 1.6 1.2 8.2 8.2 0 0 0 0-9.8 1 1 0 0 0-1.4-.2zm-2.4 2.4a1 1 0 0 0-.1 1.4 2.3 2.3 0 0 1 0 2.6 1 1 0 0 0 1.6 1.2 4.3 4.3 0 0 0 0-5 1 1 0 0 0-1.5-.2z"/></svg>';
@@ -776,7 +789,11 @@ $(document).ready(function(){
 	$('.answer').attr({ 'aria-live': 'polite', title: T('Click to copy') });
 	$('.formula').each(function () { $(this).closest('.box-container').data('f', $(this).text()); $(this).data('f', $(this).text()); });
 
-	/* ---- Layout: collapse / expand and reorder calculations (saved per browser) ---- */
+	/* ---- Layout: every calculation has its own small bar of buttons (2026-12-29, replaces the "Custom layout / Hide icons" switch) ----
+	   On a computer the bar shows while the mouse is over a calculation (or when Tab reaches it); at rest only a faint "⋯" sits in the corner.
+	   On a touch screen the "⋯" opens it. The bar: drag handle, (touch) up / down, width, big view, fold, hide; the person's own calculations
+	   get the same bar with change / duplicate / remove. Saved per browser in localStorage pcLayout = {order, collapsed, hidden}; `order` may hold
+	   ids of own calculations ("pc-mine-c<id>") when these are shown between the others. Other blocks add buttons with decorate(fn). ---- */
 	window.PCLayout = (function () {
 		var KEY = 'pcLayout';
 		var first = document.getElementById('equation-1');
@@ -787,14 +804,18 @@ $(document).ready(function(){
 		all[0].parentNode.insertBefore(parent, all[0]);
 		all.forEach(function (e) { parent.appendChild(e); });
 		var DEFAULT = all.map(function (e) { return e.id; });
-		var state = { order: DEFAULT.slice(), collapsed: [] };
+		var MINE = /^pc-mine-c/, okId = function (id) { return DEFAULT.indexOf(id) > -1 || MINE.test(id); };
+		var state = { order: DEFAULT.slice(), collapsed: [], hidden: [] }, decos = [], resets = [], mineCtx = null;
 
 		try {
 			var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-			if (saved && saved.order && saved.order.length === DEFAULT.length && DEFAULT.every(function (id) { return saved.order.indexOf(id) > -1; })) {
-				state.order = saved.order;
+			// a saved order from before a calculation was added keeps working: the new one goes to the end (2026-12-22)
+			if (saved && Array.isArray(saved.order)) {
+				var known = saved.order.filter(function (id, i, l) { return okId(id) && l.indexOf(id) === i; });
+				if (known.length) state.order = known.concat(DEFAULT.filter(function (id) { return known.indexOf(id) < 0; }));
 			}
-			if (saved && saved.collapsed) state.collapsed = saved.collapsed.filter(function (id) { return DEFAULT.indexOf(id) > -1; });
+			if (saved && Array.isArray(saved.collapsed)) state.collapsed = saved.collapsed.filter(okId);
+			if (saved && Array.isArray(saved.hidden)) state.hidden = saved.hidden.filter(function (id) { return DEFAULT.indexOf(id) > -1; });
 		} catch (e) {}
 
 		function save() {
@@ -802,6 +823,10 @@ $(document).ready(function(){
 		}
 
 		function label(eq) {
+			if (eq.classList.contains('pc-mine-card')) {
+				var s = Array.prototype.map.call(eq.querySelectorAll('.pc-mine-w, .pc-mine-in'), function (n) { return n.tagName === 'INPUT' ? '__' : n.textContent; }).join('').replace(/\s+/g, ' ').trim();
+				return s || eq.getAttribute('data-lab') || T('Answer');
+			}
 			var box = eq.querySelector('.eq-text');
 			if (!box) return T('Percentage of the mixed fraction');
 			var out = '', nodes = Array.prototype.slice.call(box.childNodes);
@@ -817,58 +842,133 @@ $(document).ready(function(){
 			return tag ? tag + ': ' + out : out;
 		}
 
-		var svg = function (d) { return '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+		var svg = function (d) { return '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
 		// drag handle: two columns of three dots
 		var GRIP = '<svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="2.5" r="1.25"/><circle cx="8" cy="2.5" r="1.25"/><circle cx="4" cy="6" r="1.25"/><circle cx="8" cy="6" r="1.25"/><circle cx="4" cy="9.5" r="1.25"/><circle cx="8" cy="9.5" r="1.25"/></g></svg>';
+		var DOTS = '<svg viewBox="0 0 16 6" width="16" height="6" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.6"/><circle cx="8" cy="3" r="1.6"/><circle cx="13.5" cy="3" r="1.6"/></g></svg>';
 		// "fold" icon: one chevron, up while the calculation is open (click to collapse) and down once it is collapsed
-		var FOLD_IN = svg('M2 8l4-4 4 4'), FOLD_OUT = svg('M2 4l4 4 4-4');
+		var FOLD_IN = svg('M2 8l4-4 4 4'), FOLD_OUT = svg('M2 4l4 4 4-4'), UP = svg('M6 10.5V1.5M2.5 5L6 1.5 9.5 5'), DOWN = svg('M6 1.5v9M2.5 7L6 10.5 9.5 7');
+		var HIDE = svg('M1 6c1.3-2.2 3-3.3 5-3.3S9.7 3.8 11 6C9.7 8.2 8 9.3 6 9.3S2.3 8.2 1 6zM2 10.5L10 1.5');
 
 		function el(id) { return document.getElementById(id); }
+		function toolBtn(cls, ico, text, title) {
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'pc-tool ' + cls; b.innerHTML = ico; b.tabIndex = -1;
+			b.title = title || text; b.setAttribute('aria-label', text); return b;
+		}
 
+		// gives one calculation (or one of the person's own cards) its bar, its "⋯" and its folded line
 		function build(eq) {
-			var bar = document.createElement('div');
-			bar.className = 'pc-eq-tools pc-move';
-			bar.innerHTML = '<button type="button" class="pc-tool pc-grip" title="' + T('Drag to reorder') + '" aria-label="' + T('Reorder this calculation: drag, or use the up and down arrow keys') + '">' + GRIP + '</button>';
-			var fold = document.createElement('div');
-			fold.className = 'pc-eq-tools pc-fold';
-			fold.innerHTML = '<button type="button" class="pc-tool pc-toggle"></button>';
-			eq.insertBefore(fold, eq.firstChild);
-			eq.insertBefore(bar, eq.firstChild);
+			var mine = eq.classList.contains('pc-mine-card');
+			var ctl = document.createElement('div'); ctl.className = 'pc-ctl'; ctl.setAttribute('role', 'toolbar'); ctl.setAttribute('aria-label', TF('Buttons for: {n}', label(eq)));
+			var grip = toolBtn('pc-grip', GRIP, T('Reorder this calculation: drag, or use the up and down arrow keys'), T('Drag to reorder')); grip.tabIndex = 0;
+			ctl.appendChild(grip);
+			var up = toolBtn('pc-up', UP, T('Move up')), dn = toolBtn('pc-dn', DOWN, T('Move down'));
+			ctl.appendChild(up); ctl.appendChild(dn);
+			var fold = toolBtn('pc-toggle', FOLD_IN, T('Collapse this calculation'), T('Collapse')); ctl.appendChild(fold);
+			if (!mine) { var hide = toolBtn('pc-hide', HIDE, T('Hide this calculation')); ctl.appendChild(hide); hide.addEventListener('click', function () { setHidden(eq.id, true); }); }
+			var dots = document.createElement('button'); dots.type = 'button'; dots.className = 'pc-dots'; dots.innerHTML = DOTS; dots.tabIndex = -1;
+			dots.title = T('Move, fold, hide…'); dots.setAttribute('aria-label', TF('Buttons for: {n}', label(eq))); dots.setAttribute('aria-expanded', 'false');
 			var sum = document.createElement('button');
 			sum.type = 'button';
 			sum.className = 'pc-summary';
 			sum.setAttribute('aria-label', TF('Expand: {n}', label(eq)));
 			sum.innerHTML = '<span class="pc-summary-text"></span>';
 			sum.querySelector('.pc-summary-text').textContent = label(eq);
-			eq.insertBefore(sum, fold.nextSibling);
-			var grip = bar.querySelector('.pc-grip');
+			eq.insertBefore(sum, eq.firstChild);
+			eq.appendChild(dots); eq.appendChild(ctl);
 			grip.addEventListener('pointerdown', function (e) { startDrag(eq, grip, e); });
-			grip.addEventListener('keydown', function (e) {
-				if (e.key === 'ArrowUp') { e.preventDefault(); move(eq.id, -1, '.pc-grip'); }
-				else if (e.key === 'ArrowDown') { e.preventDefault(); move(eq.id, 1, '.pc-grip'); }
-			});
-			fold.querySelector('.pc-toggle').addEventListener('click', function () { setCollapsed(eq.id, !isCollapsed(eq.id)); });
+			up.addEventListener('click', function () { move(eq, -1, '.pc-up'); });
+			dn.addEventListener('click', function () { move(eq, 1, '.pc-dn'); });
+			fold.addEventListener('click', function () { setCollapsed(eq.id, !isCollapsed(eq.id)); });
 			sum.addEventListener('click', function () { setCollapsed(eq.id, false); });
+			dots.addEventListener('click', function () { openCtl(eq.classList.contains('pc-ctl-open') ? null : eq); });
+			// one Tab stop per bar: ← → go through its buttons, ↑ ↓ on the handle move the calculation
+			ctl.addEventListener('keydown', function (e) {
+				if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.target.closest('.pc-grip')) { e.preventDefault(); move(eq, e.key === 'ArrowUp' ? -1 : 1, '.pc-grip'); } return; }
+				if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+				e.preventDefault(); e.stopPropagation();
+				var bs = Array.prototype.filter.call(ctl.querySelectorAll('button'), function (b) { return b.offsetWidth; }), i = bs.indexOf(document.activeElement);
+				var step = (e.key === 'ArrowRight') === (getComputedStyle(ctl).direction !== 'rtl') ? 1 : -1;
+				if (bs.length) bs[(i + step + bs.length) % bs.length].focus();
+			});
+			decos.forEach(function (f) { f(eq, ctl); });
+			paintOne(eq);
 		}
+		function openCtl(eq) {
+			$('.pc-ctl-open').each(function () { if (this !== eq) { this.classList.remove('pc-ctl-open'); $(this).children('.pc-dots').attr('aria-expanded', 'false'); } });
+			if (eq) { eq.classList.add('pc-ctl-open'); $(eq).children('.pc-dots').attr('aria-expanded', 'true'); }
+		}
+		document.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('.pc-ctl-open'); if (!c || !e.target.closest('.pc-ctl, .pc-dots')) openCtl(e.target.closest && e.target.closest('.pc-dots') ? c : null); }, true);
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.pc-ctl-open')) { openCtl(null); e.preventDefault(); } }, true);
 
 		function isCollapsed(id) { return state.collapsed.indexOf(id) > -1; }
+		function isHidden(id) { return state.hidden.indexOf(id) > -1; }
+		function present() { return state.order.map(el).filter(Boolean); }
+		function mineIds() { return Array.prototype.map.call(document.querySelectorAll('.pc-mine-card'), function (c) { return c.id; }); }
+		function cards() { return $('.equation, .pc-mine-card').get(); }
 
+		function paintOne(eq) {
+			var c = isCollapsed(eq.id), t = eq.querySelector('.pc-ctl .pc-toggle');
+			eq.classList.toggle('pc-collapsed', c); eq.classList.toggle('pc-hid', isHidden(eq.id));
+			if (!t) return;
+			t.innerHTML = c ? FOLD_OUT : FOLD_IN;
+			t.title = c ? T('Expand') : T('Collapse');
+			t.setAttribute('aria-label', c ? T('Expand this calculation') : T('Collapse this calculation'));
+			t.setAttribute('aria-expanded', c ? 'false' : 'true');
+		}
 		function paint() {
-			state.order.forEach(function (id) { parent.appendChild(el(id)); });
-			state.order.forEach(function (id, i) {
-				var eq = el(id), c = isCollapsed(id);
-				eq.classList.toggle('pc-collapsed', c);
-				var t = eq.querySelector('.pc-toggle');
-				t.innerHTML = c ? FOLD_OUT : FOLD_IN;
-				t.title = c ? T('Expand') : T('Collapse');
-				t.setAttribute('aria-label', c ? T('Expand this calculation') : T('Collapse this calculation'));
-				t.setAttribute('aria-expanded', c ? 'false' : 'true');
+			// only what is out of place moves in the page, so a box being typed in keeps its cursor
+			var cur = parent.firstElementChild, form = parent.querySelector('.pc-mine-form'), after = form && form.__after;
+			present().forEach(function (e) {
+				if (e.parentNode !== parent) return;
+				[e].concat(form && after === e.id ? [form] : []).forEach(function (n) { if (n === cur) cur = cur.nextElementSibling; else parent.insertBefore(n, cur); });
 			});
-			var all = state.collapsed.length === DEFAULT.length;
+			cards().forEach(paintOne);
+			var cs = cards().filter(function (e) { return !isHidden(e.id); });
 			var b = document.getElementById('pc-collapse-all');
-			if (b) b.textContent = all ? T('Expand all') : T('Collapse all');
+			if (b) b.textContent = cs.length && cs.every(function (e) { return isCollapsed(e.id); }) ? T('Expand all') : T('Collapse all');
 			var r = document.getElementById('pc-reset');
-			if (r) r.style.display = (state.order.join() === DEFAULT.join() && !state.collapsed.length) ? 'none' : '';
+			if (r) r.style.display = isDefault() ? 'none' : '';
+			paintHidden();
+		}
+		function isDefault() {
+			var o = state.order.filter(function (id) { return el(id); }), d = DEFAULT.concat(mineIds().filter(function (id) { return el(id).parentNode === parent; }).sort(function (a, b) { return +el(a).getAttribute('data-i') - +el(b).getAttribute('data-i'); }));
+			return o.filter(function (id) { return d.indexOf(id) > -1; }).join() === d.join() && !state.collapsed.some(el) && !state.hidden.length && resets.every(function (r) { return !r.changed(); });
+		}
+		// hidden calculations wait in a line under the others: click one to bring it back
+		var strip = document.createElement('div'); strip.className = 'pc-hidstrip'; strip.hidden = true;
+		parent.parentNode.insertBefore(strip, parent.nextSibling);
+		function paintHidden() {
+			strip.hidden = !state.hidden.length; strip.innerHTML = ''; if (strip.hidden) return;
+			$('<span class="pc-hidstrip-l"></span>').text(T('Hidden calculations:')).appendTo(strip);
+			state.hidden.forEach(function (id) {
+				$('<button type="button" class="pc-hidchip"></button>').text('＋ ' + label(el(id))).attr('title', T('Show this calculation again')).on('click', function () { setHidden(id, false); }).appendTo(strip);
+			});
+			if (state.hidden.length > 1) $('<button type="button" class="pc-link"></button>').text(T('Show all')).on('click', function () { state.hidden = []; save(); paint(); }).appendTo(strip);
+		}
+		function setHidden(id, h) {
+			var i = state.hidden.indexOf(id);
+			if (h && i < 0) state.hidden.push(id);
+			if (!h && i > -1) state.hidden.splice(i, 1);
+			openCtl(null); save(); paint();
+			if (h) CALCULATOR.toast(T('Hidden. Click here to bring it back.'), function () { setHidden(id, false); });
+			else flash(el(id));
+		}
+
+		// a yellow frame for a few seconds, so the eye finds the calculation that was just filled in ("Type it in words", links, brought back)
+		function flash(eq) {
+			if (!eq) return;
+			eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
+			clearTimeout(eq.__fl); eq.__fl = setTimeout(function () { eq.classList.remove('pc-flash'); }, 4600);
+			try { eq.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
+			setTimeout(function () { var r = eq.getBoundingClientRect(); if (r.bottom < 40 || r.top > window.innerHeight - 60) try { eq.scrollIntoView({ block: 'center' }); } catch (e) {} }, 900);   // the smooth scroll was interrupted
+		}
+		// make sure a calculation can be seen: not hidden, not folded, and the one on show in the big view
+		function reveal(eq) {
+			if (isHidden(eq.id)) { state.hidden.splice(state.hidden.indexOf(eq.id), 1); save(); }
+			if (isCollapsed(eq.id)) { state.collapsed.splice(state.collapsed.indexOf(eq.id), 1); save(); }
+			paint();
+			if (window.PCBig && PCBig.current() && PCBig.current() !== eq.id) PCBig.set(eq.id);
 		}
 
 		// Smooth re-ordering (FLIP): note where every card is, re-order the DOM, then slide each card from where it
@@ -876,19 +976,19 @@ $(document).ready(function(){
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		function layoutTop(n) { var t = 0; while (n) { t += n.offsetTop; n = n.offsetParent; } return t; }   // ignores transforms
 		function layoutLeft(n) { var t = 0; while (n) { t += n.offsetLeft; n = n.offsetParent; } return t; }
-		function animatedPaint(skip) {
-			if (reduceMotion) { paint(); return; }
-			var cards = DEFAULT.map(el).filter(function (c) { return c !== skip; });
-			var first = cards.map(function (c) { var r = c.getBoundingClientRect(); return [r.left, r.top]; });
-			paint();
-			cards.forEach(function (c) { c.style.transition = 'none'; c.style.transform = ''; });
+		function animated(host, doIt, skip) {
+			if (reduceMotion) { doIt(); return; }
+			var cs = Array.prototype.filter.call(host.children, function (c) { return c !== skip && c.matches('.equation, .pc-mine-card'); });
+			var first = cs.map(function (c) { var r = c.getBoundingClientRect(); return [r.left, r.top]; });
+			doIt();
+			cs.forEach(function (c) { c.style.transition = 'none'; c.style.transform = ''; });
 			var moves = [];
-			cards.forEach(function (c, i) {
+			cs.forEach(function (c, i) {
 				var r = c.getBoundingClientRect(), dx = first[i][0] - r.left, d = first[i][1] - r.top;
 				if (Math.abs(d) > 1 || Math.abs(dx) > 1) { c.style.transform = 'translate(' + dx + 'px,' + d + 'px)'; moves.push(c); }
 			});
 			if (!moves.length) return;
-			void parent.offsetHeight;   // commit the start positions
+			void host.offsetHeight;   // commit the start positions
 			moves.forEach(function (c) {
 				c.style.transition = 'transform 220ms cubic-bezier(.2,.8,.3,1)';
 				c.style.transform = '';
@@ -896,14 +996,26 @@ $(document).ready(function(){
 			});
 		}
 
-		function move(id, dir, focusSel) {
-			var i = state.order.indexOf(id), j = i + dir;
-			if (j < 0 || j >= state.order.length) return;
-			state.order.splice(i, 1);
-			state.order.splice(j, 0, id);
-			save(); animatedPaint();
-			var b = el(id).querySelector(focusSel);
-			if (b && !b.disabled) b.focus(); else el(id).querySelector('.pc-toggle').focus();
+		// where a card can be moved: between all calculations in the grid, or (own cards shown at the top) inside their own list
+		var gridCtx = {
+			host: parent,
+			ids: function () { return present().filter(function (e) { return e.parentNode === parent && !isHidden(e.id); }).map(function (e) { return e.id; }); },
+			set: function (ids) {   // ids = the visible ones in their new order; hidden ones keep the neighbour they had before them
+				var out = [], vis = ids.slice();
+				state.order.forEach(function (id) { if (ids.indexOf(id) > -1) out.push(vis.shift()); else out.push(id); });
+				state.order = out; paint();
+			},
+			done: function () { save(); paint(); }
+		};
+		function ctxOf(eq) { return eq.parentNode === parent ? gridCtx : mineCtx; }
+
+		function move(eq, dir, focusSel) {
+			var ctx = ctxOf(eq), ids = ctx.ids(), i = ids.indexOf(eq.id), j = i + dir;
+			if (i < 0 || j < 0 || j >= ids.length) return;
+			ids.splice(i, 1); ids.splice(j, 0, eq.id);
+			animated(ctx.host, function () { ctx.set(ids); }); ctx.done();
+			var b = el(eq.id).querySelector('.pc-ctl ' + focusSel); if (b) b.focus();
+			try { eq.scrollIntoView({ block: 'nearest' }); } catch (e) {}
 		}
 
 		// Drag a calculation by its handle (mouse, touch or pen). The card follows the pointer: whichever
@@ -911,13 +1023,14 @@ $(document).ready(function(){
 		function startDrag(eq, grip, e) {
 			if (e.pointerType === 'mouse' && e.button !== 0) return;
 			e.preventDefault();
+			var ctx = ctxOf(eq), host = ctx.host;
 			var pid = e.pointerId, lastY = e.clientY, lastX = e.clientX, raf = 0, active = true;
 			// the card is lifted and follows the pointer; where it was grabbed stays under the finger
 			var r0 = eq.getBoundingClientRect(), grab = e.clientY - r0.top, grabX = e.clientX - r0.left;
-			var cols = function () { return parent.classList.contains('pc-multi'); };
+			var cols = function () { return host.classList.contains('pc-multi'); };
 			eq.style.transition = 'none'; eq.style.zIndex = 30;
 			eq.classList.add('pc-dragging');
-			parent.classList.add('pc-sorting');
+			document.body.classList.add('pc-sorting');
 			follow();
 
 			// layoutTop / layoutLeft are page positions; in Fill window the calculator box scrolls instead of the page
@@ -929,18 +1042,18 @@ $(document).ready(function(){
 			}
 
 			function place() {
-				var others = state.order.filter(function (id) { return id !== eq.id; });
-				var idx = 0, y = lastY + scY(), x = lastX + window.pageXOffset, multi = cols();
+				var now = ctx.ids(), others = now.filter(function (id) { return id !== eq.id; });
+				var idx = 0, y = lastY + scY(), x = lastX + window.pageXOffset, multi = cols(), rtl = getComputedStyle(host).direction === 'rtl';
 				others.forEach(function (id) {
 					var o = el(id), t = layoutTop(o), l = layoutLeft(o);   // untransformed layout, so cards still gliding don't confuse the slot choice
 					if (!multi) { if (y > t + o.offsetHeight / 2) idx++; return; }
 					// columns (masonry): a card comes before the pointer when the pointer is past it
 					// (masonry places cards in order of their tops, so "before" = its middle is above the pointer, or it starts above and the pointer is right of its centre)
-					if (y > t + o.offsetHeight / 2 || (y >= t && x > l + o.offsetWidth / 2)) idx++;
+					var mid = l + o.offsetWidth / 2;
+					if (y > t + o.offsetHeight / 2 || (y >= t && (rtl ? x < mid : x > mid))) idx++;
 				});
-				var next = others.slice();
-				next.splice(idx, 0, eq.id);
-				if (next.join() !== state.order.join()) { state.order = next; animatedPaint(eq); }
+				others.splice(idx, 0, eq.id);
+				if (others.join() !== now.join()) animated(host, function () { ctx.set(others); }, eq);
 				follow();
 			}
 			function tick() {
@@ -963,8 +1076,8 @@ $(document).ready(function(){
 				window.removeEventListener('pointercancel', end, true);
 				window.removeEventListener('blur', end);
 				eq.classList.remove('pc-dragging');
-				parent.classList.remove('pc-sorting');
-				save(); paint();
+				document.body.classList.remove('pc-sorting');
+				ctx.done();
 				// settle: ease the card from where it was let go into its slot
 				if (reduceMotion) { eq.style.transition = ''; eq.style.transform = ''; eq.style.zIndex = ''; }
 				else {
@@ -985,45 +1098,58 @@ $(document).ready(function(){
 			var i = state.collapsed.indexOf(id);
 			if (c && i < 0) state.collapsed.push(id);
 			if (!c && i > -1) state.collapsed.splice(i, 1);
-			save(); paint();
-			var eq = el(id);
-			var f = c ? eq.querySelector('.pc-summary') : eq.querySelector('.pc-toggle');
-			if (f) f.focus();
+			openCtl(null); save(); paint();
+			var eq = el(id), f = c ? eq.querySelector('.pc-summary') : eq.querySelector('.input, .pc-mine-in');
+			if (f && !(window.matchMedia && matchMedia('(hover: none)').matches)) f.focus({ preventScroll: true });   // (a phone would open its keyboard)
+			if (!c) { $(eq).find('.input-row').each(function () { if (window.PCChart) PCChart.render(this); }); if (eq.__pcc) eq.__pcc.render(); }
 		}
 
 		// toolbar
 		var bar = document.createElement('div');
 		bar.className = 'pc-toolbar';
 		var main = document.getElementById('main-content');
-		bar.innerHTML = '<button type="button" id="pc-clear" class="pc-link" title="' + T('Empty every calculation') + '">' + T('Clear all') + '</button><button type="button" id="pc-custom" class="pc-link" aria-pressed="false">' + T('Custom layout') + '</button><button type="button" id="pc-reset" class="pc-link" style="display:none">' + T('Reset layout') + '</button><button type="button" id="pc-collapse-all" class="pc-link">' + T('Collapse all') + '</button>';
+		bar.innerHTML = '<button type="button" id="pc-clear" class="pc-link" title="' + T('Empty every calculation') + '">' + T('Clear all') + '</button><button type="button" id="pc-reset" class="pc-link" style="display:none" title="' + T('Put every calculation back in its first place and size') + '">' + T('Reset layout') + '</button><button type="button" id="pc-collapse-all" class="pc-link">' + T('Collapse all') + '</button>';
 		parent.parentNode.insertBefore(bar, parent);
-		// the move arrows and fold chevrons are hidden until "Custom layout" is clicked; the link then reads "Hide icons"
 		document.getElementById('pc-clear').addEventListener('click', function () { CALCULATOR.clearAll(); });
-		document.getElementById('pc-custom').addEventListener('click', function () {
-			var on = !parent.classList.contains('pc-customizing');
-			parent.classList.toggle('pc-customizing', on);
-			this.textContent = on ? T('Hide icons') : T('Custom layout');
-			this.setAttribute('aria-pressed', on ? 'true' : 'false');
-		});
 		document.getElementById('pc-collapse-all').addEventListener('click', function () {
-			state.collapsed = state.collapsed.length === DEFAULT.length ? [] : DEFAULT.slice();
+			var ids = cards().map(function (e) { return e.id; }), open = ids.some(function (id) { return !isHidden(id) && !isCollapsed(id); });
+			state.collapsed = open ? ids : [];
 			save(); paint();
+			if (!open && window.PCChart) PCChart.renderAll();
 		});
 		document.getElementById('pc-reset').addEventListener('click', function () {
-			state = { order: DEFAULT.slice(), collapsed: [] };
-			save(); paint();
+			state = { order: DEFAULT.slice(), collapsed: [], hidden: [] };
+			resets.forEach(function (r) { r.reset(); });
+			sync(); save();
 		});
+		// own calculations came or went: new ones join the order at the end
+		function sync() {
+			mineIds().sort(function (a, b) { return +el(a).getAttribute('data-i') - +el(b).getAttribute('data-i'); }).forEach(function (id) { if (state.order.indexOf(id) < 0) state.order.push(id); });
+			paint();
+		}
 
 		DEFAULT.forEach(function (id) { build(el(id)); });
 		paint();
 
 		return {
-			expandAll: function () { state.collapsed = []; paint(); },
+			// a shared link or a named save was opened: its values must be visible
+			expandAll: function () {
+				state.collapsed = [];
+				state.hidden = state.hidden.filter(function (id) { return !$(el(id)).find('.input').get().some(function (i) { return i.value; }); });
+				paint();
+			},
+			build: build, sync: sync, flash: flash, reveal: reveal, isHidden: isHidden, repaint: paint,
+			decorate: function (f) { decos.push(f); cards().forEach(function (c) { var t = c.querySelector('.pc-ctl'); if (t) f(c, t); }); },
+			onReset: function (r) { resets.push(r); },          // {changed(), reset()}
+			setMineCtx: function (c) { mineCtx = c; },
+			prune: function (ids) { ['order', 'collapsed'].forEach(function (k) { state[k] = state[k].filter(function (id) { return !MINE.test(id) || ids.indexOf(id) > -1; }); }); },
+			toolBtn: toolBtn,
 			refreshSummaries: function () {
 				DEFAULT.forEach(function (id) {
 					var eq = el(id), t = eq.querySelector('.pc-summary-text'), sum = eq.querySelector('.pc-summary');
 					if (t) { t.textContent = label(eq); if (sum) sum.setAttribute('aria-label', TF('Expand: {n}', label(eq))); }
 				});
+				paintHidden();
 			}
 		};
 	})();
@@ -1221,14 +1347,11 @@ $(document).ready(function(){
 		if (!window.Capacitor) (function () {
 			var css2 = document.createElement('style');
 			css2.textContent =
-				'.pc-eqx{position:absolute;top:0.5em;right:0.3em;z-index:3;display:flex;flex-direction:column;gap:0.15em}.pc-customizing .pc-eqx{top:2.3em}' +
-				'.pc-eqs>.equation:not(.pc-collapsed) .input-row{padding-right:2.3em}' +
-				'.pc-eqx .pc-tool{width:1.7em;height:1.7em;font-size:0.95em;font-weight:700}.pc-eqx .pc-wbtn{display:none}.pc-eqs.pc-multi:not(.pc-big) .pc-eqx .pc-wbtn{display:flex}' +
-				'.pc-collapsed .pc-eqx{display:none}' +
-				'.pc-eqs.pc-multi>.equation.pc-span-w{grid-column:span 2}.pc-eqs.pc-multi>.equation.pc-span-f{grid-column:1/-1}' +
+				'.pc-ctl .pc-wbtn{display:none}.pc-eqs.pc-multi:not(.pc-big) .pc-ctl .pc-wbtn{display:flex}' +
+				'.pc-eqs.pc-multi>.pc-span-w{grid-column:span 2}.pc-eqs.pc-multi>.pc-span-f{grid-column:1/-1}' +
 				'.pc-eqs.pc-big{grid-template-columns:minmax(0,1fr) !important}.pc-eqs.pc-big>.equation:not(.pc-bigeq){display:none}' +
 				'.pc-eqs.pc-big>.pc-bigeq{grid-column:1/-1;font-size:1.32em}.pc-eqs.pc-big>.pc-bigeq .input-row{padding:1em 1.4em}' +
-				'.pc-eqs.pc-big>.pc-bigeq .pc-eqx{font-size:0.8em}' +
+				'.pc-bigeq>.pc-ctl{font-size:0.8em}.pc-bigeq>.pc-ctl .pc-tool:not(.pc-bigbtn-eq):not(.pc-mine-edit){display:none}' +
 				'.pc-bighead{display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;margin:0 0 0.7em}.pc-bighead[hidden],.pc-bigtabs[hidden]{display:none}' +
 				'.pc-bighead b{font-size:1.05em;margin-right:auto}.pc-bigbtn{font:inherit;font-size:0.92em;padding:0.3em 0.85em;border:1px solid #1479c7;border-radius:999px;background:#fff;color:#1479c7;cursor:pointer;white-space:nowrap}' +
 				'.pc-bigbtn:hover{background:#eef6fc}.pc-bigbtn--x{background:#1479c7;color:#fff}.pc-bigbtn--x:hover{background:#0d5ea3}' +
@@ -1242,9 +1365,9 @@ $(document).ready(function(){
 				'@media (max-width:700px){.pc-eqs.pc-big>.pc-bigeq{font-size:1.12em}.pc-eqs.pc-big>.pc-bigeq .input-row{padding:0.8em}}';
 			document.head.appendChild(css2);
 			if (!V.w || typeof V.w !== 'object') V.w = {};
-			var W_ICO = '↔', BIG_ICO = '⤢', bigId = null;
+			var W_ICO = '↔', BIG_ICO = '⤢', bigId = null, saveW = saveView;
 			// 2026-12-07: the big view also steps through "My own calculations" cards (in page order, wherever they sit)
-			var eqs = function () { return Array.prototype.filter.call(document.querySelectorAll('.pc-eqs > .equation, .pc-mine-card'), function (e) { return e.id && (e.classList.contains('pc-mine-card') || e.parentNode === grid); }); };
+			var eqs = function () { return Array.prototype.filter.call(document.querySelectorAll('.pc-eqs > .equation, .pc-mine-card'), function (e) { return e.id && !e.classList.contains('pc-hid') && (e.classList.contains('pc-mine-card') || e.parentNode === grid); }); };
 			var isMine = function (e) { return e && e.classList.contains('pc-mine-card'); };
 			function paintW(eq) {
 				var w = V.w[eq.id] || '';
@@ -1252,20 +1375,19 @@ $(document).ready(function(){
 				var b = eq.querySelector('.pc-wbtn');
 				if (b) b.title = w === 'f' ? T('Width: the whole row (click for normal)') : w === 'w' ? T('Width: 2 columns (click for the whole row)') : T('Width: normal (click for 2 columns)');
 			}
-			eqs().filter(function (e) { return !isMine(e); }).forEach(function (eq) {
-				var x = document.createElement('div'); x.className = 'pc-eqx';
-				x.innerHTML = '<button type="button" class="pc-tool pc-wbtn" aria-label="' + T('Width of this calculation') + '">' + W_ICO + '</button>' +
-					'<button type="button" class="pc-tool pc-bigbtn-eq" title="' + T('Show this calculation big') + '" aria-label="' + T('Show this calculation big') + '">' + BIG_ICO + '</button>';
-				eq.appendChild(x);
-				x.querySelector('.pc-wbtn').addEventListener('click', function () {
+			PCLayout.decorate(function (eq, ctl) {
+				var w0 = PCLayout.toolBtn('pc-wbtn', W_ICO, T('Width of this calculation')), big = PCLayout.toolBtn('pc-bigbtn-eq', BIG_ICO, T('Show this calculation big'));
+				var fold = ctl.querySelector('.pc-toggle'); ctl.insertBefore(w0, fold); ctl.insertBefore(big, fold);
+				w0.addEventListener('click', function () {
 					var w = V.w[eq.id] || ''; w = w === '' ? 'w' : w === 'w' ? 'f' : '';
 					if (w) V.w[eq.id] = w; else delete V.w[eq.id];
-					saveW(); paintW(eq); if (PCChart) setTimeout(PCChart.renderAll, 0);
+					saveW(); paintW(eq); PCLayout.repaint(); if (PCChart) setTimeout(PCChart.renderAll, 0); if (eq.__pcc) setTimeout(function () { eq.__pcc.render(); }, 0);
 				});
-				x.querySelector('.pc-bigbtn-eq').addEventListener('click', function () { if (bigId === eq.id) setBig(null); else setBig(eq.id); });
+				big.addEventListener('click', function () { setBig(bigId === eq.id ? null : eq.id); });
 				paintW(eq);
 			});
-			var saveW = saveView;
+			PCLayout.onReset({ changed: function () { return Object.keys(V.w).some(function (id) { return document.getElementById(id); }); }, reset: function () { V.w = {}; saveW(); eqs().forEach(paintW); } });
+			
 
 			var head = document.createElement('div'); head.className = 'pc-bighead'; head.hidden = true;
 			head.innerHTML = '<b class="pc-bigtitle"></b><button type="button" class="pc-bigbtn pc-bigprev">‹ ' + T('Previous') + '</button>' +
@@ -1321,7 +1443,7 @@ $(document).ready(function(){
 					if (mb) { if (head.nextSibling !== mb) mb.parentNode.insertBefore(head, mb); }
 					else if (head.nextSibling !== grid) grid.parentNode.insertBefore(head, grid);
 					if (isMine(eq) && eq.__pcc) setTimeout(function () { eq.__pcc.render(); }, 0);
-					if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
+					if (eq.classList.contains('pc-collapsed')) PCLayout.reveal(eq);
 					paintTabs();
 					if (!was) try { head.scrollIntoView({ block: 'nearest' }); } catch (e) {}
 				}
@@ -1365,6 +1487,7 @@ $(document).ready(function(){
 				'Press <b>?</b> next to a calculation to see its formula.',
 				'<b>+</b> adds another row under a calculation, starting from your last numbers, so comparing is easy.',
 				'Very big or very small answers show in scientific notation: 2.7x10<sup>5</sup> = 270,000 and 2.7x10<sup>-5</sup> = 0.000027.',
+				'Every calculation has its own buttons: point at it (on a phone tap its <b>⋯</b>) to drag it to another place, make it wide or big, fold it or hide it.',
 				'<b>Labels</b> names your calculations, <b>Save</b> keeps a set of numbers to open later and <b>Share Calculations</b> makes a link.',
 				'Your numbers stay in this browser for your next visit. Tab and Shift + Tab move between the boxes.'
 			];
@@ -1480,6 +1603,10 @@ $(document).ready(function(){
 		try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
 		if (!Array.isArray(list)) list = [];
 		list = list.filter(function (c) { return c && ((F[c.f] && Array.isArray(c.w)) || (c.f === 'own' && typeof c.t === 'string' && typeof c.x === 'string')); }).slice(0, 40);
+		// every own calculation has a lasting id, so its place between the others, its width and its fold survive a reload (2026-12-29)
+		var fresh = function () { var t; do { t = Math.random().toString(36).slice(2, 8); } while (list.some(function (c) { return c.id === t; })); return t; };
+		var noId = false;
+		list.forEach(function (c, i) { if (!/^[a-z0-9]{3,12}$/.test(c.id || '') || list.some(function (o, j) { return j < i && o.id === c.id; })) { c.id = fresh(); noId = true; } });
 		var save = function () { try { if (list.length) localStorage.setItem(KEY, JSON.stringify(list)); else localStorage.removeItem(KEY); } catch (e) {} };
 		var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 		var clip = function (t, n) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, n); };
@@ -1488,10 +1615,9 @@ $(document).ready(function(){
 		css.textContent =
 			'.pc-mine{margin:0 0 0.9em}.pc-mine-top{display:flex;flex-wrap:wrap;gap:0.4em 0.8em;align-items:center}' +
 			'.pc-mine-add{font:inherit;font-size:0.92em;font-weight:600;padding:0.3em 0.9em;border:1.5px dashed #3b82c4;border-radius:999px;background:transparent;color:#1d5a91;cursor:pointer}.pc-mine-add:hover{background:rgba(20,121,199,.08)}' +
-			'.pc-mine-list{display:grid;gap:0.5em;margin:0 0 0.5em}.pc-mine-card{position:relative;padding:0.6em 4.6em 0.6em 0.8em;border:1px solid #cbcbcb;border-radius:0.6em;background:#fff;color:#333;line-height:2.6}' +
+			'.pc-mine-card>.pc-ctl{top:-1.2em}.pc-mine-list{display:grid;gap:0.9em;margin:0 0 0.8em}.pc-mine-list:empty{display:none}.pc-mine-card{position:relative;min-width:0;padding:0.75em 0.8em 0.6em;border:1px solid #cbcbcb;border-radius:0.6em;background:#fff;color:#333;line-height:2.6}' +
 			'.pc-mine-card .pc-mine-w{white-space:pre-wrap}.pc-mine-in{height:2.3em;width:6.2em;font-size:1em;text-align:center;box-sizing:border-box;padding:0 0.3em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#1e2733;vertical-align:middle}' +
 			'.pc-mine-ans{display:inline-block;margin-left:0.4em;white-space:nowrap}.pc-mine-ans b{display:inline-block;min-width:4.5em;padding:0 0.6em;border:1px solid #9aa7b4;border-radius:0.4em;text-align:center;line-height:2.3em;vertical-align:middle;color:#0d5ea3}' +
-			'.pc-mine-tools{position:absolute;top:0.45em;right:0.4em;display:flex;gap:0.2em}.pc-mine-tools button{font:inherit;font-size:0.9em;width:1.9em;height:1.9em;border:1px solid #c5d3e0;border-radius:0.4em;background:#f7f9fb;color:#1d5a91;cursor:pointer;line-height:1}' +
 			'.pc-mine-form{margin:0.4em 0 0.6em;padding:0.8em 0.9em;border:1.5px solid #3b82c4;border-radius:0.6em;background:#f7f9fb;color:#333}.pc-mine-form[hidden]{display:none}' +
 			'.pc-mine-form h3{margin:0 0 0.5em;font-size:1.05em}.pc-mine-chips{display:flex;flex-wrap:wrap;gap:0.35em;margin:0 0 0.7em}.pc-mine-chips button{font:inherit;font-size:0.88em;padding:0.25em 0.75em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}' +
 			'.pc-mine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:0.5em 0.8em}.pc-mine-grid label{display:flex;flex-direction:column;gap:0.2em;font-size:0.9em;font-weight:600}' +
@@ -1500,16 +1626,16 @@ $(document).ready(function(){
 			'.pc-mine-btns{display:flex;flex-wrap:wrap;gap:0.5em}.pc-mine-btns button{font:inherit;font-weight:700;padding:0.4em 1em;border-radius:0.4em;border:1px solid #2a6db0;background:#2a6db0;color:#fff;cursor:pointer}.pc-mine-btns .pc-mine-ghost{background:transparent;color:#2a6db0}' +
 			'.pc-mine-undo{font-size:0.9em;margin:0 0 0.4em}.pc-mine-undo button{font:inherit;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer}' +
 			'body.dark-mode .pc-mine-card,body.dark-mode .pc-mine-form{background:#1f2429;color:#e6ecf2;border-color:#3f5568}body.dark-mode .pc-mine-in,body.dark-mode .pc-mine-grid input,body.dark-mode .pc-mine-grid select,body.dark-mode .pc-mine-chips button{background:#0f1720;color:#eef2f6;border-color:#3f5568}' +
-			'body.dark-mode .pc-mine-ans b{color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-tools button{background:#0f1720;color:#9cc8f0;border-color:#3f5568}body.dark-mode .pc-mine-add{color:#9cc8f0;border-color:#6cb6f5}' +
+			'body.dark-mode .pc-mine-ans b{color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-add{color:#9cc8f0;border-color:#6cb6f5}' +
 			'body.dark-mode .pc-mine-prev{background:rgba(110,180,240,.12)}body.dark-mode .pc-mine-prev i{color:#b8c4d0;border-color:#6f8aa5}body.dark-mode .pc-mine-btns button{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-btns .pc-mine-ghost{background:transparent;color:#9cc8f0}' +
 			'body.dark-mode .pc-mine-undo button{color:#8cc4f2}' +
 			'.pc-mine-kind{display:flex;flex-wrap:wrap;gap:0.4em;margin:0 0 0.7em}.pc-mine-kind button{font:inherit;font-size:0.9em;padding:0.35em 0.9em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-kind button[aria-checked=true]{background:#1479c7;border-color:#1479c7;color:#fff;font-weight:700}' +
 			'.pc-mine-two[hidden],.pc-mine-own[hidden]{display:none}.pc-mine-help{margin:0 0 0.6em;font-size:0.9em;line-height:1.45}.pc-mine-help code,.pc-mine-form code{padding:0 0.25em;border-radius:0.25em;background:rgba(20,121,199,.12)}' +
-			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
+			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-eqs>.pc-mine-card{margin:0 0 1em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
-			'.pc-mine-card{padding-right:8.6em}body.pc-bigon .pc-mine-card:not(.pc-bigeq){display:none}.pc-mine-card.pc-bigeq{display:block !important;grid-column:1/-1;font-size:1.32em}' +
-			'@media (max-width:640px){.pc-mine-card{padding-right:4.6em}.pc-mine-tools{display:grid;grid-template-columns:repeat(2,1.9em)}.pc-mine-card.pc-bigeq{font-size:1.12em}}' +
+			'@media (hover:none){.pc-mine-card{padding-right:2.5em}}.pc-mine-card.pc-collapsed{padding:0;border:0;background:none !important}.pc-mine-card.pc-collapsed>*:not(.pc-summary):not(.pc-ctl):not(.pc-dots){display:none}.pc-mine-card>.pc-summary{margin:0;line-height:normal}body.pc-bigon .pc-mine-card:not(.pc-bigeq){display:none}.pc-mine-card.pc-bigeq{display:block !important;grid-column:1/-1;font-size:1.32em}' +
+			'@media (max-width:640px){.pc-mine-card.pc-bigeq{font-size:1.12em}}' +
 			'.pc-mine-ans b:empty+.pc-mine-say{visibility:hidden}.pc-mine-say{vertical-align:middle}.pc-mine-new{box-shadow:0 0 0 3px rgba(20,121,199,.45);transition:box-shadow .8s}' +
 			'.pc-mine-card .pc-mine-q{margin-right:0.6em;vertical-align:middle}.pc-mine-fx{line-height:1.4}.pc-mine-fx[hidden]{display:none}.pc-mine-fx .box-border__inside{margin:0.3em 0 0.1em;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}' +
 			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
@@ -1519,7 +1645,7 @@ $(document).ready(function(){
 			'.pc-mine-ilist button{font:inherit;font-size:0.86em;padding:0.22em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-ilist button[hidden]{display:none}.pc-mine-ilist button[data-o]{border-style:dashed}' +
 			'.pc-mine-ilist button.pc-mine-hit{border:1.5px solid #1479c7;background:#e7f2fc;font-weight:700}.pc-mine-inone{font-size:0.88em;color:#666;margin-top:0.3em}.pc-mine-inone[hidden]{display:none}' +
 			'.pc-mine-keys{display:flex;flex-wrap:wrap;gap:0.25em;margin-top:-0.2em}.pc-mine-keys button{font:inherit;font-size:0.85em;min-width:2em;padding:0.15em 0.5em;border:1px solid #c5d3e0;border-radius:0.35em;background:#fff;color:#1d5a91;cursor:pointer}' +
-			'.pc-mine-ingrid .pc-mine-form,.pc-eqs>.pc-mine-form{grid-column:1/-1}.pc-mine-form.pc-mine-under{margin-top:-0.4em}.pc-mine-prev small{color:#555}' +
+			'.pc-eqs>.pc-mine-form{grid-column:1/-1}.pc-mine-form.pc-mine-under{margin-top:-0.4em}.pc-mine-prev small{color:#555}' +
 			'body.dark-mode .pc-mine-isearch,body.dark-mode .pc-mine-ilist button,body.dark-mode .pc-mine-keys button{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-ilist button.pc-mine-hit{background:#173b5c;border-color:#6cb6f5}body.dark-mode .pc-mine-inone,body.dark-mode .pc-mine-prev small{color:#b8c4d0}' +
 			'.pc-mine-err{color:#b3261e;font-size:0.9em;margin:0 0 0.5em}.pc-mine-err:empty{display:none}.pc-mine-card .pc-chart{line-height:normal}' +
 			'body.dark-mode .pc-mine-kind button{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-kind button[aria-checked=true]{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-err{color:#ff9b8f}body.dark-mode .pc-mine-help code{background:rgba(110,180,240,.2)}';
@@ -1534,20 +1660,31 @@ $(document).ready(function(){
 		// where the cards show: here at the top (default) or at the end of the ten calculations, in their columns ('mes-percentagecalculator:minepos' = "list")
 		var PKEY = 'mes-percentagecalculator:minepos', posBtn = box.querySelector('.pc-mine-pos'), grid0 = document.querySelector('.pc-eqs');
 		var inList = false; try { inList = localStorage.getItem(PKEY) === 'list'; } catch (e) {}
+		var cardAt = function (i) { return list[i] ? document.getElementById('pc-mine-c' + list[i].id) : null; };
 		function place() {
-			var on = inList && !!grid0;
-			if (on) { if ($list.parentNode !== grid0) grid0.appendChild($list); }
-			else if ($list.parentNode !== box) box.insertBefore($list, box.firstChild);
-			$list.classList.toggle('pc-mine-ingrid', on);
+			var on = inList && !!grid0, host = on ? grid0 : $list;
+			if (form.parentNode === grid0) box.appendChild(form);
+			list.forEach(function (c, i) { var cd = cardAt(i); if (cd && (cd.parentNode !== host || !on)) host.appendChild(cd); });
 			posBtn.hidden = !list.length || !grid0;
 			posBtn.textContent = on ? '⇡ ' + T('Show my calculations up here') : '⇣ ' + T('Show my calculations with the others');
-			if (on) $list.querySelectorAll('.pc-mine-card').forEach(function (cd) { if (cd.__pcc) cd.__pcc.render(); });
+			PCLayout.sync();
+			list.forEach(function (c, i) { var cd = cardAt(i); if (cd && cd.__pcc) cd.__pcc.render(); });
 		}
+		// dragging inside the list at the top changes the order of the list itself
+		PCLayout.setMineCtx({
+			host: $list,
+			ids: function () { return Array.prototype.map.call($list.children, function (c) { return c.id; }); },
+			set: function (ids) { ids.forEach(function (id) { $list.appendChild(document.getElementById(id)); }); },
+			done: function () {
+				var ids = this.ids(); list.sort(function (a, b) { return ids.indexOf('pc-mine-c' + a.id) - ids.indexOf('pc-mine-c' + b.id); });
+				list.forEach(function (c, i) { cardAt(i).setAttribute('data-i', i); }); save(); PCLayout.repaint();
+			}
+		});
 		posBtn.addEventListener('click', function () {
 			inList = !inList;
 			try { if (inList) localStorage.setItem(PKEY, 'list'); else localStorage.removeItem(PKEY); } catch (e) {}
 			place();
-			var first = $list.querySelector('.pc-mine-card'); if (first) try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+			var first = cardAt(0); if (first) try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
 		});
 
 		function answer(c) {
@@ -1646,9 +1783,9 @@ $(document).ready(function(){
 		var tSave = 0;
 		function paint() {
 			if (form.parentNode !== box) box.appendChild(form);   // the form may sit under a card being changed: never wiped with the list
-			$list.innerHTML = '';
+			Array.prototype.forEach.call(document.querySelectorAll('.pc-mine-card'), function (c) { c.remove(); });
 			list.forEach(function (c, i) {
-				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i); d.id = 'pc-mine-c' + i; d.setAttribute('data-lab', c.lab || '');
+				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i); d.id = 'pc-mine-c' + c.id; d.setAttribute('data-lab', c.lab || '');
 				var BOX = function (k) { return '<input class="pc-mine-in" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off">'; };
 				var body = c.f === 'own'
 					? String(c.t).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? BOX(m[1]) : '<span class="pc-mine-w">' + esc(part) + '</span>'; }).join('')
@@ -1657,10 +1794,6 @@ $(document).ready(function(){
 				d.innerHTML = '<span class="button-icon pc-mine-q' + (qon ? ' selected' : '') + '" role="button" tabindex="0" aria-expanded="' + qon + '" title="' + esc(T('Formula')) + '" aria-label="' + esc(T('Formula')) + '">?</span>' +
 					body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b>' +
 					(PCSay ? '<button type="button" class="pc-say pc-mine-say" title="' + esc(T('Read the answer aloud')) + '" aria-label="' + esc(T('Read the answer aloud')) + '">' + PCSay.icon + '</button>' : '') + '</span>' +
-					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
-					(window.PCBig ? '<button type="button" class="pc-mine-big" title="' + esc(T('Show this calculation big')) + '" aria-label="' + esc(T('Show this calculation big')) + '">⤢</button>' : '') +
-					'<button type="button" class="pc-mine-dup" title="' + esc(T('Duplicate this calculation')) + '" aria-label="' + esc(T('Duplicate this calculation')) + '">⧉</button>' +
-					'<button type="button" class="pc-mine-del" title=""' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>' +
 					'<div class="pc-mine-fx"' + (qon ? '' : ' hidden') + '><div class="box-border__inside"><span>' + esc(T('Formula')) + ':&nbsp;&nbsp;<span class="formula"></span></span></div></div>';
 				var ins = d.querySelectorAll('.pc-mine-in');
 				Array.prototype.forEach.call(ins, function (el) {
@@ -1671,13 +1804,16 @@ $(document).ready(function(){
 				d.querySelector('b').innerHTML = answer(c);
 				paintQ(d, c);
 				$list.appendChild(d);
+				PCLayout.build(d);
+				[['pc-mine-edit', '✎', 'Change this calculation'], ['pc-mine-dup', '⧉', 'Duplicate this calculation'], ['pc-mine-del', '✕', 'Remove this calculation']].forEach(function (b) { d.querySelector('.pc-ctl').appendChild(PCLayout.toolBtn(b[0], b[1], T(b[2]))); });
 				if (SMART) Array.prototype.forEach.call(ins, function (el) { PCKit.smart(el, SMART); });
 				chartFor(d, c);
 			});
 			place();
 			if (window.PCBig) { var bid = PCBig.current(); if (bid && /^pc-mine-c/.test(bid)) PCBig.set(document.getElementById(bid) ? bid : null); }
 		}
-		$list.addEventListener('input', function (e) {
+		var on = function (ev, f) { [$list, grid0].forEach(function (h) { if (h) h.addEventListener(ev, f); }); };   // the cards live in either place
+		on('input', function (e) {
 			var el = e.target; if (!el.classList || !el.classList.contains('pc-mine-in')) return;
 			var card = el.closest('.pc-mine-card'), c = list[+card.getAttribute('data-i')]; if (!c) return;
 			var k = el.getAttribute('data-k'), val = el.value.slice(0, 60);
@@ -1688,7 +1824,7 @@ $(document).ready(function(){
 			if (card.__pcc) card.__pcc.render();
 			clearTimeout(tSave); tSave = setTimeout(save, 400);
 		});
-		$list.addEventListener('click', function (e) {
+		on('click', function (e) {
 			var card = e.target.closest && e.target.closest('.pc-mine-card'); if (!card) return;
 			var i = +card.getAttribute('data-i');
 			var qb = e.target.closest('.pc-mine-q');
@@ -1711,11 +1847,10 @@ $(document).ready(function(){
 				PCSay.speak(said + '. ' + (list[i] && list[i].lab || T('Answer')) + ': ' + ans + '.', sb);
 				return;
 			}
-			if (e.target.closest('.pc-mine-big')) { PCBig.set(PCBig.current() === card.id ? null : card.id); return; }
 			if (e.target.closest('.pc-mine-dup')) {
 				if (list.length >= 40) { CALCULATOR.toast(T('You can keep up to 40 of your own calculations.')); return; }
-				var copy = JSON.parse(JSON.stringify(list[i])); list.splice(i + 1, 0, copy); save(); paint();
-				var nc = $list.querySelector('.pc-mine-card[data-i="' + (i + 1) + '"]');
+				var copy = JSON.parse(JSON.stringify(list[i])); copy.id = fresh(); list.splice(i + 1, 0, copy); save(); paint();
+				var nc = cardAt(i + 1);
 				if (nc) { nc.classList.add('pc-mine-new'); setTimeout(function () { nc.classList.remove('pc-mine-new'); }, 1200); var fi = nc.querySelector('.pc-mine-in'); if (fi) { fi.focus(); try { fi.select(); } catch (e2) {} } }
 				return;
 			}
@@ -1727,7 +1862,7 @@ $(document).ready(function(){
 			} else if (e.target.closest('.pc-mine-edit')) openForm(i);
 		});
 
-		$list.addEventListener('keydown', function (e) {
+		on('keydown', function (e) {
 			if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc-mine-q')) { e.preventDefault(); e.target.click(); }
 		});
 
@@ -1868,14 +2003,16 @@ $(document).ready(function(){
 					} else {
 						n = { w: [clip(q('w0').value, 40), clip(q('w1').value, 40), clip(q('w2').value, 40)], f: F[q('f').value] ? q('f').value : 'add', lab: clip(q('lab').value, 30), a: own ? '' : (c.a || ''), b: own ? '' : (c.b || '') };
 					}
+					n.id = idx == null ? fresh() : c.id;
 					if (idx == null) list.push(n); else list[idx] = n;
 					save(); paint(); form.hidden = true;
-					var card = $list.querySelector('[data-i="' + (idx == null ? list.length - 1 : idx) + '"]'), first = card && card.querySelector('.pc-mine-in');
+					var card = cardAt(idx == null ? list.length - 1 : idx), first = card && card.querySelector('.pc-mine-in');
 					if (first && idx == null) { try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
 				}
 			};
 			// 2026-12-05: ✎ opens the form right under that calculation (it used to open at the top, out of sight) and scrolls to it
-			var at = idx == null ? null : $list.querySelector('[data-i="' + idx + '"]');
+			var at = idx == null ? null : cardAt(idx);
+			form.__after = at ? at.id : null;
 			if (at) at.parentNode.insertBefore(form, at.nextSibling); else if (form.parentNode !== box) box.appendChild(form);
 			form.classList.toggle('pc-mine-under', !!at);
 			form.hidden = false; setKind(kind); filterIdeas();
@@ -1883,6 +2020,8 @@ $(document).ready(function(){
 			try { form.scrollIntoView({ behavior: 'smooth', block: at ? 'center' : 'nearest' }); } catch (x) { form.scrollIntoView(); }
 		}
 		box.querySelector('.pc-mine-add').addEventListener('click', function () { if (!form.hidden) { form.hidden = true; return; } openForm(null); });
+		if (noId) save();
+		PCLayout.prune(list.map(function (c) { return 'pc-mine-c' + c.id; }));
 		paint();
 		window.PCMine = { list: function () { return list; }, open: openForm };
 	})();
@@ -1894,23 +2033,20 @@ $(document).ready(function(){
 	// /percentagecalculator?eq=2&a=20&b=50(&a=..&b=..) fills that one calculation, a row per pair, (in an empty row, or a new row when every row is in use)
 	// and leaves the person's other saved numbers alone; nothing is saved until they type, so a reload shows their own numbers again.
 	(function deepLink() {
-		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), A = q.getAll('a'), B = q.getAll('b');
-		if (!(n >= 1 && n <= 10) || n === 6 || !A.length || A.length !== B.length) return;
+		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), A = q.getAll('a'), B = q.getAll('b'), C = q.getAll('c');
+		if (!(n >= 1 && n <= 11) || n === 6 || (n === 11 && C.length !== A.length) || !A.length || A.length !== B.length) return;
 		var ok = function (v) { return v.length <= 30 && /^[-+0-9.,\s%$]*$/.test(v); };
 		var eq = document.getElementById('equation-' + n);
-		if (eq && A.length <= 30 && A.every(ok) && B.every(ok)) {
+		if (eq && A.length <= 30 && A.every(ok) && B.every(ok) && C.every(ok)) {
 			A.forEach(function (a, k) {
 				var row = $(eq).find('.input-row').filter(function () { return $(this).find('.input').get().every(function (i) { return !i.value; }); }).first();
 				if (!row.length) { $(eq).find('.plus-sign-button')[0].click(); row = $(eq).find('.input-row').last(); }
 				var loc = function (v) { return DEC === '.' || v.indexOf(',') >= 0 ? v : v.replace('.', DEC); };   // 49.99 -> 49,99 on the comma pages
-				var ins = row.find('.input'); ins.eq(0).val(loc(a)); ins.eq(1).val(loc(B[k]));
+				var ins = row.find('.input'); ins.eq(0).val(loc(a)); ins.eq(1).val(loc(B[k])); if (n === 11) ins.eq(2).val(loc(C[k]));
 			});
-			if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
+			PCLayout.reveal(eq);
 			CALCULATOR.calcAll();
-			setTimeout(function () {
-				eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
-				try { eq.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-			}, 60);
+			setTimeout(function () { PCLayout.flash(eq); }, 60);
 		}
 		history.replaceState(null, '', window.location.pathname + window.location.hash);
 	})();

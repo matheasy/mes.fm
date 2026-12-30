@@ -1,0 +1,12 @@
+{
+	"name": "MES Percentage Calculator",
+	"sizes": ["ios69", "ios65", "play", "feature"],
+	"style": { "bg": "blobs", "frame": "iphone", "autoBrand": false, "brand": "#1479c7", "bold": 800, "statusBar": false },
+	"slides": [
+		{ "file": "raw/1-answers.png", "head": "MES Percentage Calculator", "sub": "Answers as you type", "layout": "top" },
+		{ "file": "raw/2-words.png", "head": "Just ask in words", "sub": "What is 18% of 65?", "layout": "pano" },
+		{ "file": "raw/3-change.png", "head": "See the change", "sub": "Drag the bars", "layout": "top" },
+		{ "file": "raw/4-own.png", "head": "Make your own", "sub": "Tax, tips, discounts", "layout": "tilt" },
+		{ "file": "raw/5-dark.png", "head": "Arrange it your way", "sub": "Move, fold, hide, dark mode", "layout": "top", "dark": true }
+	]
+}

@@ -271,6 +271,15 @@ def clean(html: str, page_name: str) -> str:
                   r'</span>(\s*<div class="footer__text--extra-info">)',
                   r"\1\2", html)
 
+    # the ad box at the bottom of the web pages: in the app it was an empty space with "Advertisement" above it
+    html = re.sub(r"\s*<!-- MES-BOTTOM-AD -->.*?<!-- /MES-BOTTOM-AD -->", "", html, flags=re.S)
+    html = re.sub(r"\s*<!-- MES-BOTTOM-AD-(HEAD|JS|CSS) -->.*?<!-- /MES-BOTTOM-AD-\1 -->", "", html, flags=re.S)
+    html = re.sub(r'<li class="navbar__item"><a [^>]*href="https://mes\.fm/shop"[^>]*>[^<]*</a></li>', "", html)   # the shop, like Donate below 2.1(b)
+    if page_name == "index.html":   # help text: the buttons of 1.6; no Fill window in an app
+        html, n = re.subn(r'<p class="sentence"><b>Custom layout</b>.*?</p>', '<p class="sentence">Press <b>&#8943;</b> on a calculation to move it up or down, fold it or hide it. '
+                          '<b>Reset layout</b> puts everything back.</p>', html, flags=re.S)
+        assert n == 1, "the Layout help text changed"
+
     # web-only "Android testers wanted" banner (see mes.fm/percentagecalculator)
     html = re.sub(r"\s*<!-- (PC-SEO-EN|PC-GUIDE-LINKS|PC-GUIDES|PC-STUCK) -->.*?<!-- /\1 -->", "", html, flags=re.S)   # web-only how-to / related links + FAQ JSON-LD (2026-12-02)
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?"
@@ -280,8 +289,8 @@ def clean(html: str, page_name: str) -> str:
     m = re.search(r"<script>window\.PC_I18N = .*?</script>", html, flags=re.S)
     i18n = m.group(0) + "\n" if m else ""
     m = re.search(r"<!-- PC-ASK-JS -->(.*?)<!-- /PC-ASK-JS -->", html, flags=re.S)
-    ask = m.group(1).replace('src="/main_js/mes-ask.js?v=1" defer', 'src="js/mes-ask.js"') + "\n" if m else ""
-    assert (page_name not in ("index.html",) + tuple(LANG_FILES)) or ("js/mes-ask.js" in ask), "PC-ASK-JS block not found in " + page_name
+    ask = re.sub(r'src="/main_js/mes-ask\.js(?:\?v=\d+)?" defer', 'src="js/mes-ask.js"', m.group(1)) + "\n" if m else ""   # any ?v=: with v=6 the box was missing
+    assert (page_name not in ("index.html",) + tuple(LANG_FILES)) or ('"js/mes-ask.js"' in ask), "PC-ASK-JS block not found in " + page_name
     html = re.sub(r'<script src="(?:https://ajax\.googleapis\.com/ajax/libs/jquery|/main_js/jquery-)'
                   r".*?</body>", lambda _m: script_tail(page_name, i18n, ask), html, flags=re.S)
     if page_name == "index.html":
@@ -336,7 +345,7 @@ def main() -> None:
     for name, out in pages.items():
 
         leftovers = []
-        for probe in ("googletagmanager", "adsbygoogle", "fastcomments",
+        for probe in ("googletagmanager", "Advertisement", "adsbygoogle", "fastcomments",
                       '"/percentagecalculator/', "'/percentagecalculator/",
                       " data-src=", "main_js/", "googlesyndication"):
             if probe in out:
