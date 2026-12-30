@@ -39,7 +39,7 @@ Made by Math Easy Solutions (mes.fm). The same editor works in a browser at mes.
 
 ## News
 
-Record your voice in sections: pause, start a new section, and record a section that went wrong again without touching the others. The timeline waits while you pause.
+Copy an animation from one clip and paste it on others, one or all of them at once. On a tablet, a tap on the tab beside the library or the properties hides them, so the picture gets the whole width.
 
 ## Review notes
 

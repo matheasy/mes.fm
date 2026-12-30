@@ -57,7 +57,7 @@ How to try it:
 4. File > Export MP4 writes the video to the file you choose. File > Save Project (Cmd+S) saves a .mesvideo project.
 
 Nothing is uploaded. The network permission is only used when the person searches free music, sounds, pictures and old footage (Openverse and the Internet Archive), and once to download the speech model for automatic captions."""
-NEWS = "Record your voice in sections: pause, start a new section, and record a section that went wrong again without touching the others. The timeline waits while you pause."
+NEWS = "Copy an animation from one clip and paste it on others, one or all of them at once. On a tablet, a tap on the tab beside the library or the properties hides them, so the picture gets the whole width."
 FEATURES = ["Timeline with layers: cut, split, trim, join", "Titles, timers, shapes and animated backgrounds", "Captions made from speech on your computer", "Record your voice over the video", "Transitions, animations and visual effects", "Free music, sounds, pictures and old footage", "MP4 export up to 4K, no watermark", "Works offline, no account"]
 MSK = ["video editor", "cut video", "join videos", "video maker", "subtitles", "voice over", "trim video"]
 
