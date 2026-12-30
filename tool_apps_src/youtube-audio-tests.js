@@ -171,6 +171,7 @@ ok(!Y.hlsNative({ canPlayType: () => 'maybe' }, { MediaSource: 1 }) && Y.hlsNati
   { const sr = 44100, x = new Float32Array(sr * 8).map((_, i) => 0.3 * Math.sin(2 * Math.PI * 440 * i / sr)), m = run([x], sr).music(); ok(m.notes[9] === 1 && m.notes.filter((v) => v > 0.05).length === 1, 'a 440 Hz tone is only the note A'); ok(m.top >= 250 && m.top <= 1500, 'its top is low: ' + m.top); }
   { let s = 5; const sr = 48000, x = new Float32Array(sr * 20).map(() => { s = (s * 16807) % 2147483647; return (s / 1073741824 - 1) * 0.2; }), m = run([x], sr).music(); ok(!m.steady && m.top > 20000, 'noise has no beat and reaches the top'); }
   { const m = run([new Float32Array(48000 * 7)], 48000).music(); ok(!m.steady && !m.key && m.top === 0, 'silence: nothing'); ok(Y.musicText(m).length > 0, 'text for silence'); }
+  { const z = run(Y.demoTune(22050), 22050), a = JSON.stringify(z.music()); z.settleMusic(); ok(!z.mus && JSON.stringify(structuredClone(z.mres)) === a && JSON.stringify(z.music()) === a, 'answers survive the trip from a worker'); }
   ok(run([new Float32Array(48000)], 48000, { music: false }).music() === null, 'music can be switched off');
   ok(run([new Float32Array(4800)], 48000).music().tempo === null, 'too short for a tempo');
   const w = { 'C major': '8B', 'A minor': '8A', 'G major': '9B', 'F major': '7B', 'E minor': '9A', 'F♯ major': '2B' };

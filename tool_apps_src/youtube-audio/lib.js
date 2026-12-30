@@ -400,7 +400,7 @@
 		var w0 = 2 * Math.PI * Math.min(4300, sr * 0.4) / sr, q = [0.5412, 1.3066], c = Math.cos(w0);   // 4th-order Butterworth
 		this.lp = q.map(function (Q) { var al = Math.sin(w0) / (2 * Q), a0 = 1 + al; return [(1 - c) / 2 / a0, (1 - c) / a0, -2 * c / a0, (1 - al) / a0]; });
 		this.st = new Float64Array(8);
-		this.ON = 512; this.OH = 128; this.CN = 8192; this.CH = 4096;
+		this.ON = 512; this.OH = 128; this.CN = 8192; this.CH = 8192;
 		this.ob = new Float64Array(this.CN); this.oi = 0; this.count = 0;           // ring of the last CN thinned samples
 		this.env = new Grow(Float32Array); this.prev = null; this.chroma = new Float64Array(36); this.frames = 0; this.tc = 0; this.ts = 0;
 		this.w1 = hann(this.ON); this.w2 = hann(this.CN);
@@ -408,23 +408,30 @@
 	}
 	function hann(n) { var w = new Float64Array(n); for (var i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n); return w; }
 	Music.prototype.feed = function (A, B) {
-		var s = this.st, p = this.lp[0], r = this.lp[1], n = A.length, M = this.CN - 1;
+		var s = this.st, p = this.lp[0], r = this.lp[1], n = A.length, M = this.CN - 1, D = this.D, di = this.di, ob = this.ob;
+		var p0 = p[0], p2 = p[2], p3 = p[3], r0 = r[0], r2 = r[2], r3 = r[3], s0 = s[0], s1 = s[1], s2 = s[2], s3 = s[3], s6 = s[6], s7 = s[7];   // locals: this runs for every sample
 		for (var i = 0; i < n; i++) {
 			var x = B ? (A[i] + B[i]) * 0.5 : A[i]; if (x !== x) x = 0;
-			var y = p[0] * (x + s[1]) + p[1] * s[0] - p[2] * s[2] - p[3] * s[3]; s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = y;
-			var z = r[0] * (y + s[5]) + r[1] * s[4] - r[2] * s[6] - r[3] * s[7]; s[5] = s[4]; s[4] = y; s[7] = s[6]; s[6] = z;
-			if (++this.di < this.D) continue; this.di = 0;
-			this.ob[this.oi] = z; this.oi = (this.oi + 1) & M; this.count++;
-			if (this.count >= this.ON && this.count % this.OH === 0) this._onset();
-			if (this.count >= this.CN && this.count % this.CH === 0) this._notes();
+			var y = p0 * (x + 2 * s0 + s1) - p2 * s2 - p3 * s3; s1 = s0; s0 = x;
+			var z = r0 * (y + 2 * s2 + s3) - r2 * s6 - r3 * s7; s3 = s2; s2 = y; s7 = s6; s6 = z;
+			if (++di < D) continue; di = 0;
+			ob[this.oi] = z; this.oi = (this.oi + 1) & M; this.count++;
+			if (this.count % 256 === 0 && this.count >= 1024) this._onset();
+			if (this.count % this.CH === 0) this._notes();
 		}
+		this.di = di; s[0] = s0; s[1] = s1; s[2] = s2; s[3] = s3; s[6] = s6; s[7] = s7;
 	};
+	/* two frames at once: one in the real part, the next in the imaginary part of the same FFT */
 	Music.prototype._onset = function () {
-		var N = this.ON, M = this.CN - 1, o = this.oi - N, re = this.r1, im = this.i1, i, sum = 0, h = N / 2, first = !this.prev, pv = this.prev || (this.prev = new Float64Array(h));
-		for (i = 0; i < N; i++) { re[i] = this.ob[(o + i) & M] * this.w1[i]; im[i] = 0; }
+		var N = this.ON, M = this.CN - 1, o1 = this.oi - N - this.OH, o2 = this.oi - N, re = this.r1, im = this.i1, i, h = N / 2, first = !this.prev, pv = this.prev || (this.prev = new Float64Array(h)), s1 = 0, s2 = 0;
+		for (i = 0; i < N; i++) { var w = this.w1[i]; re[i] = this.ob[(o1 + i) & M] * w; im[i] = this.ob[(o2 + i) & M] * w; }
 		Y.fft(re, im);
-		for (i = 1; i < h; i++) { var v = Math.log(1 + 40 * Math.sqrt(re[i] * re[i] + im[i] * im[i]) / 16), d = v - pv[i]; if (d > 0) sum += d; pv[i] = v; }
-		this.env.push(first ? 0 : sum);
+		for (i = 1; i < h; i++) {
+			var a = re[i], b = im[i], c = re[N - i], d = im[N - i], ar = (a + c) / 2, ai = (b - d) / 2, br = (b + d) / 2, bi = (c - a) / 2;
+			var v1 = Math.log(1 + 2.5 * Math.sqrt(ar * ar + ai * ai)), v2 = Math.log(1 + 2.5 * Math.sqrt(br * br + bi * bi)), d1 = v1 - pv[i], d2 = v2 - v1;
+			if (d1 > 0) s1 += d1; if (d2 > 0) s2 += d2; pv[i] = v2;
+		}
+		this.env.push(first ? 0 : s1); this.env.push(s2);
 	};
 	Music.prototype._notes = function () {
 		var N = this.CN, M = N - 1, re = this.r2, im = this.i2, m = this.mag, i, k, tot = 0, add = [];
@@ -489,14 +496,17 @@
 		return { bands: out, top: Math.min(this.sr / 2, t + 250) };
 	};
 	Analyzer.prototype.music = function () {
+		if (this.mres) return this.mres;                         // worked out before it was handed over (see pack)
 		var m = this.mus; if (!m) return null;
 		var ch = new Float64Array(12), off = m.tc || m.ts ? Math.atan2(m.ts, m.tc) / (2 * Math.PI) : 0, mx = 0, i;
 		for (i = 0; i < 36; i++) ch[((Math.round(i / 3 - off) % 12) + 12) % 12] += m.chroma[i];
 		for (i = 0; i < 12; i++) mx = Math.max(mx, ch[i]);
 		if (mx > 0) for (i = 0; i < 12; i++) ch[i] /= mx;
 		var tp = Y.tempoOf(m.env.view(), m.sr / m.OH), bal = this.balance();
-		return { notes: Array.prototype.slice.call(ch), key: m.frames >= 8 && mx > 0 ? Y.keyOf(ch) : null, tempo: tp, steady: !!tp && tp.r >= Y.BEAT_MIN, tuning: 440 * Math.pow(2, off / 12), bands: bal.bands, top: bal.top };
+		return { notes: Array.prototype.slice.call(ch), key: m.frames >= 4 && mx > 0 ? Y.keyOf(ch) : null, tempo: tp, steady: !!tp && tp.r >= Y.BEAT_MIN, tuning: 440 * Math.pow(2, off / 12), bands: bal.bands, top: bal.top };
 	};
+	/* before the analyzer goes from a worker to a page: keep the plain answers, drop what can't be copied */
+	Analyzer.prototype.settleMusic = function () { this.mres = this.music(); this.mus = null; };
 	Y.BEAT_MIN = 0.12;
 	Y.musicText = function (m) {
 		if (!m) return ""; var o = [];

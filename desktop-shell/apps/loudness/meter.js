@@ -62,6 +62,7 @@ async function measure(id, src, thru, from, part) {
 	if (thru && Z) Z.feed(thru.end()); if (!Z || !Z.n) throw say("There is no sound in this file."); return Z;
 }
 function pack(Z) {   // only what was filled, so it can be handed over without copying
+	if (Z.settleMusic) Z.settleMusic();
 	var l = [], tidy = function (g) { g.a = g.a.slice(0, Math.max(1, g.n)); g.T = null; l.push(g.a.buffer); }; [Z.kblk, Z.rblk, Z.zblk, Z.spec].concat(Z.wmin, Z.wmax).forEach(tidy); return l;
 }
 
