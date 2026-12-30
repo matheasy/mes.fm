@@ -370,6 +370,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#fk .fk-map {position:absolute;bottom:8px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.35);border:2px solid rgba(255,255,255,0.7);cursor:grab;touch-action:none;}
 	#fk .fk-hint {position:absolute;right:8px;top:8px;background:rgba(0,0,0,0.55);color:#fff;font-size:0.85em;padding:0.25em 0.6em;border-radius:6px;pointer-events:none;max-width:60%;}
 	#fk .fk-hint:empty {display:none;}
+	#fk .fk-zoom {position:absolute;right:10px;top:52px;z-index:3;display:flex;gap:4px;} #fk .fk-zoom[hidden] {display:none;}
+	#fk .fk-zoom button {width:42px;height:42px;padding:0;border-radius:10px;border:1px solid rgba(255,255,255,0.55);background:rgba(0,0,0,0.55);color:#fff;font:inherit;font-size:1.3em;font-weight:700;line-height:1;cursor:pointer;} #fk .fk-zoom button:hover {background:rgba(0,0,0,0.8);}
+	html body.dark-mode #fk.fk .fk-zoom button {background:rgba(0,0,0,0.6);border-color:rgba(255,255,255,0.55);} html body.dark-mode #fk.fk .fk-zoom button:hover {background:rgba(0,0,0,0.8);}
+	#fk .fk-whint {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:rgba(8,12,20,0.82);color:#fff;font-weight:600;font-size:15px;line-height:1.35;padding:0.55em 1em;border-radius:12px;text-align:center;max-width:80%;}
 	#fk .fk-load {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:0.5em 1em;border-radius:20px;}
 	#fk .fk-banner {position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.38);z-index:4;padding:1em;}
 	#fk .fk-banner.is-plain {background:transparent;pointer-events:none;align-items:flex-start;padding-top:18%;}
@@ -653,6 +657,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #fk #fk-hsave{border-color:#eb1439;color:#f3687f}
 	body.dark-mode #fk .fk-map{border:2px solid rgba(51,51,51,0.70)}
 	body.dark-mode #fk .fk-hint{background:rgba(82,82,82,0.55)}
+	body.dark-mode #fk .fk-zoom button{border:1px solid rgba(51,51,51,0.55);background:rgba(82,82,82,0.55)}
+	body.dark-mode #fk .fk-zoom button:hover{background:rgba(82,82,82,0.80)}
 	body.dark-mode #fk .fk-load{background:rgba(82,82,82,0.65)}
 	body.dark-mode #fk .fk-banner{background:rgba(82,82,82,0.38)}
 	body.dark-mode #fk .fk-bin{background:rgba(63,100,82,0.88)}
@@ -775,7 +781,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 			<div class="fk-view" id="fk-view">
 				<div class="fk-vbar">
 					<p class="fk-status" id="fk-status" role="status" aria-live="polite"></p>
-					<span class="fk-vbtns" id="fk-pbar" role="group" aria-label="Game"><button type="button" class="fk-vb fk-modebtn" id="fk-modebtn" aria-haspopup="dialog" title="Choose the game: penalties, free kicks, practice, targets, challenges (G)"><span class="fk-mbl">Game</span> <b id="fk-modename">Penalty shootout</b> <span aria-hidden="true">▾</span></button><button type="button" class="fk-vb fk-vb--main" id="fk-new" title="Start again (N)">↺ New game</button><button type="button" class="fk-vb" id="fk-dim" title="Switch between the 3D view and the 2D view from above (V)">2D</button><select id="fk-cam" class="tu-select fk-mini" title="Camera (C). Drag the picture to orbit anywhere, wheel or pinch to zoom." aria-label="Camera"><option value="behind">Behind the ball</option><option value="ball">Follow the ball</option><option value="keeper">Keeper's view</option><option value="tv">TV camera</option><option value="high">High behind</option></select><label class="fk-gkwrap" id="fk-gkwrap" title="How good the goalkeeper is"><span aria-hidden="true">🧤</span><select id="fk-gk" class="tu-select fk-mini" aria-label="Keeper level"><option value="none">No keeper</option><option value="easy">Easy keeper</option><option value="medium">Medium keeper</option><option value="hard">Hard keeper</option><option value="pro">Pro keeper</option></select></label><button type="button" class="fk-vb" id="fk-snd" title="Sound on / off (M)" aria-pressed="true">🔊</button><button type="button" class="fk-vb" id="fk-hsave" hidden title="Write this match's kicks and result to your Hive account (self-reported)">⬢ Save to Hive</button></span>
+					<span class="fk-vbtns" id="fk-pbar" role="group" aria-label="Game"><button type="button" class="fk-vb fk-modebtn" id="fk-modebtn" aria-haspopup="dialog" title="Choose the game: penalties, free kicks, practice, targets, challenges (G)"><span class="fk-mbl">Game</span> <b id="fk-modename">Penalty shootout</b> <span aria-hidden="true">▾</span></button><button type="button" class="fk-vb fk-vb--main" id="fk-new" title="Start again (N)">↺ New game</button><button type="button" class="fk-vb" id="fk-dim" title="Switch between the 3D view and the 2D view from above (V)">2D</button><select id="fk-cam" class="tu-select fk-mini" title="Camera (C). Drag the picture to orbit anywhere, − / +, pinch or wheel to zoom." aria-label="Camera"><option value="behind">Behind the ball</option><option value="ball">Follow the ball</option><option value="keeper">Keeper's view</option><option value="tv">TV camera</option><option value="high">High behind</option></select><label class="fk-gkwrap" id="fk-gkwrap" title="How good the goalkeeper is"><span aria-hidden="true">🧤</span><select id="fk-gk" class="tu-select fk-mini" aria-label="Keeper level"><option value="none">No keeper</option><option value="easy">Easy keeper</option><option value="medium">Medium keeper</option><option value="hard">Hard keeper</option><option value="pro">Pro keeper</option></select></label><button type="button" class="fk-vb" id="fk-snd" title="Sound on / off (M)" aria-pressed="true">🔊</button><button type="button" class="fk-vb" id="fk-hsave" hidden title="Write this match's kicks and result to your Hive account (self-reported)">⬢ Save to Hive</button></span>
 				</div>
 				<div class="fk-score" id="fk-score" aria-label="Score"></div>
 				<div class="fk-online-bar" id="fk-obar" hidden></div>
@@ -792,6 +798,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 					<div class="fk-load" id="fk-load" hidden>Loading the 3D view…</div>
 					<div class="fk-meter" id="fk-meter" hidden aria-hidden="true"><b class="fk-mval" id="fk-mval">Power</b><div class="fk-mtrack"><div class="fk-mzone"></div><div class="fk-mfill" id="fk-mfill"></div><div class="fk-mmark" id="fk-mmark" title="The slider's power"></div></div></div>
 					<button type="button" class="fk-oshoot" id="fk-oshoot" hidden aria-label="Shoot: hold, let go at the power you want"><i aria-hidden="true">⚽</i><span>Hold</span></button>
+					<div class="fk-zoom" id="fk-zoom" role="group" aria-label="Zoom" hidden><button type="button" id="fk-zout" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" id="fk-zin" title="Zoom in (+)" aria-label="Zoom in">+</button></div>
 					<button type="button" class="fk-camreset" id="fk-camreset" hidden title="Back to the camera you picked (0 or double-click)">🎥 Reset view</button>
 				</div>
 
@@ -836,7 +843,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 					</div>
 				</div>
 			</div>
-			<p class="tu-note">Keys: hold <kbd>Space</kbd> and let go to shoot (or press it for keeper Ready), <kbd>Esc</kbd> cancel a shot, <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the aim (or the dive), <kbd>V</kbd> 2D / 3D, <kbd>C</kbd> camera, drag the 3D picture to orbit (right-drag or <kbd>Shift</kbd> to move, wheel / pinch / <kbd>+</kbd> <kbd>-</kbd> to zoom, <kbd>0</kbd> resets), <kbd>M</kbd> sound, <kbd>R</kbd> random spot, drag the ball on the pitch to move it, <kbd>G</kbd> choose the game, <kbd>N</kbd> new game, <kbd>W</kbd> fill window, <kbd>F</kbd> full screen. As the keeper in a live kick: <kbd>←</kbd> <kbd>→</kbd> dive, <kbd>↑</kbd> jump (with <kbd>Shift</kbd> = high). Settings and statistics stay in this browser.</p>
+			<p class="tu-note">Keys: hold <kbd>Space</kbd> and let go to shoot (or press it for keeper Ready), <kbd>Esc</kbd> cancel a shot, <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the aim (or the dive), <kbd>V</kbd> 2D / 3D, <kbd>C</kbd> camera, drag the 3D picture to orbit (right-drag or <kbd>Shift</kbd> to move, <b>−</b> / <b>+</b> buttons, pinch, <kbd>+</kbd> <kbd>-</kbd> or the wheel after a click on the picture to zoom, <kbd>0</kbd> resets), <kbd>M</kbd> sound, <kbd>R</kbd> random spot, drag the ball on the pitch to move it, <kbd>G</kbd> choose the game, <kbd>N</kbd> new game, <kbd>W</kbd> fill window, <kbd>F</kbd> full screen. As the keeper in a live kick: <kbd>←</kbd> <kbd>→</kbd> dive, <kbd>↑</kbd> jump (with <kbd>Shift</kbd> = high). Settings and statistics stay in this browser.</p>
 		</section>
 
 		<section id="fk-p-online" role="tabpanel" aria-label="Play online" hidden>
