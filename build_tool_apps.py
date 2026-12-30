@@ -154,7 +154,7 @@ def _sol(slug, start, title, page_title, desc, tab, meta_desc):
              js_v="6", src="solitaire", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
              vars={"START": start, "SEO": "@seo/%s.html" % slug})
     if slug != "solitaire":
-        d.update(js_path="solitaire/js/solitaire.js", brand=SOL_BRAND, tab=tab)
+        d.update(js_path="solitaire/js/solitaire.js", brand=SOL_BRAND, own_logo=True, tab=tab)
     return d
 # MES GTA 6 Hub (2026-11-07): one source (tool_apps_src/gta: lib.js = MESGTA physics + countdown + download maths, also mes.fm/api/_gta-lib.js for the
 # news function api/gta-news.js; sim.js = the stunt jump simulator UI; app.js = hub / countdown / download / jump calculator) for the hub /gta and three pages.
@@ -1574,7 +1574,7 @@ APPS = {
     "merge-pdf": dict(title="Merge PDF", page_title="Merge PDF: Combine PDF Files Online for Free", tag="Combine PDFs into one file.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each. Private: your files never leave your browser. No sign-up, no watermark.",
                     src="pdf-tools", js_path="merge-pdf/js/merge-pdf.js", js_v="3", lib_from=["image-converter"], pre_js=["/main_js/link-open.js?v=2"], vars={"MODE": "merge", "SEO": "@seo/merge.html"},
-                    brand=dict(slug="pdf", title="MES PDF Tools", tag="Edit, sign, merge, split and convert PDFs in your browser."), home="/pdf-tools", tab=2,
+                    brand=dict(slug="pdf", title="MES PDF Tools", tag="Edit, sign, merge, split and convert PDFs in your browser."), own_logo=True, home="/pdf-tools", tab=2,
                     nav_extra=PDF_NAV_INFO,
                     menu_extra=PDF_NAV_MENU),
     "split-pdf": dict(title="Split PDF", page_title="Split PDF: Separate Pages or Extract a Page Range", tag="Split a PDF or extract pages.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
@@ -3116,6 +3116,8 @@ def build_from_source(slug, cfg, tpl):
         page = page.replace("current_tab:0", "current_tab:%d" % cfg.get("tab", 0), 1)
     elif cfg.get("tab"):
         page = page.replace("current_tab:0", "current_tab:%d" % cfg["tab"], 1)
+    if cfg.get("own_logo"):           # a brand sub-page with an icon of its own (<slug>/img/logo.png) in the header and the browser tab; name, links and share image stay the brand's
+        page = page.replace("/%s/img/logo.png" % cfg["brand"]["slug"], "/%s/img/logo.png" % slug)
     if cfg.get("home"):               # Home points somewhere other than the site / brand page (the PDF family: the PDF Tools hub)
         hs = cfg.get("brand", {}).get("slug", slug)
         page = page.replace("href='/%s'>Home</a>" % hs, "href='%s'>Home</a>" % cfg["home"], 1)
