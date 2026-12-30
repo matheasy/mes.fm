@@ -18,6 +18,8 @@
 // a week and keeps the renewed one in Upstash (`dash:igtok`). It is never sent to the browser or put in an error.
 // Two kinds of token work: "IG..." (Instagram Login, graph.instagram.com, renewed) and Meta's newer Unified Login system-user token
 // (graph.facebook.com, set to never expire: not renewed, `me` is the system user, so the account id is looked up first).
+// Substack (matheasy.substack.com): the public JSON its own pages use (profile, archive, comments), no key. Views, open rates and private
+//   messages are only in the signed-in Substack dashboard. Substack answers a plain client name; one dressed up as a browser gets a 403.
 // Optional env: YOUTUBE_API_KEY (exact counts + newest comments across the whole channel), ODYSEE_AUTH_TOKEN (Odysee followers + views:
 // api.odysee.com answers "authentication required" without one). Storage: UPSTASH_REDIS_REST_URL / _TOKEN (without them nothing is
 // cached and no history builds up).
@@ -313,6 +315,22 @@ async function instagram(acct, ctx) {
   return { stats: { followers: p.followers, views: null, videos: p.posts }, extra: { following: p.following }, uploads: up, inbox, notes, via: 'Instagram API' };
 }
 
+async function substack(acct, ctx) {
+  const get = (url, tag, ms) => ctx.json(url, { headers: { 'User-Agent': 'feed-reader/1.0', Accept: 'application/json' } }, ms || 7000, 'substack-' + tag);
+  const [prof, arch] = await Promise.all([
+    get('https://substack.com/api/v1/user/' + acct.name + '/public_profile', 'profile').catch(() => null),
+    get(acct.url + '/api/v1/archive?sort=new&limit=15', 'archive').catch(() => null),
+  ]);
+  const p = L.subProfile(prof), posts = L.subPosts(arch);
+  if (!p && !posts.length) throw new Error('Substack gave no answer');
+  const talked = posts.filter((x) => x.comments).slice(0, 6);
+  const coms = await pool(talked, 3, async (x) => L.subComments(await get(acct.url + '/api/v1/post/' + x.id + '/comments?sort=newest_first&all_comments=true', 'comments', 5000), x, acct.name));
+  const notes = ['Views, open rates, likes by name and private messages are only in your signed-in Substack dashboard'];
+  const miss = [[p, 'followers'], [posts.length, 'posts']].filter((x) => !x[0]).map((x) => x[1]).concat(coms.some((c) => c === null) ? ['some comments'] : []);
+  if (miss.length) notes.unshift('No answer this time for: ' + miss.join(', '));
+  return { stats: { followers: p && p.followers, views: null, videos: null }, extra: { subscribers: p && p.subscribers }, uploads: posts, inbox: [].concat(...coms.filter(Boolean)), notes };
+}
+
 const ADAPTERS = [
   { id: 'yt', name: 'YouTube', run: youtube, accounts: [
     { key: 'mes', label: '@mes', handle: '@mes', ch: 'UCUUBq1GPBvvGNz7dpgO14Ow', url: 'https://www.youtube.com/@mes', studio: 'https://studio.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/comments/inbox' },
@@ -345,6 +363,10 @@ const ADAPTERS = [
   ] },
   { id: 'instagram', name: 'Instagram', run: instagram, accounts: [
     { key: 'mes', label: '@matheasysolutions', url: 'https://www.instagram.com/matheasysolutions/', studio: 'https://www.instagram.com/direct/inbox/' },
+  ] },
+  { id: 'substack', name: 'Substack', run: substack, accounts: [
+    // substack.com/@mestruth belongs to somebody else (checked 2026-12-29): only the MES publication is ours
+    { key: 'mes', label: '@matheasy', name: 'matheasy', url: 'https://matheasy.substack.com', studio: 'https://matheasy.substack.com/publish/home' },
   ] },
 ];
 
@@ -424,14 +446,14 @@ function sample(now) {
   const words = ['Great explanation, thanks!', 'Can you do one on integrals by parts?', 'This helped me pass my exam', 'Where can I find the notes?', 'Interesting, never thought of it that way', 'What software do you use?', 'More of these please', 'Is there a part 2?'];
   const people = ['alice', 'bob_math', 'carla', 'dmitri', 'eyesiswatchin', 'fran', 'gus', 'hiveuser'];
   const sources = [];
-  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null], 'pixagram:mes': [15, null, null], 'pixagram:mathiew': [84, null, null], 'instagram:mes': [310, null, 120] };
-  const chain = (id) => id === 'hive' || id === 'pixagram';
+  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null], 'pixagram:mes': [15, null, null], 'pixagram:mathiew': [84, null, null], 'instagram:mes': [310, null, 120], 'substack:mes': [1154, null, null] };
+  const chain = (id) => id === 'hive' || id === 'pixagram', post = (id) => chain(id) || id === 'substack';
   ADAPTERS.forEach((ad) => ad.accounts.forEach((a) => {
     const k = ad.id + ':' + a.key, b = base[k] || [null, null, null];
-    const uploads = Array.from({ length: 8 }, (_, i) => ({ id: k + i, title: (chain(ad.id) ? 'Post ' : 'Video ') + (40 - i) + ': sample upload', url: a.url, published: now - (i * 2.5 + rnd()) * 864e5, views: chain(ad.id) ? null : Math.round(rnd() * 900 + 20), likes: Math.round(rnd() * 60), comments: Math.round(rnd() * 12), payout: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 400) / 100 : undefined, cur: ad.id === 'pixagram' ? 'PXS' : undefined, votes: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 200) : undefined }));
-    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : ad.id === 'pixagram' ? ['comment', 'follow', 'reblog', 'transfer', 'mention'][i % 5] : ad.id === 'instagram' && i % 2 ? 'message' : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: a.url }));
+    const uploads = Array.from({ length: 8 }, (_, i) => ({ id: k + i, title: (post(ad.id) ? 'Post ' : 'Video ') + (40 - i) + ': sample upload', url: ad.id === 'pixagram' ? a.url + '/sample-post-' + i : a.url, published: now - (i * 2.5 + rnd()) * 864e5, views: post(ad.id) ? null : Math.round(rnd() * 900 + 20), likes: Math.round(rnd() * 60), comments: Math.round(rnd() * 12), payout: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 400) / 100 : undefined, cur: ad.id === 'pixagram' ? 'PXS' : undefined, votes: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 200) : undefined }));
+    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : ad.id === 'pixagram' ? ['comment', 'follow', 'reblog', 'transfer', 'mention'][i % 5] : ad.id === 'instagram' && i % 2 ? 'message' : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: ad.id === 'pixagram' && i % 2 ? a.url + '/sample-post-' + i : a.url }));
     const fail = k === 'bitchute:mes' && false;
-    sources.push({ p: ad.id, a: a.key, label: a.label, url: a.url || a.link, studio: a.studio || null, ok: !fail, ms: Math.round(rnd() * 3000), stats: { followers: b[0], views: b[1], videos: b[2] }, extra: ad.id === 'hive' ? { pendingPayout: 12.3, unread: 4, wallet: { hive: 100, hbd: 50, hp: 3000 } } : ad.id === 'pixagram' ? { pendingPxs: 0.42, pixWallet: { pixa: 120, pxs: 1.5, power: 1000, unclaimed: { pixa: 0, pxs: 0.25, power: 3 } } } : null, uploads, inbox, notes: ad.id === 'pixagram' ? ['Private messages are not here: Pixagram keeps them behind its own login'] : ad.id === 'odysee' ? ['Followers and views need ODYSEE_AUTH_TOKEN'] : [], needs: ad.id === 'odysee' ? ['ODYSEE_AUTH_TOKEN'] : ad.id === 'yt' ? ['YOUTUBE_API_KEY'] : [] });
+    sources.push({ p: ad.id, a: a.key, label: a.label, url: a.url || a.link, studio: a.studio || null, ok: !fail, ms: Math.round(rnd() * 3000), stats: { followers: b[0], views: b[1], videos: b[2] }, extra: ad.id === 'hive' ? { pendingPayout: 12.3, unread: 4, wallet: { hive: 100, hbd: 50, hp: 3000 } } : ad.id === 'pixagram' ? { pendingPxs: 0.42, pixWallet: { pixa: 120, pxs: 1.5, power: 1000, unclaimed: { pixa: 0, pxs: 0.25, power: 3 } } } : ad.id === 'substack' ? { subscribers: 746 } : null, uploads, inbox, notes: ad.id === 'pixagram' ? ['Private messages are not here: Pixagram keeps them behind its own login'] : ad.id === 'odysee' ? ['Followers and views need ODYSEE_AUTH_TOKEN'] : [], needs: ad.id === 'odysee' ? ['ODYSEE_AUTH_TOKEN'] : ad.id === 'yt' ? ['YOUTUBE_API_KEY'] : [] });
   }));
   const history = [];
   for (let i = 59; i >= 0; i--) {
@@ -478,6 +500,9 @@ if (require.main === module) {
         else if (/^(hive|pix)-accounts/.test(k)) { try { const j = JSON.parse(t); (j.result || []).forEach((a) => { delete a.posting_json_metadata; delete a.json_metadata; delete a.owner; delete a.active; delete a.posting; delete a.memo_key; }); t = JSON.stringify(j); } catch (e) {} }
         else if (/^pix-profile/.test(k)) { try { const j = JSON.parse(t); delete j.result.metadata; t = JSON.stringify(j); } catch (e) {} }
         else if (/^bitchute-(videos|channel)/.test(k)) { try { const j = JSON.parse(t); (j.videos || []).forEach((v) => { v.description = String(v.description || '').slice(0, 120); }); if (j.description) j.description = j.description.slice(0, 120); t = JSON.stringify(j); } catch (e) {} }
+        else if (/^substack-profile/.test(k)) { try { const j = JSON.parse(t); t = JSON.stringify({ handle: j.handle, followerCount: j.followerCount, subscriberCountNumber: j.subscriberCountNumber }); } catch (e) {} }
+        else if (/^substack-archive/.test(k)) { try { const j = JSON.parse(t); t = JSON.stringify({ posts: j.posts.map((p) => ({ id: p.id, title: p.title, canonical_url: p.canonical_url, post_date: p.post_date, reaction_count: p.reaction_count, comment_count: p.comment_count, restacks: p.restacks, cover_image: p.cover_image })) }); } catch (e) {} }
+        else if (/^substack-comments/.test(k)) return;   // other people's words: the tests use made-up ones
         const ext = /^(yt-about|yt-watch|yt-videos|yt-streams|rumble)/.test(k) ? '.html' : /^yt-feed/.test(k) ? '.xml' : '.json';
         fs.writeFileSync(path.join(dir, k + ext), t);
       });

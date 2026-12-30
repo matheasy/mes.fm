@@ -369,6 +369,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.db-it.is-open .db-ib {max-height:none;}
 	.db-io {grid-column:2;font-size:0.82em;color:var(--db-muted);display:flex;flex-wrap:wrap;gap:0.2em 0.8em;}
 	#db .db-io a {color:var(--accent);}
+	#db .db-ups .db-two a {display:inline;color:var(--accent);font-weight:400;margin-right:0.6em;white-space:nowrap;}
 	.db-it.is-own {opacity:0.7;}
 	.db-empty {color:var(--db-muted);padding:1em 0.4em;}
 	.db-more {text-align:center;margin:0.6em 0 0;}
@@ -585,15 +586,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/dashboard" />            <meta property="og:title" content="MES Dashboard | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/dashboard/img/logo-big.png" />
-        <meta property="og:description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram." />
+        <meta property="og:description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack." />
 
-        <meta name="description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Dashboard">
-        <meta name="twitter:description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram.">
+        <meta name="twitter:description" content="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack.">
         <meta name="twitter:image" content="https://mes.fm/dashboard/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Dashboard">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Dashboard", "url": "https://mes.fm/dashboard", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Dashboard", "url": "https://mes.fm/dashboard", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     </head>
     <body><div id="compact-nav" aria-hidden="true" style="display:none">
@@ -627,7 +628,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">MES Dashboard: Channels, Comments and Notifications</h1>                                        <p class="page-description">Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram and Instagram.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">MES Dashboard: Channels, Comments and Notifications</h1>                                        <p class="page-description">Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu db" id="db" data-page-modes="3">
 		<nav class="mes-snav" data-cur="channels" aria-label="Stats pages"><a href="/stats">Site stats</a> <a href="/installs">App installs</a> <a href="/seo">SEO Checker</a></nav><script src="/main_js/stat-nav.js"></script>
 		<div class="db-top">
@@ -668,7 +669,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<ul class="db-inbox" id="db-inbox" aria-live="polite"></ul>
 			<p class="db-more" id="db-morewrap" hidden><button type="button" class="tu-chip" id="db-more">Show more</button></p>
-			<p class="tu-note">Newest first, across every platform. A dot marks what is new since you last marked it read. YouTube comment times without an API key are YouTube's own rounded "3 days ago". Rumble and BitChute comments need a signed-in session, so only their counts show (on the uploads below). Pixagram shows what is public there: comments, follows, mentions, reblogs and coins received, not private messages.</p>
+			<p class="tu-note">Newest first, across every platform. A dot marks what is new since you last marked it read. YouTube comment times without an API key are YouTube's own rounded "3 days ago". Rumble and BitChute comments need a signed-in session, so only their counts show (on the uploads below). Pixagram shows what is public there: comments, follows, mentions, reblogs and coins received, not private messages; its posts open on Pixtopia or Pixagram (the same posts, two sites). Substack shows the comments and replies under your newest posts.</p>
 		</section>
 
 		<section class="tu-card db-sec" id="db-histsec">
@@ -759,7 +760,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/dashboard/js/dashboard.js?v=8" defer></script>
+	<script src="/dashboard/js/dashboard.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

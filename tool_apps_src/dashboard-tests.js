@@ -93,6 +93,20 @@ t('Pixagram: coins received, private memos, pictures', () => {
   const p = D.pixPosts({ result: [{ author: 'mes', permlink: 'a', body: 'x ![t](https://i.test/1.png) y', json_metadata: { image: 'data:image/svg+xml;base64,AAAA' }, payout: 0.3, is_paidout: false }, { author: 'mes', permlink: 'b', body: 'none', json_metadata: '' }] });
   assert.strictEqual(p[0].thumb, 'https://i.test/1.png'); assert.strictEqual(p[1].thumb, null); assert.strictEqual(p[0].url, 'https://pixagram.com/@mes/a');
 });
+t('Pixa posts on both sites', () => {
+  assert.strictEqual(D.pixtopia('https://pixagram.com/@matus/re-rex-hf32-response-20261229-2008'), 'https://pixtopia.net/p/matus/re-rex-hf32-response-20261229-2008');
+  assert.strictEqual(D.pixtopia('https://pixagram.com/@mes'), 'https://pixtopia.net/u/mes');
+  [null, '', 'https://peakd.com/@mes/a', 'https://pixagram.com/', 'https://pixagram.com/@mes/notifications'].forEach((u) => assert.strictEqual(D.pixtopia(u), null, u));
+  D.hiveNotifs(J('pix-notifs-mes.json')); D.pixNotifs(J('pix-notifs-mes.json')).concat(D.pixReplies(J('pix-replies-mes.json')), D.pixPosts(J('pix-posts-mes.json'))).forEach((x) => { if (x.url) assert.ok(D.pixtopia(x.url), x.url); });
+});
+const SUBC = { comments: [{ id: 1, name: 'Fan', handle: 'fan', body: 'Nice', date: '2026-12-23T03:51:56.260Z', reaction_count: 1, children: [{ id: 2, name: 'MES', handle: 'matheasy', body: 'Thanks', date: '2026-12-24T00:00:00Z', children: [{ id: 3, name: 'Fan', handle: 'fan', body: 'Welcome', date: '2026-12-25T00:00:00Z' }] }, { id: 4, deleted: true, body: null }] }] };
+t('Substack parsers', () => {
+  assert.strictEqual(D.subProfile({ error: 'x' }), null); assert.ok(D.subProfile(J('substack-profile.json')).followers > 1000);
+  const p = D.subPosts(J('substack-archive.json')); assert.strictEqual(p.length, 15); assert.ok(p.every((x) => x.title && x.published && /^https:\/\/matheasy\.substack\.com\/p\//.test(x.url)));
+  assert.strictEqual(D.subPosts(J('substack-archive.json').posts).length, 15, 'the old bare list still works'); assert.deepStrictEqual(D.subPosts(null), []);
+  const c = D.subComments(SUBC, { title: 'T', url: 'https://x/p/a' }, 'matheasy');
+  assert.deepStrictEqual(c.map((x) => [x.id, x.own, x.text, x.url]), [['c1', false, 'Nice', 'https://x/p/a/comment/1'], ['c2', true, 'To Fan: Thanks', 'https://x/p/a/comment/2'], ['c3', false, 'To MES: Welcome', 'https://x/p/a/comment/3']]);
+});
 t('Hive', () => {
   const p = D.hiveProfile(J('hive-profile-mes.json')); assert.ok(p.followers > 1000); assert.strictEqual(p.name, 'mes');
   const g = D.hivePerVest(J('hive-dgp.json')); assert.ok(g > 0.0004 && g < 0.001, 'hive per vest ' + g);
@@ -156,6 +170,7 @@ function fakeFetch(opts) {
       if (u.pathname === '/youtubei/v1/next') return ok(F('yt-next-mes.json'));
       return miss();
     }
+    if (/substack\.com$/.test(u.hostname)) return ok(/public_profile/.test(u.pathname) ? F('substack-profile.json') : /archive/.test(u.pathname) ? F('substack-archive.json') : JSON.stringify(SUBC));
     if (u.hostname === 'rumble.com') return ok(F(/MESTruth/.test(u.pathname) ? 'rumble-mestruth.html' : 'rumble-mes.html'));
     if (u.hostname === 'api.bitchute.com') {
       if (/channel\/videos$/.test(u.pathname)) return ok(F('bitchute-videos-mes.json'));
@@ -217,6 +232,7 @@ function res() { const r = { code: 0, headers: {}, body: null }; r.setHeader = (
       assert.ok(!/peakd\.com\/@|data:image/.test(JSON.stringify([s, m])), 'no Hive links, no data pictures');
       assert.ok(/Private messages are not here/.test(s.notes[0]));
     });
+    t('build: Substack numbers, posts and comments', () => { const s = by['substack:mes']; assert.ok(s.stats.followers > 1000 && s.extra.subscribers > 500 && s.uploads.length === 15); assert.ok(s.inbox.length >= 3 && s.inbox.some((x) => x.own) && s.inbox.every((x) => x.kind === 'comment')); });
     t('build: inbox texts are clipped', () => d.sources.forEach((s) => (s.inbox || []).forEach((x) => assert.ok(x.text.length <= 600))));
 
     global.fetch = fakeFetch({ down: /bitchute|rumble/ });

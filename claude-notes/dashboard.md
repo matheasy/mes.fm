@@ -10,3 +10,11 @@
   the `$` sums. **Private messages are not read:** they sit behind the site's login. Neither account's public operations hold any message
   (all 207 of @mes, newest 1,000 of @mathiew); an encrypted transfer memo (starts with `#`) is only said to be there.
   Record its fixtures alone with `node mes.fm/api/dashboard.js --fixtures pixagram`.
+- **Pixtopia + Substack** (2026-12-29, /edits 1dea35e84ee5 and e079e9b6b022, js_v 9). pixagram.com does not open every Pixa post, pixtopia.net
+  does: `D.pixtopia(url)` turns a Pixagram address into the other site's (posts `/p/<author>/<permlink>`, profiles `/u/<name>`; `/@name` is "No page
+  here"). Inbox and uploads show both links, the title opens Pixtopia. Stored items keep the pixagram.com address.
+  **Substack** = matheasy.substack.com only (**substack.com/@mestruth is a stranger, never add it**). Keyless JSON: `substack.com/api/v1/user/matheasy/public_profile`
+  (followerCount, subscriberCountNumber), `/api/v1/archive?sort=new&limit=15` (answers `{posts: []}`, limit 50 is refused),
+  `/api/v1/post/<id>/comments?sort=newest_first&all_comments=true` (nested replies; link = post + `/comment/<id>`). Trap: a browser-like User-Agent gets a
+  Cloudflare 403, a plain client name is let in, so this adapter sends its own. Comments are read for the newest 6 of the 15 newest posts that have any. Real
+  comments are not kept as fixtures (public repo). Not checked: whether Vercel's addresses are let in too; if not, the card says "failed" and the rest works.

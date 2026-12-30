@@ -60,6 +60,7 @@
 	.db-it.is-open .db-ib {max-height:none;}
 	.db-io {grid-column:2;font-size:0.82em;color:var(--db-muted);display:flex;flex-wrap:wrap;gap:0.2em 0.8em;}
 	#db .db-io a {color:var(--accent);}
+	#db .db-ups .db-two a {display:inline;color:var(--accent);font-weight:400;margin-right:0.6em;white-space:nowrap;}
 	.db-it.is-own {opacity:0.7;}
 	.db-empty {color:var(--db-muted);padding:1em 0.4em;}
 	.db-more {text-align:center;margin:0.6em 0 0;}

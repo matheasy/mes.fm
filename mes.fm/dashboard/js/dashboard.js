@@ -15,6 +15,7 @@
     { id: 'hive', name: 'Hive', color: '#e31337' },
     { id: 'pixagram', name: 'Pixagram', color: '#0d9488' },
     { id: 'instagram', name: 'Instagram', color: '#c13584' },
+    { id: 'substack', name: 'Substack', color: '#ff6719' },
   ];
   D.platform = function (id) { for (var i = 0; i < D.PLATFORMS.length; i++) if (D.PLATFORMS[i].id === id) return D.PLATFORMS[i]; return { id: id, name: id, color: '#64748b' }; };
 
@@ -265,9 +266,42 @@
     });
   };
 
+  // ---------------------------------------------------------------- Substack (public JSON of a publication, no key)
+  D.subProfile = function (j) {
+    if (!j || !j.handle) return null;
+    return { followers: D.num(j.followerCount), subscribers: D.num(j.subscriberCountNumber != null ? j.subscriberCountNumber : j.subscriberCount), handle: j.handle };
+  };
+  /** Newest posts. The archive is {posts: []} (it used to be a bare list; both are read). */
+  D.subPosts = function (j) {
+    return (Array.isArray(j) ? j : ((j || {}).posts || [])).map(function (p) {
+      var c = String(p.cover_image || '');
+      return { id: String(p.id), title: p.title || p.slug, url: p.canonical_url, published: Date.parse(p.post_date) || null, views: null,
+        likes: p.reaction_count == null ? null : p.reaction_count, comments: p.comment_count == null ? null : p.comment_count, restacks: p.restacks || 0,
+        thumb: /^https:/.test(c) ? c.replace('/image/fetch/', '/image/fetch/w_240,') : null };
+    });
+  };
+  /** Comments and every reply under them, flat: a reply names the person it answers. */
+  D.subComments = function (j, post, own) {
+    var out = [];
+    (function walk(list, to) {
+      (list || []).forEach(function (c) {
+        if (c && c.body && !c.deleted) out.push({ id: 'c' + c.id, kind: 'comment', author: c.name || c.handle || '', own: c.handle === own, text: (to ? 'To ' + to + ': ' : '') + c.body,
+          ts: Date.parse(c.date) || null, likes: c.reaction_count || 0, replies: (c.children || []).length, on: post.title, url: post.url + '/comment/' + c.id });
+        walk((c || {}).children, (c || {}).name || (c || {}).handle || '');
+      });
+    })((j || {}).comments, '');
+    return out;
+  };
+
   // ---------------------------------------------------------------- Pixagram (a chain built like Hive: same bridge / condenser answers,
   // other coins: PIXA, PXS and PIXA powered up; amounts are never dollars, 1 PXS was about 5.8 USD in December 2026)
   var toPix = function (u) { return u ? String(u).replace(/^https:\/\/peakd\.com\//, 'https://pixagram.com/') : null; };
+  /** The same Pixa post or profile on pixtopia.net, the other site for this chain (null for any other address):
+   *  pixagram.com/@a/slug -> pixtopia.net/p/a/slug, pixagram.com/@a -> pixtopia.net/u/a. */
+  D.pixtopia = function (u) {
+    var m = /^https:\/\/pixagram\.com\/(?:[a-z0-9-]+\/)?@([a-z0-9.-]+)(?:\/([a-z0-9-]+))?\/?$/.exec(String(u || ''));
+    return !m || m[2] === 'notifications' ? null : 'https://pixtopia.net/' + (m[2] ? 'p/' + m[1] + '/' + m[2] : 'u/' + m[1]);
+  };
   D.pixPerVest = function (g) { g = (g || {}).result || g || {}; var v = D.amount(g.total_vesting_shares); return v ? D.amount(g.total_vesting_fund_pixa) / v : null; };
   D.pixAccount = function (a, perVest) {
     if (!a) return null;
@@ -538,6 +572,12 @@
       return true;
     });
   }
+  // Pixa posts get both sites: pixagram.com does not open every post, pixtopia.net does (owner, 2026-12-29)
+  function openLinks(u) {
+    if (!u) return '';
+    var x = D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
+    return x ? a(x, 'Pixtopia') + a(u, 'Pixagram') : a(u, 'Open');
+  }
   function renderInbox() {
     var all = inboxItems();
     var plats = {}; all.forEach(function (it) { plats[it.p] = (plats[it.p] || 0) + 1; });
@@ -558,7 +598,7 @@
         '<span><span class="db-dot" style="--pc:' + pcol(it.p) + '"></span>' + esc(pname(it.p)) + ' ' + esc(NAMES[it.a] || it.a) + '</span><time title="' + esc(it.ts ? new Date(it.ts).toLocaleString() : '') + '">' + (it.approx ? '≈ ' : '') + esc(D.ago(it.ts, now)) + '</time></div>' +
         '<div class="db-ib">' + esc(it.text) + '</div></div>' +
         '<div class="db-io">' + (it.on ? '<span>on “' + esc(D.clip(it.on, 80)) + '”</span>' : '') + (it.likes ? '<span>♥ ' + it.likes + '</span>' : '') + (it.replies ? '<span>' + it.replies + ' replies</span>' : '') + (it.votes ? '<span>' + it.votes + ' votes</span>' : '') +
-        (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-open="1">Open ↗</a>' : '') + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
+        openLinks(u) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
     }).join('');
     $('db-morewrap').hidden = list.length <= shown;
     $('db-more').textContent = 'Show more (' + (list.length - shown) + ' left)';
@@ -675,6 +715,7 @@
       var k = s.p + ':' + s.a, x = DIFF[k] || {}, stt = s.stats || {}, e = s.extra || {};
       var cells = [];
       if (stt.followers != null) cells.push(['Followers', D.fmt(stt.followers), x.f]);
+      if (e.subscribers != null) cells.push(['Subscribers', D.fmt(e.subscribers)]);
       if (stt.views != null) cells.push(['Views', D.fmt(stt.views), x.v]);
       if (stt.videos != null) cells.push(['Uploads', D.fmt(stt.videos), x.n]);
       if (stt.posts != null) cells.push(['Posts + comments', D.fmt(stt.posts)]);
@@ -699,13 +740,14 @@
         if (v.likes != null) bits.push('♥ ' + D.fmt(v.likes));
         if (v.votes != null && s.p !== 'yt') bits.push(D.fmt(v.votes) + ' votes');
         if (v.comments != null) bits.push(D.fmt(v.comments) + ' comments');
+        if (v.restacks) bits.push(D.fmt(v.restacks) + ' restack' + (v.restacks > 1 ? 's' : ''));
         if (v.payout) bits.push(money(v.payout, v.cur));
         if (v.published) bits.push((v.published > now ? 'in ' : '') + (v.approx ? '≈ ' : '') + D.ago(v.published, now));
-        return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + '</small></span></li>';
+        return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(D.pixtopia(u) || u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + (D.pixtopia(u) ? ' · <span class="db-two">' + openLinks(u) + '</span>' : '') + '</small></span></li>';
       }).join('');
       return '<article class="db-card' + (s.ok ? '' : ' is-failed') + '" id="db-c-' + esc(s.p) + '-' + esc(s.a) + '" data-p="' + esc(s.p) + '" style="--pc:' + pcol(s.p) + '">' +
         '<div class="db-ch"><h3><span class="db-dot"></span>' + esc(pname(s.p)) + ' · ' + esc(s.label) + '</h3>' + badge +
-        '<span class="db-cl">' + (safeUrl(s.url) ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">Channel ↗</a>' : '') + (safeUrl(s.studio) ? '<a href="' + esc(s.studio) + '" target="_blank" rel="noopener">' + (s.p === 'yt' ? 'Studio comments' : 'Notifications') + ' ↗</a>' : '') + '</span></div>' +
+        '<span class="db-cl">' + (safeUrl(s.url) ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + (D.pixtopia(s.url) ? 'Pixagram' : 'Channel') + ' ↗</a>' : '') + (D.pixtopia(s.url) ? '<a href="' + esc(D.pixtopia(s.url)) + '" target="_blank" rel="noopener">Pixtopia ↗</a>' : '') + (safeUrl(s.studio) ? '<a href="' + esc(s.studio) + '" target="_blank" rel="noopener">' + (s.p === 'yt' ? 'Studio comments' : s.p === 'substack' ? 'My Substack' : 'Notifications') + ' ↗</a>' : '') + '</span></div>' +
         (s.ok ? '' : '<p class="db-err">Could not read it: ' + esc(s.error || 'unknown error') + '</p>') +
         (cells.length ? '<div class="db-st">' + cells.map(function (c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b>' + (c[2] ? signed(c[2]) : '') + '</div>'; }).join('') + '</div>' : '') +
         (ups ? '<ul class="db-ups">' + ups + '</ul>' : '') +

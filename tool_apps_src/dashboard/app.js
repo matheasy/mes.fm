@@ -149,6 +149,12 @@
       return true;
     });
   }
+  // Pixa posts get both sites: pixagram.com does not open every post, pixtopia.net does (owner, 2026-12-29)
+  function openLinks(u) {
+    if (!u) return '';
+    var x = D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
+    return x ? a(x, 'Pixtopia') + a(u, 'Pixagram') : a(u, 'Open');
+  }
   function renderInbox() {
     var all = inboxItems();
     var plats = {}; all.forEach(function (it) { plats[it.p] = (plats[it.p] || 0) + 1; });
@@ -169,7 +175,7 @@
         '<span><span class="db-dot" style="--pc:' + pcol(it.p) + '"></span>' + esc(pname(it.p)) + ' ' + esc(NAMES[it.a] || it.a) + '</span><time title="' + esc(it.ts ? new Date(it.ts).toLocaleString() : '') + '">' + (it.approx ? '≈ ' : '') + esc(D.ago(it.ts, now)) + '</time></div>' +
         '<div class="db-ib">' + esc(it.text) + '</div></div>' +
         '<div class="db-io">' + (it.on ? '<span>on “' + esc(D.clip(it.on, 80)) + '”</span>' : '') + (it.likes ? '<span>♥ ' + it.likes + '</span>' : '') + (it.replies ? '<span>' + it.replies + ' replies</span>' : '') + (it.votes ? '<span>' + it.votes + ' votes</span>' : '') +
-        (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-open="1">Open ↗</a>' : '') + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
+        openLinks(u) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
     }).join('');
     $('db-morewrap').hidden = list.length <= shown;
     $('db-more').textContent = 'Show more (' + (list.length - shown) + ' left)';
@@ -286,6 +292,7 @@
       var k = s.p + ':' + s.a, x = DIFF[k] || {}, stt = s.stats || {}, e = s.extra || {};
       var cells = [];
       if (stt.followers != null) cells.push(['Followers', D.fmt(stt.followers), x.f]);
+      if (e.subscribers != null) cells.push(['Subscribers', D.fmt(e.subscribers)]);
       if (stt.views != null) cells.push(['Views', D.fmt(stt.views), x.v]);
       if (stt.videos != null) cells.push(['Uploads', D.fmt(stt.videos), x.n]);
       if (stt.posts != null) cells.push(['Posts + comments', D.fmt(stt.posts)]);
@@ -310,13 +317,14 @@
         if (v.likes != null) bits.push('♥ ' + D.fmt(v.likes));
         if (v.votes != null && s.p !== 'yt') bits.push(D.fmt(v.votes) + ' votes');
         if (v.comments != null) bits.push(D.fmt(v.comments) + ' comments');
+        if (v.restacks) bits.push(D.fmt(v.restacks) + ' restack' + (v.restacks > 1 ? 's' : ''));
         if (v.payout) bits.push(money(v.payout, v.cur));
         if (v.published) bits.push((v.published > now ? 'in ' : '') + (v.approx ? '≈ ' : '') + D.ago(v.published, now));
-        return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + '</small></span></li>';
+        return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(D.pixtopia(u) || u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + (D.pixtopia(u) ? ' · <span class="db-two">' + openLinks(u) + '</span>' : '') + '</small></span></li>';
       }).join('');
       return '<article class="db-card' + (s.ok ? '' : ' is-failed') + '" id="db-c-' + esc(s.p) + '-' + esc(s.a) + '" data-p="' + esc(s.p) + '" style="--pc:' + pcol(s.p) + '">' +
         '<div class="db-ch"><h3><span class="db-dot"></span>' + esc(pname(s.p)) + ' · ' + esc(s.label) + '</h3>' + badge +
-        '<span class="db-cl">' + (safeUrl(s.url) ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">Channel ↗</a>' : '') + (safeUrl(s.studio) ? '<a href="' + esc(s.studio) + '" target="_blank" rel="noopener">' + (s.p === 'yt' ? 'Studio comments' : 'Notifications') + ' ↗</a>' : '') + '</span></div>' +
+        '<span class="db-cl">' + (safeUrl(s.url) ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + (D.pixtopia(s.url) ? 'Pixagram' : 'Channel') + ' ↗</a>' : '') + (D.pixtopia(s.url) ? '<a href="' + esc(D.pixtopia(s.url)) + '" target="_blank" rel="noopener">Pixtopia ↗</a>' : '') + (safeUrl(s.studio) ? '<a href="' + esc(s.studio) + '" target="_blank" rel="noopener">' + (s.p === 'yt' ? 'Studio comments' : s.p === 'substack' ? 'My Substack' : 'Notifications') + ' ↗</a>' : '') + '</span></div>' +
         (s.ok ? '' : '<p class="db-err">Could not read it: ' + esc(s.error || 'unknown error') + '</p>') +
         (cells.length ? '<div class="db-st">' + cells.map(function (c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b>' + (c[2] ? signed(c[2]) : '') + '</div>'; }).join('') + '</div>' : '') +
         (ups ? '<ul class="db-ups">' + ups + '</ul>' : '') +
