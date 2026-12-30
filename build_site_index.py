@@ -546,6 +546,8 @@ def page_files():
         rel = p.relative_to(SITE).as_posix()
         if "node_modules" in p.parts or "extension" in p.parts or "template" in p.name:   # extension/ = browser extension popup / options pages
             continue
+        if rel == "terms.html" and "noindex" in p.read_text(encoding="utf-8")[:20000]:   # the owner's draft: not listed anywhere until it is published
+            continue
         yield p, rel
 
 

@@ -17,7 +17,7 @@ INDEX = os.path.join(ROOT, "search", "index.json")
 OUT = os.path.join(ROOT, "api", "_rating-pages.json")
 
 # Same rule as EXCLUDE in main_js/rating.js: never offer or accept ratings here.
-EXCLUDE = re.compile(r"^/(ads|search-console|earnings|contact|privacy-policy|donate|ratings|feedback|portfolio|taxes|sov|lp|assets|random-wallets|finance|ai|mfa|404|f|r|ri)(/|$)|_https?_|/1$")
+EXCLUDE = re.compile(r"^/(ads|search-console|earnings|contact|privacy-policy|terms|donate|ratings|feedback|portfolio|taxes|sov|lp|assets|random-wallets|finance|ai|mfa|404|f|r|ri)(/|$)|_https?_|/1$")
 
 
 def main():
