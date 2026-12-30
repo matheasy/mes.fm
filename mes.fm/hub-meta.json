@@ -203,7 +203,7 @@
 },
 "/calendar":{
 "added":"2026-09-30",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/calories-burned-calculator":{
@@ -368,7 +368,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -438,7 +438,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -993,7 +993,7 @@
 },
 "/photo":{
 "added":"2026-10-16",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/photoelectric-effect-simulator":{
@@ -1343,7 +1343,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/text-size":{
@@ -1428,7 +1428,7 @@
 },
 "/upscale":{
 "added":"2026-11-16",
-"updated":"2026-12-28",
+"updated":"2026-12-29",
 "type":"Tool"
 },
 "/vancouver-train-ride":{
