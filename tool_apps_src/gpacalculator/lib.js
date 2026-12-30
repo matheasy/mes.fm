@@ -230,6 +230,18 @@
 		ws.terms[0].courses = courses; return ws;
 	}
 
-	var GP = { SCALES: SCALES, KEYS: KEYS, noWeight: noWeight, meaning: meaning, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
+	// quick box: "92 85 78", "92, 85, 78", "92x4 85x3 B+" -> { items: [{ t, g, c, pct }], bad: [text], gpa, credits, avg }. A comma and ONE digit is a decimal ("92,5"), otherwise it separates.
+	function quick(text, scale) {
+		var t = String(text == null ? "" : text).replace(/(\d),(\d)(?!\d)/g, "$1.$2").replace(/\s*%/g, "%").replace(/\s*[x\u00d7*]\s*(?=\d)/gi, "x"), out = { items: [], bad: [], gpa: null, credits: 0, avg: null }, sum = 0, ps = 0, allPct = true;
+		t.split(/[\s,;|\/]+/).forEach(function (w) {
+			if (!w) return; var m = /^(.+?)x(\d+(?:\.\d+)?)$/i.exec(w), gr = (m ? m[1] : w).replace(/%$/, ""), c = m ? parseFloat(m[2]) : 1, g = parseGrade(gr, scale);
+			if (!g || !(c > 0)) { out.bad.push(w); return; }
+			var p = num(gr); if (p == null) allPct = false; else ps += p * c;
+			out.items.push({ t: gr, g: g, c: m ? m[2] : "", pct: p != null }); sum += g.pts * c; out.credits += c;
+		});
+		if (out.items.length) { out.gpa = sum / out.credits; if (allPct) out.avg = ps / out.credits; }
+		return out;
+	}
+	var GP = { quick: quick, SCALES: SCALES, KEYS: KEYS, noWeight: noWeight, meaning: meaning, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
 	if (typeof module !== "undefined" && module.exports) module.exports = GP; else root.GP = GP;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -53,4 +53,8 @@ eq(GP.noWeight("bd"), true, "no weight SSC"); eq(GP.noWeight("42"), false, "weig
 ws = GP.blankWs(); ws.scale = "bd"; eq(GP.decode(GP.encode(ws)).scale, "bd", "bd in link"); ws.scale = "42"; eq(GP.decode(GP.encode(ws)).scale, "42", "42 in link");
 eq(GP.meaning(3.36, "4"), { sys: "us", tier: 1 }, "3.36 = B+ tier"); eq(GP.meaning(3.1, "4").tier, 2, "3.1 B"); eq(GP.meaning(3.7, "4"), { sys: "us", tier: 0 }, "3.7 top"); eq(GP.meaning(1.9, "4").tier, 5, "1.9 low"); eq(GP.meaning(3.995, "433").tier, 0, "rounds");
 eq(GP.meaning(5, "bd").tier, 0, "GPA-5"); eq(GP.meaning(4.94, "bd").tier, 1, "4.94 SSC"); eq(GP.meaning(4.6, "5"), { sys: "ng", tier: 0 }, "first class"); eq(GP.meaning(7, "10"), { sys: "in", tier: 2 }, "7 CGPA"); eq(GP.meaning(null, "4"), null, "no gpa");
+/* quick box */
+let Q = GP.quick("92 85 78", "4"); eq(GP.fix(Q.gpa, 2), "3.00", "92 85 78 = 3.0"); eq(GP.fix(Q.avg, 1), "85.0", "average"); eq(GP.quick("92, 85,78%", "4").items.length, 3, "commas and %");
+eq(GP.fix(GP.quick("92x4 85x3", "4").gpa, 3), "3.400", "credits with x"); eq(GP.quick("92 % x 4", "4").items.map(x => [x.t, x.c]), [["92", "4"]], "spaces round % and x"); eq(GP.quick("92,5 85", "4").items.map(x => x.t), ["92.5", "85"], "decimal comma");
+eq(GP.quick("89.6", "4").gpa, 3.7, "89.6 rounds to 90"); eq(GP.quick("B+ 90", "4").avg, null, "no average with letters"); eq(GP.quick("B+ 90", "433").items.map(x => x.g.pts), [3.33, 4.33], "4.33 scale"); eq(GP.quick("hello 80", "4").bad, ["hello"], "bad word named"); eq(GP.quick("", "4").gpa, null, "empty");
 console.log(f ? f + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(f ? 1 : 0);

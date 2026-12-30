@@ -418,6 +418,26 @@
 	var q = new URLSearchParams(location.search), m = location.pathname.match(/^\/gpacalculator\/s\/([A-Za-z0-9]+)\/?$/);
 	if (q.get("s")) { var d = GP.decode(q.get("s")); if (d) { normalise(d); notice(T("Opened a shared GPA sheet. It is saved in this browser now.")); } else notice(T("That link could not be read.")); history.replaceState(null, "", location.pathname); }
 	renderAll();
+	/* ---------- quick box: percentages in, GPA out (2026-12-29: most visitors search "gpa calculator percentage"). Follows the chosen scale; its text is not saved. ---------- */
+	function quickDraw() {
+		var i = $("gp-qin"), o = $("gp-qout"), b = $("gp-qgpa"), r = GP.quick(i.value, ws.scale), h = "";
+		b.hidden = !r.items.length; o.hidden = !r.items.length && !r.bad.length; $("gp-qhint").hidden = !!r.items.length;
+		if (r.items.length) {
+			b.innerHTML = "GPA <b>" + f2(r.gpa) + "</b><small>" + esc(T("on the {s} scale", { s: sname(ws.scale) })) + "</small>";
+			h += '<div class="gp-qchips">' + r.items.map(function (x) { return '<span class="gp-qchip" style="border-color:' + colP(x.g.pts) + '">' + esc(x.t) + (x.pct ? "%" : "") + (x.c ? "&times;" + esc(x.c) : "") + " &rarr; <b>" + esc(x.g.label) + "</b> " + f2(x.g.pts) + "</span>"; }).join("") + "</div>";
+			h += '<div class="gp-btns"><button type="button" class="tu-btn tu-btn--primary" id="gp-qput">' + T("Put these in the table") + "</button>" + (r.avg != null && r.items.length > 1 ? '<span class="gp-qavg">' + T("Average: {p}%", { p: fc(r.avg) }) + "</span>" : "") + "</div>";
+		}
+		if (r.bad.length) h += '<p class="tu-note">' + T("Not read: {t}", { t: esc(r.bad.slice(0, 5).join(", ")) }) + "</p>";
+		o.innerHTML = h;
+	}
+	$("gp-qin").addEventListener("input", quickDraw);
+	$("gp-qin").addEventListener("keydown", function (e) { if (e.key === "Enter" && $("gp-qput")) { e.preventDefault(); $("gp-qput").click(); } });
+	$("gp-qout").addEventListener("click", function (e) {
+		if (!e.target.closest("#gp-qput")) return; var r = GP.quick($("gp-qin").value, ws.scale), t = term(), snap = JSON.stringify(ws);
+		t.courses = t.courses.filter(function (c) { return (c.g || "").trim() || (c.n || "").trim(); }).concat(r.items.map(function (x) { return { n: "", g: x.t, c: x.c, l: "r" }; }));
+		$("gp-qin").value = ""; quickDraw(); save(); renderAll(); undoNote(T("Added to the table. Now you can add names and credits."), snap); $("gp-setup").scrollIntoView({ behavior: "smooth", block: "nearest" });
+	});
+	["gp-scale", "gp-crows", "gp-cfrom"].forEach(function (id) { $(id).addEventListener("click", function () { setTimeout(quickDraw, 0); }); $(id).addEventListener("input", function () { setTimeout(quickDraw, 0); }); });
 	/* ---------- ask in words (every language page; main_js/mes-ask.js is loaded here, so the app never downloads it) ---------- */
 	if (!window.Capacitor) (function () {
 		var lang = L && L.code || "en";

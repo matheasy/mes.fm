@@ -90,7 +90,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gnm.md`: German New Medicine Explorer; GNM chart; GNM: Read a report or article
 - `go.md`: Short Links
 - `golf.md`: MES Golf
-- `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator
+- `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
 - `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right sit on the equations list; 2D:...
@@ -279,6 +279,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; Checked on 29 December 2026; `next`; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
 - `telegram.md`: MES Telegram Archive
+- `terms.md`: Terms of Use, DRAFT
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar

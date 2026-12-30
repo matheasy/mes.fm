@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -507,6 +509,13 @@ html body.dark-mode #gp .gp-cmk line {stroke:#fff;} html body.dark-mode #gp .gp-
 }
 	@media (pointer:coarse) {.tu .mes-optbar .mes-optbtn {min-height:36px;padding:0.35em 0.5em;}}
 
+/* quick box: percentages to GPA */
+#gp #gp-quick {margin-bottom:1em;border:2px solid var(--accent);} #gp .gp-qgpa {color:inherit;} html body.dark-mode #gp .gp-qgpa {color:#f0f0f0;}
+.tu .gp-qlab {display:block;font-weight:700;font-size:1.1em;margin:0 0 0.4em;}
+.tu .gp-qrow {display:flex;gap:0.7em 1em;align-items:center;flex-wrap:wrap;} .tu .gp-qrow .tu-input {flex:1 1 12em;min-width:0;font-size:1.2em;}
+.tu .gp-qgpa {font-size:1.1em;line-height:1.15;white-space:nowrap;} .tu .gp-qgpa b {font-size:1.7em;} .tu .gp-qgpa small {display:block;font-size:0.72em;opacity:0.8;}
+.tu .gp-qhint {margin:0.5em 0 0;} .tu .gp-qchips {display:flex;flex-wrap:wrap;gap:0.35em;margin:0.8em 0 0;} .tu .gp-qchip {border:1px solid;border-left-width:5px;border-radius:6px;padding:0.2em 0.55em;font-size:0.92em;font-variant-numeric:tabular-nums;} .tu .gp-qavg {align-self:center;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -701,6 +710,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="twitter:image:alt" content="Calculadora de GPA">
         <script type="application/ld+json">
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de GPA", "url": "https://mes.fm/calculadora-gpa-pt", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Calculadora de GPA grátis: digite cada nota como letra (A, B+) ou porcentagem (92), informe os créditos e veja seu GPA do semestre e o acumulado nas escalas 4.0, 4.33, 5.0 e 10 (CGPA). Veja também que GPA você precisa no próximo semestre.", "inLanguage": "pt-BR"}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Meu GPA é bom?", "acceptedAnswer": {"@type": "Answer", "text": "Depende da escola e do seu objetivo, mas como guia aproximado na escala 4.0 dos EUA: 3,7 ou mais é uma média na faixa A, forte para a maioria das faculdades e bolsas; 3,3–3,7 (cerca de B+ / A-) é muito bom; 3,0–3,3 (média B) é bom, e 3,0 é o que muitas universidades estaduais pedem; 2,5–3,0 é regular; 2,0 (média C) é o mínimo usual para continuar em situação regular, e abaixo de 2,0 a maioria das escolas coloca o aluno em observação acadêmica. Faculdades muito seletivas costumam pedir 3,8 ou mais. Na escala nigeriana de 5,0 a primeira classe começa em 4,50 e a segunda superior vai de 3,50 a 4,49; no SSC / HSC de Bangladesh 5,00 é o melhor resultado; na escala indiana de 10 pontos 6,5 ou mais costuma ser primeira classe. A calculadora mostra uma linha assim abaixo do seu GPA conforme a escala escolhida. Se as letras não batem com o seu boletim, confira a escala e os cortes de porcentagem: cada escola é diferente."}}, {"@type": "Question", "name": "O que é GPA ponderado?", "acceptedAnswer": {"@type": "Answer", "text": "O GPA ponderado acrescenta um bônus para disciplinas mais difíceis. Marque GPA ponderado e indique cada disciplina como Honors (+0,5) ou AP / IB (+1,0). O bônus não é somado a um F."}}, {"@type": "Question", "name": "Que GPA preciso tirar no próximo semestre?", "acceptedAnswer": {"@type": "Answer", "text": "Use Que GPA preciso tirar a seguir?: digite o GPA acumulado que você quer e os créditos que vai cursar, e a calculadora diz qual deve ser a média do próximo semestre, ou que a meta está fora de alcance. O gráfico mostra a resposta para cada quantidade de créditos, para você ver como um semestre mais cheio ajuda."}}, {"@type": "Question", "name": "Como transformo uma porcentagem em GPA?", "acceptedAnswer": {"@type": "Answer", "text": "Procure a porcentagem na tabela da sua escola (acima, a da escala 4.0 comum) e veja os pontos da nota. Para obter o GPA de várias disciplinas, multiplique os pontos de cada uma pelos créditos, some tudo e divida pelo total de créditos, que é exatamente o que esta calculadora faz por você."}}, {"@type": "Question", "name": "Meus dados são privados?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Tudo fica no seu navegador. O que é GPA? · Tutorial · Calculadora de nota final · Calculadora de média ponderada · Calculadora de porcentagem"}}], "inLanguage": "pt-BR"}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -895,6 +907,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<nav class="gp-lang" aria-label="Idioma"><details><summary>&#127760; Português</summary><ul><li><a href="/gpacalculator" hreflang="en" lang="en">English</a></li><li><a href="/calculadora-gpa" hreflang="es" lang="es">Español</a></li><li><a href="/calculateur-gpa" hreflang="fr" lang="fr">Français</a></li><li><a href="/calculadora-gpa-pt" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a></li><li><a href="/gpa-jisuanqi" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/gpa-calculator-hindi" hreflang="hi" lang="hi">हिन्दी</a></li></ul></details></nav>
 		<div id="gp-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
+		<div class="tu-card gp-quick" id="gp-quick" data-dash="in">
+			<label for="gp-qin" class="gp-qlab">De porcentagens para GPA</label>
+			<div class="gp-qrow"><input id="gp-qin" class="tu-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="400" placeholder="ex.: 92 85 78 88" aria-describedby="gp-qhint"><output id="gp-qgpa" class="gp-qgpa" for="gp-qin" hidden></output></div>
+			<p class="tu-note gp-qhint" id="gp-qhint">Digite suas porcentagens separadas por espaço. Créditos diferentes? Escreva 92x4 para 92% em uma disciplina de 4 créditos. Letras também funcionam.</p>
+			<div id="gp-qout" aria-live="polite" hidden></div>
+		</div>
+
 		<div class="tu-card" id="gp-opts">
 			<div class="mes-optbar"><span id="gp-optsum" class="mes-optsum" hidden></span><button type="button" id="gp-opttoggle" class="mes-optbtn" aria-expanded="true">Ocultar opções</button></div>
 			<div class="tu-row mes-optfold" style="align-items:flex-end;">
@@ -1036,7 +1055,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/calories-burned-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/calories-burned-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Calories Burned Calculator: Walking, Running, Gym and 80+ Activities</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/lens-mirror-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/lens-mirror-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Lens and Mirror Simulator: Ray Diagrams for Converging and Diverging Lenses</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/calories-burned-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/calories-burned-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Calories Burned Calculator: Walking, Running, Gym and 80+ Activities</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1094,7 +1113,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gpacalculator/js/i18n-pt-BR.js?v=3442bb6c" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=13" defer></script>
+	<script src="/gpacalculator/js/i18n-pt-BR.js?v=3c6c912a" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -5,6 +5,13 @@
 {{LANGSW}}
 		<div id="gp-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
+		<div class="tu-card gp-quick" id="gp-quick" data-dash="in">
+			<label for="gp-qin" class="gp-qlab">{{tr:Percentages to GPA}}</label>
+			<div class="gp-qrow"><input id="gp-qin" class="tu-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="400" placeholder="{{tr:e.g. 92 85 78 88}}" aria-describedby="gp-qhint"><output id="gp-qgpa" class="gp-qgpa" for="gp-qin" hidden></output></div>
+			<p class="tu-note gp-qhint" id="gp-qhint">{{tr:Type your percentages with a space between them. Different credits? Write 92x4 for 92% in a 4-credit course. Letters work too.}}</p>
+			<div id="gp-qout" aria-live="polite" hidden></div>
+		</div>
+
 		<div class="tu-card" id="gp-opts">
 			<div class="mes-optbar"><span id="gp-optsum" class="mes-optsum" hidden></span><button type="button" id="gp-opttoggle" class="mes-optbtn" aria-expanded="true">{{tr:Hide options}}</button></div>
 			<div class="tu-row mes-optfold" style="align-items:flex-end;">
