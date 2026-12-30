@@ -145,12 +145,12 @@
   }
  },
  "math": {
-  "v": "1.0.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.0.2",
+  "what": "Typeset equations, a table of values and see-through surfaces in the graphs, and handy buttons on every percentage calculation.",
   "sha": {
-   "mac": "fa3c37fd6f4ce41177741e6e137137fb0dcda02fca54899daeaacc439d65a94b",
-   "mac-intel": "73b0ba6f4582c6fb4efdd1cfacbec48185a12b614035d8b47ff1c440f715a69f",
-   "windows": "e6a8d791b5d6430f82f870b26cb9334eab6fc8f6d8898005f9288c8a64924c56"
+   "mac": "f718a63244354094bb4cf2ff0bb911bdc82183dddf84cbddbdf1e4be567baca3",
+   "mac-intel": "c592d204e45c0e906dea1a595ce0fc852b2bc2fefd02826d47e42f3d9543798b",
+   "windows": "c6f8f773035795448af04ddcac992865faff35e42a1322a1a15ff542090f3fe8"
   }
  },
  "screenshot": {
