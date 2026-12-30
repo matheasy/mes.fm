@@ -1,9 +1,9 @@
 {
   "_about": "Newest versionCode released on Google Play per MES app (closed testing counts). Read by main_js/app-update.js inside the apps to show 'Update available'. Raise a number only once that build is live on Play.",
-  "pct":     { "android": 13, "name": "1.5" },
-  "bmi":     { "android": 7,  "name": "1.2" },
+  "pct":     { "android": 14, "name": "1.6" },
+  "bmi":     { "android": 8,  "name": "1.3" },
   "grade":   { "android": 7,  "name": "1.3" },
-  "gpa":     { "android": 4,  "name": "1.2" },
+  "gpa":     { "android": 5,  "name": "1.3" },
   "fit":     { "android": 3,  "name": "1.2" },
   "polls":   { "android": 1,  "name": "1.0" },
   "timer":   { "android": 12, "name": "1.0.10" },
