@@ -821,6 +821,11 @@
 "updated":"2026-12-24",
 "type":"Simulation"
 },
+"/merge-pdf":{
+"added":"2026-10-15",
+"updated":"2026-12-26",
+"type":"Tool"
+},
 "/metric-tensor":{
 "added":"2026-10-12",
 "updated":"2026-12-24",
@@ -1270,6 +1275,11 @@
 "added":"2026-08-31",
 "updated":"2026-12-27",
 "type":"Tool"
+},
+"/spider-solitaire":{
+"added":"2026-11-27",
+"updated":"2026-12-25",
+"type":"Game"
 },
 "/spin-half":{
 "added":"2026-11-03",

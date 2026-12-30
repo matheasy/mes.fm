@@ -122,6 +122,7 @@ Notes for AI tools:
 - [Free Pastebin: Share Text and Code Privately](https://mes.fm/paste): Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.
 - [GTA 6 Hub: Map, Download Time, News & Tools](https://mes.fm/gta): GTA 6 is out: a players' map of Leonida, launch times around the world, download time and storage check, a real-physics stunt jump simulator and GTA news.
 - [Interval Timer](https://mes.fm/interval-timer): Free interval timer for HIIT, Tabata and boxing: set work, rest and rounds, with a big WORK / REST display, beeps and a 3-2-1 countdown.
+- [Merge PDF](https://mes.fm/merge-pdf): Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each.
 - [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): Free 3D fluid simulator: smoke plumes, vortex rings and wakes you can rotate, in Newtonian and non-Newtonian fluids from honey to ketchup and oobleck.
 - [MES 3D Photo & Parallax](https://mes.fm/parallax): Free 3D photo / parallax maker: AI splits a photo into depth layers or use your own cut-outs, move the camera past them and save an MP4. Nothing uploaded.
 - [MES 3D Studio](https://mes.fm/3d-studio): Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF.
@@ -335,6 +336,7 @@ Notes for AI tools:
 - [Quantum Cryptography](https://mes.fm/quantum-cryptography): Try quantum key distribution (BB84), Shor's and Grover's algorithms, check which encryption is quantum-safe, and run real post-quantum ML-KEM (Kyber) and ML-DSA in your...
 - [Quantum-Safe Website Checker](https://mes.fm/quantum-safe-check): Is this website quantum-safe? Paste links to check if a site uses post-quantum TLS (X25519MLKEM768 / ML-KEM), plus TLS version, cipher and certificate. Free, A to F.
 - [Speed Reader and Read Aloud](https://mes.fm/speedreader): Free speed reader and read-aloud tool: flash text one word at a time at 60 to 1500 words per minute, or listen with each word highlighted.
+- [Spider Solitaire](https://mes.fm/spider-solitaire): Free Spider Solitaire: 1, 2 or 4 suits, unlimited undo, hints, a daily deal for everyone and a Hive leaderboard. No sign-up, works offline.
 - [Stopwatch](https://mes.fm/stopwatch): Free online stopwatch with lap times to the hundredth of a second, fastest and slowest laps marked, full screen, and it keeps going on reload.
 - [Stunt Jump Simulator: Real Car Physics, Free](https://mes.fm/gta-stunt-jump-simulator): Free stunt jump simulator with real car physics: ramps, gaps, canyons, airtime, rotation and landing g-force, plus the speed window for a clean landing.
 - [Timer by MES](https://mes.fm/timer): Free online timer: countdown timer, stopwatch and alarm clock on one page, plus Pomodoro, interval and date countdowns. No sign-up.

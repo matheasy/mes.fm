@@ -157,7 +157,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste; My pastes as tiles; Speed first
-- `pdf.md`: Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first
+- `pdf.md`: Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its own card again
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
 - `photo-draw-apps.md`: Draw 1.0.1 for phones, 1.0.2 for computers; Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
@@ -265,7 +265,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `site-traffic.md`: Site Traffic & Rank
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today; Names never overlap
-- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
+- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits; Spider Solitaire card
 - `sp500.md`: MES S&P 500 Tracker; Fill window made clear
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator

@@ -4,3 +4,4 @@
 - **Share my score on Hive** (2026-12-22, `main_js/score-share.js`, see `shared-hive-login.md`): `#sl-sharego` in the win box; the link carries the deal number (or `daily=1`). Solitaire and Spider use the same code.
 - **Spider on a phone** (2026-12-24, js v6): the smallest card was 34px, so ten columns were wider than the table and the outer two were cut off. The smallest is 22px now (31px at 375px).
 - **Corner suits** (2026-12-25): the site's reset colours `i` dark, so the small hearts and diamonds were black: `.c1 i, .c2 i` inherit the card's colour.
+- **Spider Solitaire card** (2026-12-29): `tools.html` "Games & Chance" lists `/spider-solitaire` as well as `/solitaire`, with the same logo; it was in `organize_hub_cards.py` but had no card.
