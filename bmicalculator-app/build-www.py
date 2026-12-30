@@ -30,7 +30,7 @@ import app_styles   # noqa: E402  (the page's CSS, found by content)
 SRC = REPO / "mes.fm" / "bmicalculator"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.2"
+VERSION = "1.3"
 
 
 def balanced(fragment: str) -> str:
@@ -86,7 +86,7 @@ APP_CSS = """
 body.dark-mode .app-tabs{background:#2a2230;}
 body.dark-mode .app-tabs a{color:#e7a5d7;}
 body.dark-mode .app-tabs a[aria-current]{background:#8a3d79;color:#fff;}
-:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd){color:#e6e6e6;}
+:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd,summary){color:#e6e6e6;}
 html,body{margin:0;padding:0;background:#fff;overscroll-behavior-y:none;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#222;
   -webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
@@ -154,7 +154,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 #app-foot strong{color:inherit;}
 /* the page's reset paints every bare div/span/b/strong #333, and the web build leaves dark mode to display-controls.js;
    :where() keeps this at type-selector specificity so any class that sets its own colour (category colours, chips) still wins */
-:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
+:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th,summary){color:#e6e6e6;}
 """
 
 MOON = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'

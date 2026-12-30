@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -318,7 +320,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kb .tu-seg {display:inline-flex;} #kb .tu-seg button {padding:0.45em 0.9em;}
 	#kb .kb-sel {width:5em;} #kb .kb-date {width:10.5em;}
 	#kb .kb-pair {display:flex;gap:0.35em;align-items:center;flex-wrap:wrap;} #kb .kb-pair span {color:#5d6673;font-size:0.9em;} #kb .kb-pair i {color:#6f7782;font-size:0.85em;font-style:normal;margin:0 0.25em;}
-	#kb .kb-num {width:5em;flex:none;padding:0.45em 0.5em;font-size:1.05em;} #kb .kb-num--s {width:3.6em;}
+	#kb .kb-num {width:5.4em;flex:none;padding:0.45em 0.5em;font-size:1.05em;} #kb .kb-num--s {width:3.6em;}
 	#kb .kb-unitnote {margin:0 0 0.4em;} #kb .kb-meas {flex-direction:column;align-items:flex-start;gap:0.8em;}
 	#kb .kb-acts0 {gap:0.5em;align-items:center;margin-top:0.3em;} #kb .kb-acts0 .tu-chips {margin:0;}
 	#kb .kb-msg:empty {display:none;} #kb .kb-empty {padding:1.2em;border:1px dashed #c3c9d2;border-radius:0.55em;text-align:center;color:#4a5260;}
@@ -346,7 +348,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kb .kb-sw--under {background:#f6e7b4;} #kb .kb-sw--healthy {background:#d5efdc;} #kb .kb-sw--over {background:#f9dcc0;} #kb .kb-sw--obese {background:#f4c6c1;} #kb .kb-sw--severe {background:#eaa8a1;}
 	#kb .kb-care {margin-top:1.2em;line-height:1.55;} #kb .kb-care p {margin:0;} #kb .kb-care p + p {margin-top:0.6em;}
 	#kb .tu-seo dt {margin-top:0.8em;}
-	@media (max-width:560px) {#kb .kb-num {width:4.4em;} #kb .kb-num--s {width:3.2em;} #kb .kb-date {width:9.6em;} #kb .tu-seg button {padding:0.45em 0.7em;}}
+	@media (max-width:560px) {#kb .kb-num {width:5.7em;} #kb .kb-num--s {width:4.2em;} #kb .kb-date {width:9.6em;} #kb .tu-seg button {padding:0.45em 0.7em;}}
 	@media print {#kb .kb-in, #kb .kb-acts, #kb .kb-chartbar {display:none !important;}}
 	/* dark mode (the #kb prefix keeps these ahead of the generated TOOL-DARK block) */
 	body.dark-mode #kb .kb-pair span, body.dark-mode #kb .kb-charthint, body.dark-mode #kb .kb-bar__ticks {color:#aeb6c1;} body.dark-mode #kb .kb-pair i {color:#9aa3ae;}
@@ -527,7 +529,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 body.dark-mode .app-tabs{background:#2a2230;}
 body.dark-mode .app-tabs a{color:#e7a5d7;}
 body.dark-mode .app-tabs a[aria-current]{background:#8a3d79;color:#fff;}
-:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd){color:#e6e6e6;}
+:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd,summary){color:#e6e6e6;}
 html,body{margin:0;padding:0;background:#fff;overscroll-behavior-y:none;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#222;
   -webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
@@ -595,7 +597,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 #app-foot strong{color:inherit;}
 /* the page's reset paints every bare div/span/b/strong #333, and the web build leaves dark mode to display-controls.js;
    :where() keeps this at type-selector specificity so any class that sets its own colour (category colours, chips) still wins */
-:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
+:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th,summary){color:#e6e6e6;}
 </style>
 </head>
 <body>
@@ -726,7 +728,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <p><strong>How it is calculated.</strong> BMI = weight (kg) &divide; height (m)&sup2;. Categories follow the World Health Organization adult classification (underweight below 18.5, normal 18.5&ndash;24.9, overweight 25&ndash;29.9, obese 30 and over) or, if you choose it, the WHO Asia-Pacific cut-offs (overweight from 23, obese from 27.5). Healthy weight range = the weights that give a BMI of 18.5 to 24.9 at your height. Source: <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" target="_blank" rel="noopener">WHO Body mass index</a>; <a href="https://www.cdc.gov/bmi/adult-calculator/index.html" target="_blank" rel="noopener">CDC adult BMI</a>.</p>
   <p><strong>Your data stays on this device.</strong> Weight, height and saved measurements are stored only in the app on your phone. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bmicalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.3 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmi-calculator-kids.js"></script>
 <script>

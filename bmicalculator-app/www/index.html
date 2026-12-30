@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -307,6 +309,66 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
+
+/* BMI Tracker (track.js): in the BMI Calculator (#bm) and on /bmi-tracker (#bk). Sizes follow the tracker's own box (container queries), not the screen. */
+.tu .bt [hidden] {display:none !important;}
+.tu .bt {container-type:inline-size;}
+.tu .bt .bt-form {display:flex;flex-wrap:wrap;gap:0.8em 1em;align-items:flex-end;margin:0;}
+.tu .bt .bt-f {flex:0 1 11em;min-width:0;} .tu .bt .bt-f label {display:block;font-size:0.82em;font-weight:700;margin:0 0 0.25em;}
+.tu .bt .bt-f:nth-child(2) {flex-basis:14em;} .tu .bt .bt-nbox {flex:1 1 11em;} .tu .bt .bt-go {flex:0 0 auto;display:flex;gap:0.5em;}
+.tu .bt .bt-wrow {display:flex;gap:0.4em;align-items:center;margin:0;} .tu .bt .bt-wrow > :not(.tu-seg):not(button) {flex:1 1 5.6em;min-width:5.6em;} .tu .bt .bt-wrow .tu-input {width:100%;min-width:0;}
+#bm .mcd-out > #bm-hist-card {column-span:all;}   /* Dashboard / Fill window of the calculator: the diary runs across all result columns */
+.tu .bt .bt-u {flex:0 0 auto;margin:0;} .tu .bt .bt-u button {padding:0.45em 0.7em;}
+.tu .bt .bt-live {margin:0.7em 0 0;min-height:1.5em;}
+.tu .bt .bt-body > *, .tu .bt .bt-keep {margin-top:1em;}
+.tu .bt .bt-tag {display:inline-block;padding:0 0.5em;border-radius:1em;font-size:0.9em;font-weight:700;white-space:nowrap;color:#1e2733;}
+.tu .bt .bt-tag--under {background:#f6dd9a;} .tu .bt .bt-tag--normal {background:#a7dcb7;} .tu .bt .bt-tag--over {background:#f5c597;} .tu .bt .bt-tag--obese {background:#efa7a3;}
+.tu .bt .bt-bar {display:flex;flex-wrap:wrap;gap:0.5em 1em;justify-content:space-between;} .tu .bt .bt-bar .tu-seg {margin:0;max-width:100%;}
+.tu .bt .bt-bar .tu-seg button {padding:0.4em 0.75em;white-space:nowrap;}
+.tu .bt .bt-read {margin:0.7em 0 0.4em;min-height:1.5em;}
+.tu .bt .bt-chart {direction:ltr;} .tu .bt .bt-chart svg {display:block;width:100%;height:auto;cursor:pointer;}
+.tu .bt .bm-line {fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;} .tu .bt .bm-dot {fill:var(--accent);stroke:#fff;stroke-width:1.5;} .tu .bt .bm-dot.is-sel {stroke-width:3;stroke:#1e2733;}
+.tu .bt .bm-gl {stroke:#c3c9d2;stroke-width:0.5;} .tu .bt .bm-ct {fill:#5b6570;font-size:12px;}
+.tu .bt .bm-cb--under {fill:#f0c75e;opacity:0.28;} .tu .bt .bm-cb--normal {fill:#5cb87a;opacity:0.28;} .tu .bt .bm-cb--over {fill:#ee9a4d;opacity:0.28;} .tu .bt .bm-cb--obese {fill:#e0605a;opacity:0.28;}
+.tu .bt .bt-bl {fill:#3a424d;font-size:12px;opacity:0.8;} .tu .bt .bt-goalline {stroke:#1e2733;stroke-width:1.6;stroke-dasharray:7 5;} .tu .bt .bt-goalt {fill:#1e2733;font-size:12px;font-weight:700;}
+.tu .bt .bt-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;align-items:start;} .tu .bt .bt-two > .tu-card {margin:0;}
+.tu .bt .bt-gl {margin:0.3em 0;font-size:1.1em;}
+.tu .bt .bt-gs {-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;border-radius:7px;margin:0.8em 0 1em;padding:0;border:0;cursor:pointer;}
+.tu .bt .bt-gs::-webkit-slider-thumb {-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #1e2733;box-shadow:0 1px 4px rgba(0,0,0,0.35);}
+.tu .bt .bt-gs::-moz-range-thumb {width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1e2733;}
+.tu .bt .bt-grow {display:flex;flex-wrap:wrap;gap:0.6em;align-items:center;} .tu .bt .bt-gw {display:inline-block;width:5.5em;}
+.tu .bt .bt-prog {height:0.7em;border-radius:0.4em;background:#e3e7ec;overflow:hidden;margin:0.9em 0 0.4em;} .tu .bt .bt-prog i {display:block;height:100%;background:#2e9b57;}
+.tu .bt .bt-warn {font-weight:700;color:#b42318;}
+.tu .bt .bt-calhead {display:flex;justify-content:space-between;align-items:center;gap:0.5em;} .tu .bt .bt-calhead .tu-chip {margin:0;min-width:2.4em;font-size:1.05em;}
+.tu .bt .bt-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:0.6em;text-align:center;} .tu .bt .bt-days > span {font-size:0.75em;font-weight:700;opacity:0.7;}
+.tu .bt .bt-days button {font:inherit;height:2.9em;padding:0;border:1px solid #dfe4ea;border-radius:7px;background:transparent;color:inherit;cursor:pointer;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.tu .bt .bt-days button b {font-weight:500;font-size:0.85em;} .tu .bt .bt-days button small {font-size:0.72em;font-weight:700;} .tu .bt .bt-days button:disabled {opacity:0.35;cursor:default;} .tu .bt .bt-days button:not(:disabled):hover {border-color:var(--accent);}
+.tu .bt .bt-days .bt-has, .tu .bt .bt-days .bt-has b, .tu .bt .bt-days .bt-has small {color:#1e2733;} .tu .bt .bt-days .bt-has--under {background:#f6dd9a;} .tu .bt .bt-days .bt-has--normal {background:#a7dcb7;} .tu .bt .bt-days .bt-has--over {background:#f5c597;} .tu .bt .bt-days .bt-has--obese {background:#efa7a3;}
+.tu .bt .bt-days .is-now {border:2px solid var(--accent);} .tu .bt .bt-days .is-sel {outline:3px solid #1e2733;outline-offset:-1px;}
+.tu .bt details > summary {cursor:pointer;font-weight:700;} .tu .bt .bt-tw {max-height:26em;overflow:auto;margin-top:0.7em;} .tu .bt #bt-table td {font-variant-numeric:tabular-nums;}
+.tu .bt #bt-table tr.is-sel td {background:#f8e2ed;} .tu .bt .bt-acts {white-space:nowrap;} .tu .bt .bt-acts button {border:0;background:transparent;color:#5b6570;font-size:1.05em;padding:0.3em 0.5em;cursor:pointer;} .tu .bt .bt-acts button:hover {color:#b42318;}
+.tu .bt .bt-priv {margin-top:0.3em;} .tu .bt .bm-btns {display:flex;gap:0.5em;flex-wrap:wrap;margin-top:0.8em;}
+.tu .bt .bt-more {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:1.4em;margin-top:1.2em;border-top:1px solid #e3e7ec;padding-top:1em;} .tu .bt .bt-hvl {list-style:none;margin:0.5em 0 0;padding:0;} .tu .bt .bt-hvl li {margin:0.4em 0;}
+.tu .bt .bt-enc {display:flex;gap:0.5em;align-items:center;font-size:0.92em;} .tu .bt .bt-demo {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;}
+.bt-toast button {margin-left:0.8em;font:inherit;font-weight:700;background:none;border:0;border-bottom:1px solid;color:inherit;cursor:pointer;padding:0;}
+.tu .bt .bt-stats {grid-template-columns:repeat(4,minmax(0,1fr));}
+@container (max-width:760px) { .tu .bt .bt-stats {grid-template-columns:repeat(2,minmax(0,1fr));} }
+@container (max-width:640px) { .tu .bt .bt-two {grid-template-columns:minmax(0,1fr);} }
+@container (max-width:520px) {
+	.tu .bt .bt-f, .tu .bt .bt-f:nth-child(2), .tu .bt .bt-nbox {flex:1 1 100%;} .tu .bt .bt-go, .tu .bt .bt-go .tu-btn--primary {flex:1 1 100%;}
+	.tu .bt .bt-bar .tu-seg {display:flex;flex:1 1 100%;} .tu .bt .bt-bar .tu-seg button {flex:1 1 auto;padding:0.5em 0.35em;}
+	.tu .bt .bt-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:0.55em;} .tu .bt .bt-stats .tu-stat {padding:0.6em 0.7em;} .tu .bt .bt-stats .tu-stat__value {font-size:1.25em;} .tu .bt .bt-stats .tu-stat__sub {font-size:0.8em;}
+}
+html body.dark-mode :is(#bm,#bk) .bt .bm-gl {stroke:#555;} html body.dark-mode :is(#bm,#bk) .bt .bm-ct, html body.dark-mode :is(#bm,#bk) .bt .bt-bl {fill:#b8c0c8;} html body.dark-mode :is(#bm,#bk) .bt .bm-dot {stroke:#232323;} html body.dark-mode :is(#bm,#bk) .bt .bm-dot.is-sel {stroke:#fff;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-goalline {stroke:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-goalt {fill:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-warn {color:#ff9d94;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has b, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has small {color:#16181c;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-days button {border-color:#4a4f57;} html body.dark-mode :is(#bm,#bk) .bt .bt-days .is-sel {outline-color:#fff;} html body.dark-mode :is(#bm,#bk) .bt .bt-days .is-now {border-color:var(--accent);}
+html body.dark-mode :is(#bm,#bk) .bt .bt-prog {background:#444;} html body.dark-mode :is(#bm,#bk) .bt .bt-acts button {color:#c0c7cf;} html body.dark-mode :is(#bm,#bk) .bt #bt-table tr.is-sel td {background:rgba(255,255,255,0.1);} html body.dark-mode :is(#bm,#bk) .bt .bt-more {border-top-color:#444;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--under, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--under {background:#f0d07a;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--normal, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--normal {background:#8fd3a5;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--over, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--over {background:#f0b57d;}
+html body.dark-mode :is(#bm,#bk) .bt .bt-tag--obese, html body.dark-mode :is(#bm,#bk) .bt .bt-days .bt-has--obese {background:#ee9893;}
+@media print { .bt-add, .bt-keep, .bt-acts, .bt-cal .bt-calhead button {display:none !important;} }
 
 	/* BMI Calculator 2.0 */
 	.tu [hidden] {display:none !important;}
@@ -423,6 +485,7 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
 	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
+	@media (max-width:600px) {#bm .tu-row:has(> .tu-field #bm-lb) {flex-wrap:wrap !important;} #bm .tu-field:has(#bm-lb) {flex:1 1 100% !important;} #bm .tu-field:has(#bm-ft), #bm .tu-field:has(#bm-in) {flex:1 1 7em !important;min-width:0;} #bm #bm-ft, #bm #bm-in {min-width:0 !important;}}   /* pounds on their own line, feet and inches beside each other */
 
 
 	@media print {
@@ -545,6 +608,37 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .tu .bt .bt-tag{color:#d1d6dc}
+	body.dark-mode .tu .bt .bt-tag--under{background:#544826}
+	body.dark-mode .tu .bt .bt-tag--normal{background:#314938}
+	body.dark-mode .tu .bt .bt-tag--over{background:#543d26}
+	body.dark-mode .tu .bt .bt-tag--obese{background:#512c2a}
+	body.dark-mode .tu .bt .bm-dot{stroke:#333333}
+	body.dark-mode .tu .bt .bm-dot.is-sel{stroke:#394a60}
+	body.dark-mode .tu .bt .bm-gl{stroke:#3a424d}
+	body.dark-mode .tu .bt .bm-ct{fill:#999ea3}
+	body.dark-mode .tu .bt .bm-cb--under{fill:#f1cb6a}
+	body.dark-mode .tu .bt .bm-cb--normal{fill:#8dcda2}
+	body.dark-mode .tu .bt .bm-cb--over{fill:#f1aa6a}
+	body.dark-mode .tu .bt .bm-cb--obese{fill:#e57b76}
+	body.dark-mode .tu .bt .bt-bl{fill:#b7bbc0}
+	body.dark-mode .tu .bt .bt-goalline{stroke:#394a60}
+	body.dark-mode .tu .bt .bt-goalt{fill:#d1d6dc}
+	body.dark-mode .tu .bt .bt-gs::-webkit-slider-thumb{background:#1a1a1a;border:3px solid #394a60}
+	body.dark-mode .tu .bt .bt-gs::-moz-range-thumb{background:#1a1a1a;border:3px solid #394a60}
+	body.dark-mode .tu .bt .bt-prog{background:#23262a}
+	body.dark-mode .tu .bt .bt-warn{color:#ec786f}
+	body.dark-mode .tu .bt .bt-days button{border:1px solid #28323e}
+	body.dark-mode .tu .bt .bt-days .bt-has,body.dark-mode .tu .bt .bt-days .bt-has b,body.dark-mode .tu .bt .bt-days .bt-has small{color:#d1d6dc}
+	body.dark-mode .tu .bt .bt-days .bt-has--under{background:#544826}
+	body.dark-mode .tu .bt .bt-days .bt-has--normal{background:#314938}
+	body.dark-mode .tu .bt .bt-days .bt-has--over{background:#543d26}
+	body.dark-mode .tu .bt .bt-days .bt-has--obese{background:#512c2a}
+	body.dark-mode .tu .bt .bt-days .is-sel{outline:3px solid #394a60}
+	body.dark-mode .tu .bt #bt-table tr.is-sel td{background:#2a1821}
+	body.dark-mode .tu .bt .bt-acts button{color:#999ea3}
+	body.dark-mode .tu .bt .bt-acts button:hover{color:#ec786f}
+	body.dark-mode .tu .bt .bt-more{border-top:1px solid #29323d}
 	body.dark-mode .tu .bm-verdict{border-left:5px solid #4f5966}
 	body.dark-mode .tu .bm-verdict.is-normal{border-left-color:#3ac56e}
 	body.dark-mode .tu .bm-verdict.is-under{border-left-color:#e3a41c}
@@ -596,7 +690,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 body.dark-mode .app-tabs{background:#2a2230;}
 body.dark-mode .app-tabs a{color:#e7a5d7;}
 body.dark-mode .app-tabs a[aria-current]{background:#8a3d79;color:#fff;}
-:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd){color:#e6e6e6;}
+:where(body.dark-mode #kb) :is(div,span,b,strong,p,li,small,label,td,th,output,h2,h3,dt,dd,summary){color:#e6e6e6;}
 html,body{margin:0;padding:0;background:#fff;overscroll-behavior-y:none;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#222;
   -webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
@@ -664,7 +758,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 #app-foot strong{color:inherit;}
 /* the page's reset paints every bare div/span/b/strong #333, and the web build leaves dark mode to display-controls.js;
    :where() keeps this at type-selector specificity so any class that sets its own colour (category colours, chips) still wins */
-:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
+:where(body.dark-mode #bm) :is(div,span,b,strong,p,li,small,label,td,th,summary){color:#e6e6e6;}
 </style>
 </head>
 <body>
@@ -797,7 +891,9 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 			<h4>What BMI is obese?</h4>
 			<p>A BMI of 30 or more is obese on the WHO scale (class I 30 to 34.9, class II 35 to 39.9, class III 40 or more). On the Asian scale obesity starts at 27.5, and on the 2009 Indian guideline at 25.</p>
 			<h4>Is my data private?</h4>
-			<p>Yes. Your numbers and saved measurements stay on this device. Nothing is uploaded unless you copy a link and share it yourself.</p>
+			<p>Yes. Your numbers and saved measurements stay on this device. Nothing is uploaded unless you save a copy to your own cloud or Hive account, or copy a link and share it yourself.</p>
+			<h3>Can I track my BMI over time?</h3>
+			<p>Yes. Press <strong>Save this measurement</strong> and the BMI tracker under the results keeps a diary: a chart, a calendar, a goal and your trend, with a CSV file for Excel. The same diary opens on its own page, the <a href="https://mes.fm/bmi-tracker" target="_blank" rel="noopener">BMI Tracker</a>.</p>
 			<h3>Related calculators</h3>
 			<p><a href="kids.html">BMI Calculator for Kids and Teens</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> &middot; <a href="https://mes.fm/ideal-weight-calculator" target="_blank" rel="noopener">Ideal Weight Calculator</a> &middot; <a href="https://mes.fm/body-fat-calculator" target="_blank" rel="noopener">Body Fat Calculator</a> &middot; <a href="https://mes.fm/bmr-calculator" target="_blank" rel="noopener">BMR Calculator</a> &middot; <a href="https://mes.fm/tdee-calculator" target="_blank" rel="noopener">TDEE Calculator</a> &middot; <a href="https://mes.fm/waist-to-hip-ratio-calculator" target="_blank" rel="noopener">Waist-to-Hip Ratio</a></p>
 		</div>
@@ -809,7 +905,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <p><strong>How it is calculated.</strong> BMI = weight (kg) &divide; height (m)&sup2;. Categories follow the World Health Organization adult classification (underweight below 18.5, normal 18.5&ndash;24.9, overweight 25&ndash;29.9, obese 30 and over) or, if you choose it, the WHO Asia-Pacific cut-offs (overweight from 23, obese from 27.5). Healthy weight range = the weights that give a BMI of 18.5 to 24.9 at your height. Source: <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" target="_blank" rel="noopener">WHO Body mass index</a>; <a href="https://www.cdc.gov/bmi/adult-calculator/index.html" target="_blank" rel="noopener">CDC adult BMI</a>.</p>
   <p><strong>Your data stays on this device.</strong> Weight, height and saved measurements are stored only in the app on your phone. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bmicalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.3 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmicalculator.js"></script>
 <script>
@@ -844,6 +940,6 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="bmi" data-ios="6824009307" data-android="fm.mes.bmicalculator" data-v-ios="1.2" data-v-android="1.2" data-code-android="7"></script>
+<script src="js/app-update.js" data-app="bmi" data-ios="6824009307" data-android="fm.mes.bmicalculator" data-v-ios="1.3" data-v-android="1.3" data-code-android="8"></script>
 </body>
 </html>
