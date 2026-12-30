@@ -38,3 +38,10 @@ Private: no account, no ads, no tracking. Everything stays on your device and wo
 These are general estimates, not medical advice. Talk to a doctor, dietitian or qualified trainer before changing your diet, training or sleep.
 
 Review notes (ASC): No account or sign-in. Every calculator is local; the app makes no network requests except when the user taps a link (opens mes.fm in the browser). Each tool shows its formula and links its sources (WHO, CDC, NIH, ACSM) at the bottom. Health disclaimer is in the app footer.
+
+## What's new in 1.3
+
+* BMI Tracker: a weight and BMI diary with a chart, a calendar, a goal and your trend per week.
+* Bring in a table from Excel or another app (CSV), or copy yours.
+* Ask in words understands more ways of writing your numbers.
+As before, everything stays on your phone.

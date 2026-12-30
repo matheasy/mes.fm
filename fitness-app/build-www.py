@@ -27,7 +27,7 @@ import app_styles   # noqa: E402  (the page's CSS, found by content)
 SITE = REPO / "mes.fm"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.2"
+VERSION = "1.3"
 
 # slug, group, title, one-line description
 TOOLS = [
