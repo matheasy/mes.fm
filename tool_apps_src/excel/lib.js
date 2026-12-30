@@ -1028,13 +1028,86 @@
 		if (ta === 1) return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 		return a < b ? -1 : a > b ? 1 : 0;
 	}
-	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty", "in": "shows" };
+	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty", "in": "shows", cust: "", fin: "shows" };
+	/* the filters of an .xlsx, both ways: a <filterColumn> read by ooxml.js is {c, vals (lower case), blank, dates} (a ticked list) or
+	   {c, ops: [{o: "equal" ..., v}], and} (Excel's "custom filter": contains, greater than, two conditions...) */
+	var CUST = { greaterThan: ">", greaterThanOrEqual: "\u2265", lessThan: "<", lessThanOrEqual: "\u2264" };
+	function wildRe(v) { return new RegExp("^" + v.replace(/~([*?~])|([*?])|([.+^${}()|[\]\\])/g, function (m, e, w, x) { return e ? "\\" + e : w ? (w === "*" ? "[\\s\\S]*" : "[\\s\\S]") : "\\" + x; }) + "$", "i"); }
+	function isWild(v) { return /[*?]/.test(v.replace(/~[*?~]/g, "")); }
+	function custOne(op, value, text) {
+		var v = String(op.v == null ? "" : op.v), empty = value == null || value === "", n = v.trim() === "" ? NaN : +v;
+		if (op.o === "notEqual") return v.trim() === "" ? !empty : !custOne({ o: "equal", v: v }, value, text);
+		if (!op.o || op.o === "equal") {
+			if (v.trim() === "") return empty;
+			if (isWild(v)) return typeof value === "string" && wildRe(v).test(value);   // like Excel: "contains" looks at text, not at numbers
+			if (typeof value === "number" && !isNaN(n)) return Math.abs(value - n) < 1e-9;
+			return String(text == null ? "" : text).trim().toLowerCase() === v.replace(/~([*?~])/g, "$1").trim().toLowerCase();
+		}
+		var k = null;
+		if (!isNaN(n)) { if (typeof value === "number") k = value - n; } else if (typeof value === "string" && value !== "") k = value.toLowerCase().localeCompare(v.toLowerCase());
+		if (k == null) return false;
+		return op.o === "greaterThan" ? k > 0 : op.o === "greaterThanOrEqual" ? k >= 0 : op.o === "lessThan" ? k < 0 : k <= 0;
+	}
+	function custText(f) {
+		return (f.ops || []).map(function (p) {
+			var v = String(p.v == null ? "" : p.v), q = function (x) { return "\u201c" + x.replace(/~([*?~])/g, "$1") + "\u201d"; }, neg = p.o === "notEqual";
+			if (CUST[p.o]) return CUST[p.o] + " " + v;
+			if (v.trim() === "") return neg ? "is not empty" : "is empty";
+			var m = /^\*([\s\S]*?)\*$/.exec(v); if (m && m[1] && !isWild(m[1])) return (neg ? "does not contain " : "contains ") + q(m[1]);
+			if (/\*$/.test(v) && !isWild(v.slice(0, -1))) return (neg ? "does not begin with " : "begins with ") + q(v.slice(0, -1));
+			if (/^\*/.test(v) && !isWild(v.slice(1))) return (neg ? "does not end with " : "ends with ") + q(v.slice(1));
+			return (neg ? "is not " : "equals ") + q(v);
+		}).join(f.and ? " and " : " or ");
+	}
+	// year, month, day, hour, minute, second of an Excel date number
+	function dateParts(n) { var d = new Date(Math.round((n - (n < 60 ? 25568 : 25569)) * 86400) * 1000); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]; }
+	var DG = ["year", "month", "day", "hour", "minute", "second"];
+	function dateIn(value, dates) { if (typeof value !== "number" || !dates || !dates.length) return false; var p = dateParts(value); return dates.some(function (g) { for (var i = 0; i < g.length; i++) if (g[i] !== p[i]) return false; return true; }); }
+	// one <filterColumn> for the filters fs set on a column. cells: [{v: value, t: shown text, d: is a date}] of the column's data rows.
+	// The ways Excel has for it (a list of values, up to two conditions); anything it cannot say that way becomes the list of values that pass
+	function filterColXml(id, fs, cells) {
+		var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\r\n\t]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+		var pass = function (c, l) { return (l || fs).every(function (f) { return matchFilter(c.v, c.t, f); }); }, isE = function (c) { return c.v == null || c.v === "" || String(c.t == null ? "" : c.t).trim() === ""; };
+		var conds = function (f) {
+			var q = String(f.v == null ? "" : f.v), w = q.trim().replace(/[*?~]/g, "~$&"), n = parseNumberText(q), allText = cells.every(function (c) { return isE(c) || typeof c.v === "string" || !pass(c, [f]); });
+			switch (f.op) {
+				case "cust": return f.ops && f.ops.length <= 2 ? f.ops : null;
+				case "contains": return allText ? [{ o: "equal", v: "*" + w + "*" }] : null;
+				case "begins": return allText ? [{ o: "equal", v: w + "*" }] : null;
+				case "ends": return allText ? [{ o: "equal", v: "*" + w }] : null;
+				case "notcontains": return cells.every(function (c) { return typeof c.v !== "number" || pass(c, [f]); }) ? [{ o: "notEqual", v: "*" + w + "*" }] : null;
+				case "eq": case "neq": return [{ o: f.op === "eq" ? "equal" : "notEqual", v: n ? String(n.v) : w }];
+				case "gt": case "ge": case "lt": case "le": return n && cells.every(function (c) { return typeof c.v === "number" || !pass(c, [f]); }) ? [{ o: { gt: "greaterThan", ge: "greaterThanOrEqual", lt: "lessThan", le: "lessThanOrEqual" }[f.op], v: String(n.v) }] : null;
+				case "notblank": return [{ o: "notEqual", v: " " }];
+			}
+			return null;
+		};
+		var ops = [], and = false, ok = true;
+		fs.forEach(function (f) { var l = conds(f); if (!l) { ok = false; return; } ops = ops.concat(l); if (f.op === "cust") and = !!f.and; });
+		if (fs.length > 1) { and = true; if (fs.some(function (f) { return f.op === "cust" && f.ops.length > 1 && !f.and; })) ok = false; }
+		if (ok && ops.length && ops.length <= 2) return '<filterColumn colId="' + id + '"><customFilters' + (ops.length > 1 && and ? ' and="1"' : "") + ">" + ops.map(function (p) { return "<customFilter" + (p.o && p.o !== "equal" ? ' operator="' + p.o + '"' : "") + ' val="' + esc(p.v) + '"/>'; }).join("") + "</customFilters></filterColumn>";
+		var seen = {}, had = {}, out = [], dg = [], blank = false;
+		cells.forEach(function (c) {
+			if (!pass(c)) return; if (isE(c)) { blank = true; return; }
+			var k = String(c.t).toLowerCase(); had[k.trim()] = 1; if (seen[k]) return; seen[k] = 1;
+			if (c.d && typeof c.v === "number") { var p = dateParts(c.v), g = p[3] || p[4] || p[5] ? 6 : 3; dg.push('<dateGroupItem ' + p.slice(0, g).map(function (x, i) { return DG[i] + '="' + x + '"'; }).join(" ") + ' dateTimeGrouping="' + DG[g - 1] + '"/>'); }
+			else out.push(c.t);
+		});
+		// ticked values no row has any more stay ticked
+		if (fs.length === 1 && (fs[0].op === "in" || fs[0].op === "fin")) { (fs[0].vals || []).forEach(function (t) { if (t === "") { blank = true; return; } if (!had[t.toLowerCase()] && !dg.length) { had[t.toLowerCase()] = 1; out.push(t); } }); if (fs[0].blank) blank = true; }
+		if (fs.length === 1 && fs[0].op === "blank") blank = true;
+		var inner = out.map(function (t) { return '<filter val="' + esc(t) + '"/>'; }).join("") + dg.filter(function (x, i) { return dg.indexOf(x) === i; }).join("");
+		return '<filterColumn colId="' + id + '"><filters' + (blank ? ' blank="1"' : "") + (inner ? ">" + inner + "</filters>" : "/>") + "</filterColumn>";
+	}
+	// a filter read from the file as a filter of the view
+	function fileFilter(f) { return f.ops ? { c: f.c, op: "cust", ops: f.ops, and: f.and, v: custText(f) } : { c: f.c, op: "fin", vals: f.vals, blank: f.blank, dates: f.dates, v: (f.vals || []).length + (f.dates || []).length + (f.blank ? 1 : 0) + " value" + ((f.vals || []).length + (f.dates || []).length + (f.blank ? 1 : 0) === 1 ? "" : "s") }; }
 	function matchFilter(value, text, f) {
 		var t = (text == null ? "" : String(text)), lo = t.toLowerCase(), q = String(f.v == null ? "" : f.v), ql = q.toLowerCase().trim();
 		var empty = value == null || value === "";
 		switch (f.op) {
 			case "in": return (f.vals || []).indexOf(t.trim()) >= 0;   // a ticked-values list (table header menu), by the shown text
-			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0; }   // a table filter saved in the file (lower-case values)
+			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0 || dateIn(value, f.dates); }   // a table filter saved in the file (lower-case values)
+			case "cust": { var cr = (f.ops || []).map(function (p) { return custOne(p, value, t); }); return !cr.length || (f.and ? cr.every(Boolean) : cr.some(Boolean)); }
 			case "blank": return empty;
 			case "notblank": return !empty;
 			case "contains": return lo.indexOf(ql) >= 0;
@@ -1063,7 +1136,7 @@
 			if (!t || !t.g || !t.fcols || !t.fcols.length || t.fok === false || (tov && tov[t.name])) return;
 			var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0); if (r2 < r1) return;
 			out.ranges.push([r1, r2]);
-			t.fcols.forEach(function (f) { out.filters.push({ c: f.c, op: "fin", vals: f.vals, blank: f.blank, t: t.name, r1: r1, r2: r2, file: true }); });
+			t.fcols.forEach(function (f) { out.filters.push(Object.assign(fileFilter(f), { t: t.name, r1: r1, r2: r2, file: true })); });
 		});
 		return out;
 	}
@@ -1154,7 +1227,7 @@
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
 		adjust: adjust, renameSheetRefs: renameSheetRefs, chartRef: chartRef, sheetShifts: sheetShifts, volatileCells: volatileCells, moveAnchor: moveAnchor, patchDrawing: patchDrawing, versionsToDrop: versionsToDrop, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
-		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
+		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fileFilter: fileFilter, filterColXml: filterColXml, custText: custText, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName
 	};
 	/* names of keys in the page's texts, where "Ctrl" (also "Ctrl+S (Cmd+S)", "Ctrl / Cmd") is the main key: mode "" = as written,

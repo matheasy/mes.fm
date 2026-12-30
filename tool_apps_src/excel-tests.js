@@ -529,6 +529,28 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 	eq(X.volatileCells({ SheetNames: ["S"], Sheets: { S: { "!data": [[{ f: "TODAY()-A1" }, { f: '"TODAY()"' }, { f: "MYTODAY(1)" }, { f: "SUM(A1)" }]] } } }), [{ si: 0, r: 0, c: 0 }], "formulas worked out on every opening");
 })();
 
+/* 2026-12-29: filters and the place in each sheet, written the way Excel does and read back (/edits 4718eb5dd647) */
+(function () {
+	var G = X.parseRange("A1:D9"), parse = function (inner) { return O.parseAF(O.xml('<autoFilter ref="A1:D9">' + inner + "</autoFilter>"), G); };
+	var cell = function (v, d) { return { v: v, t: v == null ? "" : d ? "2026-03-0" + (v - 46081) : String(v), d: !!d }; }, texts = ["Apple", "Pear", "Red apple", null, "a*b"].map(function (v) { return cell(v); }), nums = [5, 20, 21, 80, null].map(function (v) { return cell(v); });
+	var back = function (fs, cells, c) { var x = X.filterColXml(c || 0, fs, cells), p = parse(x), f = p.fcols[0]; eq([p.fok, p.fcols.length], [true, 1], "read back: " + JSON.stringify(fs)); var a = cells.map(function (q) { return fs.every(function (g) { return X.matchFilter(q.v, q.t, g); }); }), b = cells.map(function (q) { return X.matchFilter(q.v, q.t, X.fileFilter(f)); }); eq(b, a, "same rows after saving: " + JSON.stringify(fs)); return x; };
+	eq(back([{ op: "contains", v: "apple" }], texts), '<filterColumn colId="0"><customFilters><customFilter val="*apple*"/></customFilters></filterColumn>', "contains = Excel's custom filter");
+	eq(back([{ op: "gt", v: "5" }, { op: "le", v: "21" }], nums, 3), '<filterColumn colId="3"><customFilters and="1"><customFilter operator="greaterThan" val="5"/><customFilter operator="lessThanOrEqual" val="21"/></customFilters></filterColumn>', "two conditions on one column");
+	eq(back([{ op: "in", vals: ["Pear", ""] }], texts), '<filterColumn colId="0"><filters blank="1"><filter val="Pear"/></filters></filterColumn>', "ticked values with the blanks");
+	eq(/dateGroupItem year="2026" month="3" day="2" dateTimeGrouping="day"/.test(back([{ op: "in", vals: ["2026-03-02"] }], [cell(46082, 1), cell(46083, 1), cell(46084, 1)])), true, "dates are written as dates");
+	[[{ op: "begins", v: "Re" }], [{ op: "ends", v: "r" }], [{ op: "notcontains", v: "apple" }], [{ op: "eq", v: "a*b" }], [{ op: "neq", v: "pear" }], [{ op: "blank" }], [{ op: "notblank" }], [{ op: "contains", v: "a" }, { op: "contains", v: "p" }, { op: "notcontains", v: "red" }]].forEach(function (f) { back(f, texts); });
+	[[{ op: "begins", v: "2" }], [{ op: "contains", v: "0" }], [{ op: "eq", v: "20" }], [{ op: "neq", v: "20" }], [{ op: "ge", v: "21" }], [{ op: "lt", v: "20" }]].forEach(function (f) { back(f, nums); });
+	var un = parse('<filterColumn colId="1"><top10 val="10"/></filterColumn><filterColumn colId="2" hiddenButton="1"/>'); eq([un.fok, un.unk, un.fcols.length], [false, true, 0], "top 10: the hidden rows of the file are used"); eq(parse('<filterColumn colId="2" hiddenButton="1"/>').fok, true, "a column without a button is no filter");
+	eq(X.custText({ and: true, ops: [{ o: "greaterThan", v: "20" }, { o: "equal", v: "*x*" }] }), "> 20 and contains \u201cx\u201d", "conditions in words");
+	var T = '<table xmlns="n" id="1" ref="A1:D9"><autoFilter ref="A1:D9"><filterColumn colId="0"><filters><filter val="old"/></filters></filterColumn><filterColumn colId="2" hiddenButton="1"/></autoFilter><tableColumns/></table>', N = '<filterColumn colId="1"><filters blank="1"/></filterColumn>';
+	eq(O.filterCols(T, { ref: "A1:D12", cols: { 1: N } }), '<table xmlns="n" id="1" ref="A1:D9"><autoFilter ref="A1:D12">' + N + '<filterColumn colId="2" hiddenButton="1"/></autoFilter><tableColumns/></table>', "the filters set here take the place of the old ones");
+	eq(/old[\s\S]*blank="1"/.test(O.filterCols(T, { cols: { 1: N }, rest: true })), true, "or are added to them"); eq(/filterColumn colId="0"/.test(O.filterCols(T, { cols: {} })), false, "cleared"); eq(O.filterCols("", { ref: "B2:C5", cols: {} }), '<autoFilter ref="B2:C5"/>', "a sheet's own filter");
+	var pl = { tr: 120, tc: 5, ar: 130, ac: 7, g: X.parseRange("H131:J140") }, rd = function (fr, p) { return O.parseSheet("<worksheet>" + O.sheetViewsXml(fr, null, true, p) + "<sheetData/></worksheet>").place; };
+	eq(O.sheetViewsXml(null, null, true, pl), '<sheetViews><sheetView workbookViewId="0" tabSelected="1" topLeftCell="F121"><selection activeCell="H131" sqref="H131:J140"/></sheetView></sheetViews>', "place without a frozen part");
+	[null, { r: 3, c: 0 }, { r: 0, c: 1 }, { r: 3, c: 1 }].forEach(function (fr) { eq(rd(fr, pl), pl, "place read back, frozen " + JSON.stringify(fr)); eq(rd(fr, Object.assign({}, pl, { ar: 0, ac: 0, g: null })), Object.assign({}, pl, { ar: 0, ac: 0, g: null }), "cell in the frozen part " + JSON.stringify(fr)); });
+	eq(O.placeKey(null, { tr: 0, tc: 0, ar: 0, ac: 0 }), "", "the top of a sheet is no place");
+})();
+
 [["Undo (Ctrl+Z)", "mac", "Undo (Cmd+Z)"], ["press Ctrl+S (Cmd+S) or Save", "pc", "press Windows+S or Save"], ["Ctrl / Cmd or Alt", "mac", "Cmd or Option"], ["Hold Ctrl (Cmd) or Alt", "pc", "Hold Windows or Alt"], ["Ctrl+-", "pc", "Windows+-"], ["Ctrl+S (Cmd+S)", "", "Ctrl+S (Cmd+S)"]].forEach(function (x) { if (X.keyText(x[0], x[1]) === x[2]) pass++; else { fail++; console.log("FAIL keyText", x, X.keyText(x[0], x[1])); } });
 console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);

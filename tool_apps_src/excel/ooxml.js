@@ -422,21 +422,54 @@
 			return "<" + p + "tableColumn" + a + (inner ? ">" + inner + "</" + p + "tableColumn>" : "/>");
 		});
 	}
+	// the filter saved with a table or a sheet (Excel hid the other rows) -> {fcols, fok, unk}. fcols: the filters this page understands,
+	// [{c: sheet column, vals: [lower-case texts], blank, dates: [[year, month, day...]]} (a ticked list) or {c, ops: [{o, v}], and} (conditions)].
+	// fok: every filter of it is one of those (the page then judges the rows by their values, not by the hidden flags Excel saved,
+	// which go out of date when cells change); unk: some are not (top 10, by colour, "this month")
+	function parseAF(af, g) {
+		var out = { fcols: [], fok: true, unk: false };
+		(af ? kids(af, "filterColumn") : []).forEach(function (fc) {
+			if (!fc.c.length) return;   // only says the column has no button
+			var fs = kid(fc, "filters"), cf = kid(fc, "customFilters"), c = g.s.c + (+fc.a.colId || 0);
+			if (fc.c.length === 1 && cf) { out.fcols.push({ c: c, and: on(cf.a.and), ops: kids(cf, "customFilter").map(function (f) { return { o: f.a.operator || "equal", v: f.a.val == null ? "" : f.a.val }; }) }); return; }
+			if (!fs || fc.c.length !== 1) { out.fok = false; out.unk = true; if (!fs) return; }
+			var o = { c: c, vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) };
+			var dg = kids(fs, "dateGroupItem").map(function (d) { var p = [], u = ["year", "month", "day", "hour", "minute", "second"]; for (var i = 0; i < 6 && d.a[u[i]] != null; i++) { p.push(+d.a[u[i]]); if (u[i] === d.a.dateTimeGrouping) break; } return p; }).filter(function (p) { return p.length; });
+			if (dg.length) o.dates = dg;
+			out.fcols.push(o);
+		});
+		return out;
+	}
+	// put the filters set here into an <autoFilter> (of a table part or a sheet). fp: {ref, cols: {colId: "<filterColumn ...>"}, rest: keep the
+	// other columns' filters}; a column without a filter button keeps that
+	function filterCols(tx, fp) {
+		var re = /<((?:\w+:)?)autoFilter\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?autoFilter>)/, m = re.exec(tx);
+		var p = m ? m[1] : (/<(\w+:)?table\b/.exec(tx) || [])[1] || "", list = {}, ids;
+		((m && m[3] || "").match(/<(?:\w+:)?filterColumn\b[^>]*?\/>|<(?:\w+:)?filterColumn\b[^>]*>[\s\S]*?<\/(?:\w+:)?filterColumn>/g) || []).forEach(function (fc) {
+			var id = (/\bcolId="(\d+)"/.exec(fc) || [])[1], head = /^<[^>]*?(\/?)>/.exec(fc), noBtn = /\s(?:hiddenButton="(?:1|true)"|showButton="(?:0|false)")/.exec(head[0]);
+			if (id == null) return;
+			if (fp.rest || head[1]) list[id] = { xml: fc, btn: noBtn && noBtn[0] }; else if (noBtn) list[id] = { xml: "<" + p + 'filterColumn colId="' + id + '"' + noBtn[0] + "/>", btn: noBtn[0] };
+		});
+		for (var k in fp.cols) { var x = fp.cols[k]; if (p) x = x.replace(/<(\/?)(?=\w)/g, "<$1" + p); list[k] = { xml: list[k] && list[k].btn ? x.replace(/(colId="\d+")/, function (a) { return a + list[k].btn; }) : x }; }
+		ids = Object.keys(list).sort(function (a, b) { return a - b; });
+		var at = m ? m[2] : "", inner = ids.map(function (i) { return list[i].xml; }).join("");
+		if (fp.ref) at = at.replace(/\sref="[^"]*"/, "").replace(/\s+$/, "") + ' ref="' + fp.ref + '"';
+		var el = "<" + p + "autoFilter" + at + (inner ? ">" + inner + "</" + p + "autoFilter>" : "/>");
+		if (m) return tx.replace(m[0], function () { return el; });
+		return /<(?:\w+:)?table\b/.test(tx) ? (inner ? tx.replace(/<(?:\w+:)?table\b[^>]*>/, function (t) { return t + el; }) : tx) : el;
+	}
 	function parseTable(s) {
 		var x = xml(s), g = parseRange(x.a.ref), si = kid(x, "tableStyleInfo");
 		if (!g) return null;
+		var fl = parseAF(kid(x, "autoFilter"), g);
 		return {
+			fcols: fl.fcols, fok: fl.fok, unk: fl.unk,
 			name: x.a.displayName || x.a.name, g: g, ref: x.a.ref,
 			header: x.a.headerRowCount !== "0", totals: on(x.a.totalsRowCount) || +(x.a.totalsRowCount || 0) > 0 || on(x.a.totalsRowShown, false) && +(x.a.totalsRowCount || 0) > 0,
 			style: si ? si.a.name : "", rowStripes: si ? on(si.a.showRowStripes, false) : false, colStripes: si ? on(si.a.showColumnStripes, false) : false,
 			firstCol: si ? on(si.a.showFirstColumn, false) : false, lastCol: si ? on(si.a.showLastColumn, false) : false,
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
-			filter: !!kid(x, "autoFilter"),
-			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
-			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })(),
-			// true when every filter of the table is a plain list of values (the page can then judge its rows by their values,
-			// not by the hidden flags Excel saved, which go out of date when cells change); false for custom / date / top-10 filters
-			fok: (function () { var af = kid(x, "autoFilter"); if (!af) return true; return kids(af, "filterColumn").every(function (fc) { var fs = kid(fc, "filters"); return !!fs && !kid(fs, "dateGroupItem") && fc.c.length === 1; }); })()
+			filter: !!kid(x, "autoFilter")
 		};
 	}
 
@@ -470,6 +503,7 @@
 		});
 	}
 
+	var AFNAME = "this sheet";   // the name the sheet's own filter goes by in the view (no table can be called that: it has a space)
 	/* ---------- sheet XML (sheetData scanned with regular expressions) ---------- */
 	function parseSheet(s, styles) {
 		var out = { keep: {}, dvRaw: [], extRaw: [], pane: null, view: {}, cols: [], rowsHidden: [], rowXf: {}, cells: [], cf: [], cfRaw: [], tableRids: [], drawingRid: null, tabColor: null, defaultRowHeight: 15, merges: [] };
@@ -486,6 +520,9 @@
 			out.view = { showGridLines: sv.a.showGridLines !== "0" && sv.a.showGridLines !== "false", rtl: on(sv.a.rightToLeft), zoom: +(sv.a.zoomScale || 100), ownZoom: +(sv.a.zoomScale || 0) || null, tabSelected: on(sv.a.tabSelected) };
 			var pn = kid(sv, "pane");
 			if (pn && (pn.a.state === "frozen" || pn.a.state === "frozenSplit")) out.pane = { r: Math.round(+(pn.a.ySplit || 0)), c: Math.round(+(pn.a.xSplit || 0)), top: pn.a.topLeftCell || "" };
+			// where the sheet was left: the selected cells and the first row / column showing (below / beside the frozen part)
+			var sl = kids(sv, "selection"), s1 = (pn && sl.filter(function (q) { return (q.a.pane || "topLeft") === (pn.a.activePane || "topLeft"); })[0]) || sl[0], tl = cellRef((out.pane ? pn.a.topLeftCell : sv.a.topLeftCell) || ""), ac = s1 && cellRef(s1.a.activeCell || "A1"), sg = s1 && s1.a.sqref && !/\s/.test(s1.a.sqref.trim()) && cellRef(s1.a.sqref.split(":")[0]) ? parseRange(s1.a.sqref) : null;
+			if (tl || ac) out.place = { tr: tl ? tl.r : out.pane ? out.pane.r : 0, tc: tl ? tl.c : out.pane ? out.pane.c : 0, ar: ac ? ac.r : 0, ac: ac ? ac.c : 0, g: ac && sg && ac.r >= sg.s.r && ac.r <= sg.e.r && ac.c >= sg.s.c && ac.c <= sg.e.c && (sg.s.r !== sg.e.r || sg.s.c !== sg.e.c) ? sg : null };
 		}
 		var fp = kid(hx, "sheetFormatPr"); if (fp && fp.a.defaultRowHeight) out.defaultRowHeight = +fp.a.defaultRowHeight;
 		kids(kid(hx, "cols"), "col").forEach(function (c) {
@@ -518,6 +555,9 @@
 		// breaks (keep), the rules for what a cell may hold (dvRaw) and the newer Excel features (extRaw, one string per <ext>)
 		var rootTag = (/<worksheet\b[^>]*>/.exec(head) || [""])[0];
 		KEEP.forEach(function (t) { var e = rawEl(HEAD_KEEP[t] ? head : tailNoExt, t); if (e) out.keep[t] = tidyRaw(e, rootTag); });
+		// the sheet's own filter (Data > Filter on cells that are not a table)
+		var afR = rawEl(tailNoExt, "autoFilter"), afx = afR && kid(tx, "autoFilter"), afg = afx && parseRange(afx.a.ref);
+		if (afg) { var afp = parseAF(afx, afg); out.af = { name: AFNAME, sheet: true, g: afg, ref: afx.a.ref, header: true, totals: false, fcols: afp.fcols, fok: afp.fok, unk: afp.unk, raw: tidyRaw(afR, rootTag) }; }
 		var dvr = rawEl(tailNoExt, "dataValidations"); if (dvr) out.dvRaw = (dvr.match(/<dataValidation\b[^>]*\/>|<dataValidation\b[^>]*>[\s\S]*?<\/dataValidation>/g) || []).map(function (e) { return tidyRaw(e, rootTag); });
 		if (extAt >= 0) out.extRaw = (tail.slice(extAt).match(/<ext\b[^>]*>[\s\S]*?<\/ext>/g) || []).filter(function (e) { return !/\sr:id=/.test(e); }).map(function (e) { return tidyRaw(e, rootTag); }).filter(Boolean);
 		while ((cm = cfRe.exec(tailNoExt))) out.cfRaw.push(cm[0].replace(/<(?:\w+:)?extLst>[\s\S]*?<\/(?:\w+:)?extLst>/g, ""));
@@ -753,7 +793,10 @@
 				return Promise.all([T(sh.part), T(relsPath(sh.part))]).then(function (x) {
 					if (x[0] == null) return;
 					var big = x[0].length > (opt.maxSheetChars || 80e6);
+					// a sheet that is only a chart (Excel: Move Chart > New sheet): shown as an empty sheet with that chart on it, saved as it was
+					if (/<(?:\w+:)?chartsheet\b/.test(x[0].slice(0, 3000))) { sh.chartXml = x[0]; x[0] = x[0].replace(/(<\/?)(?:\w+:)?chartsheet\b/g, "$1worksheet").replace(/<(?=pageMargins|pageSetup|headerFooter|drawing)/, "<sheetData/><"); }
 					Object.assign(sh, parseSheet(big ? x[0].replace(/<sheetData[\s\S]*<\/sheetData>/, "<sheetData/>") : x[0], model.styles));
+					if (sh.chartXml) { sh.view.zoom = 100; sh.view.ownZoom = null; }   // "fit to the window" in Excel, whatever number is with it
 					sh.rels = parseRels(x[1], sh.part); sh.relsRaw = x[1];
 					sh.tables = []; sh.objects = [];
 					var jobs = sh.tableRids.map(function (id) { var rel = sh.rels[id]; if (!rel) return null; return T(rel.target).then(function (s) { if (!s) return; var t = parseTable(s); if (t) { t.part = rel.target; t.els = tableElements(t, model.styles, model.theme); sh.tables.push(t); } }); });
@@ -776,6 +819,7 @@
 					if (drel) { sh.drawingPart = drel.target; jobs.push(Promise.all([T(drel.target), T(relsPath(drel.target))]).then(function (d) {
 						if (!d[0]) return;
 						var objs = parseDrawing(d[0], parseRels(d[1], drel.target));
+						if (sh.chartXml) objs.forEach(function (o) { if (!o.anchor.from && !(o.anchor.ext && o.anchor.ext.w > 99 && o.anchor.ext.h > 99)) { o.anchor.pos = { x: 0, y: 0 }; o.anchor.ext = { w: 920, h: 600 }; } });   // "fit to the window", no size written
 						return Promise.all(objs.map(function (o) {
 							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.xml = cs || ""; o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
 							if (o.type === "pic") return entryBytes(z, o.target, inflate).then(function (b) { if (b) { o.bytes = b; o.mime = /\.png$/i.test(o.target) ? "image/png" : /\.gif$/i.test(o.target) ? "image/gif" : /\.svg$/i.test(o.target) ? "image/svg+xml" : /\.(jpe?g)$/i.test(o.target) ? "image/jpeg" : /\.emf$/i.test(o.target) ? "" : "image/" + (o.target.split(".").pop() || "png"); if (o.mime) sh.objects.push(o); } });
@@ -1235,16 +1279,27 @@
 	}
 
 	/* ---------- saving: graft the original parts onto SheetJS's output ---------- */
-	function paneXml(fr) {
-		if (!fr || (!fr.r && !fr.c)) return "";
-		var tl = colName(fr.c) + (fr.r + 1), ap = fr.r && fr.c ? "bottomRight" : fr.r ? "bottomLeft" : "topRight";
-		return '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + tl + '" activePane="' + ap + '" state="frozen"/><selection pane="' + ap + '" activeCell="' + tl + '" sqref="' + tl + '"/>';
+	// pl: where the sheet was left {tr, tc (first row / column showing), ar, ac (the cell), g (the selected cells) | null}; null = the top
+	function selXml(pl, pane) {
+		var a = colName(pl.ac) + (pl.ar + 1), g = pl.g, sq = g && (g.s.r !== g.e.r || g.s.c !== g.e.c) ? colName(g.s.c) + (g.s.r + 1) + ":" + colName(g.e.c) + (g.e.r + 1) : a;
+		return "<selection" + (pane ? ' pane="' + pane + '"' : "") + ' activeCell="' + a + '" sqref="' + sq + '"/>';
 	}
-	function sheetViewsXml(fr, view, selected) {
+	function paneXml(fr, pl) {
+		if (!fr || (!fr.r && !fr.c)) return "";
+		if (!pl) pl = { tr: fr.r, tc: fr.c, ar: fr.r, ac: fr.c };
+		var tl = colName(Math.max(fr.c, pl.tc | 0)) + (Math.max(fr.r, pl.tr | 0) + 1), low = fr.r && pl.ar >= fr.r, right = fr.c && pl.ac >= fr.c;
+		var ap = low ? (right ? "bottomRight" : "bottomLeft") : right ? "topRight" : "topLeft";
+		return '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + tl + '" activePane="' + ap + '" state="frozen"/>' + selXml(pl, ap);
+	}
+	function sheetViewsXml(fr, view, selected, pl) {
 		var a = ' workbookViewId="0"' + (selected ? ' tabSelected="1"' : "") + (view && view.showGridLines === false ? ' showGridLines="0"' : "") + (view && view.rtl ? ' rightToLeft="1"' : "") + (view && view.zoom && view.zoom !== 100 ? ' zoomScale="' + view.zoom + '"' : "");
-		var p = paneXml(fr);
+		var p = paneXml(fr, pl);
+		if (!p && pl && (pl.tr || pl.tc)) a += ' topLeftCell="' + colName(pl.tc) + (pl.tr + 1) + '"';
+		if (!p && pl && (pl.ar || pl.ac || pl.g)) p = selXml(pl, "");
 		return "<sheetViews><sheetView" + a + (p ? ">" + p + "</sheetView>" : "/>") + "</sheetViews>";
 	}
+	// the place a sheet written that way opens at (to know later whether the file was moved on by another program)
+	function placeKey(fr, pl) { var x = parseSheet("<worksheet>" + sheetViewsXml(fr, null, false, pl) + "<sheetData/></worksheet>").place; return x ? [x.tr, x.tc, x.ar, x.ac].join(",") : ""; }
 	// add empty formatted cells ([r, c, s] triples, SheetJS does not write cells without a value) and rows that must exist
 	// (rowAttrs: {r: ' hidden="1"'}) into a sheet's <sheetData>, keeping rows and cells in order
 	function addStubCells(s, stubs, rowAttrs) {
@@ -1496,6 +1551,7 @@
 		var O = model ? function (n) { return entryBytes(model.zip, n, inflate); } : null;
 		var write = {};   // name -> Uint8Array (new or changed)
 		var copy = {};    // name -> original zip entry (copied as is)
+		var drop = {}, moved = {};   // parts SheetJS wrote that go / that another part takes the place of (chart sheets)
 		var ct, wbRelsP, report = { charts: 0, tables: 0, cf: 0, pics: 0, styles: !!(model && model.styles.raw) };
 		return Promise.all([T("[Content_Types].xml"), T("_rels/.rels")]).then(function (r) {
 			ct = r[0];
@@ -1516,6 +1572,7 @@
 				var si = info.sheets[i]; if (!part || !si) return;
 				jobs.push(Promise.all([T(part), T(relsPath(part))]).then(function (x) {
 					var s = x[0], relsRaw = x[1], newRels = [];
+					if (si.chartOnly && model && si.model && si.model.drawingPart) { chartSheet(part, i, si); return; }
 					// cell styles
 					if (si.cells) s = s.replace(/<c r="([A-Z]+)(\d+)"([^>]*?)(\/?)>/g, function (m, col, row, rest, sl) {
 						var want = si.cells.get((+row - 1) + ":" + colIndex(col));
@@ -1524,7 +1581,7 @@
 					});
 					if ((si.stubs && si.stubs.length) || si.rowAttrs) s = addStubCells(s, si.stubs || [], si.rowAttrs);
 					// freeze panes + view
-					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0));
+					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0), si.place);
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
@@ -1536,6 +1593,7 @@
 						if (sm.dvRaw && sm.dvRaw.length) s = putEl(s, "dataValidations", '<dataValidations count="' + sm.dvRaw.length + '">' + sm.dvRaw.join("") + "</dataValidations>");
 						if (sm.extRaw && sm.extRaw.length) s = putEl(s, "extLst", "<extLst>" + sm.extRaw.join("") + "</extLst>");
 					}
+					if (si.af) s = putEl(s, "autoFilter", filterCols(si.af.raw || "", si.af));   // the sheet's own filter
 					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk != null ? info.rowsOk : info.structOk;
 					if (sm && model && (sOk || rOk)) {
 						if (rOk && sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
@@ -1558,7 +1616,7 @@
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
 									if (tr && tr.tot) tx = tableTotals(tx, tr.tot);   // its total row was added, changed or removed here
-									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
+									if (info.tableFilters && info.tableFilters[t.part]) tx = filterCols(tx, info.tableFilters[t.part]).replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // the filters set or cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
 									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
@@ -1607,6 +1665,17 @@
 					}
 				}));
 			});
+			// a chart sheet goes back as one, in place of the worksheet SheetJS wrote for it
+			function chartSheet(part, i, si) {
+				var to = "xl/chartsheets/sheetMes" + (i + 1) + ".xml", c = si.model.chartXml, root = (/<(?:\w+:)?chartsheet\b[^>]*>/.exec(c) || [""])[0], px = (/xmlns:(\w+)="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships"/.exec(root) || [0, "r"])[1];
+				c = c.replace(/<(?:\w+:)?(?:legacyDrawing|legacyDrawingHF|drawingHF|picture|webPublishItems|customSheetViews)\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?(?:legacyDrawing|legacyDrawingHF|drawingHF|picture|webPublishItems|customSheetViews)>)/g, "");
+				c = c.replace(/<(?:\w+:)?(?:pageSetup|drawing)\b[^>]*>/g, function (m) { return /^<(?:\w+:)?drawing/.test(m) ? m.replace(/(\s\w+:id=")[^"]*"/, '$1rId1"') : m.replace(new RegExp("\\s" + px + ':id="[^"]*"'), ""); });
+				c = c.replace(/<(?:\w+:)?sheetView\b[^>]*?(?=\s*\/?>)/, function (m) { m = m.replace(/\stabSelected="[^"]*"/, ""); return i === (info.active || 0) ? m + ' tabSelected="1"' : m; });
+				write[to] = enc(c); write[relsPath(to)] = enc(relsXml([{ id: "rId1", type: REL + "drawing", target: relRel(to, si.model.drawingPart) }]));
+				ct = ct.replace(new RegExp('<Override[^>]*PartName="/' + part.replace(/[.]/g, "\\.") + '"[^>]*/>'), ""); ct = ctAdd(ct, to, "application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml");
+				drop[part] = drop[relsPath(part)] = 1; moved[part] = to;
+				copyTree(si.model.drawingPart); report.charts += si.model.objects.length;
+			}
 			// copy a part and everything its .rels points at (drawings -> charts -> chart styles / colours / images)
 			var seen = {};
 			function copyTree(p, shifts) {
@@ -1634,12 +1703,14 @@
 					else if (wk.bookViews) wx = wx.replace(elRe("bookViews"), function () { return wk.bookViews; });
 					if (wk.workbookProtection && !/<workbookProtection/.test(wx)) wx = wx.replace(/<bookViews\b/, function (m) { return wk.workbookProtection + m; });
 					if (wk.calcPr && !/<calcPr/.test(wx)) wx = wx.replace(/<definedNames\b[\s\S]*?<\/definedNames>|<\/sheets>(?![\s\S]*<definedNames)/, function (m) { return m + wk.calcPr; });
+					wx = wx.replace(/<definedName name="_xlnm\._FilterDatabase"(?![^>]*\shidden=)/g, '$& hidden="1"');   // like Excel: not in its list of names
 					// the active tab = the sheet marked selected (else Excel opens with two sheets grouped)
 					if (info.active != null) wx = wx.replace(/<workbookView\b[^>]*?\/?>/, function (m) {
 						var a = +info.active; m = m.replace(/\sactiveTab="\d+"/, "").replace(/<workbookView\b/, '<workbookView activeTab="' + a + '"');
 						return m.replace(/\sfirstSheet="(\d+)"/, function (q, f) { return +f > a ? ' firstSheet="' + a + '"' : q; });
 					});
-					if (!pcs.length) { write[W.wbPart] = enc(wx); return; }
+					for (var mv in moved) for (var rk in W.rels) if (W.rels[rk].target === mv) rr = rr.replace(new RegExp('<Relationship\\b[^>]*\\bId="' + rk + '"[^>]*/>'), '<Relationship Id="' + rk + '" Type="' + REL + 'chartsheet" Target="' + relRel(W.wbPart, moved[mv]) + '"/>');
+					if (!pcs.length) { write[W.wbPart] = enc(wx); if (Object.keys(moved).length) write[wbRelsP] = enc(rr); return; }
 					var items = pcs.map(function (pc, k) {
 						var id = "rIdMesC" + (k + 1); while (rr.indexOf('Id="' + id + '"') >= 0) id += "x";
 						add.push('<Relationship Id="' + id + '" Type="' + REL + 'pivotCacheDefinition" Target="' + relRel(W.wbPart, pc.part) + '"/>');
@@ -1657,7 +1728,7 @@
 		}).then(function () {
 			write["[Content_Types].xml"] = enc(ct);
 			Object.keys(copy).concat(Object.keys(write)).forEach(function (n) { if (order.indexOf(n) < 0) order.push(n); });
-			return Promise.all(order.map(function (n) {
+			return Promise.all(order.filter(function (n) { return !drop[n]; }).map(function (n) {
 				if (write[n]) return { name: n, data: write[n] };
 				if (copy[n]) return { name: n, raw: copy[n].raw, method: copy[n].method, crc: copy[n].crc, usize: copy[n].usize };
 				var e = z.files[n];
@@ -1676,7 +1747,7 @@
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
 		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, overInk: overInk, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
-		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
+		addStubCells: addStubCells, paneXml: paneXml, placeKey: placeKey, filterCols: filterCols, parseAF: parseAF, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }
 	else root.MESXLO = api;
