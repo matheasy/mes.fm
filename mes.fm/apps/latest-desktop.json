@@ -37,12 +37,12 @@
   }
  },
  "video": {
-  "v": "1.1.0",
-  "what": "Record your voice in sections: pause, and record one section again without touching the others.",
+  "v": "1.2.0",
+  "what": "Tabs hide the side panes for a bigger picture, and animations can be copied and pasted to other clips.",
   "sha": {
-   "mac": "bbcf565a20998e7c5e5345f6497db7615dc7e3f3f66f78db82383e14fb5785e8",
-   "mac-intel": "4646de6c87d17f51fb5525ae951f061153f170c8c08fd7164343f613e33e4592",
-   "windows": "6b8281c89930a9cb6ab5273c880a4e1441abc8322874f59e774c0156657397d4"
+   "mac": "49d47f10321ca23123970bbfc159d391bc290f244e9e85af041e6f828c43440a",
+   "mac-intel": "9dfde4e47fad216b269b4d927142db5466c833494ef81dffdd8f9ea5c919c316",
+   "windows": "c7d78b7010aa085b254fb249bec5f80bc6cc6e3912e00afbf0fbd8bfb48b5037"
   }
  },
  "recorder": {
