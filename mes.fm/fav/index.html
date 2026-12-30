@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -478,6 +480,28 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#fv .fv-dash {--mld-sw:26em;}
 	#fv .mld-cols.is-dash .fv-rt {white-space:normal;overflow-wrap:anywhere;}
 
+	/* My bookmarks */
+	#fv [hidden] {display:none !important;}
+	#fv .bm-tabs {display:flex;gap:0.4em;margin:0 0 1em;border-bottom:2px solid var(--fv-line);}
+	#fv .bm-tabs button {font:inherit;font-weight:700;padding:0.65em 1.1em;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--fv-mut);cursor:pointer;} #fv .bm-tabs button[aria-selected="true"] {color:var(--fv-text);border-bottom-color:var(--fv-acc);} #fv .bm-tabs b {font-weight:400;font-size:0.85em;}
+	#fv .bm-add {display:flex;flex-wrap:wrap;gap:0.6em;align-items:flex-end;} #fv .bm-add label, #fv .bm-edit label {display:flex;flex-direction:column;gap:0.25em;flex:1 1 10em;min-width:0;font-size:0.9em;font-weight:700;color:var(--fv-text);} #fv .bm-add .bm-au {flex:2 1 18em;} #fv .bm-add input, #fv .bm-edit input {width:100%;box-sizing:border-box;font-weight:400;}
+	#fv .bm-msg {margin:0 0 1em;} #fv .bm-empty ol {margin:0.4em 0 1em 1.4em;list-style:decimal;line-height:1.7;} #fv .bm-empty li {color:var(--fv-text);}
+	#fv .bm-body {display:grid;grid-template-columns:15em minmax(0,1fr);gap:1.2em;align-items:start;margin:1em 0;}
+	#fv .bm-side {border:1px solid var(--fv-line);border-radius:0.7em;background:var(--fv-surf);padding:0.6em;} #fv .bm-side summary {font-weight:700;color:var(--fv-text);cursor:pointer;padding:0.2em 0.3em 0.5em;overflow:hidden;text-overflow:ellipsis;} #fv .bm-side .tu-input {width:100%;box-sizing:border-box;margin-bottom:0.5em;}
+	#fv .bm-folders {max-height:70vh;overflow:auto;} #fv .bm-folders button {display:flex;justify-content:space-between;gap:0.5em;width:100%;box-sizing:border-box;padding:0.45em 0.6em 0.45em calc(0.6em + var(--d) * 1em);border:0;border-radius:0.45em;background:none;color:var(--fv-text);font:inherit;font-size:0.94em;text-align:left;cursor:pointer;} #fv .bm-folders button span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #fv .bm-folders button b {font-weight:400;color:var(--fv-mut);} #fv .bm-folders button:hover {background:var(--fv-hover);} #fv .bm-folders button[aria-pressed="true"] {background:var(--fv-drop);font-weight:700;}
+	#fv .bm-tools, #fv .bm-bulk {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;} #fv .bm-tools .tu-input {flex:1 1 14em;min-width:0;} #fv .bm-tools .tu-select {width:auto;} #fv .bm-bulk {background:var(--fv-surf2);border-radius:0.6em;padding:0.6em;margin-top:0.6em;color:var(--fv-text);}
+	#fv .bm-list {list-style:none;margin:0 0 1em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0.6em;}
+	#fv .bm-card {position:relative;display:flex;align-items:center;min-width:0;margin:0;border:1px solid var(--fv-line);border-radius:0.7em;background:var(--fv-surf);} #fv .bm-card:hover {border-color:var(--fv-acc);background:var(--fv-hover);} #fv .bm-card.is-on {outline:2px solid var(--fv-acc);} #fv .bm-card.is-edit {grid-column:1/-1;}
+	#fv .bm-card > a {flex:1;min-width:0;display:flex;align-items:center;gap:0.7em;padding:0.65em 0 0.65em 0.7em;color:var(--fv-text);text-decoration:none !important;}
+	#fv .bm-ic {flex:none;width:2.3em;height:2.3em;border-radius:0.55em;display:flex;align-items:center;justify-content:center;font-weight:700;background:hsl(var(--bh) 48% 38%);color:#fff;}
+	#fv .bm-tx {min-width:0;flex:1;} #fv .bm-tx b {display:block;font-weight:600;line-height:1.3;color:var(--fv-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #fv .bm-tx small, #fv .bm-tx em {display:block;font-style:normal;font-size:0.83em;color:var(--fv-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#fv .bm-ba {flex:none;display:flex;} #fv .bm-ba .fv-ib {min-width:34px;} #fv .bm-card.is-star [data-b="star"] {color:var(--fv-acc);} #fv .bm-ck {width:1.3em;height:1.3em;margin:0 0.8em;accent-color:var(--fv-acc);}
+	#fv .bm-list.is-list {grid-template-columns:minmax(0,1fr);gap:0;} #fv .is-list .bm-card {border-width:0 0 1px;border-radius:0;} #fv .is-list .bm-card > a {padding:0.35em 0.4em;} #fv .is-list .bm-ic {width:1.7em;height:1.7em;font-size:0.85em;} #fv .is-list .bm-tx {display:flex;gap:0.8em;align-items:baseline;} #fv .is-list .bm-tx b {flex:0 1 auto;} #fv .is-list .bm-tx small {flex:0 1 auto;}
+	#fv .bm-edit {display:flex;flex-wrap:wrap;gap:0.6em;padding:0.8em;width:100%;box-sizing:border-box;} #fv .bm-ea {display:flex;gap:0.5em;flex-wrap:wrap;flex-basis:100%;}
+	#fv .bm-row {display:flex;flex-wrap:wrap;gap:0.5em 1.2em;align-items:center;padding:0.8em 0;border-top:1px solid var(--fv-line);} #fv .bm-row > div:first-child {flex:1 1 20em;min-width:0;} #fv .bm-row p {margin:0.2em 0 0;} #fv .bm-row b, #fv .bm-hive b {color:var(--fv-text);} #fv .bm-cl {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;} #fv .bm-hive {border-top:1px solid var(--fv-line);padding:0.8em 0;} #fv .bm-hive summary {cursor:pointer;color:var(--fv-text);}
+	#fv #bm-let {cursor:grab;text-decoration:none;}
+	@media (max-width:760px) {#fv .bm-body {grid-template-columns:minmax(0,1fr);gap:0.8em;} #fv .bm-folders {max-height:45vh;} #fv .bm-tabs button {flex:1;padding:0.65em 0.4em;} #fv .bm-add .tu-btn {flex:1 1 100%;} #fv .bm-ba .fv-ib {min-width:40px;}}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -618,15 +642,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/fav" />            <meta property="og:title" content="MES Favourites | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/fav/img/logo-big.png" />
-        <meta property="og:description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser." />
+        <meta property="og:description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive." />
 
-        <meta name="description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Favourites">
-        <meta name="twitter:description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser.">
+        <meta name="twitter:description" content="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive.">
         <meta name="twitter:image" content="https://mes.fm/fav/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Favourites">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Favourites", "url": "https://mes.fm/fav", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Favourites", "url": "https://mes.fm/fav", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     </head>
     <body><div id="compact-nav" aria-hidden="true" style="display:none">
@@ -660,8 +684,58 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">MES Favourites: Your Own Calculators and Tools Page</h1>                                        <p class="page-description">Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">MES Favourites: Your Own Start Page and Bookmarks</h1>                                        <p class="page-description">Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu fv" id="fv">
+		<div class="bm-tabs" role="tablist" aria-label="What to show">
+			<button type="button" role="tab" id="bm-tabfav" aria-selected="true" aria-controls="fv-dash">&#9733; mes.fm pages</button>
+			<button type="button" role="tab" id="bm-tabbm" aria-selected="false" aria-controls="bm-panel">&#128278; My bookmarks <b id="bm-n"></b></button>
+		</div>
+		<div class="bm-panel" id="bm-panel" role="tabpanel" aria-labelledby="bm-tabbm" hidden>
+			<form class="tu-card bm-add" id="bm-add">
+				<label class="bm-au">Address <input id="bm-u" class="tu-input" type="text" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="4000" placeholder="example.com/page" data-mes-nomic></label>
+				<label>Name <input id="bm-t" class="tu-input" type="text" autocomplete="off" maxlength="300" placeholder="optional"></label>
+				<label>Folder <input id="bm-g" class="tu-input" type="text" list="bm-flist" autocomplete="off" maxlength="300" placeholder="optional"></label>
+				<button type="submit" class="tu-btn tu-btn--primary">Add</button><datalist id="bm-flist"></datalist>
+			</form>
+			<p class="tu-card tu-card--tint bm-msg" id="bm-msg" role="status" hidden></p>
+			<div class="tu-card bm-empty" id="bm-empty">
+				<h2>Bring your browser&rsquo;s bookmarks here</h2>
+				<ol>
+					<li>In Brave, Chrome or Edge, open the menu, then <b>Bookmarks and lists</b>, then <b>Bookmark Manager</b>.</li>
+					<li>Press the three dots at the top right and choose <b>Export bookmarks</b>. You get one .html file.</li>
+					<li>Open that file here. Folders and names come along.</li>
+				</ol>
+				<button type="button" class="tu-btn tu-btn--primary bm-imp">Open the bookmarks file</button>
+				<p class="fv-linknote">Firefox and Safari can export the same kind of file. Or just add an address above.</p>
+			</div>
+			<div class="bm-body" id="bm-body" hidden>
+				<details class="bm-side" id="bm-fbox" open><summary id="bm-fsum">Folders</summary><input type="search" id="bm-fq" class="tu-input" placeholder="Find a folder" aria-label="Find a folder" hidden><div class="bm-folders" id="bm-folders" role="group" aria-label="Folders"></div></details>
+				<div class="bm-main">
+					<div class="bm-tools"><input type="search" id="bm-q" class="tu-input" placeholder="Search my bookmarks" aria-label="Search my bookmarks" autocomplete="off">
+						<select id="bm-sort" class="tu-select" aria-label="Order"><option value="own">Browser&rsquo;s order</option><option value="new">Newest first</option><option value="name">Name</option><option value="site">Website</option></select>
+						<span class="fv-seg" id="bm-view" role="group" aria-label="Show as"><button type="button" class="tu-chip" data-v="tiles">Tiles</button><button type="button" class="tu-chip" data-v="list">List</button></span>
+						<button type="button" class="tu-chip" id="bm-pick" aria-pressed="false">Choose several</button></div>
+					<div class="bm-bulk" id="bm-bulk" hidden><b id="bm-bulkn" aria-live="polite"></b><button type="button" class="tu-chip" data-p="all">Choose all shown</button><button type="button" class="tu-chip" data-p="move">Move to a folder</button><button type="button" class="tu-chip" data-p="file">Save as a file</button><button type="button" class="tu-chip" data-p="del">Delete</button></div>
+					<p class="fv-linknote" id="bm-count" aria-live="polite"></p>
+					<ul class="bm-list" id="bm-list"></ul>
+					<button type="button" class="tu-btn tu-btn--ghost" id="bm-more" hidden>Show more</button>
+				</div>
+			</div>
+			<div class="tu-card bm-save">
+				<h2>Keep them safe and on every device</h2>
+				<div class="bm-row" id="bm-cloudrow"><div><b>Folder on this computer, or your cloud</b><p class="fv-linknote">Turn on <b>AutoSave</b> and pick a folder once: every change is then saved there by itself. Choose your OneDrive, Dropbox, Google Drive or iCloud folder (or sign in to one of them with <b>Cloud</b>) and open the same file on your other computer: both lists are joined, and nothing is overwritten.</p></div><div class="bm-cl"><span id="bm-cloudend"></span></div></div>
+				<div class="bm-row"><div><b>Browser&rsquo;s bookmarks file</b><p class="fv-linknote">The .html file every browser can import and export.</p></div><div class="bm-cl"><button type="button" class="tu-btn tu-btn--ghost bm-imp">Bring in a file</button><button type="button" class="tu-btn tu-btn--ghost" id="bm-export">Save as a file</button></div></div>
+				<div class="bm-row"><div><b>Button for your bookmarks bar</b><p class="fv-linknote">Drag it up to the bar. Pressed on any page, it opens this page with that address filled in.</p></div><div class="bm-cl"><a class="tu-btn tu-btn--ghost" id="bm-let" href="#">&#128278; Save to MES</a></div></div>
+				<details class="bm-hive" id="bm-hive"><summary><b>Hive blockchain</b> (encrypted)</summary>
+					<p class="fv-linknote">For your own Hive account with Hive Keychain. Always encrypted, so nobody else can read the list. It stays on the blockchain for good, and others can see that you saved something and how big it is.</p>
+					<div class="fv-hv-user" id="bm-hvuser"></div>
+					<div id="bm-hvmain" hidden><label class="fv-hv-enc"><input type="checkbox" id="bm-hvenc" checked disabled> Encrypt</label><div class="fv-hv-acts"><button type="button" class="tu-btn tu-btn--primary" id="bm-hvsave">Save to Hive</button><button type="button" class="tu-btn tu-btn--ghost" id="bm-hvload">Load from Hive</button></div><ul class="fv-hb" id="bm-hvlist"></ul></div>
+					<p class="fv-linknote fv-hv-msg" id="bm-hvmsg" aria-live="polite"></p><div id="bm-hvhelp"></div>
+				</details>
+				<p class="fv-linknote">Your bookmarks never go to mes.fm: they are in this browser and in the places you pick here, and they are not part of the short link. Site icons are letters on purpose, because loading real ones would tell another company which sites you keep.</p>
+			</div>
+			<input type="file" id="bm-file" accept=".html,.htm,text/html" hidden>
+		</div>
 		<div class="fv-dash" id="fv-dash" data-mes-listdash="Search in a column at the side, your favourites beside it">
 		<div class="tu-card fv-find" data-ld-side>
 			<label class="tu-label" for="fv-q">Search mes.fm to add pages, or to filter the favourites below</label>
@@ -740,6 +814,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><b>Groups:</b> create as many as you like, rename them, drag them by their dots, and fold them with the arrow. A page can sit in several groups: use the copy button on its tile.</li>
 				<li><b>Sync:</b> make your short link (mes.fm/f/&hellip;) and open it on another device to get the same favourites, or save the list (or one group) to your Hive account, encrypted or public, and load it anywhere with Hive Keychain.</li>
 			</ul>
+			<h2>Bookmarks of any website</h2>
+			<p>The <b>My bookmarks</b> tab keeps addresses from everywhere. Bring in the bookmarks file of Brave, Chrome, Edge, Firefox or Safari, sort them into folders, star and search them, and save them in a folder on your computer, in your OneDrive, Dropbox or Google Drive, or encrypted on Hive. The saved file is the normal bookmarks file, so any browser can take it back. New to Brave? See the <a href="/brave-setup">MES setup for Brave</a>.</p>
 			<h2>Is my list private?</h2>
 			<p>Yes. It stays in your browser unless you share your link yourself. A short link stores your group names and page addresses on our server (nothing else, no account); you can delete it any time. Without a short link nothing leaves your browser. A Hive backup goes straight from your browser to your own Hive account; encrypted, only your memo key can open it.</p>
 		</div>
@@ -804,7 +880,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/site-search.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/fav/js/fav.js?v=6" defer></script>
+	<script src="/main_js/site-search.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/fav/js/fav.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

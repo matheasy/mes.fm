@@ -1,4 +1,54 @@
 	<div class="tu fv" id="fv">
+		<div class="bm-tabs" role="tablist" aria-label="What to show">
+			<button type="button" role="tab" id="bm-tabfav" aria-selected="true" aria-controls="fv-dash">&#9733; mes.fm pages</button>
+			<button type="button" role="tab" id="bm-tabbm" aria-selected="false" aria-controls="bm-panel">&#128278; My bookmarks <b id="bm-n"></b></button>
+		</div>
+		<div class="bm-panel" id="bm-panel" role="tabpanel" aria-labelledby="bm-tabbm" hidden>
+			<form class="tu-card bm-add" id="bm-add">
+				<label class="bm-au">Address <input id="bm-u" class="tu-input" type="text" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="4000" placeholder="example.com/page" data-mes-nomic></label>
+				<label>Name <input id="bm-t" class="tu-input" type="text" autocomplete="off" maxlength="300" placeholder="optional"></label>
+				<label>Folder <input id="bm-g" class="tu-input" type="text" list="bm-flist" autocomplete="off" maxlength="300" placeholder="optional"></label>
+				<button type="submit" class="tu-btn tu-btn--primary">Add</button><datalist id="bm-flist"></datalist>
+			</form>
+			<p class="tu-card tu-card--tint bm-msg" id="bm-msg" role="status" hidden></p>
+			<div class="tu-card bm-empty" id="bm-empty">
+				<h2>Bring your browser&rsquo;s bookmarks here</h2>
+				<ol>
+					<li>In Brave, Chrome or Edge, open the menu, then <b>Bookmarks and lists</b>, then <b>Bookmark Manager</b>.</li>
+					<li>Press the three dots at the top right and choose <b>Export bookmarks</b>. You get one .html file.</li>
+					<li>Open that file here. Folders and names come along.</li>
+				</ol>
+				<button type="button" class="tu-btn tu-btn--primary bm-imp">Open the bookmarks file</button>
+				<p class="fv-linknote">Firefox and Safari can export the same kind of file. Or just add an address above.</p>
+			</div>
+			<div class="bm-body" id="bm-body" hidden>
+				<details class="bm-side" id="bm-fbox" open><summary id="bm-fsum">Folders</summary><input type="search" id="bm-fq" class="tu-input" placeholder="Find a folder" aria-label="Find a folder" hidden><div class="bm-folders" id="bm-folders" role="group" aria-label="Folders"></div></details>
+				<div class="bm-main">
+					<div class="bm-tools"><input type="search" id="bm-q" class="tu-input" placeholder="Search my bookmarks" aria-label="Search my bookmarks" autocomplete="off">
+						<select id="bm-sort" class="tu-select" aria-label="Order"><option value="own">Browser&rsquo;s order</option><option value="new">Newest first</option><option value="name">Name</option><option value="site">Website</option></select>
+						<span class="fv-seg" id="bm-view" role="group" aria-label="Show as"><button type="button" class="tu-chip" data-v="tiles">Tiles</button><button type="button" class="tu-chip" data-v="list">List</button></span>
+						<button type="button" class="tu-chip" id="bm-pick" aria-pressed="false">Choose several</button></div>
+					<div class="bm-bulk" id="bm-bulk" hidden><b id="bm-bulkn" aria-live="polite"></b><button type="button" class="tu-chip" data-p="all">Choose all shown</button><button type="button" class="tu-chip" data-p="move">Move to a folder</button><button type="button" class="tu-chip" data-p="file">Save as a file</button><button type="button" class="tu-chip" data-p="del">Delete</button></div>
+					<p class="fv-linknote" id="bm-count" aria-live="polite"></p>
+					<ul class="bm-list" id="bm-list"></ul>
+					<button type="button" class="tu-btn tu-btn--ghost" id="bm-more" hidden>Show more</button>
+				</div>
+			</div>
+			<div class="tu-card bm-save">
+				<h2>Keep them safe and on every device</h2>
+				<div class="bm-row" id="bm-cloudrow"><div><b>Folder on this computer, or your cloud</b><p class="fv-linknote">Turn on <b>AutoSave</b> and pick a folder once: every change is then saved there by itself. Choose your OneDrive, Dropbox, Google Drive or iCloud folder (or sign in to one of them with <b>Cloud</b>) and open the same file on your other computer: both lists are joined, and nothing is overwritten.</p></div><div class="bm-cl"><span id="bm-cloudend"></span></div></div>
+				<div class="bm-row"><div><b>Browser&rsquo;s bookmarks file</b><p class="fv-linknote">The .html file every browser can import and export.</p></div><div class="bm-cl"><button type="button" class="tu-btn tu-btn--ghost bm-imp">Bring in a file</button><button type="button" class="tu-btn tu-btn--ghost" id="bm-export">Save as a file</button></div></div>
+				<div class="bm-row"><div><b>Button for your bookmarks bar</b><p class="fv-linknote">Drag it up to the bar. Pressed on any page, it opens this page with that address filled in.</p></div><div class="bm-cl"><a class="tu-btn tu-btn--ghost" id="bm-let" href="#">&#128278; Save to MES</a></div></div>
+				<details class="bm-hive" id="bm-hive"><summary><b>Hive blockchain</b> (encrypted)</summary>
+					<p class="fv-linknote">For your own Hive account with Hive Keychain. Always encrypted, so nobody else can read the list. It stays on the blockchain for good, and others can see that you saved something and how big it is.</p>
+					<div class="fv-hv-user" id="bm-hvuser"></div>
+					<div id="bm-hvmain" hidden><label class="fv-hv-enc"><input type="checkbox" id="bm-hvenc" checked disabled> Encrypt</label><div class="fv-hv-acts"><button type="button" class="tu-btn tu-btn--primary" id="bm-hvsave">Save to Hive</button><button type="button" class="tu-btn tu-btn--ghost" id="bm-hvload">Load from Hive</button></div><ul class="fv-hb" id="bm-hvlist"></ul></div>
+					<p class="fv-linknote fv-hv-msg" id="bm-hvmsg" aria-live="polite"></p><div id="bm-hvhelp"></div>
+				</details>
+				<p class="fv-linknote">Your bookmarks never go to mes.fm: they are in this browser and in the places you pick here, and they are not part of the short link. Site icons are letters on purpose, because loading real ones would tell another company which sites you keep.</p>
+			</div>
+			<input type="file" id="bm-file" accept=".html,.htm,text/html" hidden>
+		</div>
 		<div class="fv-dash" id="fv-dash" data-mes-listdash="Search in a column at the side, your favourites beside it">
 		<div class="tu-card fv-find" data-ld-side>
 			<label class="tu-label" for="fv-q">Search mes.fm to add pages, or to filter the favourites below</label>
@@ -77,6 +127,8 @@
 				<li><b>Groups:</b> create as many as you like, rename them, drag them by their dots, and fold them with the arrow. A page can sit in several groups: use the copy button on its tile.</li>
 				<li><b>Sync:</b> make your short link (mes.fm/f/&hellip;) and open it on another device to get the same favourites, or save the list (or one group) to your Hive account, encrypted or public, and load it anywhere with Hive Keychain.</li>
 			</ul>
+			<h2>Bookmarks of any website</h2>
+			<p>The <b>My bookmarks</b> tab keeps addresses from everywhere. Bring in the bookmarks file of Brave, Chrome, Edge, Firefox or Safari, sort them into folders, star and search them, and save them in a folder on your computer, in your OneDrive, Dropbox or Google Drive, or encrypted on Hive. The saved file is the normal bookmarks file, so any browser can take it back. New to Brave? See the <a href="/brave-setup">MES setup for Brave</a>.</p>
 			<h2>Is my list private?</h2>
 			<p>Yes. It stays in your browser unless you share your link yourself. A short link stores your group names and page addresses on our server (nothing else, no account); you can delete it any time. Without a short link nothing leaves your browser. A Hive backup goes straight from your browser to your own Hive account; encrypted, only your memo key can open it.</p>
 		</div>
