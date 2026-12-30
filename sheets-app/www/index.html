@@ -1109,6 +1109,7 @@ html.kb #xl .xl-status{display:none;}
 						<button type="button" role="menuitem" data-ins="chart:pie"><b>Pie chart</b></button>
 						<button type="button" role="menuitem" data-ins="chart:scatter"><b>Scatter chart</b><small>first column = x</small></button>
 						<button type="button" role="menuitem" data-ins="chart:area"><b>Area chart</b></button>
+						<button type="button" role="menuitem" data-ins="symbol"><b>&#937; Symbols</b><small>&ge; &le; &ne; &pi; &rarr; and more, into the cell or formula bar</small></button>
 						<button type="button" role="menuitem" data-ins="fill-down"><b>Fill down</b><small>Ctrl+D (drag the square at the corner of a selection to fill)</small></button>
 						<button type="button" role="menuitem" data-ins="fill-right"><b>Fill right</b><small>Ctrl+R</small></button>
 					</div>
@@ -1275,7 +1276,7 @@ html.kb #xl .xl-status{display:none;}
 </main>
 <div id="menu-scrim"></div>
 <nav id="menu" aria-label="App menu">
-  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Sheets</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Sheets</b><span>Version 1.1 &middot; Math Easy Solutions</span></div></div>
   
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <a href="https://mes.fm/excel" target="_blank" rel="noopener">Open on mes.fm</a>
@@ -1286,8 +1287,9 @@ html.kb #xl .xl-status{display:none;}
 </nav>
 <script>window.MESAPP={name:"MES Sheets",folder:"MES Sheets",input:"xl-input",back:function(){var m=[].filter.call(document.querySelectorAll("#xl .xl-menu"),function(x){return !x.hidden&&x.offsetParent!==null});if(m.length){document.body.click();document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));return true}var o=document.querySelector("#xl .xl-pwbg,#xl [role=dialog]:not([hidden]):not(.xl-menu)");if(o&&o.offsetParent!==null){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));return true}return false}};</script>
 <script src="js/native.js"></script>
+<script src="js/symbol-picker.js"></script>
 <script src="js/excel.js"></script>
 <script>document.querySelector("#xl .xl-top").appendChild(document.getElementById("xl-save").parentNode);</script>
-<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.1" data-code-android="3"></script>
 </body>
 </html>

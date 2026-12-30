@@ -8,7 +8,7 @@ APP = Path(__file__).resolve().parent
 sys.path.insert(0, str(APP.parent / "office-apps"))
 import office_app as O
 
-CFG = dict(key="sheets", web="excel", id="fm.mes.sheets", name="MES Sheets", version="1.0", ios_id="6851542807", color="#217346", bar="#f3f6f4", bard="#1f2421",
+CFG = dict(key="sheets", web="excel", id="fm.mes.sheets", name="MES Sheets", version="1.1", ios_id="6851542807", color="#217346", bar="#f3f6f4", bard="#1f2421",
            private="<b>Your spreadsheets stay on this device.</b> They are opened, worked out, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.")
 
 CSS = """

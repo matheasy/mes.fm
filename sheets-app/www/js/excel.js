@@ -1028,13 +1028,86 @@
 		if (ta === 1) return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 		return a < b ? -1 : a > b ? 1 : 0;
 	}
-	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty", "in": "shows" };
+	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty", "in": "shows", cust: "", fin: "shows" };
+	/* the filters of an .xlsx, both ways: a <filterColumn> read by ooxml.js is {c, vals (lower case), blank, dates} (a ticked list) or
+	   {c, ops: [{o: "equal" ..., v}], and} (Excel's "custom filter": contains, greater than, two conditions...) */
+	var CUST = { greaterThan: ">", greaterThanOrEqual: "\u2265", lessThan: "<", lessThanOrEqual: "\u2264" };
+	function wildRe(v) { return new RegExp("^" + v.replace(/~([*?~])|([*?])|([.+^${}()|[\]\\])/g, function (m, e, w, x) { return e ? "\\" + e : w ? (w === "*" ? "[\\s\\S]*" : "[\\s\\S]") : "\\" + x; }) + "$", "i"); }
+	function isWild(v) { return /[*?]/.test(v.replace(/~[*?~]/g, "")); }
+	function custOne(op, value, text) {
+		var v = String(op.v == null ? "" : op.v), empty = value == null || value === "", n = v.trim() === "" ? NaN : +v;
+		if (op.o === "notEqual") return v.trim() === "" ? !empty : !custOne({ o: "equal", v: v }, value, text);
+		if (!op.o || op.o === "equal") {
+			if (v.trim() === "") return empty;
+			if (isWild(v)) return typeof value === "string" && wildRe(v).test(value);   // like Excel: "contains" looks at text, not at numbers
+			if (typeof value === "number" && !isNaN(n)) return Math.abs(value - n) < 1e-9;
+			return String(text == null ? "" : text).trim().toLowerCase() === v.replace(/~([*?~])/g, "$1").trim().toLowerCase();
+		}
+		var k = null;
+		if (!isNaN(n)) { if (typeof value === "number") k = value - n; } else if (typeof value === "string" && value !== "") k = value.toLowerCase().localeCompare(v.toLowerCase());
+		if (k == null) return false;
+		return op.o === "greaterThan" ? k > 0 : op.o === "greaterThanOrEqual" ? k >= 0 : op.o === "lessThan" ? k < 0 : k <= 0;
+	}
+	function custText(f) {
+		return (f.ops || []).map(function (p) {
+			var v = String(p.v == null ? "" : p.v), q = function (x) { return "\u201c" + x.replace(/~([*?~])/g, "$1") + "\u201d"; }, neg = p.o === "notEqual";
+			if (CUST[p.o]) return CUST[p.o] + " " + v;
+			if (v.trim() === "") return neg ? "is not empty" : "is empty";
+			var m = /^\*([\s\S]*?)\*$/.exec(v); if (m && m[1] && !isWild(m[1])) return (neg ? "does not contain " : "contains ") + q(m[1]);
+			if (/\*$/.test(v) && !isWild(v.slice(0, -1))) return (neg ? "does not begin with " : "begins with ") + q(v.slice(0, -1));
+			if (/^\*/.test(v) && !isWild(v.slice(1))) return (neg ? "does not end with " : "ends with ") + q(v.slice(1));
+			return (neg ? "is not " : "equals ") + q(v);
+		}).join(f.and ? " and " : " or ");
+	}
+	// year, month, day, hour, minute, second of an Excel date number
+	function dateParts(n) { var d = new Date(Math.round((n - (n < 60 ? 25568 : 25569)) * 86400) * 1000); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]; }
+	var DG = ["year", "month", "day", "hour", "minute", "second"];
+	function dateIn(value, dates) { if (typeof value !== "number" || !dates || !dates.length) return false; var p = dateParts(value); return dates.some(function (g) { for (var i = 0; i < g.length; i++) if (g[i] !== p[i]) return false; return true; }); }
+	// one <filterColumn> for the filters fs set on a column. cells: [{v: value, t: shown text, d: is a date}] of the column's data rows.
+	// The ways Excel has for it (a list of values, up to two conditions); anything it cannot say that way becomes the list of values that pass
+	function filterColXml(id, fs, cells) {
+		var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\r\n\t]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+		var pass = function (c, l) { return (l || fs).every(function (f) { return matchFilter(c.v, c.t, f); }); }, isE = function (c) { return c.v == null || c.v === "" || String(c.t == null ? "" : c.t).trim() === ""; };
+		var conds = function (f) {
+			var q = String(f.v == null ? "" : f.v), w = q.trim().replace(/[*?~]/g, "~$&"), n = parseNumberText(q), allText = cells.every(function (c) { return isE(c) || typeof c.v === "string" || !pass(c, [f]); });
+			switch (f.op) {
+				case "cust": return f.ops && f.ops.length <= 2 ? f.ops : null;
+				case "contains": return allText ? [{ o: "equal", v: "*" + w + "*" }] : null;
+				case "begins": return allText ? [{ o: "equal", v: w + "*" }] : null;
+				case "ends": return allText ? [{ o: "equal", v: "*" + w }] : null;
+				case "notcontains": return cells.every(function (c) { return typeof c.v !== "number" || pass(c, [f]); }) ? [{ o: "notEqual", v: "*" + w + "*" }] : null;
+				case "eq": case "neq": return [{ o: f.op === "eq" ? "equal" : "notEqual", v: n ? String(n.v) : w }];
+				case "gt": case "ge": case "lt": case "le": return n && cells.every(function (c) { return typeof c.v === "number" || !pass(c, [f]); }) ? [{ o: { gt: "greaterThan", ge: "greaterThanOrEqual", lt: "lessThan", le: "lessThanOrEqual" }[f.op], v: String(n.v) }] : null;
+				case "notblank": return [{ o: "notEqual", v: " " }];
+			}
+			return null;
+		};
+		var ops = [], and = false, ok = true;
+		fs.forEach(function (f) { var l = conds(f); if (!l) { ok = false; return; } ops = ops.concat(l); if (f.op === "cust") and = !!f.and; });
+		if (fs.length > 1) { and = true; if (fs.some(function (f) { return f.op === "cust" && f.ops.length > 1 && !f.and; })) ok = false; }
+		if (ok && ops.length && ops.length <= 2) return '<filterColumn colId="' + id + '"><customFilters' + (ops.length > 1 && and ? ' and="1"' : "") + ">" + ops.map(function (p) { return "<customFilter" + (p.o && p.o !== "equal" ? ' operator="' + p.o + '"' : "") + ' val="' + esc(p.v) + '"/>'; }).join("") + "</customFilters></filterColumn>";
+		var seen = {}, had = {}, out = [], dg = [], blank = false;
+		cells.forEach(function (c) {
+			if (!pass(c)) return; if (isE(c)) { blank = true; return; }
+			var k = String(c.t).toLowerCase(); had[k.trim()] = 1; if (seen[k]) return; seen[k] = 1;
+			if (c.d && typeof c.v === "number") { var p = dateParts(c.v), g = p[3] || p[4] || p[5] ? 6 : 3; dg.push('<dateGroupItem ' + p.slice(0, g).map(function (x, i) { return DG[i] + '="' + x + '"'; }).join(" ") + ' dateTimeGrouping="' + DG[g - 1] + '"/>'); }
+			else out.push(c.t);
+		});
+		// ticked values no row has any more stay ticked
+		if (fs.length === 1 && (fs[0].op === "in" || fs[0].op === "fin")) { (fs[0].vals || []).forEach(function (t) { if (t === "") { blank = true; return; } if (!had[t.toLowerCase()] && !dg.length) { had[t.toLowerCase()] = 1; out.push(t); } }); if (fs[0].blank) blank = true; }
+		if (fs.length === 1 && fs[0].op === "blank") blank = true;
+		var inner = out.map(function (t) { return '<filter val="' + esc(t) + '"/>'; }).join("") + dg.filter(function (x, i) { return dg.indexOf(x) === i; }).join("");
+		return '<filterColumn colId="' + id + '"><filters' + (blank ? ' blank="1"' : "") + (inner ? ">" + inner + "</filters>" : "/>") + "</filterColumn>";
+	}
+	// a filter read from the file as a filter of the view
+	function fileFilter(f) { return f.ops ? { c: f.c, op: "cust", ops: f.ops, and: f.and, v: custText(f) } : { c: f.c, op: "fin", vals: f.vals, blank: f.blank, dates: f.dates, v: (f.vals || []).length + (f.dates || []).length + (f.blank ? 1 : 0) + " value" + ((f.vals || []).length + (f.dates || []).length + (f.blank ? 1 : 0) === 1 ? "" : "s") }; }
 	function matchFilter(value, text, f) {
 		var t = (text == null ? "" : String(text)), lo = t.toLowerCase(), q = String(f.v == null ? "" : f.v), ql = q.toLowerCase().trim();
 		var empty = value == null || value === "";
 		switch (f.op) {
 			case "in": return (f.vals || []).indexOf(t.trim()) >= 0;   // a ticked-values list (table header menu), by the shown text
-			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0; }   // a table filter saved in the file (lower-case values)
+			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0 || dateIn(value, f.dates); }   // a table filter saved in the file (lower-case values)
+			case "cust": { var cr = (f.ops || []).map(function (p) { return custOne(p, value, t); }); return !cr.length || (f.and ? cr.every(Boolean) : cr.some(Boolean)); }
 			case "blank": return empty;
 			case "notblank": return !empty;
 			case "contains": return lo.indexOf(ql) >= 0;
@@ -1063,7 +1136,7 @@
 			if (!t || !t.g || !t.fcols || !t.fcols.length || t.fok === false || (tov && tov[t.name])) return;
 			var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0); if (r2 < r1) return;
 			out.ranges.push([r1, r2]);
-			t.fcols.forEach(function (f) { out.filters.push({ c: f.c, op: "fin", vals: f.vals, blank: f.blank, t: t.name, r1: r1, r2: r2, file: true }); });
+			t.fcols.forEach(function (f) { out.filters.push(Object.assign(fileFilter(f), { t: t.name, r1: r1, r2: r2, file: true })); });
 		});
 		return out;
 	}
@@ -1154,7 +1227,7 @@
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
 		adjust: adjust, renameSheetRefs: renameSheetRefs, chartRef: chartRef, sheetShifts: sheetShifts, volatileCells: volatileCells, moveAnchor: moveAnchor, patchDrawing: patchDrawing, versionsToDrop: versionsToDrop, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
-		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
+		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fileFilter: fileFilter, filterColXml: filterColXml, custText: custText, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName
 	};
 	/* names of keys in the page's texts, where "Ctrl" (also "Ctrl+S (Cmd+S)", "Ctrl / Cmd") is the main key: mode "" = as written,
@@ -2738,21 +2811,54 @@
 			return "<" + p + "tableColumn" + a + (inner ? ">" + inner + "</" + p + "tableColumn>" : "/>");
 		});
 	}
+	// the filter saved with a table or a sheet (Excel hid the other rows) -> {fcols, fok, unk}. fcols: the filters this page understands,
+	// [{c: sheet column, vals: [lower-case texts], blank, dates: [[year, month, day...]]} (a ticked list) or {c, ops: [{o, v}], and} (conditions)].
+	// fok: every filter of it is one of those (the page then judges the rows by their values, not by the hidden flags Excel saved,
+	// which go out of date when cells change); unk: some are not (top 10, by colour, "this month")
+	function parseAF(af, g) {
+		var out = { fcols: [], fok: true, unk: false };
+		(af ? kids(af, "filterColumn") : []).forEach(function (fc) {
+			if (!fc.c.length) return;   // only says the column has no button
+			var fs = kid(fc, "filters"), cf = kid(fc, "customFilters"), c = g.s.c + (+fc.a.colId || 0);
+			if (fc.c.length === 1 && cf) { out.fcols.push({ c: c, and: on(cf.a.and), ops: kids(cf, "customFilter").map(function (f) { return { o: f.a.operator || "equal", v: f.a.val == null ? "" : f.a.val }; }) }); return; }
+			if (!fs || fc.c.length !== 1) { out.fok = false; out.unk = true; if (!fs) return; }
+			var o = { c: c, vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) };
+			var dg = kids(fs, "dateGroupItem").map(function (d) { var p = [], u = ["year", "month", "day", "hour", "minute", "second"]; for (var i = 0; i < 6 && d.a[u[i]] != null; i++) { p.push(+d.a[u[i]]); if (u[i] === d.a.dateTimeGrouping) break; } return p; }).filter(function (p) { return p.length; });
+			if (dg.length) o.dates = dg;
+			out.fcols.push(o);
+		});
+		return out;
+	}
+	// put the filters set here into an <autoFilter> (of a table part or a sheet). fp: {ref, cols: {colId: "<filterColumn ...>"}, rest: keep the
+	// other columns' filters}; a column without a filter button keeps that
+	function filterCols(tx, fp) {
+		var re = /<((?:\w+:)?)autoFilter\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?autoFilter>)/, m = re.exec(tx);
+		var p = m ? m[1] : (/<(\w+:)?table\b/.exec(tx) || [])[1] || "", list = {}, ids;
+		((m && m[3] || "").match(/<(?:\w+:)?filterColumn\b[^>]*?\/>|<(?:\w+:)?filterColumn\b[^>]*>[\s\S]*?<\/(?:\w+:)?filterColumn>/g) || []).forEach(function (fc) {
+			var id = (/\bcolId="(\d+)"/.exec(fc) || [])[1], head = /^<[^>]*?(\/?)>/.exec(fc), noBtn = /\s(?:hiddenButton="(?:1|true)"|showButton="(?:0|false)")/.exec(head[0]);
+			if (id == null) return;
+			if (fp.rest || head[1]) list[id] = { xml: fc, btn: noBtn && noBtn[0] }; else if (noBtn) list[id] = { xml: "<" + p + 'filterColumn colId="' + id + '"' + noBtn[0] + "/>", btn: noBtn[0] };
+		});
+		for (var k in fp.cols) { var x = fp.cols[k]; if (p) x = x.replace(/<(\/?)(?=\w)/g, "<$1" + p); list[k] = { xml: list[k] && list[k].btn ? x.replace(/(colId="\d+")/, function (a) { return a + list[k].btn; }) : x }; }
+		ids = Object.keys(list).sort(function (a, b) { return a - b; });
+		var at = m ? m[2] : "", inner = ids.map(function (i) { return list[i].xml; }).join("");
+		if (fp.ref) at = at.replace(/\sref="[^"]*"/, "").replace(/\s+$/, "") + ' ref="' + fp.ref + '"';
+		var el = "<" + p + "autoFilter" + at + (inner ? ">" + inner + "</" + p + "autoFilter>" : "/>");
+		if (m) return tx.replace(m[0], function () { return el; });
+		return /<(?:\w+:)?table\b/.test(tx) ? (inner ? tx.replace(/<(?:\w+:)?table\b[^>]*>/, function (t) { return t + el; }) : tx) : el;
+	}
 	function parseTable(s) {
 		var x = xml(s), g = parseRange(x.a.ref), si = kid(x, "tableStyleInfo");
 		if (!g) return null;
+		var fl = parseAF(kid(x, "autoFilter"), g);
 		return {
+			fcols: fl.fcols, fok: fl.fok, unk: fl.unk,
 			name: x.a.displayName || x.a.name, g: g, ref: x.a.ref,
 			header: x.a.headerRowCount !== "0", totals: on(x.a.totalsRowCount) || +(x.a.totalsRowCount || 0) > 0 || on(x.a.totalsRowShown, false) && +(x.a.totalsRowCount || 0) > 0,
 			style: si ? si.a.name : "", rowStripes: si ? on(si.a.showRowStripes, false) : false, colStripes: si ? on(si.a.showColumnStripes, false) : false,
 			firstCol: si ? on(si.a.showFirstColumn, false) : false, lastCol: si ? on(si.a.showLastColumn, false) : false,
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
-			filter: !!kid(x, "autoFilter"),
-			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
-			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })(),
-			// true when every filter of the table is a plain list of values (the page can then judge its rows by their values,
-			// not by the hidden flags Excel saved, which go out of date when cells change); false for custom / date / top-10 filters
-			fok: (function () { var af = kid(x, "autoFilter"); if (!af) return true; return kids(af, "filterColumn").every(function (fc) { var fs = kid(fc, "filters"); return !!fs && !kid(fs, "dateGroupItem") && fc.c.length === 1; }); })()
+			filter: !!kid(x, "autoFilter")
 		};
 	}
 
@@ -2786,6 +2892,7 @@
 		});
 	}
 
+	var AFNAME = "this sheet";   // the name the sheet's own filter goes by in the view (no table can be called that: it has a space)
 	/* ---------- sheet XML (sheetData scanned with regular expressions) ---------- */
 	function parseSheet(s, styles) {
 		var out = { keep: {}, dvRaw: [], extRaw: [], pane: null, view: {}, cols: [], rowsHidden: [], rowXf: {}, cells: [], cf: [], cfRaw: [], tableRids: [], drawingRid: null, tabColor: null, defaultRowHeight: 15, merges: [] };
@@ -2802,6 +2909,9 @@
 			out.view = { showGridLines: sv.a.showGridLines !== "0" && sv.a.showGridLines !== "false", rtl: on(sv.a.rightToLeft), zoom: +(sv.a.zoomScale || 100), ownZoom: +(sv.a.zoomScale || 0) || null, tabSelected: on(sv.a.tabSelected) };
 			var pn = kid(sv, "pane");
 			if (pn && (pn.a.state === "frozen" || pn.a.state === "frozenSplit")) out.pane = { r: Math.round(+(pn.a.ySplit || 0)), c: Math.round(+(pn.a.xSplit || 0)), top: pn.a.topLeftCell || "" };
+			// where the sheet was left: the selected cells and the first row / column showing (below / beside the frozen part)
+			var sl = kids(sv, "selection"), s1 = (pn && sl.filter(function (q) { return (q.a.pane || "topLeft") === (pn.a.activePane || "topLeft"); })[0]) || sl[0], tl = cellRef((out.pane ? pn.a.topLeftCell : sv.a.topLeftCell) || ""), ac = s1 && cellRef(s1.a.activeCell || "A1"), sg = s1 && s1.a.sqref && !/\s/.test(s1.a.sqref.trim()) && cellRef(s1.a.sqref.split(":")[0]) ? parseRange(s1.a.sqref) : null;
+			if (tl || ac) out.place = { tr: tl ? tl.r : out.pane ? out.pane.r : 0, tc: tl ? tl.c : out.pane ? out.pane.c : 0, ar: ac ? ac.r : 0, ac: ac ? ac.c : 0, g: ac && sg && ac.r >= sg.s.r && ac.r <= sg.e.r && ac.c >= sg.s.c && ac.c <= sg.e.c && (sg.s.r !== sg.e.r || sg.s.c !== sg.e.c) ? sg : null };
 		}
 		var fp = kid(hx, "sheetFormatPr"); if (fp && fp.a.defaultRowHeight) out.defaultRowHeight = +fp.a.defaultRowHeight;
 		kids(kid(hx, "cols"), "col").forEach(function (c) {
@@ -2834,6 +2944,9 @@
 		// breaks (keep), the rules for what a cell may hold (dvRaw) and the newer Excel features (extRaw, one string per <ext>)
 		var rootTag = (/<worksheet\b[^>]*>/.exec(head) || [""])[0];
 		KEEP.forEach(function (t) { var e = rawEl(HEAD_KEEP[t] ? head : tailNoExt, t); if (e) out.keep[t] = tidyRaw(e, rootTag); });
+		// the sheet's own filter (Data > Filter on cells that are not a table)
+		var afR = rawEl(tailNoExt, "autoFilter"), afx = afR && kid(tx, "autoFilter"), afg = afx && parseRange(afx.a.ref);
+		if (afg) { var afp = parseAF(afx, afg); out.af = { name: AFNAME, sheet: true, g: afg, ref: afx.a.ref, header: true, totals: false, fcols: afp.fcols, fok: afp.fok, unk: afp.unk, raw: tidyRaw(afR, rootTag) }; }
 		var dvr = rawEl(tailNoExt, "dataValidations"); if (dvr) out.dvRaw = (dvr.match(/<dataValidation\b[^>]*\/>|<dataValidation\b[^>]*>[\s\S]*?<\/dataValidation>/g) || []).map(function (e) { return tidyRaw(e, rootTag); });
 		if (extAt >= 0) out.extRaw = (tail.slice(extAt).match(/<ext\b[^>]*>[\s\S]*?<\/ext>/g) || []).filter(function (e) { return !/\sr:id=/.test(e); }).map(function (e) { return tidyRaw(e, rootTag); }).filter(Boolean);
 		while ((cm = cfRe.exec(tailNoExt))) out.cfRaw.push(cm[0].replace(/<(?:\w+:)?extLst>[\s\S]*?<\/(?:\w+:)?extLst>/g, ""));
@@ -3069,7 +3182,10 @@
 				return Promise.all([T(sh.part), T(relsPath(sh.part))]).then(function (x) {
 					if (x[0] == null) return;
 					var big = x[0].length > (opt.maxSheetChars || 80e6);
+					// a sheet that is only a chart (Excel: Move Chart > New sheet): shown as an empty sheet with that chart on it, saved as it was
+					if (/<(?:\w+:)?chartsheet\b/.test(x[0].slice(0, 3000))) { sh.chartXml = x[0]; x[0] = x[0].replace(/(<\/?)(?:\w+:)?chartsheet\b/g, "$1worksheet").replace(/<(?=pageMargins|pageSetup|headerFooter|drawing)/, "<sheetData/><"); }
 					Object.assign(sh, parseSheet(big ? x[0].replace(/<sheetData[\s\S]*<\/sheetData>/, "<sheetData/>") : x[0], model.styles));
+					if (sh.chartXml) { sh.view.zoom = 100; sh.view.ownZoom = null; }   // "fit to the window" in Excel, whatever number is with it
 					sh.rels = parseRels(x[1], sh.part); sh.relsRaw = x[1];
 					sh.tables = []; sh.objects = [];
 					var jobs = sh.tableRids.map(function (id) { var rel = sh.rels[id]; if (!rel) return null; return T(rel.target).then(function (s) { if (!s) return; var t = parseTable(s); if (t) { t.part = rel.target; t.els = tableElements(t, model.styles, model.theme); sh.tables.push(t); } }); });
@@ -3092,6 +3208,7 @@
 					if (drel) { sh.drawingPart = drel.target; jobs.push(Promise.all([T(drel.target), T(relsPath(drel.target))]).then(function (d) {
 						if (!d[0]) return;
 						var objs = parseDrawing(d[0], parseRels(d[1], drel.target));
+						if (sh.chartXml) objs.forEach(function (o) { if (!o.anchor.from && !(o.anchor.ext && o.anchor.ext.w > 99 && o.anchor.ext.h > 99)) { o.anchor.pos = { x: 0, y: 0 }; o.anchor.ext = { w: 920, h: 600 }; } });   // "fit to the window", no size written
 						return Promise.all(objs.map(function (o) {
 							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.xml = cs || ""; o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
 							if (o.type === "pic") return entryBytes(z, o.target, inflate).then(function (b) { if (b) { o.bytes = b; o.mime = /\.png$/i.test(o.target) ? "image/png" : /\.gif$/i.test(o.target) ? "image/gif" : /\.svg$/i.test(o.target) ? "image/svg+xml" : /\.(jpe?g)$/i.test(o.target) ? "image/jpeg" : /\.emf$/i.test(o.target) ? "" : "image/" + (o.target.split(".").pop() || "png"); if (o.mime) sh.objects.push(o); } });
@@ -3551,16 +3668,27 @@
 	}
 
 	/* ---------- saving: graft the original parts onto SheetJS's output ---------- */
-	function paneXml(fr) {
-		if (!fr || (!fr.r && !fr.c)) return "";
-		var tl = colName(fr.c) + (fr.r + 1), ap = fr.r && fr.c ? "bottomRight" : fr.r ? "bottomLeft" : "topRight";
-		return '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + tl + '" activePane="' + ap + '" state="frozen"/><selection pane="' + ap + '" activeCell="' + tl + '" sqref="' + tl + '"/>';
+	// pl: where the sheet was left {tr, tc (first row / column showing), ar, ac (the cell), g (the selected cells) | null}; null = the top
+	function selXml(pl, pane) {
+		var a = colName(pl.ac) + (pl.ar + 1), g = pl.g, sq = g && (g.s.r !== g.e.r || g.s.c !== g.e.c) ? colName(g.s.c) + (g.s.r + 1) + ":" + colName(g.e.c) + (g.e.r + 1) : a;
+		return "<selection" + (pane ? ' pane="' + pane + '"' : "") + ' activeCell="' + a + '" sqref="' + sq + '"/>';
 	}
-	function sheetViewsXml(fr, view, selected) {
+	function paneXml(fr, pl) {
+		if (!fr || (!fr.r && !fr.c)) return "";
+		if (!pl) pl = { tr: fr.r, tc: fr.c, ar: fr.r, ac: fr.c };
+		var tl = colName(Math.max(fr.c, pl.tc | 0)) + (Math.max(fr.r, pl.tr | 0) + 1), low = fr.r && pl.ar >= fr.r, right = fr.c && pl.ac >= fr.c;
+		var ap = low ? (right ? "bottomRight" : "bottomLeft") : right ? "topRight" : "topLeft";
+		return '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + tl + '" activePane="' + ap + '" state="frozen"/>' + selXml(pl, ap);
+	}
+	function sheetViewsXml(fr, view, selected, pl) {
 		var a = ' workbookViewId="0"' + (selected ? ' tabSelected="1"' : "") + (view && view.showGridLines === false ? ' showGridLines="0"' : "") + (view && view.rtl ? ' rightToLeft="1"' : "") + (view && view.zoom && view.zoom !== 100 ? ' zoomScale="' + view.zoom + '"' : "");
-		var p = paneXml(fr);
+		var p = paneXml(fr, pl);
+		if (!p && pl && (pl.tr || pl.tc)) a += ' topLeftCell="' + colName(pl.tc) + (pl.tr + 1) + '"';
+		if (!p && pl && (pl.ar || pl.ac || pl.g)) p = selXml(pl, "");
 		return "<sheetViews><sheetView" + a + (p ? ">" + p + "</sheetView>" : "/>") + "</sheetViews>";
 	}
+	// the place a sheet written that way opens at (to know later whether the file was moved on by another program)
+	function placeKey(fr, pl) { var x = parseSheet("<worksheet>" + sheetViewsXml(fr, null, false, pl) + "<sheetData/></worksheet>").place; return x ? [x.tr, x.tc, x.ar, x.ac].join(",") : ""; }
 	// add empty formatted cells ([r, c, s] triples, SheetJS does not write cells without a value) and rows that must exist
 	// (rowAttrs: {r: ' hidden="1"'}) into a sheet's <sheetData>, keeping rows and cells in order
 	function addStubCells(s, stubs, rowAttrs) {
@@ -3812,6 +3940,7 @@
 		var O = model ? function (n) { return entryBytes(model.zip, n, inflate); } : null;
 		var write = {};   // name -> Uint8Array (new or changed)
 		var copy = {};    // name -> original zip entry (copied as is)
+		var drop = {}, moved = {};   // parts SheetJS wrote that go / that another part takes the place of (chart sheets)
 		var ct, wbRelsP, report = { charts: 0, tables: 0, cf: 0, pics: 0, styles: !!(model && model.styles.raw) };
 		return Promise.all([T("[Content_Types].xml"), T("_rels/.rels")]).then(function (r) {
 			ct = r[0];
@@ -3832,6 +3961,7 @@
 				var si = info.sheets[i]; if (!part || !si) return;
 				jobs.push(Promise.all([T(part), T(relsPath(part))]).then(function (x) {
 					var s = x[0], relsRaw = x[1], newRels = [];
+					if (si.chartOnly && model && si.model && si.model.drawingPart) { chartSheet(part, i, si); return; }
 					// cell styles
 					if (si.cells) s = s.replace(/<c r="([A-Z]+)(\d+)"([^>]*?)(\/?)>/g, function (m, col, row, rest, sl) {
 						var want = si.cells.get((+row - 1) + ":" + colIndex(col));
@@ -3840,7 +3970,7 @@
 					});
 					if ((si.stubs && si.stubs.length) || si.rowAttrs) s = addStubCells(s, si.stubs || [], si.rowAttrs);
 					// freeze panes + view
-					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0));
+					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0), si.place);
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
@@ -3852,6 +3982,7 @@
 						if (sm.dvRaw && sm.dvRaw.length) s = putEl(s, "dataValidations", '<dataValidations count="' + sm.dvRaw.length + '">' + sm.dvRaw.join("") + "</dataValidations>");
 						if (sm.extRaw && sm.extRaw.length) s = putEl(s, "extLst", "<extLst>" + sm.extRaw.join("") + "</extLst>");
 					}
+					if (si.af) s = putEl(s, "autoFilter", filterCols(si.af.raw || "", si.af));   // the sheet's own filter
 					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk != null ? info.rowsOk : info.structOk;
 					if (sm && model && (sOk || rOk)) {
 						if (rOk && sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
@@ -3874,7 +4005,7 @@
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
 									if (tr && tr.tot) tx = tableTotals(tx, tr.tot);   // its total row was added, changed or removed here
-									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
+									if (info.tableFilters && info.tableFilters[t.part]) tx = filterCols(tx, info.tableFilters[t.part]).replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // the filters set or cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
 									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
@@ -3923,6 +4054,17 @@
 					}
 				}));
 			});
+			// a chart sheet goes back as one, in place of the worksheet SheetJS wrote for it
+			function chartSheet(part, i, si) {
+				var to = "xl/chartsheets/sheetMes" + (i + 1) + ".xml", c = si.model.chartXml, root = (/<(?:\w+:)?chartsheet\b[^>]*>/.exec(c) || [""])[0], px = (/xmlns:(\w+)="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships"/.exec(root) || [0, "r"])[1];
+				c = c.replace(/<(?:\w+:)?(?:legacyDrawing|legacyDrawingHF|drawingHF|picture|webPublishItems|customSheetViews)\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?(?:legacyDrawing|legacyDrawingHF|drawingHF|picture|webPublishItems|customSheetViews)>)/g, "");
+				c = c.replace(/<(?:\w+:)?(?:pageSetup|drawing)\b[^>]*>/g, function (m) { return /^<(?:\w+:)?drawing/.test(m) ? m.replace(/(\s\w+:id=")[^"]*"/, '$1rId1"') : m.replace(new RegExp("\\s" + px + ':id="[^"]*"'), ""); });
+				c = c.replace(/<(?:\w+:)?sheetView\b[^>]*?(?=\s*\/?>)/, function (m) { m = m.replace(/\stabSelected="[^"]*"/, ""); return i === (info.active || 0) ? m + ' tabSelected="1"' : m; });
+				write[to] = enc(c); write[relsPath(to)] = enc(relsXml([{ id: "rId1", type: REL + "drawing", target: relRel(to, si.model.drawingPart) }]));
+				ct = ct.replace(new RegExp('<Override[^>]*PartName="/' + part.replace(/[.]/g, "\\.") + '"[^>]*/>'), ""); ct = ctAdd(ct, to, "application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml");
+				drop[part] = drop[relsPath(part)] = 1; moved[part] = to;
+				copyTree(si.model.drawingPart); report.charts += si.model.objects.length;
+			}
 			// copy a part and everything its .rels points at (drawings -> charts -> chart styles / colours / images)
 			var seen = {};
 			function copyTree(p, shifts) {
@@ -3950,12 +4092,14 @@
 					else if (wk.bookViews) wx = wx.replace(elRe("bookViews"), function () { return wk.bookViews; });
 					if (wk.workbookProtection && !/<workbookProtection/.test(wx)) wx = wx.replace(/<bookViews\b/, function (m) { return wk.workbookProtection + m; });
 					if (wk.calcPr && !/<calcPr/.test(wx)) wx = wx.replace(/<definedNames\b[\s\S]*?<\/definedNames>|<\/sheets>(?![\s\S]*<definedNames)/, function (m) { return m + wk.calcPr; });
+					wx = wx.replace(/<definedName name="_xlnm\._FilterDatabase"(?![^>]*\shidden=)/g, '$& hidden="1"');   // like Excel: not in its list of names
 					// the active tab = the sheet marked selected (else Excel opens with two sheets grouped)
 					if (info.active != null) wx = wx.replace(/<workbookView\b[^>]*?\/?>/, function (m) {
 						var a = +info.active; m = m.replace(/\sactiveTab="\d+"/, "").replace(/<workbookView\b/, '<workbookView activeTab="' + a + '"');
 						return m.replace(/\sfirstSheet="(\d+)"/, function (q, f) { return +f > a ? ' firstSheet="' + a + '"' : q; });
 					});
-					if (!pcs.length) { write[W.wbPart] = enc(wx); return; }
+					for (var mv in moved) for (var rk in W.rels) if (W.rels[rk].target === mv) rr = rr.replace(new RegExp('<Relationship\\b[^>]*\\bId="' + rk + '"[^>]*/>'), '<Relationship Id="' + rk + '" Type="' + REL + 'chartsheet" Target="' + relRel(W.wbPart, moved[mv]) + '"/>');
+					if (!pcs.length) { write[W.wbPart] = enc(wx); if (Object.keys(moved).length) write[wbRelsP] = enc(rr); return; }
 					var items = pcs.map(function (pc, k) {
 						var id = "rIdMesC" + (k + 1); while (rr.indexOf('Id="' + id + '"') >= 0) id += "x";
 						add.push('<Relationship Id="' + id + '" Type="' + REL + 'pivotCacheDefinition" Target="' + relRel(W.wbPart, pc.part) + '"/>');
@@ -3973,7 +4117,7 @@
 		}).then(function () {
 			write["[Content_Types].xml"] = enc(ct);
 			Object.keys(copy).concat(Object.keys(write)).forEach(function (n) { if (order.indexOf(n) < 0) order.push(n); });
-			return Promise.all(order.map(function (n) {
+			return Promise.all(order.filter(function (n) { return !drop[n]; }).map(function (n) {
 				if (write[n]) return { name: n, data: write[n] };
 				if (copy[n]) return { name: n, raw: copy[n].raw, method: copy[n].method, crc: copy[n].crc, usize: copy[n].usize };
 				var e = z.files[n];
@@ -3992,7 +4136,7 @@
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
 		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, overInk: overInk, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
-		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
+		addStubCells: addStubCells, paneXml: paneXml, placeKey: placeKey, filterCols: filterCols, parseAF: parseAF, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }
 	else root.MESXLO = api;
@@ -4025,7 +4169,7 @@
 			});
 			var xml = HDR + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="' + t.id + '" name="' + esc(t.name) + '" displayName="' + esc(t.name) + '" ref="' + ref + '"' +
 				(t.header ? "" : ' headerRowCount="0"') + (t.totals ? ' totalsRowCount="1"' : ' totalsRowShown="0"') + ">" +
-				(af ? '<autoFilter ref="' + af + '"/>' : "") +
+				(af ? '<autoFilter ref="' + af + '"' + (t.afx ? ">" + t.afx + "</autoFilter>" : "/>") : "") +
 				'<tableColumns count="' + cols.length + '">' + cols.join("") + "</tableColumns>" +
 				'<tableStyleInfo name="' + esc(t.style || "TableStyleMedium2") + '" showFirstColumn="' + (t.firstCol ? 1 : 0) + '" showLastColumn="' + (t.lastCol ? 1 : 0) + '" showRowStripes="' + (t.rowStripes === false ? 0 : 1) + '" showColumnStripes="' + (t.colStripes ? 1 : 0) + '"/></table>';
 			return t.totals && t.tot && O.tableTotals ? O.tableTotals(xml, t.tot) : xml;
@@ -5358,7 +5502,7 @@
 		if (height > RH && !(sa && sa.css.wrap)) cls += hasNl(t) ? " tall nl" : " tall";   // line breaks show even without Wrap text, once the row has room
 		if (hitSet && hitSet.has(ar + ":" + c)) cls += " hit";
 		var tb = "";
-		if (ar != null && (ws()["!mestables"] || (sx() && sx().tables && sx().tables.length))) { var tt = tableAt(ar, c); if (tt && tt.header && tt.filterBtn !== false && ar === tt.g.s.r) { var vv = views[wb.SheetNames[si]], on = vv && vv.filters && vv.filters.some(function (f) { return f.c === c && f.t === tt.name; }); tb = '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-tf="' + ar + ":" + c + '" aria-label="Sort and filter ' + esc(t) + '" tabindex="-1">' + (on ? "&#9660;&#8226;" : "&#9662;") + "</button>"; cls += " has-tfb"; } }
+		if (ar != null && (ws()["!mestables"] || (sx() && sx().tables && sx().tables.length))) { var tt = tableAt(ar, c); if (tt && tt.header && tt.filterBtn !== false && ar === tt.g.s.r) { var vv = views[wb.SheetNames[si]], on = (vv && vv.filters && vv.filters.some(function (f) { return f.c === c && f.t === tt.name; })) || (tt.fcols && tt.fcols.some(function (f) { return f.c === c; }) && !tableFiltered(tt)); tb = '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-tf="' + ar + ":" + c + '" aria-label="Sort and filter ' + esc(t) + '" tabindex="-1">' + (on ? "&#9660;&#8226;" : "&#9662;") + "</button>"; cls += " has-tfb"; } }
 		if (!tb && ar != null && ws()["!mespiv"]) { var pvc = pivotAt(ar, c); if (pvc) { tb = pvHeaderBtn(pvc, ar, c); if (tb) cls += " has-tfb"; } }
 		var body = box ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t);
 		if (t && cell && cell.t === "n" && cell.z && cell.z !== "General") {
@@ -5536,7 +5680,9 @@
 		var out = [];
 		areas.forEach(function (a) {
 			var w = wb.Sheets[a.sheet], d = w["!data"] || [], rows = w["!rows"] || [], cs = w["!cols"] || [], g = a.g;
-			for (var r = g.s.r; r <= Math.min(g.e.r, g.s.r + 20000); r++) {
+			// a series that runs over a whole table leaves its total row out, as Excel does (one bar as tall as all the others together)
+			var tot = g.e.r > g.s.r && allTables().some(function (t) { return t.totals && t.sheet === a.sheet && t.g.e.r === g.e.r && g.s.r >= t.g.s.r && g.s.c >= t.g.s.c && g.e.c <= t.g.e.c; }) ? 1 : 0;
+			for (var r = g.s.r; r <= Math.min(g.e.r - tot, g.s.r + 20000); r++) {
 				if (vis && rows[r] && rows[r].hidden && g.e.r > g.s.r) continue;
 				for (var c = g.s.c; c <= Math.min(g.e.c, g.s.c + 2000); c++) {
 					if (vis && cs[c] && cs[c].hidden && g.e.c > g.s.c) continue;
@@ -5589,13 +5735,15 @@
 			});
 		});
 	}
+	// the last row a chart or picture of this sheet reaches
+	function objBottom() { var x = sx(), b = 0; (x && x.objects || []).forEach(function (o) { var a = o.anchor; if (a.to) b = Math.max(b, a.to.r); else if (a.from) b = Math.max(b, a.from.r + Math.ceil((a.ext ? a.ext.h : 0) / 15)); }); (ws()["!mescharts"] || []).forEach(function (c) { if (c.at && c.at.to) b = Math.max(b, c.at.to.r); }); return Math.min(b, nRows + 5000); }
 	function drawObjects(now) {
 		if (!now) { clearTimeout(objT); objT = setTimeout(function () { drawObjects(true); }, 60); return; }
 		if (chP && (!wb || chWs !== ws() || !chGet(chP))) chClose();   // another sheet or file
 		var box = $("xl-objs"); if (!box) return;
 		var x = wb && sx();
 		var mine = ws()["!mescharts"];
-		if ((!x || !x.objects.length) && !(mine && mine.length) || !S.objs || isSF() || YD(NR) > MAXH) { box.innerHTML = ""; return; }
+		if ((!x || !x.objects.length) && !(mine && mine.length) || !S.objs || (view() && view().sort) || YD(NR) > MAXH) { box.innerHTML = ""; return; }
 		opsSync();
 		var html = [], dark = isDark(), shifts = x ? X.sheetShifts(x.name, wb.__ops) : [];
 		(x ? x.objects : []).forEach(function (o, i) {
@@ -6020,14 +6168,14 @@
 		stale = {}; cssCache = {}; cfc = null;
 	}
 	// what ooxml.js read for a sheet and that moves with inserted / deleted rows: tables, conditional formatting, row styles
-	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref, t.totals, t.totCh]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), dvRaw: x.dvRaw, extRaw: x.extRaw, rowXf: x.rowXf }; }
-	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; a[0].totals = a[3]; a[0].totCh = a[4]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.dvRaw = m.dvRaw; x.extRaw = m.extRaw; x.rowXf = m.rowXf; }
+	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref, t.totals, t.totCh, t.fcols]; }), af: x.af && [x.af, x.af.g, x.af.fcols], cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), dvRaw: x.dvRaw, extRaw: x.extRaw, rowXf: x.rowXf }; }
+	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; a[0].totals = a[3]; a[0].totCh = a[4]; a[0].fcols = a[5]; return a[0]; }); if (m.af) { x.af = m.af[0]; x.af.g = m.af[1]; x.af.fcols = m.af[2]; } x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.dvRaw = m.dvRaw; x.extRaw = m.extRaw; x.rowXf = m.rowXf; }
 	// a table whose file filter was changed / cleared here (view.tov) stays that way after rows or columns change: otherwise the
 	// rows Excel saved as hidden came back hidden, which looked like the file had gone back to its saved filter
 	function keepTov(old) {
 		Object.keys(old || {}).forEach(function (n) {
 			var o = old[n], w = wb.Sheets[n], x = w && sx(w); if (!o || !x) return;
-			var tabs = (x.tables || []).concat(w["!mestables"] || []), byName = {};
+			var tabs = (x.tables || []).concat(w["!mestables"] || [], x.af || []), byName = {};
 			tabs.forEach(function (t) { if (t && t.g && t.name) byName[t.name] = t; });
 			var tov = {}, any = false;
 			Object.keys(o.tov || {}).forEach(function (name) { var t = byName[name]; if (t) { tov[name] = [t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)]; any = true; } });
@@ -6284,7 +6432,7 @@
 	document.addEventListener("pointerdown", function (e) { if (shMenuEl && !e.target.closest(".xl-shmenu") && !e.target.closest("#xl-shid")) closeShMenu(); }, true);
 	function showSheet(i, keepEdit) {
 		if (editing && !keepEdit) commitEdit();
-		if (wb.SheetNames[si]) { var ar0 = actualRow(sel.ar); views["@" + wb.SheetNames[si]] = { st: scroll.scrollTop, sl: scroll.scrollLeft, sel: Object.assign({}, sel), ar: ar0 == null ? 0 : ar0, ac: sel.ac, vis: !restoring }; }
+		if (wb.SheetNames[si]) { var ar0 = actualRow(sel.ar); views["@" + wb.SheetNames[si]] = { st: scroll.scrollTop, sl: scroll.scrollLeft, sel: Object.assign({}, sel), ar: ar0 == null ? 0 : ar0, ac: sel.ac, vis: !restoring, pl: placeNow() }; }
 		si = i; hits = []; hitSet = null; hitIx = -1; $("xl-qn").textContent = ""; zoomSheet();
 		dims(); layout(); renderSheets();
 		var back = views["@" + wb.SheetNames[si]];
@@ -6296,7 +6444,8 @@
 		else { sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; }
 		var st0 = scroll.scrollTop, sl0 = scroll.scrollLeft;
 		ensureView();
-		if (back) { scroll.scrollTop = st0; scroll.scrollLeft = sl0; }
+		if (back && back.sel == null && back.st == null && back.pl) goPlace(back.pl);
+		else if (back) { scroll.scrollTop = st0; scroll.scrollLeft = sl0; }
 		clampSel(); showActive(); renderFilterBar(); render(); drawObjects();
 		var hs = wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[si];
 		if (hs && hs.Hidden) note("“" + esc(wb.SheetNames[si]) + "” is a " + (hs.Hidden === 2 ? "very hidden" : "hidden") + " sheet: Excel does not show its tab. <button type=\"button\" class=\"xl-link\" id=\"xl-unhide\">Unhide it in the saved file</button>");
@@ -6311,6 +6460,44 @@
 	$("xl-shid").onclick = function () { if (!wb) return; if (shMenuEl) { closeShMenu(); return; } var r = this.getBoundingClientRect(); hiddenMenu(r.left, r.top); };
 	$("xl-stabs").addEventListener("dblclick", function (e) { var b = e.target.closest("[data-si]"); if (b) renameSheet(+b.getAttribute("data-si")); });
 	$("xl-sadd").onclick = function () { if (!wb) newBook(); else addSheet(); };
+
+	/* ---------- where a sheet was left ----------
+	   place = {tr, tc: the first row and column showing (below / beside the frozen part), ar, ac: the selected cell, g: the selected
+	   cells | null}, all the sheet's own rows. It is written into the .xlsx the way Excel does (<pane topLeftCell>, <selection>) and
+	   read back when the file opens (ooxml.js sheetViewsXml / parseSheet). */
+	function placeNow() {
+		var I = scrollInfo(), sorted = !!(view() && view().sort), a = actualRow(sel.ar), f = actualRow(sel.fr), t = sorted ? base : actualRow(Math.max(0, drAt(I.P + 8)));
+		if (a == null) a = base; if (f == null || sorted || sel.mode) f = a;
+		var c2 = sel.mode ? sel.ac : sel.fc, one = a === f && sel.ac === c2;
+		return { tr: Math.max(base, t == null ? base : t), tc: Math.max(FC, colAt(I.sl + FW + 8)), ar: Math.max(0, a), ac: sel.ac, g: one ? null : { s: { r: Math.min(a, f), c: Math.min(sel.ac, c2) }, e: { r: Math.max(a, f), c: Math.max(sel.ac, c2) } } };
+	}
+	function goPlace(p) {
+		var dr = function (r) { var d = displayRow(r); if (d == null) d = drNear(r); return d == null ? 0 : d; }, a = dr(p.ar | 0);
+		sel = { ar: a, ac: p.ac | 0, fr: a, fc: p.ac | 0, mode: "" };
+		if (p.g) { sel.fr = dr(p.ar === p.g.s.r ? p.g.e.r : p.g.s.r); sel.fc = p.ac === p.g.s.c ? p.g.e.c : p.g.s.c; }
+		clampSel();
+		var P = YD(Math.max(0, Math.min(NR - 1, dr(p.tr | 0)))), I = scrollInfo();
+		scroll.scrollTop = I.T > I.H && I.H > I.vh ? P * (I.H + RH - I.vh) / (I.T + RH - I.vh) : P;
+		scroll.scrollLeft = p.tc > FC ? Math.max(0, colX[Math.min(NC, p.tc)] - FW) : 0;
+	}
+	function placeOf(n) { if (n === wb.SheetNames[si]) return placeNow(); var v = views["@" + n], x = sx(wb.Sheets[n]); return v && v.pl || x && x.place || null; }
+	// the place on this device: looking around in a spreadsheet does not change its file, but opening it again goes back to where you
+	// were. Used only while the file itself still has the place it had then (else another program moved on in it: its place counts)
+	var PLKEY = "mes-excel:places";
+	function plOn() { return S.remember || !!window.MESXLRecent; }   // (the desktop programs keep their own list of recent files)
+	function plName(f) { return f.deskPath || f.name; }
+	function plAll() { try { return JSON.parse(localStorage.getItem(PLKEY) || "{}") || {}; } catch (e) { return {}; } }
+	// (a desktop program tells the file's folder just after opening it: until then the name decides)
+	function plFind(f) { var all = plAll(); if (f.deskPath) return all[f.deskPath]; for (var k in all) if (all[k].n === f.name && all[k].fp === f.__fp) return all[k]; return null; }
+	function plKeep(list) {
+		if (!plOn()) { try { localStorage.removeItem(PLKEY); } catch (e) { /* blocked */ } return; }
+		var all = plAll(), t = Date.now(), any = false;
+		list.forEach(function (q) { if (q.f && q.p && q.f.__fp != null && q.f.kind !== "new") { all[plName(q.f)] = { n: q.f.name, p: q.p, fp: q.f.__fp, t: t }; any = true; } });
+		if (!any) return;
+		var ks = Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; }); ks.slice(40).forEach(function (k) { delete all[k]; });
+		try { localStorage.setItem(PLKEY, JSON.stringify(all)); } catch (e) { /* storage full or blocked */ }
+	}
+	function fileFp(active, list) { return active + ";" + list.map(function (q) { return q ? [q.tr, q.tc, q.ar, q.ac].join(",") : ""; }).join(";"); }
 
 	/* ---------- sort / filter view ---------- */
 	function vstate() { var n = wb.SheetNames[si]; return views[n] || (views[n] = { sort: null, filters: [], rows: null }); }
@@ -6330,7 +6517,7 @@
 			value: function (r, c) { var row = d[r]; return X.cellValue(row ? row[c] : undefined); },
 			text: function (r, c) { var row = d[r]; return disp(row ? row[c] : undefined); } });
 		if (rows && base) rows.splice(0, base);
-		if (rows) { v.dataN = rows.length; if (!(v.sort || v.filters.length || ff.filters.length)) for (var r = nRows; r < nRows + 60; r++) rows.push(r); }   // room to type below the data
+		if (rows) { v.dataN = rows.length; if (!v.sort && v.filters.concat(ff.filters).every(function (f) { return f.r2 != null; })) for (var r = nRows, r9 = Math.max(nRows + 60, objBottom() + 3); r < r9; r++) rows.push(r); }   // room to type below the data, and the charts and pictures there (a table's filter leaves the rows under it alone)
 		v.rows = rows; v.inv = null;
 		layout();
 		if (keep) { var dr = ar == null ? null : displayRow(ar); if (dr == null) dr = drNear(ar || 0); sel = { ar: dr == null ? 0 : dr, ac: sel.ac, fr: dr == null ? 0 : dr, fc: sel.ac, mode: "" }; }
@@ -6349,6 +6536,7 @@
 	$("xl-sasc").onclick = function () { sortBy(1); };
 	$("xl-sdesc").onclick = function () { sortBy(-1); };
 	function colLabel(c) { var h = base ? disp(getCell(0, c)) : ""; return X.colName(c) + (h ? ": " + (h.length > 24 ? h.slice(0, 23) + "…" : h) : ""); }
+	var barAuto = false;
 	function renderFilterBar() {
 		if (!wb) return;
 		var v = views[wb.SheetNames[si]], bar = $("xl-filterbar");
@@ -6358,22 +6546,46 @@
 		$("xl-fcol").innerHTML = opts.join("");
 		var chips = [];
 		if (v && v.sort) chips.push('<span class="xl-chip">Sorted by ' + esc(X.colName(v.sort.c)) + (v.sort.dir > 0 ? " ↑" : " ↓") + '<button type="button" data-rm="sort" aria-label="Remove the sort">&times;</button></span>');
-		(v && v.filters || []).forEach(function (f, i) { chips.push('<span class="xl-chip">' + esc(X.colName(f.c)) + " " + esc(X.FILTER_OPS[f.op]) + (f.op === "blank" || f.op === "notblank" ? "" : f.op === "in" ? " " + esc(f.v) + (f.t ? " (" + esc(f.t) + ")" : "") : " “" + esc(f.v) + "”") + '<button type="button" data-rm="' + i + '" aria-label="Remove this filter">&times;</button></span>'); });
+		var chip = function (f, rm) { return '<span class="xl-chip">' + esc(X.colName(f.c)) + " " + (f.op === "cust" ? "" : esc(X.FILTER_OPS[f.op])) + (f.op === "blank" || f.op === "notblank" ? "" : /^(in|fin|cust)$/.test(f.op) ? (f.op === "cust" ? "" : " ") + esc(f.v) + (f.t ? " (" + esc(f.t) + ")" : "") : " “" + esc(f.v) + "”") + '<button type="button" ' + rm + ' aria-label="Remove this filter">&times;</button></span>'; };
+		(v && v.filters || []).forEach(function (f, i) { chips.push(chip(f, 'data-rm="' + i + '"')); });
+		// the filters the file came with
+		fileFiltered().forEach(function (t) {
+			(t.fcols || []).forEach(function (f) { chips.push(chip(Object.assign(X.fileFilter(f), { t: t.name }), 'data-rmt="' + esc(t.name) + '" data-rmc="' + f.c + '"')); });
+			if (t.unk) chips.push('<span class="xl-chip">' + esc(t.name) + ': filter from the file<button type="button" data-rmt="' + esc(t.name) + '" data-rmc="-1" aria-label="Remove this filter">&times;</button></span>');
+		});
 		$("xl-fchips").innerHTML = chips.join("");
 		$("xl-fclear").hidden = !chips.length;
-		if (chips.length && bar.hidden) bar.hidden = false;
+		// the bar comes with the filters of a sheet and goes with them, unless you opened it yourself
+		if (chips.length && bar.hidden) { bar.hidden = false; barAuto = true; } else if (!chips.length && barAuto && !bar.contains(document.activeElement)) { bar.hidden = true; barAuto = false; $("xl-filt").setAttribute("aria-pressed", "false"); }
 	}
-	$("xl-filt").onclick = function () { if (!wb) return; var bar = $("xl-filterbar"); bar.hidden = !bar.hidden; renderFilterBar(); if (!bar.hidden) $("xl-fval").focus(); };
+	$("xl-filt").onclick = function () { if (!wb) return; var bar = $("xl-filterbar"); bar.hidden = !bar.hidden; barAuto = false; renderFilterBar(); if (!bar.hidden) $("xl-fval").focus(); };
 	$("xl-fop").onchange = function () { $("xl-fval").disabled = /blank/.test(this.value); };
 	function addFilter() {
 		var c = +$("xl-fcol").value, op = $("xl-fop").value, val = $("xl-fval").value;
 		if (!/blank/.test(op) && val === "") { $("xl-fval").focus(); return; }
-		vstate().filters.push({ c: c, op: op, v: val }); $("xl-fval").value = ""; computeView();
+		pushFilter({ c: c, op: op, v: val }); $("xl-fval").value = ""; computeView();
 	}
+	// a filter for a column: inside a table it is that table's filter, as in Excel (the rows above and below the table stay), else
+	// the sheet's own. The names of the columns are never filtered away in a workbook without a frozen row
+	function pushFilter(f) {
+		var w = ws(), ar = actualRow(sel.ar), x = sx(), l = (w["!mestables"] || []).concat(x && x.tables || [], x && x.af || []).filter(function (t) { return t.header && f.c >= t.g.s.c && f.c <= t.g.e.c; });
+		var t = l.filter(function (q) { return ar >= q.g.s.r && ar <= q.g.e.r; })[0] || l[0];
+		if (t) { var r1 = t.g.s.r + 1, r2 = t.g.e.r - (t.totals ? 1 : 0); fileFilters(t, -1, r1, r2); Object.assign(f, { t: t.name, tc: f.c - t.g.s.c, r1: r1, r2: r2 }); }
+		else if (!base && x) { f.r1 = headRow(w) + 1; f.r2 = X.MAXR; }
+		vstate().filters.push(f); filtersChanged();
+	}
+	function headRow(w) { var d = w["!data"] || []; for (var r = 0; r < d.length; r++) if (d[r] && d[r].some(function (c) { return c && c.t !== "z"; })) return r; return 0; }
+	// filters are part of an .xlsx, so changing one is a change to save (a CSV cannot hold them)
+	function filtersChanged() { if (!file || file.kind === "text" || file.kind === "ods") return; file.dirty = true; file.saved = false; renderName(); autosave(); }
 	$("xl-fadd").onclick = addFilter;
 	$("xl-fval").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFilter(); } });
-	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); dropNewRows(); computeView(true); });
-	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; v.tov = null; dropNewRows(); computeView(true); };
+	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else { v.filters.splice(+w, 1); filtersChanged(); } dropNewRows(); computeView(true); });
+	$("xl-fchips").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-rmt]"); if (!b) return;
+		var t = fileFiltered().filter(function (q) { return q.name === b.getAttribute("data-rmt"); })[0]; if (!t) return;
+		fileFilters(t, +b.getAttribute("data-rmc"), t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)); filtersChanged(); dropNewRows(); computeView(true);
+	});
+	$("xl-fclear").onclick = function () { var v = vstate(); var had = v.filters.length; v.sort = null; fileFiltered().forEach(function (t) { had = 1; takeOver(t, t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)); }); v.filters = []; if (had) filtersChanged(); dropNewRows(); computeView(true); };
 	// freeze panes: top row, first column, at the selected cell, as in the file, or none
 	function setFreeze(kind) {
 		if (!wb) return;
@@ -7148,6 +7360,7 @@
 			var t0 = performance.now(), book;
 			if (kind === "text") { decodeText.old = false; book = bookFromText(decodeText(u8), name, XL); if (decodeText.old) book.__txt.utf8 = false; }
 			else book = XL.read(u8, { type: "array", dense: true, cellFormula: true, cellNF: true, cellStyles: true, bookVBA: true, cellDates: false, WTF: false });
+			book.SheetNames.forEach(function (n) { var q = book.Sheets[n]; if (q && q["!type"] === "chart") { q["!data"] = []; q["!ref"] = "A1"; delete q["!type"]; } });   // a chart sheet: SheetJS puts the chart's numbers in its cells
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
 			var redo = X.cleanFormulas(book);   // file prefixes off (_xlfn. ...); cells an earlier save broke are worked out again below
 			load(book, { name: name, size: u8.length, bytes: u8, kind: kind, key: opt.key || ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) }, opt);
@@ -7213,8 +7426,19 @@
 		cssCache = {}; dver++;
 		if (wb !== book) return;
 		zoomSheet();
-		if (book.__pos) { var bp = book.__pos; book.__pos = null; dims(); layout(); restorePos(bp); }
-		dims(); layout(); ensureView(); renderSheets(); showActive(); render(); drawObjects(true); status();
+		// open it where it was left: a restored tab, else the place kept on this device, else the one saved in the file
+		var bp = book.__pos, own = null; book.__pos = null;
+		if (file && file.key === (cur && cur.key) && file.kind !== "text") {
+			file.__fp = fileFp(book.__act | 0, pkg.sheets.map(function (m) { return m.place; }));
+			var kept = !bp && plOn() && plFind(file); if (kept && kept.fp === file.__fp) bp = kept.p;
+		}
+		pkg.sheets.forEach(function (m) { if (m.place && book.Sheets[m.name] && !views["@" + m.name]) views["@" + m.name] = { ar: m.place.ar, ac: m.place.ac, pl: m.place }; });
+		var here = pkg.sheets.filter(function (m) { return m.name === wb.SheetNames[si]; })[0];
+		if (!bp && here && here.place && !sel.ar && !sel.ac && !sel.mode && !scroll.scrollTop && !scroll.scrollLeft && !editing) own = here.place;   // not when you already moved
+		dims(); layout();
+		wb.SheetNames.forEach(checkFilters);
+		if (bp) { ensureView(); restorePos(bp); }
+		dims(); layout(); ensureView(); if (own) goPlace(own); renderSheets(); showActive(); render(); drawObjects(true); status();
 		var n = { charts: 0, tables: 0, pics: 0 };
 		pkg.sheets.forEach(function (sm) { (sm.objects || []).forEach(function (o) { if (o.type === "chart") n.charts++; else n.pics++; }); n.tables += (sm.tables || []).length; });
 		if (window.console) console.info("[excel] package: " + n.charts + " charts, " + n.pics + " pictures, " + n.tables + " tables");
@@ -7232,9 +7456,9 @@
 		if (opt.pw) { file.pw = opt.pw; file.keepPw = true; }   // kept in memory only, to lock the file again when it is saved
 		pwPaint();
 		var first = 0; if (wb.Workbook && wb.Workbook.Sheets) for (var i = 0; i < wb.SheetNames.length; i++) { var s = wb.Workbook.Sheets[i]; if (!(s && s.Hidden)) { first = i; break; } }
-		var av = ((wb.Workbook && (wb.Workbook.Views || wb.Workbook.WBView)) || [])[0], at = av ? +av.activeTab || 0 : 0;   // the sheet the file was saved on, like Excel
+		var at = 0; if (wb.Workbook) (wb.Workbook.WBView || []).concat(wb.Workbook.Views || []).some(function (v) { return v && v.activeTab != null ? (at = +v.activeTab || 0, true) : false; });   // the sheet the file was saved on, like Excel
 		if (at > 0 && at < wb.SheetNames.length && !((wb.Workbook.Sheets || [])[at] || {}).Hidden) first = at;
-		si = first;
+		si = first; wb.__act = first;
 		emptyEl.hidden = true;
 		$("xl-save-xlsm").hidden = !wb.vbaraw;
 		$("xl-save-orig").hidden = !file.bytes;
@@ -7401,7 +7625,7 @@
 	}
 	$("xl-recbtn").addEventListener("click", function (e) { e.stopPropagation(); var m = $("xl-recmenu"), open = m.hidden; closeMenus(); if (!open) return; recentMenu().then(function () { m.hidden = false; $("xl-recbtn").setAttribute("aria-expanded", "true"); menuPlace($("xl-recbtn"), m); }); });
 	$("xl-recmenu").addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeMenus(); $("xl-recbtn").focus(); } });
-	$("xl-rclear").onclick = function () { var R = window.MESXLRecent; if (R) { R.forget(null).then(showRecent); return; } if (confirm("Forget all recent files and saved edits on this device?")) recentDel(null).then(showRecent); };
+	$("xl-rclear").onclick = function () { try { if (window.MESXLRecent) localStorage.removeItem(PLKEY); } catch (e) { /* blocked */ } var R = window.MESXLRecent; if (R) { R.forget(null).then(showRecent); return; } if (confirm("Forget all recent files and saved edits on this device?")) { try { localStorage.removeItem(PLKEY); } catch (e) { /* blocked */ } recentDel(null).then(showRecent); } };
 	$("xl-remember").onchange = function () { S.remember = this.checked; save(); if (!S.remember) recentDel(null).then(showRecent); sessionSave(); };
 	/* ---------- file tabs (several spreadsheets open at once) + bring them back after a refresh or a restart ----------
 	   Each tab keeps its own workbook, sheet, selection, scroll, sort / filter views and undo. The list of tabs, the place in each
@@ -7416,7 +7640,7 @@
 		var ar = actualRow(sel.ar), sh = {}, cn = wb.SheetNames[si];
 		Object.keys(views).forEach(function (k) {
 			if (k.charAt(0) !== "@") return; var n = k.slice(1), v = views[k];
-			if (n === cn || wb.SheetNames.indexOf(n) < 0 || !v) return;
+			if (n === cn || wb.SheetNames.indexOf(n) < 0 || !v || v.st == null) return;
 			if (!(v.ar > 0 || v.ac > 0 || v.st > 0 || v.sl > 0)) return;
 			sh[n] = { ar: Math.max(0, v.ar | 0), ac: v.ac | 0, st: Math.round(v.st || 0), sl: Math.round(v.sl || 0) };
 		});
@@ -7514,6 +7738,7 @@
 		if (!go) return;
 		return go.then(function () {
 			var i = tabs.indexOf(t); if (i < 0) return;
+			plKeep([{ f: f, p: t === cur && wb && !t.lazy ? livePos() : t.pos }]);
 			tabs.splice(i, 1); t.wb = null; t.file = null;
 			if (t === cur) {
 				cur = null;
@@ -7668,6 +7893,7 @@
 				if (t === cur) a = out.length;
 				out.push({ k: t.key, n: f ? f.name : t.name, z: f ? f.size : t.size, p: live ? livePos() : t.pos || null, l: linkOut(f ? f.__mcl : t.link) });
 			});
+			plKeep(tabs.map(function (t) { return { f: tabFile(t), p: t === cur && wb && !t.lazy ? livePos() : t.pos }; }));
 			if (out.length) localStorage.setItem(SKEY, JSON.stringify({ a: a, t: out })); else localStorage.removeItem(SKEY);
 		} catch (e) { /* storage full or blocked */ }
 	}
@@ -7806,7 +8032,7 @@
 			var bt = kind === "xlsm" ? "xlsm" : kind === "ods" ? "ods" : "xlsx";
 			var mime = bt === "ods" ? "application/vnd.oasis.opendocument.spreadsheet" : bt === "xlsm" ? "application/vnd.ms-excel.sheet.macroEnabled.12" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 			var f = file;
-			(bt === "ods" ? (prepWrite(), Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }) })) : xlsxBytes(bt).then(function (res) {
+			(bt === "ods" ? Promise.resolve({ bytes: writeOds() }) : xlsxBytes(bt).then(function (res) {
 				return lockOut(f, res.bytes).then(function (b) { res.pw = b !== res.bytes; res.bytes = b; return res; });
 			})).then(function (res) {
 				download(new Blob([res.bytes], { type: mime }), b + "." + bt);
@@ -7844,11 +8070,12 @@
 			if (wb.SheetNames.length > 1 && f.__mclCsvNote !== 1) { f.__mclCsvNote = 1; toast("A ." + e + " file holds one sheet: saving the sheet on screen"); }
 			return Promise.resolve(new TextEncoder().encode(sheetText(e)));
 		}
-		if (e === "ods") { prepWrite(); return Promise.resolve(new Uint8Array(window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }))); }
+		if (e === "ods") return Promise.resolve(new Uint8Array(writeOds()));
 		return xlsxBytes(e === "xlsm" ? "xlsm" : "xlsx").then(function (res) {
 			// a book brought back from this device's own copy may already miss something: that is asked about too, never saved quietly
 			if (f.draftLost && !f.lossyOk) res.lost = f.draftLost.concat(res.lost || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
 			if (res.lost && res.lost.length && !f.lossyOk) { lossyAsk(f, res.lost); var er = new Error("Not saved: it would drop " + res.lost.join(", ") + "."); er.code = "other"; er.lost = res.lost; throw er; }
+			if (res.fp != null) f.__fp = res.fp;
 			return res.bytes instanceof Uint8Array ? res.bytes : new Uint8Array(res.bytes); });
 	}
 	var cloud = window.MESCloud ? window.MESCloud.attach({ keyText: kT,
@@ -7870,7 +8097,7 @@
 	}) : null;
 	// .xlsx bytes: SheetJS writes the cells, then ooxml.js grafts back the original styles, theme, freeze panes, tables, charts,
 	// pictures and conditional formatting (only the last four need the rows / columns / sheets to be unchanged since opening)
-	function graftInfo() {
+	function graftInfo(plan) {
 		var colCh = file && file.colSheets || {}, moved = !!(wb.__ops && wb.__ops.length) || !!(file && file.structN > 0);
 		var pkg = pkgOf(), info = { sheets: [], extraXfs: [], structOk: !!pkg && !moved, rowsOk: !!pkg, tableHeaders: {}, tableRefs: {}, active: si }, lost = {};
 		// charts, pictures and drawings are always written: moved with their rows / columns, their references rewritten (wb.__ops).
@@ -7927,7 +8154,6 @@
 			}
 			if (pkg) {
 				if (sm && sm.tables) sm.tables.forEach(function (t) { if (!t.header) return; var row0 = d[t.g.s.r] || [], names = []; for (var c2 = t.g.s.c; c2 <= t.g.e.c; c2++) names.push(row0[c2] ? disp(row0[c2]) : null); info.tableHeaders[t.part] = names; });
-				if (sm && sm.tables && views[n] && views[n].tov) sm.tables.forEach(function (t) { if (views[n].tov[t.name] && t.part) (info.tableUnfilter || (info.tableUnfilter = {}))[t.part] = 1; });
 				if (sm && sm.tables) sm.tables.forEach(function (t) { var af = { s: t.g.s, e: { r: t.g.e.r - (t.totals ? 1 : 0), c: t.g.e.c } }; info.tableRefs[t.part] = { ref: X.rangeA1(t.g), af: X.rangeA1(af), tot: t.totCh ? (t.totals ? totalsOf(t, d) : []) : null }; });
 				var rOk = sheetRowsOk(n);
 				if (sm && !rOk) { if (sm.tables && sm.tables.length) lost["table formats"] = 1; if (sm.cfRaw && sm.cfRaw.length) lost["conditional formatting"] = 1; }
@@ -7939,8 +8165,10 @@
 			if (w["!meszoom"]) gv = Object.assign({}, gv || sm && sm.view, { zoom: w["!meszoom"] });
 			// cells whose text has several looks (one red word): kept as long as the text itself was not changed here
 			var rich = null; for (var rr = 0; rr < d.length; rr++) if (d[rr]) for (var rc = 0; rc < d[rr].length; rc++) { var rl = d[rr][rc]; if (rl && rl.t === "s" && !rl.f && rl.r && /^\s*<r>/.test(rl.r) && !/<\/?(?!\/|r>|rPr|t[ >\/]|b|i|u|s[ >\/tz]|sz|color|rFont|family|scheme|charset|vertAlign|outline|shadow|condense|extend)/.test(rl.r)) (rich || (rich = {}))[X.a1(rr, rc)] = rl.r; }
-			info.sheets.push({ name: n, shifts: sm ? X.sheetShifts(sm.name, wb.__ops) : [], structOk: !!pkg, rowsOk: pkg ? sheetRowsOk(n) : false, model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add, rich: rich });
+			info.sheets.push({ name: n, shifts: sm ? X.sheetShifts(sm.name, wb.__ops) : [], structOk: !!pkg, rowsOk: pkg ? sheetRowsOk(n) : false, model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add, rich: rich, place: placeOf(n), af: plan && plan.af[n], chartOnly: !!(sm && sm.chartXml) && !add.length && !d.some(function (row) { return row && row.some(function (c) { return c && c.t !== "z"; }); }) });   // a chart sheet stays one until something is typed on it
 		});
+		if (plan) info.tableFilters = plan.parts;
+		info.fp = fileFp(si, info.sheets.map(function (s) { var q = O.placeKey(s.freeze, s.place).split(","); return q[0] === "" ? null : { tr: q[0], tc: q[1], ar: q[2], ac: q[3] }; }));
 		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
 		info.chartFmt = []; wb.SheetNames.forEach(function (n) { var x2 = sx(wb.Sheets[n]); if (!x2) return; (x2 && x2.objects || []).forEach(function (o) { if (o.type === "chart" && o.fmt && o.target) info.chartFmt.push({ target: o.target, fmt: o.fmt }); }); });
 		info.lost = Object.keys(lost);
@@ -7962,36 +8190,52 @@
 		var side = function (tag, e) { return e ? "<" + tag + ' style="' + (e.st || "thin") + '"><color rgb="FF' + String(e.c || "000000").toUpperCase() + '"/></' + tag + ">" : "<" + tag + "/>"; };
 		return "<border>" + side("left", b.l) + side("right", b.r) + side("top", b.t) + side("bottom", b.b) + "<diagonal/></border>";
 	}
-	// a table whose saved filter was cleared / changed here (view.tov) is saved unfiltered, like Excel saves the filter you set:
-	// its rows lose the hidden flag Excel gave them, and ooxml.js drops the table's <filterColumn>s (info.tableUnfilter).
-	// Filters set here stay a view (they are not written), so the saved file opens showing every row of that table.
-	function unfilterTables() {
+	/* the filters as they are now, for the .xlsx: every table (and the sheet itself) gets the filters set here on its columns, or keeps
+	   the ones of the file, and the rows they leave out are marked hidden, which is how Excel stores a filter. Only for the time of
+	   writing: the hidden marks are put back afterwards (undo), so a filter cleared later brings its rows back.
+	   -> {parts: {table part: {cols, rest, ref}}, af: {sheet name: {ref, cols, rest, raw}}, any, undo()}. plain: a format or browser that
+	   cannot hold filters: rows of a filter changed here are written as showing */
+	function savePlan(plain) {
+		var out = { parts: {}, af: {}, any: false }, back = [];
 		wb.SheetNames.forEach(function (n) {
-			var v = views[n], w = wb.Sheets[n], x = w && sx(w); if (!v || !v.tov || !x || !x.tables) return;
-			x.tables.forEach(function (t) {
-				var tr = v.tov[t.name]; if (!tr) return;
-				var m = w["!rows"]; if (m) for (var r = tr[0]; r <= tr[1]; r++) if (m[r] && m[r].hidden) { m[r] = Object.assign({}, m[r]); delete m[r].hidden; }
-				t.fcols = [];
+			var w = wb.Sheets[n], x = w && sx(w), v = views[n] || {}, vf = v.filters || [], tov = v.tov || {}, d = w && w["!data"] || [], m = null;
+			if (!w) return;
+			var tables = (x && x.tables || []).concat(w["!mestables"] || [], x && x.af || []);
+			tables.forEach(function (t) { t.afx = ""; });
+			var flag = function (r, hid) { var o = (m || w["!rows"] || [])[r]; if (!!(o && o.hidden) === hid) return; if (!m) { var old = w["!rows"]; back.push(function () { if (old) w["!rows"] = old; else delete w["!rows"]; }); m = w["!rows"] = old ? old.slice() : []; } o = Object.assign({}, m[r] || {}); if (hid) o.hidden = true; else delete o.hidden; m[r] = o; };
+			var hide = function (r1, r2, fs, keep) { for (var r = r1; r <= r2; r++) { var o = (m || w["!rows"] || [])[r]; flag(r, (keep && !!(o && o.hidden)) || !(rowNew(w, r) || passAll(d[r], fs))); } };
+			var cols = function (g, r1, r2, fs) {
+				var by = {}, res = {}; fs.forEach(function (f) { (by[f.c] || (by[f.c] = [])).push(f); });
+				Object.keys(by).forEach(function (c) { if (c < g.s.c || c > g.e.c) return; var cells = []; for (var r = r1; r <= r2; r++) { var cl = d[r] ? d[r][c] : undefined; cells.push({ v: X.cellValue(cl), t: String(disp(cl)), d: !!(cl && cl.t !== "s" && X.isDateFmt(cl.z)) }); } res[c - g.s.c] = X.filterColXml(c - g.s.c, by[c], cells); });
+				return res;
+			};
+			tables.forEach(function (t) {
+				var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0), mine = vf.filter(function (f) { return f.t === t.name; }), off = !!tov[t.name], ff = X.tableFileFilters([t], tov).filters, ch = off || mine.length > 0, fs = ff.concat(mine);
+				var ref = X.rangeA1({ s: t.g.s, e: { r: r2, c: t.g.e.c } });
+				if (t.sheet) out.af[n] = { ref: ref, cols: {}, rest: !off, raw: t.raw };
+				if (!ch && !(t.sheet && t.moved && ff.length)) { if (ff.length) hide(r1, r2, ff); return; }
+				if (plain) { if (off) hide(r1, r2, []); return; }
+				hide(r1, r2, fs, !off && !ff.length); out.any = true;
+				var p = { ref: ref, cols: cols(t.g, r1, r2, fs), rest: !off && !ff.length };
+				if (t.sheet) out.af[n] = Object.assign(p, { raw: t.raw }); else if (t.part) out.parts[t.part] = p; else t.afx = Object.keys(p.cols).sort(function (a, b) { return a - b; }).map(function (k) { return p.cols[k]; }).join("");
 			});
+			// filters on cells that are in no table: the sheet's own filter (it may not overlap a table, and a sheet has one)
+			var free = vf.filter(function (f) { return !f.t; });
+			if (free.length && !(x && x.af) && !plain) {
+				var fz = frzOf(w).r | 0, h = fz ? fz - 1 : headRow(w), mc = 0, last = 0; d.forEach(function (row, r) { if (row) for (var c = row.length - 1; c >= 0; c--) if (row[c]) { mc = Math.max(mc, c); last = r; break; } });
+				var c1 = Math.min.apply(null, free.map(function (f) { return f.c; })), c2 = Math.max.apply(null, free.map(function (f) { return f.c; })), clash = function (a, b) { return tables.some(function (t) { return t.g.s.c <= b && t.g.e.c >= a && t.g.e.r >= h && t.g.s.r <= last; }); };
+				if (!clash(0, Math.max(mc, c2))) { c1 = 0; c2 = Math.max(mc, c2); }
+				if (last > h && !clash(c1, c2)) { var g = { s: { r: h, c: c1 }, e: { r: last, c: c2 } }; hide(h + 1, last, free, true); out.af[n] = { ref: X.rangeA1(g), cols: cols(g, h + 1, last, free), raw: "" }; out.any = true; }
+			}
+			// the range of the sheet's filter follows its rows (SheetJS writes it, with the name Excel keeps for it)
+			if (x && (out.af[n] || w["!autofilter"])) { var was = w["!autofilter"]; back.push(function () { if (was) w["!autofilter"] = was; else delete w["!autofilter"]; }); if (out.af[n]) w["!autofilter"] = { ref: out.af[n].ref }; else delete w["!autofilter"]; }
+			else if (out.af[n]) { back.push(function () { delete w["!autofilter"]; }); w["!autofilter"] = { ref: out.af[n].ref }; }
 		});
+		out.undo = function () { back.reverse().forEach(function (f) { f(); }); };
+		return out;
 	}
-	// a table still filtered as in the file: its rows' hidden flags are saved to match the filter (what this page shows),
-	// so Excel opens it the same way, even after cells were changed here
-	function syncFileFilterRows() {
-		wb.SheetNames.forEach(function (n) {
-			var w = wb.Sheets[n], x = w && sx(w), v = views[n]; if (!x || !x.tables || !x.tables.length) return;
-			var ff = X.tableFileFilters(x.tables, v && v.tov); if (!ff.filters.length) return;
-			var d = w["!data"] || [], m = w["!rows"] || (w["!rows"] = []);
-			ff.ranges.forEach(function (g) {
-				for (var r = g[0]; r <= g[1]; r++) {
-					var row = d[r], ok = rowNew(w, r) || ff.filters.every(function (f) { return r < f.r1 || r > f.r2 || X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f); });
-					var o = m[r], was = !!(o && o.hidden); if (was === !ok) continue;
-					o = m[r] = Object.assign({}, o || {}); if (ok) delete o.hidden; else o.hidden = true;
-				}
-			});
-		});
-	}
-	function prepWrite() { unfilterTables(); syncFileFilterRows(); if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	function writeOds() { prepWrite(); var p = savePlan(true); try { return window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }); } finally { p.undo(); } }
+	function prepWrite() { if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
 	function fitRef(w) {
 		var d = w["!data"] || [], mr = 0, mc = 0;
 		for (var r = 0; r < d.length; r++) { var row = d[r]; if (!row) continue; for (var c = row.length - 1; c >= 0; c--) if (row[c]) { if (c + 1 > mc) mc = c + 1; mr = r + 1; break; } }
@@ -8003,11 +8247,14 @@
 	function xlsxBytes(bt) {
 		var vba = bt === "xlsm";
 		prepWrite();
-		if (!canGraft()) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
-		var info = graftInfo();
-		if (!pkgOf() && !info.baseStyles && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
-		var raw = X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba }); });
-		return O.graft(new Uint8Array(raw), pkgOf(), info, inflateRaw, deflateRaw).then(function (res) { res.lost = info.lost; return res; });
+		var plan = savePlan(!canGraft()), plainOut = function () { return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) }); }, info, raw;
+		try {
+			if (!canGraft()) return plainOut();
+			info = graftInfo(plan);
+			if (!pkgOf() && !info.baseStyles && !plan.any && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length) || (s.place && (s.place.tr || s.place.tc || s.place.ar || s.place.ac)); })) return plainOut();
+			raw = X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba }); });
+		} finally { plan.undo(); }
+		return O.graft(new Uint8Array(raw), pkgOf(), info, inflateRaw, deflateRaw).then(function (res) { res.lost = info.lost; res.fp = info.fp; return res; });
 	}
 
 	// put another version of the open spreadsheet in its own tab (the newer file, an earlier version) -> Promise<file | null>
@@ -9011,17 +9258,38 @@
 	// a table filtered in the file: Excel saved those rows as hidden. Once a filter of that table is changed here, the file's
 	// filters of its other columns become filters of this view, and the table's rows are judged by them, not by the hidden flag
 	function tableFiltered(t) { var o = vstate().tov; return !!(o && o[t.name]); }
-	function fileTableFilters() { var x = sx(); return X.tableFileFilters(S.showHidden ? [] : x && x.tables, vstate().tov); }
+	function fileTableFilters() { var x = sx(); return X.tableFileFilters(S.showHidden || !x ? [] : (x.tables || []).concat(x.af || []), vstate().tov); }
+	// tables (and the sheet's own filter) still filtered the way the file came
+	function fileFiltered() { var x = wb && sx(); return x ? (x.tables || []).concat(x.af || []).filter(function (t) { return ((t.fcols && t.fcols.length) || t.unk) && !tableFiltered(t); }) : []; }
+	// its filter is ours from now on: the hidden marks Excel gave its rows are done with
+	function takeOver(t, r1, r2) {
+		var vs = vstate(), w = ws(), m = w["!rows"]; (vs.tov || (vs.tov = {}))[t.name] = [r1, r2];
+		if (m) { m = w["!rows"] = m.slice(); for (var r = r1; r <= r2; r++) if (m[r] && m[r].hidden) { m[r] = Object.assign({}, m[r]); delete m[r].hidden; } }
+	}
+	// the file's filters of t become filters of this view, except the one of column c (it is being changed)
 	function fileFilters(t, c, r1, r2) {
-		if (tableFiltered(t) || !t.fcols || !t.fcols.length) return;
-		var vs = vstate(), d = data(); (vs.tov || (vs.tov = {}))[t.name] = [r1, r2];
-		t.fcols.forEach(function (f) {
+		if (tableFiltered(t) || !((t.fcols && t.fcols.length) || t.unk)) return;
+		var vs = vstate(), d = data(); takeOver(t, r1, r2);
+		(t.fcols || []).forEach(function (f) {
 			if (f.c === c) return;
+			var g = X.fileFilter(f), o = { c: f.c, tc: f.c - t.g.s.c, t: t.name, r1: r1, r2: r2 };
+			if (f.ops) { vs.filters.push(Object.assign(g, o)); return; }
 			var seen = {}, all = 0, keep = [];
-			for (var r = r1; r <= r2; r++) { var tx = String(disp(d[r] ? d[r][f.c] : undefined)).trim(); if (tx in seen) continue; seen[tx] = 1; all++; if (f.vals.indexOf(tx.toLowerCase()) >= 0 || (tx === "" && f.blank)) keep.push(tx); }
-			vs.filters.push({ c: f.c, tc: f.c - t.g.s.c, op: "in", vals: keep, t: t.name, r1: r1, r2: r2, v: keep.length + " of " + all + " values" });
+			for (var r = r1; r <= r2; r++) { var cl = d[r] ? d[r][f.c] : undefined, tx = String(disp(cl)).trim(); if (tx in seen) continue; seen[tx] = 1; all++; if (X.matchFilter(X.cellValue(cl), tx, g)) keep.push(tx); }
+			vs.filters.push(Object.assign(o, { op: "in", vals: keep, v: keep.length + " of " + all + " values" }));
 		});
 	}
+	// conditions and dates are judged here the way Excel does; where that gives other rows than the file has hidden, the file is right
+	function checkFilters(n) {
+		var w = wb.Sheets[n], x = w && sx(w); if (!x) return;
+		var d = w["!data"] || [], m = w["!rows"] || [];
+		(x.tables || []).concat(x.af || []).forEach(function (t) {
+			if (!t.fok || !(t.fcols || []).some(function (f) { return t.sheet || f.ops || f.dates; })) return;
+			var fl = X.tableFileFilters([t]), g = fl.ranges[0]; if (!g) return;
+			for (var r = g[0]; r <= g[1]; r++) if (!passAll(d[r], fl.filters) !== !!(m[r] && m[r].hidden)) { t.fok = false; return; }
+		});
+	}
+	function passAll(row, fs) { return fs.every(function (f) { var c = row ? row[f.c] : undefined; return X.matchFilter(X.cellValue(c), disp(c), f); }); }
 	function tableView(t, c) {
 		var hr = t.g.s.r, I = scrollInfo(), d0 = hr >= base ? displayRow(hr) : null, off = d0 != null ? YD(d0) - I.P : null, st0 = scroll.scrollTop;
 		var gy0 = scroll.getBoundingClientRect().top;   // the filter line above the grid may appear / go: keep the grid still on the page too
@@ -9052,16 +9320,16 @@
 		var passes = function (r) {
 			var row = d[r];
 			for (var i = 0; i < others.length; i++) { var f = others[i]; if (!X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f)) return false; }
-			for (var j = 0; j < fileOthers.length; j++) { var g = fileOthers[j], tg = String(disp(row ? row[g.c] : undefined)).trim(); if (!(g.vals.indexOf(tg.toLowerCase()) >= 0 || (tg === "" && g.blank))) return false; }
+			for (var j = 0; j < fileOthers.length; j++) { var g = fileOthers[j]; if (!X.matchFilter(X.cellValue(row ? row[g.c] : undefined), disp(row ? row[g.c] : undefined), X.fileFilter(g))) return false; }
 			return true;
 		};
 		for (var r = r1; r <= r2; r++) { if (!passes(r)) continue; var tx = String(disp(d[r] ? d[r][c] : undefined)).trim(); if (!(tx in counts)) { counts[tx] = 0; order.push({ t: tx, v: X.cellValue(d[r] ? d[r][c] : undefined) }); } counts[tx]++; }
 		var rk = function (o) { return o.t === "" ? 3 : typeof o.v === "number" ? 0 : 1; };
 		order.sort(function (a, b) { var ra = rk(a), rb = rk(b); if (ra !== rb) return ra - rb; return ra === 0 ? a.v - b.v : a.t.toLowerCase().localeCompare(b.t.toLowerCase()); });
-		var tick = {}; order.forEach(function (o) { tick[o.t] = fileF ? fileF.vals.indexOf(o.t.toLowerCase()) >= 0 || (o.t === "" && fileF.blank) : !cur || cur.op !== "in" || cur.vals.indexOf(o.t) >= 0; });
+		var tick = {}; order.forEach(function (o) { tick[o.t] = fileF ? X.matchFilter(o.v, o.t, X.fileFilter(fileF)) : !cur || X.matchFilter(o.v, o.t, cur); });
 		var m = document.createElement("div"); m.className = "xl-menu xl-tfmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Sort and filter " + cname);
 		m.innerHTML = '<div class="xl-tfh">' + esc(cname) + '</div><button type="button" data-a="asc"><b>Sort A to Z</b><small>smallest first</small></button><button type="button" data-a="desc"><b>Sort Z to A</b><small>largest first</small></button>' +
-			(cur ? '<button type="button" data-a="clear"><b>Clear filter from “' + esc(cname) + '”</b></button>' : "") +
+			(cur || fileF || (t.unk && !tableFiltered(t)) ? '<button type="button" data-a="clear"><b>Clear filter from “' + esc(cname) + '”</b></button>' : "") +
 			'<hr><input type="search" class="xl-in xl-tfq" placeholder="Search" aria-label="Search the values"><label class="xl-tfv xl-tfall"><input type="checkbox" data-all> <b>(Select all)</b></label><div class="xl-tflist"></div>' +
 			'<button type="button" data-a="contains" class="xl-tfmore"><b>Text contains…</b></button>' +
 			'<div class="xl-tfok"><button type="button" class="xl-btn xl-btn--primary" data-a="ok">OK</button><button type="button" class="xl-btn" data-a="cancel">Cancel</button></div>';
@@ -9084,7 +9352,7 @@
 			var vals = order.filter(function (o) { return tick[o.t]; }).map(function (o) { return o.t; });
 			fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); });
 			if (vals.length < order.length) vs.filters.push({ c: c, tc: c - t.g.s.c, op: "in", vals: vals, t: t.name, r1: r1, r2: r2, v: vals.length + " of " + order.length + " values" });
-			tableView(t, c); renderFilterBar(); status();
+			filtersChanged(); tableView(t, c); renderFilterBar(); status();
 		};
 		var r = btn.getBoundingClientRect();
 		m.style.position = "fixed"; m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 290)) + "px"; m.style.width = "280px"; m.style.zIndex = 2147483000;
@@ -9095,8 +9363,8 @@
 			if (a === "ok") { closeTf(); apply(); return; }
 			closeTf();
 			if (a === "asc") sortTable(t, c, 1); else if (a === "desc") sortTable(t, c, -1);
-			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, tc: c - t.g.s.c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
-			else if (a === "clear") { fileFilters(t, c, r1, r2); var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); tableView(t, c); renderFilterBar(); }
+			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, tc: c - t.g.s.c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); filtersChanged(); tableView(t, c); renderFilterBar(); } }
+			else if (a === "clear") { fileFilters(t, c, r1, r2); var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); filtersChanged(); tableView(t, c); renderFilterBar(); }
 		});
 		setTimeout(function () { var f = m.querySelector("button"); if (f) f.focus(); }, 0);
 		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTf(); scroll.focus({ preventScroll: true }); } else if (e.key === "Enter" && e.target === q) { e.preventDefault(); closeTf(); apply(); } });
@@ -9571,7 +9839,10 @@
 		wb.SheetNames.forEach(function (n2) { var x2 = sx(wb.Sheets[n2]); if (!x2 || n2 === name) return; mapDv(x2, null, function (f) { try { return X.adjust(f, { axis: k, at: at, n: n, sheet: name, here: n2 }); } catch (e) { return f; } }); });
 		var x = sx(w); if (!x) return;
 		var op = { axis: k, at: at, n: n, sheet: name, here: name }, adj = function (f) { try { return X.adjust(f, op); } catch (e) { return f; } };
-		x.tables = x.tables.filter(function (t) { var g = shiftG(t.g, k, at, n); if (!g) return false; t.g = g; t.ref = X.rangeA1(g); return true; });
+		// (their filters know a column by its place on the sheet)
+		var moveF = function (t) { if (k === "c" && t.fcols) t.fcols = t.fcols.map(function (f) { var z = shiftG({ s: { r: 0, c: f.c }, e: { r: 0, c: f.c } }, k, at, n); return z && Object.assign({}, f, { c: z.s.c }); }).filter(Boolean); };
+		x.tables = x.tables.filter(function (t) { var g = shiftG(t.g, k, at, n); if (!g) return false; t.g = g; t.ref = X.rangeA1(g); moveF(t); return true; });
+		if (x.af) { var ag = shiftG(x.af.g, k, at, n); if (ag) { x.af.g = ag; moveF(x.af); if (k === "c") x.af.moved = true; } else x.af = null; }
 		var growG = function (g) {
 			if (k === "r" && rowGrow && g.e.r === at - 1 && rowGrow.some(function (z) { return g.s.c >= z.c1 && g.e.c <= z.c2 && g.s.r >= z.r0; })) { var o = { s: Object.assign({}, g.s), e: Object.assign({}, g.e) }; o.e.r = at - 1 + n; return o; }
 			return shiftG(g, k, at, n);
@@ -9723,6 +9994,9 @@
 		return add;
 	}
 
+	/* symbols (main_js/symbol-picker.js): where the cursor is in a cell or the formula bar, else at the end of the selected cell */
+	var SY = window.MESSymbols ? MESSymbols.attach({ root: app, area: scroll, fallback: function (c) {
+		if (!wb) return; if (!editing) { var cell = getCell(actualRow(sel.ar), sel.ac); startEdit((cell && cell.sp ? "" : editText(cell)) + c); } else { edEl().focus({ preventScroll: true }); document.execCommand("insertText", false, c); } } }) : null;
 	/* ---------- Insert menu ---------- */
 	if ($("xl-pvbtn")) $("xl-pvbtn").addEventListener("click", function () { var p = wb && pivotAt(actualRow(sel.ar), sel.ac); if (!p) return; if (pvPanelEl && !pvPanelEl.hidden && pvPanelP === p) pvClose(); else pvOpen(p); });
 	if ($("xl-insmenu")) $("xl-insmenu").addEventListener("click", function (e) {
@@ -9730,6 +10004,7 @@
 		var w = b.getAttribute("data-ins");
 		if (w === "table") insertTable(); else if (w === "total") totalHere(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
 		else if (w === "fill-down") fillDown(); else if (w === "fill-right") fillRight();
+		else if (w === "symbol" && SY) SY.open($("xl-insbtn"));
 	});
 
 	/* ---------- Tab / Enter like Excel: Tab at a table's last column goes to the start of the next row (a new row from its last
@@ -9916,7 +10191,7 @@
 			case "find": $("xl-q").focus(); $("xl-q").select(); break;
 			case "sasc": sortBy(1); break;
 			case "sdesc": sortBy(-1); break;
-			case "fval": { var cl = getCell(actualRow(sel.ar), sel.ac), vs = vstate(); vs.filters.push({ c: sel.ac, op: "eq", v: disp(cl) }); computeView(); toast("Showing only the rows where column " + X.colName(sel.ac) + " is “" + disp(cl) + "”. The file itself is not changed."); break; }
+			case "fval": { var cl = getCell(actualRow(sel.ar), sel.ac); if (disp(cl) === "") pushFilter({ c: sel.ac, op: "blank" }); else pushFilter({ c: sel.ac, op: "eq", v: disp(cl) }); computeView(); toast("Showing only the rows where column " + X.colName(sel.ac) + (disp(cl) === "" ? " is empty." : " is “" + disp(cl) + "”.")); break; }
 			case "table": insertTable(); break;
 			case "frz": setFreeze("sel"); break;
 			case "fitr": autoFit("rows"); break;
