@@ -154,5 +154,27 @@ ok(!Y.parseLink('https://3speak.tv/@cahlen').ok, '3speak profile link is not a v
 ok(Y.speakUrl('https://play.3speak.tv/hls?u=https%3A%2F%2Fs3.3speak.tv%2Fa%2FQm1%2Fmanifest.m3u8&s3=1').indexOf('play.3speak.tv/hls') > 0, 'relay kept (the address inside answers 403 now)');
 ok(Y.speakUrl('https://play.3speak.tv/hls?u=javascript%3Aalert(1)').indexOf('play.3speak.tv') > 0, 'odd relay target kept as is');
 ok(!Y.hlsNative({ canPlayType: () => 'maybe' }, { MediaSource: 1 }) && Y.hlsNative({ canPlayType: () => 'maybe' }, {}), 'hls.js when Media Source exists');
+// tempo, key, notes, tone (2026-12-29)
+{
+  const run = (ch, sr, o) => { const z = new Y.Analyzer(sr, ch.length, o); for (let i = 0; i < ch[0].length; i += 9999) z.feed(ch.map((c) => c.subarray(i, i + 9999))); return z; };
+  for (const sr of [44100, 48000, 22050]) {
+    const m = run(Y.demoTune(sr), sr).music();
+    ok(m.steady && Math.abs(m.tempo.bpm - 120) < 0.7, 'example tune is 120 BPM at ' + sr + ': ' + m.tempo.bpm.toFixed(2));
+    ok(m.key.name === 'C major' && m.key.relative === 'A minor' && m.key.wheel === '8B', 'example tune is in C at ' + sr + ': ' + m.key.name);
+    ok(Math.abs(m.bands.reduce((s, b) => s + b.share, 0) - 1) < 1e-6 && m.bands[1].share > 0.3, 'shares add up, bass is strong');
+    ok(Math.abs(m.tuning - 440) < 2, 'tuning near 440: ' + m.tuning.toFixed(1));
+  }
+  const d = Y.demoTune(44100), pk = Math.max(...[0, 1].map((c) => d[c].reduce((a, v) => Math.max(a, Math.abs(v)), 0)));
+  ok(pk > 0.5 && pk < 1, 'example tune does not clip: ' + pk.toFixed(2));
+  // clicks at given tempos, a tone at A
+  for (const bpm of [75, 96, 128]) { const sr = 44100, x = new Float32Array(sr * 25); for (let t = 0; t < 25; t += 60 / bpm) { const a = Math.round(t * sr); for (let i = a; i < a + 900 && i < x.length; i++) x[i] = Math.sin((i - a) * 0.3) * Math.exp(-(i - a) / 200) * 0.8; } const m = run([x], sr).music(); ok(m.steady && Math.min(...[0.5, 1, 2].map((k) => Math.abs(m.tempo.bpm / bpm - k))) < 0.02, bpm + ' BPM clicks: ' + m.tempo.bpm.toFixed(1)); }
+  { const sr = 44100, x = new Float32Array(sr * 8).map((_, i) => 0.3 * Math.sin(2 * Math.PI * 440 * i / sr)), m = run([x], sr).music(); ok(m.notes[9] === 1 && m.notes.filter((v) => v > 0.05).length === 1, 'a 440 Hz tone is only the note A'); ok(m.top >= 250 && m.top <= 1500, 'its top is low: ' + m.top); }
+  { let s = 5; const sr = 48000, x = new Float32Array(sr * 20).map(() => { s = (s * 16807) % 2147483647; return (s / 1073741824 - 1) * 0.2; }), m = run([x], sr).music(); ok(!m.steady && m.top > 20000, 'noise has no beat and reaches the top'); }
+  { const m = run([new Float32Array(48000 * 7)], 48000).music(); ok(!m.steady && !m.key && m.top === 0, 'silence: nothing'); ok(Y.musicText(m).length > 0, 'text for silence'); }
+  ok(run([new Float32Array(48000)], 48000, { music: false }).music() === null, 'music can be switched off');
+  ok(run([new Float32Array(4800)], 48000).music().tempo === null, 'too short for a tempo');
+  const w = { 'C major': '8B', 'A minor': '8A', 'G major': '9B', 'F major': '7B', 'E minor': '9A', 'F♯ major': '2B' };
+  for (const n in w) { const [t, k] = n.split(' '), base = Y.NOTES.indexOf(t), pr = k === 'minor' ? [6.5, 2.7, 3.5, 5.4, 2.6, 3.5, 2.5, 5.2, 4.0, 2.7, 4.3, 3.2] : [6.6, 2.0, 3.5, 2.3, 4.6, 4.0, 2.5, 5.2, 2.4, 3.7, 2.3, 3.4], ch = Array(12); pr.forEach((v, i) => { ch[(i + base) % 12] = v; }); const r = Y.keyOf(ch); ok(r.name === n && r.wheel === w[n], n + ' = ' + r.name + ' ' + r.wheel); }
+}
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

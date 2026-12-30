@@ -70,7 +70,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: ...
+- `excel.md`: A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the po...
 - `expense-splitter.md`: MES Expense Splitter
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
@@ -298,5 +298,5 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `workout-planner.md`: Workout Planner; Inline add box
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
-- `youtube-audio.md`: MES YouTube Audio Analyzer; MES Loudness for Mac and Windows
+- `youtube-audio.md`: MES YouTube Audio Analyzer; Tempo, key, spectrogram first; MES Loudness for Mac and Windows
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?; Drag the charts, sliders, picture

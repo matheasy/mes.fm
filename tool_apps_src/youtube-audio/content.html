@@ -14,6 +14,7 @@
 					<input class="tu-input tu-input--big" id="ya-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…  (also 3Speak, Rumble, Odysee, BitChute, X, a .mp3 / .mp4 link)">
 					<button type="submit" class="tu-btn tu-btn--primary ya-go">Open</button>
 				</form>
+				<p class="ya-try"><button type="button" class="tu-btn tu-btn--ghost" id="ya-demo">▶ See an example first</button> <span class="ya-dim">A short tune made by this page: spectrogram, tempo, key and loudness in a second.</span></p>
 				<div class="ya-sites" aria-hidden="true"><span>YouTube</span><span>3Speak</span><span>Rumble</span><span>Odysee</span><span>BitChute</span><span>X</span><span>Substack</span><span>.mp3 / .mp4 links</span></div>
 				<p class="ya-msg" id="ya-linkmsg" role="status" aria-live="polite"></p>
 			</div>
@@ -66,6 +67,9 @@
 				<div class="ya-ln ya-ln--main"><span class="ya-lnl">Integrated so far</span><span class="ya-lnv" id="ya-li">−∞</span><span class="ya-lnu">LUFS</span></div>
 				<div class="ya-ln"><span class="ya-lnl">True peak</span><span class="ya-lnv" id="ya-lt">−∞</span><span class="ya-lnu">dBTP</span></div>
 			</div>
+			<div class="ya-livecap"><b>Spectrogram, live</b> <span class="ya-dim">the last 20 seconds, low notes at the bottom</span> <span class="ya-livemus" id="ya-livemus"></span></div>
+			<canvas class="ya-livesg" id="ya-livesg" role="img" aria-label="Live spectrogram of the last 20 seconds"></canvas>
+			<div class="ya-livecap"><b>Spectrum right now</b></div>
 			<canvas class="ya-livespec" id="ya-livespec" role="img" aria-label="Live spectrum"></canvas>
 			<p class="tu-note" id="ya-livenote">Silence while nothing plays is fine: quiet parts below −70 LUFS are left out of the loudness, as the standard says.</p>
 		</section>
@@ -81,12 +85,27 @@
 				<div class="tu-row"><label class="tu-label" for="ya-cl">Content loudness</label><input class="tu-input ya-num" id="ya-cl" type="text" inputmode="decimal" placeholder="4.3"><span>dB</span><span class="ya-clout" id="ya-clout" aria-live="polite"></span></div>
 			</div>
 
+			<section class="tu-card ya-mus" id="ya-mus">
+				<h2 class="ya-h">Tempo, key and tone</h2>
+				<div class="ya-musgrid">
+					<div class="ya-mt"><span class="ya-lnl">Tempo</span><span class="ya-mv" id="ya-bpm">–</span><span class="ya-ms" id="ya-bpms"></span></div>
+					<div class="ya-mt"><span class="ya-lnl">Key</span><span class="ya-mv" id="ya-key">–</span><span class="ya-ms" id="ya-keys"></span><button type="button" class="tu-btn tu-btn--ghost ya-chord" id="ya-chord" hidden>♪ Hear its chord</button></div>
+					<div class="ya-mt"><span class="ya-lnl">Sound reaches up to</span><span class="ya-mv" id="ya-top">–</span><span class="ya-ms" id="ya-tops"></span></div>
+				</div>
+				<div class="ya-musgrid ya-musgrid--2">
+					<div><h3 class="ya-h3">Notes used most</h3><div class="ya-notes" id="ya-notes" role="group" aria-label="How much each note is used. Press one to hear it."></div></div>
+					<div><h3 class="ya-h3">Bass to treble</h3><div class="ya-bands" id="ya-bands"></div></div>
+				</div>
+				<p class="tu-note">Tempo and key are estimates by a program. They work best with at least 20 seconds of music with a clear beat; for speech they mean little.</p>
+			</section>
+
 			<section class="tu-card ya-tl" id="ya-tl">
 				<div class="ya-chead"><h2 class="ya-h">Over time</h2><span id="ya-tlbtns"></span></div>
 				<div class="ya-tlbar">
 					<div class="tu-seg" id="ya-lanes" role="group" aria-label="Charts to show">
 						<button type="button" data-lane="wave" aria-pressed="true">Waveform</button><button type="button" data-lane="loud" aria-pressed="true">Loudness</button><button type="button" data-lane="spec" aria-pressed="true">Spectrogram</button>
 					</div>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-onlyspec" aria-pressed="false">Large spectrogram</button>
 					<div class="tu-seg" id="ya-wscale" role="group" aria-label="Waveform scale"><button type="button" data-ws="lin" aria-pressed="true">Linear</button><button type="button" data-ws="db" aria-pressed="false">dB</button></div>
 					<label class="ya-check"><input type="checkbox" id="ya-split"> Left / right apart</label>
 					<span class="ya-zoom"><button type="button" class="tu-btn tu-btn--ghost" id="ya-zout" aria-label="Zoom out">−</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zall">All</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zin" aria-label="Zoom in">+</button></span>
@@ -142,6 +161,7 @@
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-copy">Copy the summary</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-csv">Loudness every 0.1 s (CSV)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-png">Charts as a picture (PNG)</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-specpng">Spectrogram as a picture (PNG)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-dlrec" hidden>Download the recording</button>
 				</div>
 			</div>
@@ -150,6 +170,16 @@
 		<div class="tu-toast" id="ya-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
+			<h2>How to see the spectrogram of a YouTube video</h2>
+			<ol>
+				<li>Paste the video's link at the top and press <b>Open</b>. (To see what you will get first, press <b>See an example first</b>.)</li>
+				<li>Press <b>● Start listening</b>, choose <b>This tab</b> and keep <b>Also share tab audio</b> on. This needs Chrome, Edge, Brave or Opera on a computer.</li>
+				<li>Play the video. The spectrogram moves along while it plays.</li>
+				<li>Press <b>■ Stop</b>. Now you can zoom in, press <b>Large spectrogram</b>, read the pitch and time under the pointer, and save it as a picture.</li>
+			</ol>
+			<p>Have the song or video as a file? Drop it on the second tab: the whole spectrogram is there in seconds, on a phone too.</p>
+			<h2>What it tells you about a song</h2>
+			<p><b>Tempo</b> in beats per minute, the <b>key</b> (for example A minor), which <b>notes</b> are used most, how much <b>bass, mids and treble</b> there is, how loud it is, and whether it is distorted. Press a note to hear it.</p>
 			<h2>How this works</h2>
 			<p>A web page is not allowed to read the sound inside a YouTube player (or any other site's player): the browser keeps other sites' media sealed off. There are four honest ways around that, and this page uses all of them:</p>
 			<ol>
@@ -169,6 +199,14 @@
 				<dt>Clipping</dt><dd>Places where three or more samples in a row sit at full scale: the wave was cut flat and you hear distortion.</dd>
 			</dl>
 			<h3>Questions</h3>
+			<h4>How do I read a spectrogram?</h4>
+			<p>Time runs from left to right, pitch from low (bottom) to high (top), and brighter means louder. Drums are thin upright lines, held notes are flat lines with fainter copies above them (overtones), speech looks like wavy stacked stripes, and hiss is an even haze near the top.</p>
+			<h4>How exact are the tempo and the key?</h4>
+			<p>They are good guesses for music with a clear beat. Two mix-ups are common: the tempo can come out at half or double what you would count (87 or 174), and a major key can be taken for the minor key with the same notes (C major and A minor). The page shows the other possibility.</p>
+			<h4>What does "Sound reaches up to" mean?</h4>
+			<p>The highest pitch with real sound in it. Good recordings go to about 20 kHz. A clear stop near 16 kHz usually means the sound was squeezed into a small file (a low-quality MP3 or AAC) at some point, even if it is a big file now.</p>
+			<h4>Can it tell me the song's name?</h4>
+			<p>No. It measures sound, it does not look songs up. For a song's name use an app such as Shazam.</p>
 			<h4>Why does a YouTube video measure quieter than my file?</h4>
 			<p>Because YouTube turned it down. Its player lowers loud videos to about −14 LUFS before you hear them, and this page hears what the player plays. Stats for nerds shows how much (content loudness); type that number in the box under the results to get the upload's own loudness. Also check that the player's volume slider is at 100%.</p>
 			<h4>Can it measure a YouTube video without playing it, or faster?</h4>

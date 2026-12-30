@@ -1,7 +1,7 @@
 <!DOCTYPE html>    <html lang="en">
 <!-- MES YouTube Audio Analyzer -- mes.fm/youtube-audio -->
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
-<head>                    <link rel="icon" href="/youtube-audio/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/youtube-audio" />                    <title>MES YouTube Audio Analyzer | Math Easy Solutions</title>
+<head>                    <link rel="icon" href="/youtube-audio/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/youtube-audio" />                    <title>YouTube Audio Analyzer: Spectrogram, BPM, Key, Loudness | MES</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
         <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
 ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -423,6 +423,26 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.ya-quiet input {width:1.15em;height:1.15em;margin:0;accent-color:var(--ya-acc, #c2410c);}
 	.ya-frame video {position:absolute;inset:0;width:100%;height:100%;background:#000;}
 
+	/* tempo, key, tone (2026-12-29) */
+	.ya-try {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.8em;margin:0.8em 0 0;} .ya-try .tu-btn {min-height:44px;}
+	.ya-musgrid {display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 14em), 1fr));gap:0.7em;margin:0.7em 0 0;}
+	.ya-musgrid--2 {grid-template-columns:repeat(auto-fit, minmax(min(100%, 20em), 1fr));gap:0.4em 1.6em;}
+	.ya-mt {display:flex;flex-direction:column;align-items:flex-start;gap:0.15em;background:var(--ya-cbg);border-radius:0.6em;padding:0.7em 0.9em;}
+	.ya-mv {font-size:1.75em;font-weight:800;line-height:1.2;} .ya-ms {font-size:0.9em;line-height:1.4;color:var(--ya-muted);} .ya-chord {margin-top:0.4em;min-height:36px;padding:0.25em 0.8em;}
+	.ya-notes {display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));gap:3px;}
+	.ya-note {font:inherit;display:flex;flex-direction:column;gap:3px;align-items:stretch;padding:2px 0;border:0;border-radius:0.35em;background:transparent;cursor:pointer;min-width:0;} .ya-note:focus-visible {outline:2px solid var(--accent);}
+	.ya-nb {display:flex;align-items:flex-end;height:7.5em;background:var(--ya-cbg);border-radius:0.3em;overflow:hidden;} .ya-nb i {display:block;width:100%;background:#94a3b8;}
+	.ya-note--s .ya-nb i {background:#2563eb;} .ya-note--t .ya-nb i {background:#c2410c;} .ya-note:hover .ya-nb {outline:1px solid var(--accent);}
+	.ya-nn {font-size:0.82em;font-weight:700;text-align:center;color:var(--ya-muted);} .ya-note--t .ya-nn {color:var(--accent);}
+	.ya-band {display:grid;grid-template-columns:minmax(9.5em, 40%) 1fr 2.8em;gap:0.6em;align-items:center;margin:0.35em 0;font-size:0.92em;} .ya-bn small {color:var(--ya-muted);white-space:nowrap;} .ya-bp {text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+	.ya-bb {height:0.95em;background:var(--ya-cbg);border-radius:0.3em;overflow:hidden;} .ya-bb i {display:block;height:100%;background:var(--accent);}
+	.ya-livecap {display:flex;flex-wrap:wrap;gap:0.2em 0.7em;align-items:baseline;margin:0.6em 0 0.3em;} .ya-livemus {margin-left:auto;font-weight:800;}
+	.ya-livesg {display:block;width:100%;height:14em;border-radius:0.4em;}
+	.ya-tl.ya-bigspec:not(.mes-pfill) .ya-lane[data-l="spec"] canvas {height:min(70vh, 34em);}
+	@media (max-width: 600px) {.ya-nn {font-size:0.68em;} .ya-band {grid-template-columns:9em 1fr 2.6em;} .ya-bn small {display:block;} .ya-livesg {height:10em;}}
+	body.dark-mode #ya .ya-note--s .ya-nb i {background:#6ea8fe;} body.dark-mode #ya .ya-note--t .ya-nb i {background:#fb923c;} body.dark-mode #ya .ya-nb i {background:#64748b;}
+	#ya .tu-seo ol {list-style:decimal;padding-left:1.6em;} #ya .tu-seo ol li {display:list-item;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -562,21 +582,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .ya-up{color:#73e89f}
 	body.dark-mode .ya-nocap{color:#ee8d6d}
 	body.dark-mode .ya-frame video{background:#525252}
+	body.dark-mode .ya-nb i{background:#212731}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/youtube-audio" />            <meta property="og:title" content="MES YouTube Audio Analyzer | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/youtube-audio/img/logo-big.png" />
-        <meta property="og:description" content="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files." />
+        <meta property="og:url" content="https://mes.fm/youtube-audio" />            <meta property="og:title" content="YouTube Audio Analyzer: Spectrogram, BPM, Key, Loudness | MES" />        <meta property="og:image" content="https://mes.fm/youtube-audio/img/logo-big.png" />
+        <meta property="og:description" content="See the spectrogram of a YouTube video or song and find its tempo (BPM), key, notes and loudness (LUFS). Free. Your own audio and video files work too." />
 
-        <meta name="description" content="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
-        <meta name="twitter:title" content="MES YouTube Audio Analyzer">
-        <meta name="twitter:description" content="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.">
+        <meta name="description" content="See the spectrogram of a YouTube video or song and find its tempo (BPM), key, notes and loudness (LUFS). Free. Your own audio and video files work too.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="YouTube Audio Analyzer: Spectrogram, BPM, Key, Loudness | MES">
+        <meta name="twitter:description" content="See the spectrogram of a YouTube video or song and find its tempo (BPM), key, notes and loudness (LUFS). Free. Your own audio and video files work too.">
         <meta name="twitter:image" content="https://mes.fm/youtube-audio/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES YouTube Audio Analyzer">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES YouTube Audio Analyzer", "url": "https://mes.fm/youtube-audio", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free YouTube audio analyzer: measure any video's loudness in LUFS, true peak and loudness range, and see its waveform, spectrogram, silences and clipping. Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES YouTube Audio Analyzer", "url": "https://mes.fm/youtube-audio", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free YouTube music and audio analyzer: see the spectrogram and waveform of a video or song, its tempo (BPM), key and notes, bass and treble, and how loud it is (LUFS). Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded."}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I read a spectrogram?", "acceptedAnswer": {"@type": "Answer", "text": "Time runs from left to right, pitch from low (bottom) to high (top), and brighter means louder. Drums are thin upright lines, held notes are flat lines with fainter copies above them (overtones), speech looks like wavy stacked stripes, and hiss is an even haze near the top."}}, {"@type": "Question", "name": "How exact are the tempo and the key?", "acceptedAnswer": {"@type": "Answer", "text": "They are good guesses for music with a clear beat. Two mix-ups are common: the tempo can come out at half or double what you would count (87 or 174), and a major key can be taken for the minor key with the same notes (C major and A minor). The page shows the other possibility."}}, {"@type": "Question", "name": "What does \"Sound reaches up to\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "The highest pitch with real sound in it. Good recordings go to about 20 kHz. A clear stop near 16 kHz usually means the sound was squeezed into a small file (a low-quality MP3 or AAC) at some point, even if it is a big file now."}}, {"@type": "Question", "name": "Can it tell me the song's name?", "acceptedAnswer": {"@type": "Answer", "text": "No. It measures sound, it does not look songs up. For a song's name use an app such as Shazam."}}, {"@type": "Question", "name": "Why does a YouTube video measure quieter than my file?", "acceptedAnswer": {"@type": "Answer", "text": "Because YouTube turned it down. Its player lowers loud videos to about −14 LUFS before you hear them, and this page hears what the player plays. Stats for nerds shows how much (content loudness); type that number in the box under the results to get the upload's own loudness. Also check that the player's volume slider is at 100%."}}, {"@type": "Question", "name": "Can it measure a YouTube video without playing it, or faster?", "acceptedAnswer": {"@type": "Answer", "text": "Not from a web page. YouTube only gives its sound to its own player, and getting the file from a server would mean getting around YouTube's protection against downloaders, which we don't do. Playing faster would change the sound itself (and so the numbers). What you can do: tick Keep my speakers silent and let it play muted for you, or download your own video from YouTube Studio and drop the file here, which takes seconds."}}, {"@type": "Question", "name": "Why must the player's own volume stay at 100%?", "acceptedAnswer": {"@type": "Answer", "text": "The page measures what the player plays. Muting the player or turning its slider down sends silence or a quieter copy. To keep your room quiet, leave the player at 100% and tick Keep my speakers silent instead: the browser then plays the tab to the page only."}}, {"@type": "Question", "name": "Is the tab's sound recorded?", "acceptedAnswer": {"@type": "Answer", "text": "Only if Keep the sound so I can play it back is ticked: then the shared sound is also saved as a compressed copy in this browser's memory so you can play it back from the charts or download it. It is never uploaded and is gone when you close or reload the page. Untick it and the page keeps only the measurements (loudness every 0.1 s, the waveform's outline and the spectrogram). Sharing stops when you press Stop or close the tab."}}, {"@type": "Question", "name": "Why can't it just download the YouTube video?", "acceptedAnswer": {"@type": "Answer", "text": "YouTube does not offer that to other websites, and getting around its protections is against its terms. Playing the video in YouTube's own player and listening to the tab is allowed and needs nothing extra."}}, {"@type": "Question", "name": "Which loudness should I aim for?", "acceptedAnswer": {"@type": "Answer", "text": "For YouTube, about −14 LUFS with true peaks at or below −1 dBTP. For podcasts, −16 LUFS. Broadcast TV: −23 LUFS (Europe) or −24 LUFS (North America). Our Audio Editor can set the loudness of a file for you."}}, {"@type": "Question", "name": "Integrated loudness (LUFS)", "acceptedAnswer": {"@type": "Answer", "text": "How loud the whole thing feels, as one number (ITU-R BS.1770, the method YouTube, Spotify and TV use). YouTube plays everything at about −14 LUFS: louder videos are turned down, quieter ones are left quiet."}}, {"@type": "Question", "name": "True peak (dBTP)", "acceptedAnswer": {"@type": "Answer", "text": "The highest point of the sound wave, including the peaks that happen between samples. Keep it at −1 dBTP or lower so it doesn't distort after it is converted to AAC or Opus."}}, {"@type": "Question", "name": "Loudness range (LU)", "acceptedAnswer": {"@type": "Answer", "text": "How much the loudness changes between the quieter and louder parts (EBU Tech 3342). Speech is often 3 to 8 LU; a film can be 15 or more."}}, {"@type": "Question", "name": "Momentary and short-term", "acceptedAnswer": {"@type": "Answer", "text": "Loudness over the last 0.4 s and the last 3 s, the two lines on the loudness chart."}}, {"@type": "Question", "name": "Peak-to-loudness ratio (PLR)", "acceptedAnswer": {"@type": "Answer", "text": "True peak minus integrated loudness: how much punch is left. Very low values (under 8) mean heavily squashed audio."}}, {"@type": "Question", "name": "Noise floor", "acceptedAnswer": {"@type": "Answer", "text": "The level of the quietest tenth of the recording, usually room noise or hiss between words."}}, {"@type": "Question", "name": "Clipping", "acceptedAnswer": {"@type": "Answer", "text": "Places where three or more samples in a row sit at full scale: the wave was cut flat and you hear distortion."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -750,7 +774,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                 <a class="calculator-title-link" href='/youtube-audio'>
                                     <p class="calculator-title">MES YouTube Audio Analyzer</p>
                                 </a>
-                                <p class="tag-line">How loud is that video, really?</p>                            </div>
+                                <p class="tag-line">See and measure the sound of any video or song.</p>                            </div>
 
                             <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
@@ -763,7 +787,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">YouTube Audio Analyzer: Loudness (LUFS), Waveform and Spectrogram</h1>                                        <p class="page-description">Free YouTube audio analyzer: measure any video's loudness in LUFS, true peak and loudness range, and see its waveform, spectrogram, silences and clipping. Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">YouTube Audio and Music Analyzer: Spectrogram, Tempo, Key and Loudness</h1>                                        <p class="page-description">Free YouTube music and audio analyzer: see the spectrogram and waveform of a video or song, its tempo (BPM), key and notes, bass and treble, and how loud it is (LUFS). Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu ya" id="ya">
 		<p class="ya-priv">Everything is measured in this browser. Nothing you play, drop or record is uploaded.</p>
@@ -780,6 +804,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<input class="tu-input tu-input--big" id="ya-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…  (also 3Speak, Rumble, Odysee, BitChute, X, a .mp3 / .mp4 link)">
 					<button type="submit" class="tu-btn tu-btn--primary ya-go">Open</button>
 				</form>
+				<p class="ya-try"><button type="button" class="tu-btn tu-btn--ghost" id="ya-demo">▶ See an example first</button> <span class="ya-dim">A short tune made by this page: spectrogram, tempo, key and loudness in a second.</span></p>
 				<div class="ya-sites" aria-hidden="true"><span>YouTube</span><span>3Speak</span><span>Rumble</span><span>Odysee</span><span>BitChute</span><span>X</span><span>Substack</span><span>.mp3 / .mp4 links</span></div>
 				<p class="ya-msg" id="ya-linkmsg" role="status" aria-live="polite"></p>
 			</div>
@@ -832,6 +857,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="ya-ln ya-ln--main"><span class="ya-lnl">Integrated so far</span><span class="ya-lnv" id="ya-li">−∞</span><span class="ya-lnu">LUFS</span></div>
 				<div class="ya-ln"><span class="ya-lnl">True peak</span><span class="ya-lnv" id="ya-lt">−∞</span><span class="ya-lnu">dBTP</span></div>
 			</div>
+			<div class="ya-livecap"><b>Spectrogram, live</b> <span class="ya-dim">the last 20 seconds, low notes at the bottom</span> <span class="ya-livemus" id="ya-livemus"></span></div>
+			<canvas class="ya-livesg" id="ya-livesg" role="img" aria-label="Live spectrogram of the last 20 seconds"></canvas>
+			<div class="ya-livecap"><b>Spectrum right now</b></div>
 			<canvas class="ya-livespec" id="ya-livespec" role="img" aria-label="Live spectrum"></canvas>
 			<p class="tu-note" id="ya-livenote">Silence while nothing plays is fine: quiet parts below −70 LUFS are left out of the loudness, as the standard says.</p>
 		</section>
@@ -847,12 +875,27 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-row"><label class="tu-label" for="ya-cl">Content loudness</label><input class="tu-input ya-num" id="ya-cl" type="text" inputmode="decimal" placeholder="4.3"><span>dB</span><span class="ya-clout" id="ya-clout" aria-live="polite"></span></div>
 			</div>
 
+			<section class="tu-card ya-mus" id="ya-mus">
+				<h2 class="ya-h">Tempo, key and tone</h2>
+				<div class="ya-musgrid">
+					<div class="ya-mt"><span class="ya-lnl">Tempo</span><span class="ya-mv" id="ya-bpm">–</span><span class="ya-ms" id="ya-bpms"></span></div>
+					<div class="ya-mt"><span class="ya-lnl">Key</span><span class="ya-mv" id="ya-key">–</span><span class="ya-ms" id="ya-keys"></span><button type="button" class="tu-btn tu-btn--ghost ya-chord" id="ya-chord" hidden>♪ Hear its chord</button></div>
+					<div class="ya-mt"><span class="ya-lnl">Sound reaches up to</span><span class="ya-mv" id="ya-top">–</span><span class="ya-ms" id="ya-tops"></span></div>
+				</div>
+				<div class="ya-musgrid ya-musgrid--2">
+					<div><h3 class="ya-h3">Notes used most</h3><div class="ya-notes" id="ya-notes" role="group" aria-label="How much each note is used. Press one to hear it."></div></div>
+					<div><h3 class="ya-h3">Bass to treble</h3><div class="ya-bands" id="ya-bands"></div></div>
+				</div>
+				<p class="tu-note">Tempo and key are estimates by a program. They work best with at least 20 seconds of music with a clear beat; for speech they mean little.</p>
+			</section>
+
 			<section class="tu-card ya-tl" id="ya-tl">
 				<div class="ya-chead"><h2 class="ya-h">Over time</h2><span id="ya-tlbtns"></span></div>
 				<div class="ya-tlbar">
 					<div class="tu-seg" id="ya-lanes" role="group" aria-label="Charts to show">
 						<button type="button" data-lane="wave" aria-pressed="true">Waveform</button><button type="button" data-lane="loud" aria-pressed="true">Loudness</button><button type="button" data-lane="spec" aria-pressed="true">Spectrogram</button>
 					</div>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-onlyspec" aria-pressed="false">Large spectrogram</button>
 					<div class="tu-seg" id="ya-wscale" role="group" aria-label="Waveform scale"><button type="button" data-ws="lin" aria-pressed="true">Linear</button><button type="button" data-ws="db" aria-pressed="false">dB</button></div>
 					<label class="ya-check"><input type="checkbox" id="ya-split"> Left / right apart</label>
 					<span class="ya-zoom"><button type="button" class="tu-btn tu-btn--ghost" id="ya-zout" aria-label="Zoom out">−</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zall">All</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zin" aria-label="Zoom in">+</button></span>
@@ -908,6 +951,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-copy">Copy the summary</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-csv">Loudness every 0.1 s (CSV)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-png">Charts as a picture (PNG)</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-specpng">Spectrogram as a picture (PNG)</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="ya-dlrec" hidden>Download the recording</button>
 				</div>
 			</div>
@@ -916,6 +960,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="tu-toast" id="ya-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
+			<h2>How to see the spectrogram of a YouTube video</h2>
+			<ol>
+				<li>Paste the video's link at the top and press <b>Open</b>. (To see what you will get first, press <b>See an example first</b>.)</li>
+				<li>Press <b>● Start listening</b>, choose <b>This tab</b> and keep <b>Also share tab audio</b> on. This needs Chrome, Edge, Brave or Opera on a computer.</li>
+				<li>Play the video. The spectrogram moves along while it plays.</li>
+				<li>Press <b>■ Stop</b>. Now you can zoom in, press <b>Large spectrogram</b>, read the pitch and time under the pointer, and save it as a picture.</li>
+			</ol>
+			<p>Have the song or video as a file? Drop it on the second tab: the whole spectrogram is there in seconds, on a phone too.</p>
+			<h2>What it tells you about a song</h2>
+			<p><b>Tempo</b> in beats per minute, the <b>key</b> (for example A minor), which <b>notes</b> are used most, how much <b>bass, mids and treble</b> there is, how loud it is, and whether it is distorted. Press a note to hear it.</p>
 			<h2>How this works</h2>
 			<p>A web page is not allowed to read the sound inside a YouTube player (or any other site's player): the browser keeps other sites' media sealed off. There are four honest ways around that, and this page uses all of them:</p>
 			<ol>
@@ -935,6 +989,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Clipping</dt><dd>Places where three or more samples in a row sit at full scale: the wave was cut flat and you hear distortion.</dd>
 			</dl>
 			<h3>Questions</h3>
+			<h4>How do I read a spectrogram?</h4>
+			<p>Time runs from left to right, pitch from low (bottom) to high (top), and brighter means louder. Drums are thin upright lines, held notes are flat lines with fainter copies above them (overtones), speech looks like wavy stacked stripes, and hiss is an even haze near the top.</p>
+			<h4>How exact are the tempo and the key?</h4>
+			<p>They are good guesses for music with a clear beat. Two mix-ups are common: the tempo can come out at half or double what you would count (87 or 174), and a major key can be taken for the minor key with the same notes (C major and A minor). The page shows the other possibility.</p>
+			<h4>What does "Sound reaches up to" mean?</h4>
+			<p>The highest pitch with real sound in it. Good recordings go to about 20 kHz. A clear stop near 16 kHz usually means the sound was squeezed into a small file (a low-quality MP3 or AAC) at some point, even if it is a big file now.</p>
+			<h4>Can it tell me the song's name?</h4>
+			<p>No. It measures sound, it does not look songs up. For a song's name use an app such as Shazam.</p>
 			<h4>Why does a YouTube video measure quieter than my file?</h4>
 			<p>Because YouTube turned it down. Its player lowers loud videos to about −14 LUFS before you hear them, and this page hears what the player plays. Stats for nerds shows how much (content loudness); type that number in the box under the results to get the upload's own loudness. Also check that the player's volume slider is at 100%.</p>
 			<h4>Can it measure a YouTube video without playing it, or faster?</h4>
@@ -1017,7 +1079,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/youtube-audio/js/youtube-audio.js?v=7" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/youtube-audio/js/youtube-audio.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -383,11 +383,11 @@ APPS = {
     # silences, loudest moments, clipping, platform targets. Sources: a dropped file (MESConvEngine for AVI / MKV ...), a direct media link the
     # browser may fetch, or tab audio (getDisplayMedia) while the video plays in the site's own embedded player. No server: YouTube's audio is
     # never downloaded. lib.js = MESYA (streaming BS.1770 analyzer), tests tool_apps_src/youtube-audio-tests.js.
-    "youtube-audio": dict(title="MES YouTube Audio Analyzer", page_title="YouTube Audio Analyzer: Loudness (LUFS), Waveform and Spectrogram",
-                     tag="How loud is that video, really?", accent="#c2410c", dark="#9a3412", tint="#fdeee4",
-                     desc="Free YouTube audio analyzer: measure any video's loudness in LUFS, true peak and loudness range, and see its waveform, spectrogram, silences and clipping. Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.",
-                     meta_desc="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.",
-                     js_v="7", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"], pre_js=["/main_js/desktop-card.js?v=1"]),
+    "youtube-audio": dict(title="MES YouTube Audio Analyzer", page_title="YouTube Audio and Music Analyzer: Spectrogram, Tempo, Key and Loudness", doc_title="YouTube Audio Analyzer: Spectrogram, BPM, Key, Loudness | MES", faq_ld=True,
+                     tag="See and measure the sound of any video or song.", accent="#c2410c", dark="#9a3412", tint="#fdeee4",
+                     desc="Free YouTube music and audio analyzer: see the spectrogram and waveform of a video or song, its tempo (BPM), key and notes, bass and treble, and how loud it is (LUFS). Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.",
+                     meta_desc="See the spectrogram of a YouTube video or song and find its tempo (BPM), key, notes and loudness (LUFS). Free. Your own audio and video files work too.",
+                     js_v="8", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"], pre_js=["/main_js/desktop-card.js?v=1"]),
     # MES Transcript & Timestamps (2026-11-14, mes.fm/transcript): YouTube captions via api/yt-transcript.js (YouTube's player API as its Android app,
     # no key), Whisper (transformers.js 3.7.6) in the browser for 3Speak / Odysee / files, chapter-timestamp drafts (TextTiling) + AI request, exports.
     # lib.js = MESTx, tests tool_apps_src/transcript-tests.js. MESYA (youtube-audio lib) parses links / reads 3Speak; convert-video engine for odd files.

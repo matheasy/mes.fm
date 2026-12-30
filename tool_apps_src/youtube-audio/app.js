@@ -355,7 +355,8 @@
 		if (self && !$('ya-player').hidden) $('ya-player').appendChild(live); else root.insertBefore(live, $('ya-prog'));
 		live.hidden = false; $('ya-cap').hidden = true; $('ya-res').hidden = true;
 		var n = 0;
-		cap.timer = setInterval(function () { if (!cap) return; liveTick(++n % 4 === 0); }, 250);
+		MUS = null; musN = 0; $('ya-livemus').textContent = '';
+		cap.timer = setInterval(function () { if (!cap) return; liveTick(++n % 8 === 0); }, 125);
 		liveTick(false);
 		live.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	}
@@ -384,7 +385,7 @@
 		$('ya-lm').textContent = Y.fmtDb(Y.lufsOf(k, Math.max(0, n - 4), n));
 		$('ya-ls').textContent = Y.fmtDb(Y.lufsOf(k, Math.max(0, n - 30), n));
 		$('ya-lt').textContent = Y.fmtDb(Y.db(Math.max(Z.tp, Z.pmax)));
-		drawLiveSpec();
+		drawLiveSpec(); drawLiveSg();
 		if (full) { $('ya-li').textContent = Y.fmtDb(Z.loudness().integrated); if (n > 20) finish(true); }
 	}
 	function drawLiveSpec() {
@@ -396,12 +397,75 @@
 		freqTicks(g, W, H, C, function (f) { return Math.log(f / 30) / Math.log(Math.min(20000, Z.sr / 2) / 30) * W; });
 	}
 
+	/* the last 20 s of the spectrogram, sliding to the left */
+	var LSG = 20, sgCv = null;
+	function drawLiveSg() {
+		var cv = $('ya-livesg'), g = cv && sizeCanvas(cv); if (!g) return;
+		var W = cv.clientWidth, H = cv.clientHeight, NB = Z.NB, n = Math.max(8, Math.round(LSG * Z.sr / Z.FN)), have = Math.min(n, Z.cols), from = Z.cols - have, d = Z.spec.view();
+		g.fillStyle = '#04040f'; g.fillRect(0, 0, W, H);
+		if (!have) return;
+		sgCv = sgCv || document.createElement('canvas'); sgCv.width = n; sgCv.height = NB;
+		var q = sgCv.getContext('2d'), im = q.createImageData(have, NB), p = im.data;
+		for (var x = 0; x < have; x++) for (var b = 0; b < NB; b++) { var c = LUT[d[(from + x) * NB + b]], o = ((NB - 1 - b) * have + x) * 4; p[o] = c[0]; p[o + 1] = c[1]; p[o + 2] = c[2]; p[o + 3] = 255; }
+		q.clearRect(0, 0, n, NB); q.putImageData(im, n - have, 0);
+		g.imageSmoothingEnabled = true; g.drawImage(sgCv, 0, 0, W, H);
+		freqLines(g, W, H, 11);
+	}
+	function freqLines(g, W, H, px) {
+		g.font = px + 'px system-ui, sans-serif'; g.textBaseline = 'middle'; var hi = Math.min(20000, Z.sr / 2);
+		[100, 1000, 10000].forEach(function (f) { if (f > hi) return; var y = H - Math.log(f / 30) / Math.log(hi / 30) * H; g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, Math.round(y), W, 1); g.fillStyle = '#e5e7eb'; g.fillText(Y.fmtHz(f), 3, y - px * 0.7); });
+	}
+
+	/* ---------- tempo, key, tone ---------- */
+	var MUS = null, musN = 0;
+	function renderMusic() {
+		var m = MUS = Z && Z.music ? Z.music() : null; if (!m || !$('ya-mus')) return;
+		var b = m.tempo && m.tempo.bpm, k = m.key, sure = k && k.sure > 0;
+		if (m.steady) {
+			var alt = b < 100 ? b * 2 : b > 135 ? b / 2 : 0;
+			$('ya-bpm').innerHTML = Math.round(b) + ' <span class="ya-unit">BPM</span>';
+			$('ya-bpms').textContent = (alt ? 'Some would count it as ' + Math.round(alt) + '. ' : '') + (m.tempo.r > 0.4 ? 'A clear, steady beat.' : 'The beat is not very clear.');
+		} else { $('ya-bpm').textContent = 'No steady beat'; $('ya-bpms').textContent = Z.duration() < 8 ? 'Needs at least 8 seconds of sound.' : 'Speech, or music with a loose rhythm.'; }
+		if (sure) {
+			$('ya-key').innerHTML = (k.sure < 0.25 || !m.steady ? '<span class="ya-unit">perhaps</span> ' : '') + esc(k.name);
+			$('ya-keys').textContent = 'Same notes as ' + k.relative + '. On a DJ key wheel: ' + k.wheel + '.';
+		} else { $('ya-key').textContent = 'No clear key'; $('ya-keys').textContent = 'Too few clear notes to tell.'; }
+		$('ya-chord').hidden = !sure;
+		$('ya-top').innerHTML = m.top ? (m.top / 1000).toFixed(m.top < 9950 ? 1 : 0) + ' <span class="ya-unit">kHz</span>' : '–';
+		$('ya-tops').textContent = !m.top ? '' : m.top > 18500 ? 'The full range people can hear.' : m.top > 14500 ? 'Nothing above that: the sound was probably compressed (MP3 or AAC).' : m.top > 7000 ? 'No very high sounds: a low-quality copy, or a dull recording.' : 'Only low and middle sounds, like a phone call.';
+		var scale = sure ? (k.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map(function (x) { return (x + k.tonic) % 12; }) : [];
+		var html = m.notes.map(function (v, i) { var pc = Math.round(v * 100); return '<button type="button" class="ya-note' + (sure && i === k.tonic ? ' ya-note--t' : scale.indexOf(i) >= 0 ? ' ya-note--s' : '') + '" data-note="' + i + '" aria-label="' + Y.NOTES[i] + ', ' + pc + ' percent. Hear it."><span class="ya-nb"><i style="height:' + Math.max(2, pc) + '%"></i></span><span class="ya-nn">' + Y.NOTES[i] + '</span></button>'; }).join('');
+		var box = $('ya-notes'), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.note : null; box.innerHTML = html; if (had != null) box.querySelector('[data-note="' + had + '"]').focus({ preventScroll: true });
+		$('ya-bands').innerHTML = m.bands.map(function (x) { var p = x.share * 100; return '<div class="ya-band"><span class="ya-bn">' + x.name + ' <small>' + Y.fmtHz(x.lo) + ' – ' + Y.fmtHz(x.hi) + '</small></span><span class="ya-bb"><i style="width:' + Math.max(0.5, p) + '%"></i></span><span class="ya-bp">' + (p > 0 && p < 1 ? '<1' : Math.round(p)) + '%</span></div>'; }).join('');
+		if ($('ya-livemus')) $('ya-livemus').textContent = [m.steady ? Math.round(b) + ' BPM' : '', sure && m.steady ? k.name : ''].filter(Boolean).join(' · ');
+	}
+	var pctx = null;
+	function tones(list) {
+		if (!AC) return; pctx = pctx || new AC(); if (pctx.state === 'suspended') pctx.resume();
+		list.forEach(function (n) { var o = pctx.createOscillator(), a = pctx.createGain(), t = pctx.currentTime; o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, (60 + n - 69) / 12); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(0.5 / (list.length + 1), t + 0.02); a.gain.exponentialRampToValueAtTime(0.001, t + 1.3); o.connect(a); a.connect(pctx.destination); o.start(t); o.stop(t + 1.35); });
+	}
+	$('ya-notes').addEventListener('click', function (e) { var b = e.target.closest('[data-note]'); if (b) tones([+b.dataset.note]); });
+	$('ya-chord').addEventListener('click', function () { if (MUS && MUS.key) { var t = MUS.key.tonic; tones([t, t + (MUS.key.minor ? 3 : 4), t + 7]); } });
+
+	/* ---------- the example ---------- */
+	function wavBlob(ch, sr) {
+		var n = ch[0].length, c = ch.length, v = new DataView(new ArrayBuffer(44 + n * c * 2)), s = function (o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }, o = 44;
+		s(0, 'RIFF'); v.setUint32(4, 36 + n * c * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, c, true); v.setUint32(24, sr, true); v.setUint32(28, sr * c * 2, true); v.setUint16(32, c * 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * c * 2, true);
+		for (var i = 0; i < n; i++) for (var k = 0; k < c; k++) { v.setInt16(o, Math.max(-1, Math.min(1, ch[k][i])) * 32767, true); o += 2; }
+		return new Blob([v.buffer], { type: 'audio/wav' });
+	}
+	if ($('ya-demo')) $('ya-demo').addEventListener('click', async function () {
+		if (busy) return; stopCapture(true); var job = busy = { cancel: false };
+		try { prog('Making the example…', 0); await yieldUI(); var sr = 44100, ch = Y.demoTune(sr); setPlayback(URL.createObjectURL(wavBlob(ch, sr)), true); await analyseChannels(ch, sr, { kind: 'file', title: 'Example tune' }, job); }
+		finally { if (busy === job) busy = null; progOff(); }
+	});
+
 	/* ---------- results ---------- */
 	function finish(live) {
 		SUM = Z.summary(); SER = Z.series();
 		if (!live) { view = null; userZoom = false; }
 		$('ya-res').hidden = false;
-		renderSummary(live);
+		renderSummary(live); if (!live || !MUS || ++musN % 3 === 0) renderMusic();
 		sil = Y.silences(SER.rms, S.thr, S.min); renderSil();
 		renderMoments();
 		renderTargets();
@@ -611,9 +675,7 @@
 		if (!Z.cols) return; buildSpec();
 		var colDur = Z.FN / Z.sr * specImg.f, sx = view.a / colDur, sw = (view.b - view.a) / colDur;
 		g.imageSmoothingEnabled = sw > W; g.drawImage(specImg, sx, 0, Math.max(0.01, sw), specImg.height, 0, 0, W, H);
-		g.font = '10px system-ui, sans-serif'; g.textBaseline = 'middle';
-		var hi = Math.min(20000, Z.sr / 2);
-		[100, 1000, 10000].forEach(function (f) { var y = H - Math.log(f / 30) / Math.log(hi / 30) * H; g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, Math.round(y), W, 1); g.fillStyle = '#e5e7eb'; g.fillText(Y.fmtHz(f), 3, y - 7); });
+		freqLines(g, W, H, 10);
 	}
 	function drawAxis(C) {
 		var cv = $('ya-axis'), g = sizeCanvas(cv); if (!g) return;
@@ -718,7 +780,7 @@
 	}
 	function baseName() { return String(SRC && SRC.title || 'audio').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'audio'; }
 	function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
-	$('ya-copy').addEventListener('click', function () { if (!SUM) return; copy(Y.reportText(SUM, SRC && (SRC.title + (SRC.link ? ' (' + SRC.link + ')' : ''))), 'Summary copied.'); });
+	$('ya-copy').addEventListener('click', function () { if (!SUM) return; copy(Y.reportText(SUM, SRC && (SRC.title + (SRC.link ? ' (' + SRC.link + ')' : '')), MUS), 'Summary copied.'); });
 	$('ya-csv').addEventListener('click', function () { if (!SER) return; download(new Blob([Y.csv(SER)], { type: 'text/csv' }), baseName() + '-loudness.csv'); });
 	$('ya-png').addEventListener('click', function () {
 		if (!SUM) return;
@@ -734,8 +796,25 @@
 		out.toBlob(function (b) { if (b) download(b, baseName() + '-audio.png'); }, 'image/png');
 	});
 
+	/* one clean picture of what the spectrogram shows now, with times and pitches at the edges */
+	$('ya-specpng').addEventListener('click', function () {
+		if (!Z || !Z.cols) return; buildSpec();
+		var W = 1920, H = 1080, l = 90, t = 70, r = 30, b = 60, w = W - l - r, h = H - t - b, out = document.createElement('canvas'), g = out.getContext('2d'), hi = Math.min(20000, Z.sr / 2), cd = Z.FN / Z.sr * specImg.f;
+		out.width = W; out.height = H; g.fillStyle = '#0b0b16'; g.fillRect(0, 0, W, H);
+		g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(specImg, view.a / cd, 0, Math.max(0.01, (view.b - view.a) / cd), specImg.height, l, t, w, h);
+		g.fillStyle = '#f1f5f9'; g.font = 'bold 26px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText((SRC && SRC.title || 'Audio').slice(0, 90), l, t / 2);
+		g.font = '18px system-ui, sans-serif'; var by = 'mes.fm/' + 'youtube-audio'; g.fillStyle = '#94a3b8'; g.fillText(by, W - r - g.measureText(by).width, t / 2);
+		[50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(function (f) { if (f > hi) return; var y = t + h - Math.log(f / 30) / Math.log(hi / 30) * h, s = Y.fmtHz(f); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(l, Math.round(y), w, 1); g.fillStyle = '#cbd5e1'; g.fillText(s, l - 10 - g.measureText(s).width, y); });
+		ticks().forEach(function (s) { var x = l + (s - view.a) / (view.b - view.a) * w; if (x < l - 1 || x > l + w + 1) return; var q = Y.fmtTime(s); g.fillStyle = '#cbd5e1'; g.fillRect(x, t + h, 1, 8); g.fillText(q, Math.min(W - 60, x - g.measureText(q).width / 2), t + h + 26); });
+		out.toBlob(function (x) { if (x) download(x, baseName() + '-spectrogram.png'); }, 'image/png');
+	});
+	/* only the spectrogram, twice as tall; press again for all charts */
+	$('ya-onlyspec').addEventListener('click', function () {
+		var on = !$('ya-tl').classList.contains('ya-bigspec'); $('ya-tl').classList.toggle('ya-bigspec', on); this.setAttribute('aria-pressed', String(on)); this.textContent = on ? 'All charts' : 'Large spectrogram'; S.lanes = on ? { wave: false, loud: false, spec: true } : { wave: true, loud: true, spec: true }; save(); paintSeg(); setTimeout(redraw, 0);
+	});
+
 	/* ---------- Fill window / Full screen, resize, theme ---------- */
-	function redraw() { drawAll(); drawLtas(); if (cap && Z) drawLiveSpec(); }
+	function redraw() { drawAll(); drawLtas(); if (cap && Z) { drawLiveSpec(); drawLiveSg(); } }
 	function addPanels() {
 		if (!window.MESPanel) return;
 		MESPanel.add($('ya-tl'), { bar: $('ya-tlbtns'), onChange: function () { setTimeout(redraw, 30); } });

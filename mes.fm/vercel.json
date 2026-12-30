@@ -536,7 +536,7 @@
     { "source": "/:k(counting|kids-counting|counting-for-kids)", "destination": "/kids-numbers", "permanent": true },
     { "source": "/:k(kids-maths|math-for-kids|math-games-for-kids|toddler-math|preschool-math)", "destination": "/kids-math", "permanent": true },
     { "source": "/:k(bible-stories|bible-stories-for-kids|kids-bible-stories|bible-for-kids|childrens-bible|bible-quiz-for-kids|kids-bible-quiz|bible-kids)", "destination": "/kids-bible", "permanent": true },
-    { "source": "/:k(yt-audio|audio-analyzer|youtube-audio-analyzer|youtube-loudness|loudness-meter|lufs-meter|lufs|audio-loudness|loudness-checker|lufs-checker|video-loudness)", "destination": "/youtube-audio", "permanent": true },
+    { "source": "/:k(yt-audio|audio-analyzer|youtube-audio-analyzer|youtube-loudness|loudness-meter|lufs-meter|lufs|audio-loudness|loudness-checker|lufs-checker|video-loudness|youtube-spectrogram|spectrogram|youtube-music-analyzer|music-analyzer|song-analyzer|youtube-song-analyzer|youtube-bpm|bpm-finder|key-finder)", "destination": "/youtube-audio", "permanent": true },
     { "source": "/:k(microphone-test|mic|mic-check|audio-test)", "destination": "/mic-test", "permanent": true },
     { "source": "/:k(paper|science-paper|paper-reader|ai-paper|arxiv|read-paper|explain-paper|research-paper)", "destination": "/ai?paper=1", "permanent": false },
     { "source": "/:k(xrp-explorer|xrpl-explorer|xrpl|xrp-ledger|hive-explorer|hive-block-explorer|bitcoin-explorer|btc-explorer|block-explorer|blockchain-explorer|crypto-lookup|blockexplorer|xrp-lookup|pixa-explorer|pixagram-explorer|pixa|litecoin-explorer|ltc-explorer|steem-explorer|blurt-explorer)", "destination": "/crypto-explorer", "permanent": true },
