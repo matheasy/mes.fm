@@ -965,7 +965,7 @@
 		}
 		function copy(t) { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { toast("Table copied. Paste it into Excel or Google Sheets."); }, function () { toast("Copy failed."); }); toast("Copy failed."); }
 		if (window.Capacitor && !window.MESAppSave) q('[data-k="csv"]').hidden = true;      // an app without a save plugin: copy instead
-		var web = !window.Capacitor && location.protocol !== "file:" && !window.MESDesktop; q('[data-k="more"]').hidden = !web;
+		var web = !window.Capacitor && location.protocol !== "file:" && !window.MESDeskBridge; q('[data-k="more"]').hidden = !web;
 		q(".bt-keep").addEventListener("click", function (ev) {
 			var b = ev.target.closest("[data-k]"); if (!b) return; var k = b.dataset.k;
 			if (k === "csv") down("bmi-tracker-" + today() + ".csv", BM.toCsv(st.history));
