@@ -42,7 +42,7 @@ TOOL_CSS = """
 html{color-scheme:dark;}
 html,body{margin:0;padding:0;}
 body{background:#16141a;color:#e9e6ec;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,li,dt,dd,td,th,i,u,legend,figcaption){color:inherit;}
+body.dark-mode :where(div,span,p,ul,ol,dl,section,form,fieldset,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,li,dt,dd,td,th,i,u,legend,figcaption){color:inherit;}
 main{max-width:1100px;margin:0 auto;padding:18px 20px 40px;}
 main > h1{font-size:1.35em;margin:0 0 .7em;}
 """
