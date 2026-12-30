@@ -27,6 +27,8 @@ import re
 import sys
 from pathlib import Path
 
+from organize_hub_cards import translated   # pages in another language go last in their group
+
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
@@ -174,7 +176,8 @@ def region(noun, chips, sections, newest=False):
 def by_title(tds):
     def t(td):
         m = re.search(r'calc__text--title">(.*?)</span>', td, re.S)
-        return clean(m.group(1)).lower() if m else ""
+        h = re.search(r'class="calc-link" href="([^"]*)"', td)
+        return (translated(h.group(1)) if h else False, clean(m.group(1)).lower() if m else "")
     return sorted(tds, key=t)
 
 

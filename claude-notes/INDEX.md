@@ -231,7 +231,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-import-grok-art.md`: `import_grok_art.py`
 - `script-improve-meta-descriptions.md`: `improve_meta_descriptions.py`
 - `script-make-hires-logos.md`: `make_hires_logos.py`
-- `script-organize-hub-cards.md`: `organize_hub_cards.py`
+- `script-organize-hub-cards.md`: `organize_hub_cards.py`; Translated pages last
 - `script-register-calc-tool.md`: `register_calc_tool.py`
 - `script-remove-dead-appstore-links.md`: `remove_dead_appstore_links.py`
 - `script-remove-gtm.md`: 2026-12-22 (/edits 76d9509dadf0): every container removed; `remove_gtm.py`

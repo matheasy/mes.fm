@@ -58,6 +58,22 @@ def title_of(td):
     return html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip().lower() if m else ""
 
 
+def translated(href):
+    """True when the card's page is not in English (its own <html lang>), so it goes after the English cards of its group (2026-12-29)"""
+    slug = slug_of(href)
+    for p in (SITE / slug / "index.html", SITE / (slug + ".html")):
+        if p.is_file():
+            m = re.search(r'<html[^>]*\blang="([a-zA-Z-]+)"', p.read_text(encoding="utf-8", errors="replace")[:5000])
+            return bool(m) and not m.group(1).lower().startswith("en")
+    return False
+
+
+def card_order(td):
+    """A-Z by title, translated pages last"""
+    m = re.search(r'class="calc-link" href="([^"]*)"', td)
+    return (translated(m.group(1)) if m else False, title_of(td))
+
+
 def pairs(tds):
     """<tr class="calc-row"> pairs (kept so the two-column layout still pairs cards up)"""
     rows = []
@@ -105,7 +121,7 @@ def build(text, cfg):
                         for td in pop)
         out.append('\t\t<section class="hub-cat hub-cat--mini hub-cat--popular" data-cat="popular" id="popular">\n\t\t\t<h2 class="hub-cat__title">&#9733; Popular</h2>\n\t\t\t<div class="mini-row mini-fit" data-min="4">\n%s\t\t\t</div>\n\t\t</section>\n' % pills)
     for cid, name, slugs in cats:
-        tds = sorted([cards[s] for s in slugs if s in cards], key=title_of)
+        tds = sorted([cards[s] for s in slugs if s in cards], key=card_order)
         if not tds:
             continue
         total += len(tds)

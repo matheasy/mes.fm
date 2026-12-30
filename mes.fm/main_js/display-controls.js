@@ -33,6 +33,26 @@
 (function () {
     "use strict";
 
+    /* Long description above a tool (2026-12-29): on phones two lines and "more" (all tool pages; the whole text stays in the HTML).
+       aside.css carries the same two-line rule so most pages are short from the first paint; here comes the button. */
+    (function () {
+        var p = document.querySelector(".page-description"), m = document.querySelector("#main-content[data-tool]"), b, s;
+        if (!p || !m || !(p.compareDocumentPosition(m) & 4) || !window.matchMedia) return;
+        s = document.createElement("style");
+        s.textContent = ".mes-dmore{display:none}@media (max-width:767px){.page-description.is-clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}" +
+            ".mes-dmore.is-on{display:block;margin:0 0 .6em;padding:.35em .8em .35em 0;border:0;background:none;font:inherit;font-size:.95em;font-weight:700;color:#1d5fb4;text-decoration:underline;cursor:pointer}" +
+            "body.dark-mode .mes-dmore.is-on{color:#8ab8ff}}";
+        document.head.appendChild(s);
+        b = document.createElement("button"); b.type = "button"; b.className = "mes-dmore"; if (!p.id) p.id = "page-description"; b.setAttribute("aria-controls", p.id);
+        function open(o) { p.classList.toggle("is-clip", !o); p.classList.toggle("is-open", o); b.textContent = o ? "less" : "more"; b.setAttribute("aria-expanded", String(o)); }
+        function fit() { if (!p.classList.contains("is-open")) b.classList.toggle("is-on", p.scrollHeight > p.clientHeight + 3); }
+        open(false); p.parentNode.insertBefore(b, p.nextSibling);
+        b.addEventListener("click", function () { open(p.classList.contains("is-clip")); });
+        p.addEventListener("click", function (e) { if (b.classList.contains("is-on") && p.classList.contains("is-clip") && !e.target.closest("a")) open(true); });
+        fit(); window.addEventListener("resize", fit); window.addEventListener("load", fit);
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(p);
+    })();
+
     /* Sortable table headings on touch screens (2026-12-23): at least 44 px high, so a finger that wants "Clicks" does not hit the
        first row. One rule for every sortable table of the site: a heading counts as sortable when it carries aria-sort, data-k,
        data-s, data-c, data-sort-key or class sortable, or holds only a button (then the button fills the heading, with no dead edge around it).

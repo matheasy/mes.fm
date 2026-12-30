@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 05:18:08 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 05:18:35 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>BMI Tracker</title>
+    <link>https://mes.fm/bmi-tracker</link>
+    <guid isPermaLink="true">https://mes.fm/bmi-tracker</guid>
+    <pubDate>Wed, 30 Dec 2026 05:18:35 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Log your weight and see your BMI over time on a chart and a calendar, with a goal. Stays on your device.</description>
+    <media:thumbnail url="https://mes.fm/img/bmi-tracker-logo.png"/>
+  </item>
   <item>
     <title>MES Setup for Brave</title>
     <link>https://mes.fm/brave-setup</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 7 I go over the strategy employed by Controlled Opposition Groups and their main goal: stray people away from looking at the facts as much…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23z7MyCnQ1b2HcapHeFNXZ8CPfqNDQah23KoKzyEAHr1HwD75avvmip4nYVGDRiB8S9QA.jpg"/>
-  </item>
-  <item>
-    <title>Part 6: Controlled Opposition: &#x27;Mini Nukes&#x27;, &#x27;Building 7&#x27;, AE911Truth Hoax</title>
-    <link>https://mes.fm/911truth-6-controlled-opposition-mini-nukes</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-6-controlled-opposition-mini-nukes</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 6 I go over an extensive review of some of the blatant disinformation in the so called 9/11 “Truth” Movement to illustrate the multi layered…</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmNR7ZdLMfoEeq6hfGxsPQ6nQQj3f7R2PBB3psv3fRb7tR/#911Truth%20Part%206%20Controlled%20Opposition.jpeg"/>
   </item>
 </channel>
 </rss>

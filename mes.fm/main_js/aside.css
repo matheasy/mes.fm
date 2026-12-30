@@ -206,3 +206,8 @@ html.aside-debug .mes-aside__ad:empty::before { content: "Ad slot 300\00d7 250 (
    as a whole (phones; Standard width beside the width switch) and left the square alone above it. */
 .page-content > .color-box + .page-title { display: inline; }
 .page-content > .color-box + .page-title + .page-description { margin-top: 0.45em; }
+
+/* Tool pages on phones: two lines of the description, "more" comes from display-controls.js (2026-12-29). Only where scripts run, so nobody is left with cut text. */
+@media (max-width:767px) and (scripting:enabled) {
+	.page-description:not(.is-open):has(~ #main-content[data-tool]) {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+}
