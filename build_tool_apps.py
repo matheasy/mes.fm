@@ -339,12 +339,12 @@ APPS = {
                   tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
                   desc="Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up.",
                   meta_desc="Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.",
-                  js_v="1", faq_ld=True, lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"],
+                  js_v="2", faq_ld=True, lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"],
                   pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=4", "/main_js/select-search.js?v=2", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
     "paste-view": dict(title="MES Paste", page_title="Shared Paste",
                   tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
                   desc="Text shared with MES Paste.",
-                  js_v="1", src="paste", content="view.html", js_path="paste/js/paste.js", lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"], logo_from="paste", no_ads=True, no_comments=True,
+                  js_v="2", src="paste", content="view.html", js_path="paste/js/paste.js", lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"], logo_from="paste", no_ads=True, no_comments=True,
                   pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"],
                   head_extra='<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="origin"><script>document.documentElement.setAttribute("data-no-rating","")</script>' + PAGE3_HEAD),
     # MES Party (2026-11-07, mes.fm/party; an invitation is mes.fm/p/<id> = vercel rewrite to /party?e=<id>): invitations + RSVPs like Partiful.
@@ -490,7 +490,7 @@ APPS = {
                           tag="Look up any XRP, Bitcoin, Litecoin, Hive or Pixa account and follow the money.", accent="#0f6e84", dark="#0a5163", tint="#e0f1f5",
                           desc="Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. Leaderboards show the biggest holders of each coin and of 200 XRP Ledger tokens, with charts you can tap. No login, no keys.",
                           meta_desc="Free XRP, Bitcoin, Litecoin, Hive and Pixa explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.",
-                          js_v="3"),
+                          js_v="4"),
     # MES Hive Security Check (2026-12-13, mes.fm/hive-security, /edits e8da8936a178): who can sign for a Hive account (owner / active / posting
     # account_auths + keys), known closed services (@helios.trader ...), recovery, power-down routes, security history; Remove = account_update
     # signed in Keychain / HiveAuth (Active). lib.js = MESHiveSec, tests node tool_apps_src/hive-security-tests.js.

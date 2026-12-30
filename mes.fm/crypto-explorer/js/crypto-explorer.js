@@ -100,6 +100,14 @@
 			if (n.CreatedNode) d += +f.Balance / 1e6; else if (x.PreviousFields && x.PreviousFields.Balance != null) d += (+f.Balance - +x.PreviousFields.Balance) / 1e6;
 		}); return d;
 	}
+	/* who opened an XRP account: its very first transaction holds the CreatedNode. {by, t, how, id}, {old: true} for accounts older than the
+	   oldest ledger that still exists (32570), null when this server does not go back far enough */
+	function xrpMaker(r, acct) {
+		var o = ((r || {}).transactions || [])[0]; if (!o) return null; var tx = o.tx || o.tx_json || {}, made = 0;
+		((o.meta || {}).AffectedNodes || []).forEach(function (n) { var c = n.CreatedNode, f = c && c.NewFields; if (c && c.LedgerEntryType === "AccountRoot" && f && f.Account === acct) made = +f.Balance / 1e6 || 0.000001; });
+		if (made) return { by: tx.Account, t: tx.date != null ? (tx.date + XEPOCH) * 1000 : 0, how: "with " + num(made, 2) + " XRP", id: tx.hash || o.hash };
+		return r.ledger_index_min <= 32570 ? { old: true } : null;
+	}
 	function dirOf(r, me) { if (!me) return r; r.dir = r.from === me && r.to === me ? "self" : r.to === me ? "in" : r.from === me ? "out" : ""; r.other = r.dir === "in" ? r.from : r.dir === "out" ? r.to : ""; return r; }
 	function xrpTx(o, me) {
 		var tx = o.tx || o.tx_json || o, meta = o.meta || o.metaData || {}, t = tx.TransactionType;
@@ -126,6 +134,17 @@
 		var m = String(s).match(/^([\d.]+)\s+(\w+)$/); return m ? { amt: +m[1], cur: m[2] } : null;
 	}
 	function spell(v, a) { for (var i = 0; i < a.length; i++) if (v[a[i]] != null) return v[a[i]]; return null; }
+	/* who made an account of the Hive family, from its oldest history entries: {by, t, how, id}; {self: true} = made by mining or by the chain itself */
+	function hiveMaker(list, acct) {
+		for (var i = 0; i < (list || []).length; i++) {
+			var h = list[i][1], t = h.op[0], v = h.op[1], id = /^0*$/.test(h.trx_id || "") ? "" : h.trx_id, at = Date.parse(h.timestamp + "Z");
+			if (t === "pow" || t === "pow2") return { self: true, t: at, how: "by mining", id: id };
+			if (v.new_account_name !== acct) continue;
+			if (!v.creator || v.creator === acct) return { self: true, t: at, how: "by the network itself", id: id };
+			return { by: v.creator, t: at, id: id, how: t === "create_claimed_account" ? "with a free account ticket" : parseFloat(v.fee) > 0 ? "for " + num(parseFloat(v.fee), 3) + " " + String(v.fee).split(" ")[1] : "" };
+		}
+		return null;
+	}
 	function hiveOp(op, ctx, me) {
 		var c = ctx.c || "hive", PW = CH[c].pw, hAmt = function (s) { return hAmt0(s, c); }, t = String(op[0] || op.type || "").replace(/_operation$/, ""), v = op[1] || op.value || {}, hp = ctx.hp || 0;
 		var r = { chain: c, id: /^0*$/.test(ctx.id || "") ? "" : ctx.id, t: ctx.t, type: t, label: HT[t] || words(t), from: v.from || v.voter || v.delegator || v.author || v.account || v.creator || v.seller || v.payer || (typeof v.owner === "string" ? v.owner : "") || v.curator || v.producer || (v.required_posting_auths || [])[0] || (v.required_auths || [])[0] || "", to: v.to || v.delegatee || v.to_account || v.receiver || v.buyer || "", amt: null, cur: "", dir: "", other: "", ok: true, fee: 0, memo: v.memo || "", block: ctx.block };
@@ -239,7 +258,7 @@
 	function zoomAt(v, f, px, py) { var k = Math.max(0.4, Math.min(6, v.k * f)), g = k / v.k; return { k: k, x: px - (px - v.x) * g, y: py - (py - v.y) * g }; }
 	function richCsv(d) { var q = function (s) { s = String(s == null ? "" : s); if (/^[=+@\-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return ["Rank,Account,Label,Balance (" + d.cur + "),Share of supply (%),Data from"].concat(d.rows.map(function (r, i) { return [i + 1, q(r[0]), q(r[2]), r[1], (100 * r[1] / d.supply).toFixed(6), d.at].join(","); })).join("\r\n"); }
 	return { BOARDS: BOARDS, NOBOARD: NOBOARD, board: board, known: known, richHive: richHive, richSds: richSds, richPixa: richPixa, richXrp: richXrp, richTok: richTok, richTsv: richTsv, mined: mined, parts: parts, conc: conc, rank: rank, pct: pct, brief: brief, arc: arc, zoomAt: zoomAt, richCsv: richCsv,
-		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
+		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xrpMaker: xrpMaker, hiveMaker: hiveMaker, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
 }));
 
 (function () {
@@ -302,15 +321,29 @@
 	/* ---------- an account ---------- */
 	function tile(l, v, u) { return '<div class="cx-tile"><small>' + l + "</small><b>" + v + "</b>" + (u ? "<small>" + u + "</small>" : "") + "</div>"; }
 	function acct(c, q, my) {
-		return ({ xrp: aXrp, hive: aHive, btc: aBtc })[X.fam(c)](q, c).then(function (a) { if (!live(my)) return; S.cur.a = a; S.cur.repaint = paintAcct; paintAcct(); return more(my); });
+		return ({ xrp: aXrp, hive: aHive, btc: aBtc })[X.fam(c)](q, c).then(function (a) { if (!live(my)) return; S.cur.a = a; S.cur.repaint = paintAcct; paintAcct(); if (X.fam(c) !== "btc") findMaker(c, q, a); return more(my); });
+	}
+	function day(t) { return new Date(t).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+	/* who made the account: asked on its own so a slow answer never holds the page back; the tile says so while it waits and goes away when nobody knows */
+	function madeTile(c, m) {
+		var h = m === undefined ? '<small>' + (c === "xrp" ? "Opened by" : "Made by") + '</small><b><span class="cx-spin"></span></b>' : "";
+		if (m) { var L = c === "xrp" ? "Opened by" : "Made by", s = [m.how, m.t ? day(m.t) : ""].filter(Boolean).join(", ");
+			h = "<small>" + L + "</small><b>" + (m.by ? link(c, "acct", m.by, X.fam(c) === "hive" ? "" : X.short(m.by)) : m.old ? "One of the first" : "Nobody else") + "</b><small>" + (m.old ? (c === "blurt" ? "Copied over when Blurt began in July 2020" : "Older than the oldest record that still exists (January 2013)") : (m.id ? link(c, "tx", m.id, s || "See it") : esc(s))) + "</small>"; }
+		return '<div class="cx-tile" id="cx-made"' + (h ? "" : " hidden") + ">" + h + "</div>";
+	}
+	function findMaker(c, q, a) {
+		var x = X.fam(c) === "hive", srv = c === "hive" || c === "pixa";   // Steem and Blurt want start >= limit and give one more than asked
+		(a.made ? Promise.resolve(a.made) : x ? hive(c, "get_account_history", srv ? [q, 0, 1] : [q, 1, 1]).then(function (r) { r.sort(function (m, n) { return m[0] - n[0]; }); return X.hiveMaker(r, q); })
+			: xrp("account_tx", { account: q, limit: 1, forward: true, ledger_index_min: -1, ledger_index_max: -1 }).then(function (r) { return X.xrpMaker(r, q); })).catch(function () { return null; })
+			.then(function (m) { a.made = m || null; var e = $("cx-made"); if (e && S.cur && S.cur.a === a) e.outerHTML = madeTile(c, a.made); });
 	}
 	function aXrp(q) {
 		return Promise.all([xrp("account_info", { account: q, ledger_index: "validated" }), xrp("account_lines", { account: q, ledger_index: "validated", limit: 200 }).catch(function () { return { lines: [] }; }), xrp("server_info", {}).catch(function () { return null; })]).then(function (r) {
 			var a = r[0].account_data, vl = r[2] && r[2].info && r[2].info.validated_ledger, base = vl ? vl.reserve_base_xrp : 1, inc = vl ? vl.reserve_inc_xrp : 0.2, bal = +a.Balance / 1e6, res = base + inc * a.OwnerCount, fl = r[0].account_flags || {};
 			var tk = r[1].lines.filter(function (l) { return +l.balance > 0; }).sort(function (x, y) { return y.balance - x.balance; });
-			return { bal: bal, cur: "XRP", tiles: function () { return [tile("Free to spend", X.num(Math.max(0, bal - res), 2) + " XRP"), tile("Locked as reserve", X.num(res, 2) + " XRP", "The network keeps this while the account exists"), tile("Tokens held", String(tk.length)), tile("Transactions sent", fl.disableMasterKey ? "Signed by another key" : a.Sequence > 5e6 ? "New style account" : X.num(a.Sequence, 0))]; },
+			var me = { bal: bal, cur: "XRP", tiles: function () { return [tile("Free to spend", X.num(Math.max(0, bal - res), 2) + " XRP"), tile("Locked as reserve", X.num(res, 2) + " XRP", "The network keeps this while the account exists"), tile("Tokens held", String(tk.length)), tile("Transactions sent", fl.disableMasterKey ? "Signed by another key" : a.Sequence > 5e6 ? "New style account" : X.num(a.Sequence, 0)), madeTile("xrp", me.made)]; },
 				notes: [a.Domain ? "This account says it belongs to <b>" + esc(X.utf(a.Domain)) + "</b>. Anybody can write that, so check it on that website." : "", fl.requireDestinationTag ? "<b>Payments to it need a destination tag</b> (usual for exchanges). Without the right tag the money is not credited to you." : "", fl.globalFreeze ? "The tokens of this issuer are frozen." : ""].filter(Boolean),
-				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account, id: "xrp:" + l.currency + "." + l.account }; }) };
+				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account, id: "xrp:" + l.currency + "." + l.account }; }) }; return me;
 		});
 	}
 	/* the Hive family. n(a, "x_balance") reads the coin fields under each chain's own spelling */
@@ -321,11 +354,12 @@
 		var C = X.CH[c];
 		return Promise.all([hive(c, "get_accounts", [[q]]), props(c)]).then(function (r) {
 			var a = r[0][0]; if (!a) throw nf(); var hp = S.hps[c], k = C.dol.toLowerCase();
-			var n = function (v) { return parseFloat(v) || 0; }, own = n(a.vesting_shares) * hp, rec = n(a.received_vesting_shares) * hp, giv = n(a.delegated_vesting_shares) * hp, dol = k ? n(a[k + "_balance"]) : 0, sdol = k ? n(a["savings_" + k + "_balance"]) : 0;
-			return { bal: n(a.balance), cur: C.sym, total: function () { var p = S.price[C.sym], h = S.price[C.dol]; return p && p.usd ? X.usd((n(a.balance) + n(a.savings_balance) + own) * p.usd + (dol + sdol) * (h && h.usd || (c === "hive" ? 1 : 0))) : ""; },
-				tiles: function () { return [k ? tile(C.dol, X.num(dol, 3), worth(dol, C.dol)) : "", tile(C.power + " (own)", X.num(own, 0) + " " + C.pw, worth(own, C.pw)), tile("Savings", X.num(n(a.savings_balance), 3) + " " + C.sym, k ? X.num(sdol, 3) + " " + C.dol : ""), tile("Lent to others / from others", X.num(giv, 0) + " / " + X.num(rec, 0) + " " + C.pw), tile("Account since", new Date(a.created + "Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })), tile("Posts and comments", X.num(a.post_count, 0))]; },
+			var n = function (v) { return parseFloat(v) || 0; }, own = n(a.vesting_shares) * hp, rec = n(a.received_vesting_shares) * hp, giv = n(a.delegated_vesting_shares) * hp, rv = a.recovery_account, old = !(Date.parse(a.created + "Z") > 0), dol = k ? n(a[k + "_balance"]) : 0, sdol = k ? n(a["savings_" + k + "_balance"]) : 0;
+			var me = { bal: n(a.balance), cur: C.sym, made: old ? { old: true } : undefined, total: function () { var p = S.price[C.sym], h = S.price[C.dol]; return p && p.usd ? X.usd((n(a.balance) + n(a.savings_balance) + own) * p.usd + (dol + sdol) * (h && h.usd || (c === "hive" ? 1 : 0))) : ""; },
+				tiles: function () { return [k ? tile(C.dol, X.num(dol, 3), worth(dol, C.dol)) : "", tile(C.power + " (own)", X.num(own, 0) + " " + C.pw, worth(own, C.pw)), tile("Savings", X.num(n(a.savings_balance), 3) + " " + C.sym, k ? X.num(sdol, 3) + " " + C.dol : ""), tile("Lent to others / from others", X.num(giv, 0) + " / " + X.num(rec, 0) + " " + C.pw), old ? "" : tile("Account since", day(Date.parse(a.created + "Z"))), madeTile(c, me.made),
+					rv == null ? "" : tile("Recovery account", rv ? link(c, "acct", rv) : "None chosen", rv === q ? "Itself, so nobody else can help" : rv ? "Can help get this account back after a theft" : "The top witness can help then"), tile("Posts and comments", X.num(a.post_count, 0))]; },
 				notes: [n(a.vesting_withdraw_rate) > 0 && Date.parse(a.next_vesting_withdrawal + "Z") > Date.now() ? "A power down is running: about " + X.num(n(a.vesting_withdraw_rate) * hp, 0) + " " + C.sym + " a week." : ""].filter(Boolean),
-				links: (c === "pixa" ? "CoinGecko lists no price for PIXA, so no dollar amounts are shown · " : "") + (c === "hive" ? '<a href="/hive-security?a=' + encodeURIComponent(q) + '">Who can sign for it?</a> · ' : "") + '<a href="' + POSTS[c][0] + encodeURIComponent(q) + '" target="_blank" rel="noopener">Posts on ' + POSTS[c][1] + '</a><br>Same name on: ' + X.NAMED.filter(function (x) { return x !== c; }).map(function (x) { return link(x, "acct", q, X.CH[x].name); }).join(" · ") + " (it can belong to somebody else there)" };
+				links: (c === "pixa" ? "CoinGecko lists no price for PIXA, so no dollar amounts are shown · " : "") + (c === "hive" ? '<a href="/hive-security?a=' + encodeURIComponent(q) + '">Who can sign for it?</a> · ' : "") + '<a href="' + POSTS[c][0] + encodeURIComponent(q) + '" target="_blank" rel="noopener">Posts on ' + POSTS[c][1] + '</a><br>Same name on: ' + X.NAMED.filter(function (x) { return x !== c; }).map(function (x) { return link(x, "acct", q, X.CH[x].name); }).join(" · ") + " (it can belong to somebody else there)" }; return me;
 		});
 	}
 	function aBtc(q, c) {

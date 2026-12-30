@@ -100,6 +100,14 @@
 			if (n.CreatedNode) d += +f.Balance / 1e6; else if (x.PreviousFields && x.PreviousFields.Balance != null) d += (+f.Balance - +x.PreviousFields.Balance) / 1e6;
 		}); return d;
 	}
+	/* who opened an XRP account: its very first transaction holds the CreatedNode. {by, t, how, id}, {old: true} for accounts older than the
+	   oldest ledger that still exists (32570), null when this server does not go back far enough */
+	function xrpMaker(r, acct) {
+		var o = ((r || {}).transactions || [])[0]; if (!o) return null; var tx = o.tx || o.tx_json || {}, made = 0;
+		((o.meta || {}).AffectedNodes || []).forEach(function (n) { var c = n.CreatedNode, f = c && c.NewFields; if (c && c.LedgerEntryType === "AccountRoot" && f && f.Account === acct) made = +f.Balance / 1e6 || 0.000001; });
+		if (made) return { by: tx.Account, t: tx.date != null ? (tx.date + XEPOCH) * 1000 : 0, how: "with " + num(made, 2) + " XRP", id: tx.hash || o.hash };
+		return r.ledger_index_min <= 32570 ? { old: true } : null;
+	}
 	function dirOf(r, me) { if (!me) return r; r.dir = r.from === me && r.to === me ? "self" : r.to === me ? "in" : r.from === me ? "out" : ""; r.other = r.dir === "in" ? r.from : r.dir === "out" ? r.to : ""; return r; }
 	function xrpTx(o, me) {
 		var tx = o.tx || o.tx_json || o, meta = o.meta || o.metaData || {}, t = tx.TransactionType;
@@ -126,6 +134,17 @@
 		var m = String(s).match(/^([\d.]+)\s+(\w+)$/); return m ? { amt: +m[1], cur: m[2] } : null;
 	}
 	function spell(v, a) { for (var i = 0; i < a.length; i++) if (v[a[i]] != null) return v[a[i]]; return null; }
+	/* who made an account of the Hive family, from its oldest history entries: {by, t, how, id}; {self: true} = made by mining or by the chain itself */
+	function hiveMaker(list, acct) {
+		for (var i = 0; i < (list || []).length; i++) {
+			var h = list[i][1], t = h.op[0], v = h.op[1], id = /^0*$/.test(h.trx_id || "") ? "" : h.trx_id, at = Date.parse(h.timestamp + "Z");
+			if (t === "pow" || t === "pow2") return { self: true, t: at, how: "by mining", id: id };
+			if (v.new_account_name !== acct) continue;
+			if (!v.creator || v.creator === acct) return { self: true, t: at, how: "by the network itself", id: id };
+			return { by: v.creator, t: at, id: id, how: t === "create_claimed_account" ? "with a free account ticket" : parseFloat(v.fee) > 0 ? "for " + num(parseFloat(v.fee), 3) + " " + String(v.fee).split(" ")[1] : "" };
+		}
+		return null;
+	}
 	function hiveOp(op, ctx, me) {
 		var c = ctx.c || "hive", PW = CH[c].pw, hAmt = function (s) { return hAmt0(s, c); }, t = String(op[0] || op.type || "").replace(/_operation$/, ""), v = op[1] || op.value || {}, hp = ctx.hp || 0;
 		var r = { chain: c, id: /^0*$/.test(ctx.id || "") ? "" : ctx.id, t: ctx.t, type: t, label: HT[t] || words(t), from: v.from || v.voter || v.delegator || v.author || v.account || v.creator || v.seller || v.payer || (typeof v.owner === "string" ? v.owner : "") || v.curator || v.producer || (v.required_posting_auths || [])[0] || (v.required_auths || [])[0] || "", to: v.to || v.delegatee || v.to_account || v.receiver || v.buyer || "", amt: null, cur: "", dir: "", other: "", ok: true, fee: 0, memo: v.memo || "", block: ctx.block };
@@ -239,5 +258,5 @@
 	function zoomAt(v, f, px, py) { var k = Math.max(0.4, Math.min(6, v.k * f)), g = k / v.k; return { k: k, x: px - (px - v.x) * g, y: py - (py - v.y) * g }; }
 	function richCsv(d) { var q = function (s) { s = String(s == null ? "" : s); if (/^[=+@\-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return ["Rank,Account,Label,Balance (" + d.cur + "),Share of supply (%),Data from"].concat(d.rows.map(function (r, i) { return [i + 1, q(r[0]), q(r[2]), r[1], (100 * r[1] / d.supply).toFixed(6), d.at].join(","); })).join("\r\n"); }
 	return { BOARDS: BOARDS, NOBOARD: NOBOARD, board: board, known: known, richHive: richHive, richSds: richSds, richPixa: richPixa, richXrp: richXrp, richTok: richTok, richTsv: richTsv, mined: mined, parts: parts, conc: conc, rank: rank, pct: pct, brief: brief, arc: arc, zoomAt: zoomAt, richCsv: richCsv,
-		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
+		CH: CH, fam: fam, NAMED: NAMED, MONEY: MONEY, PIXAMORE: PIXAMORE, MONEYN: MONEYN, haveBlock: haveBlock, detect: detect, secret: secret, num: num, usd: usd, short: short, ago: ago, xrpTx: xrpTx, xrpMaker: xrpMaker, hiveMaker: hiveMaker, xDelta: xDelta, xAmt: xAmt, curName: curName, utf: utf, hiveOp: hiveOp, hiveRow: hiveRow, hAmt: hAmt0, opFilter: opFilter, btcTx: btcTx, partners: partners, mainCur: mainCur, say: say, csv: csv, XEPOCH: XEPOCH };
 }));

@@ -58,15 +58,29 @@
 	/* ---------- an account ---------- */
 	function tile(l, v, u) { return '<div class="cx-tile"><small>' + l + "</small><b>" + v + "</b>" + (u ? "<small>" + u + "</small>" : "") + "</div>"; }
 	function acct(c, q, my) {
-		return ({ xrp: aXrp, hive: aHive, btc: aBtc })[X.fam(c)](q, c).then(function (a) { if (!live(my)) return; S.cur.a = a; S.cur.repaint = paintAcct; paintAcct(); return more(my); });
+		return ({ xrp: aXrp, hive: aHive, btc: aBtc })[X.fam(c)](q, c).then(function (a) { if (!live(my)) return; S.cur.a = a; S.cur.repaint = paintAcct; paintAcct(); if (X.fam(c) !== "btc") findMaker(c, q, a); return more(my); });
+	}
+	function day(t) { return new Date(t).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+	/* who made the account: asked on its own so a slow answer never holds the page back; the tile says so while it waits and goes away when nobody knows */
+	function madeTile(c, m) {
+		var h = m === undefined ? '<small>' + (c === "xrp" ? "Opened by" : "Made by") + '</small><b><span class="cx-spin"></span></b>' : "";
+		if (m) { var L = c === "xrp" ? "Opened by" : "Made by", s = [m.how, m.t ? day(m.t) : ""].filter(Boolean).join(", ");
+			h = "<small>" + L + "</small><b>" + (m.by ? link(c, "acct", m.by, X.fam(c) === "hive" ? "" : X.short(m.by)) : m.old ? "One of the first" : "Nobody else") + "</b><small>" + (m.old ? (c === "blurt" ? "Copied over when Blurt began in July 2020" : "Older than the oldest record that still exists (January 2013)") : (m.id ? link(c, "tx", m.id, s || "See it") : esc(s))) + "</small>"; }
+		return '<div class="cx-tile" id="cx-made"' + (h ? "" : " hidden") + ">" + h + "</div>";
+	}
+	function findMaker(c, q, a) {
+		var x = X.fam(c) === "hive", srv = c === "hive" || c === "pixa";   // Steem and Blurt want start >= limit and give one more than asked
+		(a.made ? Promise.resolve(a.made) : x ? hive(c, "get_account_history", srv ? [q, 0, 1] : [q, 1, 1]).then(function (r) { r.sort(function (m, n) { return m[0] - n[0]; }); return X.hiveMaker(r, q); })
+			: xrp("account_tx", { account: q, limit: 1, forward: true, ledger_index_min: -1, ledger_index_max: -1 }).then(function (r) { return X.xrpMaker(r, q); })).catch(function () { return null; })
+			.then(function (m) { a.made = m || null; var e = $("cx-made"); if (e && S.cur && S.cur.a === a) e.outerHTML = madeTile(c, a.made); });
 	}
 	function aXrp(q) {
 		return Promise.all([xrp("account_info", { account: q, ledger_index: "validated" }), xrp("account_lines", { account: q, ledger_index: "validated", limit: 200 }).catch(function () { return { lines: [] }; }), xrp("server_info", {}).catch(function () { return null; })]).then(function (r) {
 			var a = r[0].account_data, vl = r[2] && r[2].info && r[2].info.validated_ledger, base = vl ? vl.reserve_base_xrp : 1, inc = vl ? vl.reserve_inc_xrp : 0.2, bal = +a.Balance / 1e6, res = base + inc * a.OwnerCount, fl = r[0].account_flags || {};
 			var tk = r[1].lines.filter(function (l) { return +l.balance > 0; }).sort(function (x, y) { return y.balance - x.balance; });
-			return { bal: bal, cur: "XRP", tiles: function () { return [tile("Free to spend", X.num(Math.max(0, bal - res), 2) + " XRP"), tile("Locked as reserve", X.num(res, 2) + " XRP", "The network keeps this while the account exists"), tile("Tokens held", String(tk.length)), tile("Transactions sent", fl.disableMasterKey ? "Signed by another key" : a.Sequence > 5e6 ? "New style account" : X.num(a.Sequence, 0))]; },
+			var me = { bal: bal, cur: "XRP", tiles: function () { return [tile("Free to spend", X.num(Math.max(0, bal - res), 2) + " XRP"), tile("Locked as reserve", X.num(res, 2) + " XRP", "The network keeps this while the account exists"), tile("Tokens held", String(tk.length)), tile("Transactions sent", fl.disableMasterKey ? "Signed by another key" : a.Sequence > 5e6 ? "New style account" : X.num(a.Sequence, 0)), madeTile("xrp", me.made)]; },
 				notes: [a.Domain ? "This account says it belongs to <b>" + esc(X.utf(a.Domain)) + "</b>. Anybody can write that, so check it on that website." : "", fl.requireDestinationTag ? "<b>Payments to it need a destination tag</b> (usual for exchanges). Without the right tag the money is not credited to you." : "", fl.globalFreeze ? "The tokens of this issuer are frozen." : ""].filter(Boolean),
-				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account, id: "xrp:" + l.currency + "." + l.account }; }) };
+				tokens: tk.map(function (l) { return { n: X.curName(l.currency), v: +l.balance, by: l.account, id: "xrp:" + l.currency + "." + l.account }; }) }; return me;
 		});
 	}
 	/* the Hive family. n(a, "x_balance") reads the coin fields under each chain's own spelling */
@@ -77,11 +91,12 @@
 		var C = X.CH[c];
 		return Promise.all([hive(c, "get_accounts", [[q]]), props(c)]).then(function (r) {
 			var a = r[0][0]; if (!a) throw nf(); var hp = S.hps[c], k = C.dol.toLowerCase();
-			var n = function (v) { return parseFloat(v) || 0; }, own = n(a.vesting_shares) * hp, rec = n(a.received_vesting_shares) * hp, giv = n(a.delegated_vesting_shares) * hp, dol = k ? n(a[k + "_balance"]) : 0, sdol = k ? n(a["savings_" + k + "_balance"]) : 0;
-			return { bal: n(a.balance), cur: C.sym, total: function () { var p = S.price[C.sym], h = S.price[C.dol]; return p && p.usd ? X.usd((n(a.balance) + n(a.savings_balance) + own) * p.usd + (dol + sdol) * (h && h.usd || (c === "hive" ? 1 : 0))) : ""; },
-				tiles: function () { return [k ? tile(C.dol, X.num(dol, 3), worth(dol, C.dol)) : "", tile(C.power + " (own)", X.num(own, 0) + " " + C.pw, worth(own, C.pw)), tile("Savings", X.num(n(a.savings_balance), 3) + " " + C.sym, k ? X.num(sdol, 3) + " " + C.dol : ""), tile("Lent to others / from others", X.num(giv, 0) + " / " + X.num(rec, 0) + " " + C.pw), tile("Account since", new Date(a.created + "Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })), tile("Posts and comments", X.num(a.post_count, 0))]; },
+			var n = function (v) { return parseFloat(v) || 0; }, own = n(a.vesting_shares) * hp, rec = n(a.received_vesting_shares) * hp, giv = n(a.delegated_vesting_shares) * hp, rv = a.recovery_account, old = !(Date.parse(a.created + "Z") > 0), dol = k ? n(a[k + "_balance"]) : 0, sdol = k ? n(a["savings_" + k + "_balance"]) : 0;
+			var me = { bal: n(a.balance), cur: C.sym, made: old ? { old: true } : undefined, total: function () { var p = S.price[C.sym], h = S.price[C.dol]; return p && p.usd ? X.usd((n(a.balance) + n(a.savings_balance) + own) * p.usd + (dol + sdol) * (h && h.usd || (c === "hive" ? 1 : 0))) : ""; },
+				tiles: function () { return [k ? tile(C.dol, X.num(dol, 3), worth(dol, C.dol)) : "", tile(C.power + " (own)", X.num(own, 0) + " " + C.pw, worth(own, C.pw)), tile("Savings", X.num(n(a.savings_balance), 3) + " " + C.sym, k ? X.num(sdol, 3) + " " + C.dol : ""), tile("Lent to others / from others", X.num(giv, 0) + " / " + X.num(rec, 0) + " " + C.pw), old ? "" : tile("Account since", day(Date.parse(a.created + "Z"))), madeTile(c, me.made),
+					rv == null ? "" : tile("Recovery account", rv ? link(c, "acct", rv) : "None chosen", rv === q ? "Itself, so nobody else can help" : rv ? "Can help get this account back after a theft" : "The top witness can help then"), tile("Posts and comments", X.num(a.post_count, 0))]; },
 				notes: [n(a.vesting_withdraw_rate) > 0 && Date.parse(a.next_vesting_withdrawal + "Z") > Date.now() ? "A power down is running: about " + X.num(n(a.vesting_withdraw_rate) * hp, 0) + " " + C.sym + " a week." : ""].filter(Boolean),
-				links: (c === "pixa" ? "CoinGecko lists no price for PIXA, so no dollar amounts are shown · " : "") + (c === "hive" ? '<a href="/hive-security?a=' + encodeURIComponent(q) + '">Who can sign for it?</a> · ' : "") + '<a href="' + POSTS[c][0] + encodeURIComponent(q) + '" target="_blank" rel="noopener">Posts on ' + POSTS[c][1] + '</a><br>Same name on: ' + X.NAMED.filter(function (x) { return x !== c; }).map(function (x) { return link(x, "acct", q, X.CH[x].name); }).join(" · ") + " (it can belong to somebody else there)" };
+				links: (c === "pixa" ? "CoinGecko lists no price for PIXA, so no dollar amounts are shown · " : "") + (c === "hive" ? '<a href="/hive-security?a=' + encodeURIComponent(q) + '">Who can sign for it?</a> · ' : "") + '<a href="' + POSTS[c][0] + encodeURIComponent(q) + '" target="_blank" rel="noopener">Posts on ' + POSTS[c][1] + '</a><br>Same name on: ' + X.NAMED.filter(function (x) { return x !== c; }).map(function (x) { return link(x, "acct", q, X.CH[x].name); }).join(" · ") + " (it can belong to somebody else there)" }; return me;
 		});
 	}
 	function aBtc(q, c) {
