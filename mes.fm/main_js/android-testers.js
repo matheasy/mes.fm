@@ -69,6 +69,7 @@
       ios: "", extra: " (build with 3D bricks, test bridges and crash brick cars)" },
     landsnip: { name: "MES Landsnip", pkg: "fm.mes.landsnip", key: "landsnipAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6851357290", extra: " (draw loops, capture land and earn skins, offline)" },
+    keys: { name: "MES Keys", pkg: "fm.mes.keys", key: "keysAppBannerHidden", extra: " (an encrypted vault for key files, recovery phrases and passwords)" },
     avatar: { name: "MES Avatar", pkg: "fm.mes.avatar", key: "avatarAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6851374973", extra: " (make your own avatar, dress it up and build a village)" },
     dyeburst: { name: "MES Bubble Burst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
