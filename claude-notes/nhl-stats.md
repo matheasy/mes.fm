@@ -30,8 +30,9 @@
 - **First and second assists (A1, A2)** (2026-12-29, /edits 54d0382c4e76, js_v 3, DATA_V 2). The owner decided to use SportsDataverse's fastRhockey-nhl-data (CC BY 4.0) although it is scraped from the
   NHL's feed. `build_assists.py` counts them from its table `scoring` into the separate file `data/assists.json` (credit in the file, on the page and in the CSV); commands are in its first lines. Run it again
   after every new databank.json / wikipedia.json. Only regular-season games ("02" in the game number), no shootouts.
-  - Kept when A1 + A2 = the assists of our own source; off by at most 2 or 7% = kept with a star (`near`); otherwise missing. Known for 13,397 of 13,412 player seasons. **2009-10 has 236 stars and 11 gaps**: the source
+  - Kept when A1 + A2 = the assists of our own source; off by at most 2 or 7% = kept with a star (`near`); otherwise missing. Known for 13,400 of 13,412 player seasons. **2009-10 has 236 stars and 11 gaps**: the source
     lacks 43 goals of that season and names other passers for some more (its play-by-play table has the same gaps, so it does not help). The other seasons have 0 to 8 stars.
   - Missing = null = a dash, never 0. A career total appears only when every season in the range has a split, so Crosby has none until From is 2009-10; "First assists" under Careers sets From to 2009-10 by itself.
   - The adjusted split uses the assist factor, so A1 + A2 = adjusted assists. Formula words `a1`, `a2`. The page still works when the file is missing.
-  - The comparison also shows slips in our Wikipedia table: Ryan Ufko 2025-26 (18 assists, NHL 9), Max Willman 2021-22 (4, NHL 2), Drake Caggiula 2020-21 (1, NHL 7: one of his teams is missing). Not changed.
+  - The comparison also found three wrong rows in our Wikipedia table, corrected on 2026-12-29 (DATA_V 3; `FIX` / `EXTRA` in build_data.py keep them right; the data file was edited by hand to match): Ryan Ufko 2025-26 (counted twice:
+    his Nashville row stands in the St. Louis article too), Max Willman 2021-22 (goals and assists wrong in the team table), Drake Caggiula 2020-21 (his 27 Arizona games were missing). Checked against their own articles and the box scores.

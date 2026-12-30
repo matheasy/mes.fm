@@ -145,14 +145,17 @@ def infobox(t, p):   # position and year of birth from the article itself
     b = re.search(r"\|\s*birth_date\s*=[^\n]*?(\d{4})", t)
     return [p[0] or ("G" if "goal" in s else "D" if "defen" in s else "F" if re.search(r"cent(re|er)|wing|forward", s) else ""), p[1] or (int(b.group(1)) if b else 0)]
 # players whose names stand in no table and no link of the season article
-EXTRA = {(2025, "Chicago Blackhawks"): "Teuvo Teräväinen, André Burakovsky, Ilya Mikheyev, Ryan Donato, Oliver Moore (ice hockey), Oliver Moore, Ryan Greene (ice hockey), Ryan Greene, Alex Vlasic, Artyom Levshunov, Ethan Del Mastro, Landon Slaggert, Nick Lardis, Kevin Korchinski, Lukas Reichel, Sacha Boisvert, Nolan Allan, Roman Kantserov"}
+EXTRA = {(2020, "Arizona Coyotes"): "Drake Caggiula",
+         (2025, "Chicago Blackhawks"): "Teuvo Teräväinen, André Burakovsky, Ilya Mikheyev, Ryan Donato, Oliver Moore (ice hockey), Oliver Moore, Ryan Greene (ice hockey), Ryan Greene, Alex Vlasic, Artyom Levshunov, Ethan Del Mastro, Landon Slaggert, Nick Lardis, Kevin Korchinski, Lukas Reichel, Sacha Boisvert, Nolan Allan, Roman Kantserov"}
 # another spelling of the first name -> the name to use (the report lists new pairs under "perhaps the same man")
 SAME = {"williamborgen": "Will Borgen", "jacobmiddleton": "Jake Middleton", "joeldaccord": "Joey Daccord", "josephveleno": "Joe Veleno", "artyomzub": "Artem Zub", "williamlockwood": "Will Lockwood", "janismoser": "J.J. Moser",
         "yegorchinakhov": "Egor Chinakhov", "matthewboldy": "Matt Boldy", "mattdumba": "Mathew Dumba", "nicholasabruzzese": "Nick Abruzzese", "mikeyeyssimont": "Michael Eyssimont", "matthewcoronato": "Matt Coronato", "matthewpoitras": "Matt Poitras",
         "maxwellcrozier": "Max Crozier", "sammyblais": "Samuel Blais"}
 # wrong rows on Wikipedia (read 2026-12-26). (gp, g, a, pim), or None = never played for that team
 FIX = {(2020, "DET", "jakubvrana"): (11, 8, 3, 2),   # the table said 23, 13, 5; the career totals of the same article leave 11, 8, 3
-       (2025, "STL", "nickperbix"): None}            # his Nashville row stands in the St. Louis article too
+       (2025, "STL", "nickperbix"): None,            # his Nashville row stands in the St. Louis article too
+       (2025, "STL", "ryanufko"): None,              # the same
+       (2021, "PHI", "maxwillman"): (41, 4, 2, 16)}  # the table said 1 goal, 4 assists; his own article and the box scores say 4 and 2
 WTM = {"ANA": "ANA", "ARI": "ARI", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBS", "CGY": "CAL", "CHI": "CHI", "COL": "COL", "DAL": "DAL", "DET": "DET", "EDM": "EDM", "FLA": "FLO", "LAK": "LAK", "MIN": "MIN", "MTL": "MTL", "NJD": "NJD", "NSH": "NAS", "NYI": "NYI", "NYR": "NYR", "OTT": "OTT", "PHI": "PHI", "PIT": "PIT", "SEA": "SEA", "SJS": "SJS", "STL": "STL", "TBL": "TBL", "TOR": "TOR", "UTA": "UTA", "VAN": "VAN", "VGK": "VEG", "WPG": "WPG", "WSH": "WAS"}
 norm = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s.replace("ø", "o").replace("Ø", "O").replace("æ", "ae").replace("ł", "l").replace("đ", "d")).encode("ascii", "ignore").decode().lower())
 

@@ -25,7 +25,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
-- `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
+- `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit; BMI Tracker
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brick-builder.md`: MES Brick Builder
 - `bridge-builder.md`: My bridges, phone buttons

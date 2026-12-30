@@ -1,7 +1,7 @@
 /* MES NHL Stats page (tool_apps_src/nhl-stats). Numbers: lib.js (MESNHL); data files: build_data.py. window.__nh = debug object. */
 (function () {
 	"use strict";
-	var N = window.MESNHL, root = document.getElementById("nh"), DATA_V = 2; if (!N || !root) return;
+	var N = window.MESNHL, root = document.getElementById("nh"), DATA_V = 3; if (!N || !root) return;
 	function $(id) { return document.getElementById("nh-" + id); }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	var toastT; function toast(t) { var x = $("toast"); x.textContent = t; x.classList.add("is-on", "show"); clearTimeout(toastT); toastT = setTimeout(function () { x.classList.remove("is-on", "show"); }, 2600); }
