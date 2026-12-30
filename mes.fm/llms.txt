@@ -35,6 +35,7 @@ Notes for AI tools:
 - [Bending Stress Calculator](https://mes.fm/bending-stress-calculator): Free bending stress and beam deflection calculator: simply supported, cantilever, fixed, propped and overhanging beams with point loads, spread loads and moments you...
 - [BMI Calculator for Kids and Teens](https://mes.fm/bmi-calculator-kids): Free BMI calculator for kids and teens (ages 2-19): BMI-for-age percentile and CDC category on an interactive growth chart, in kg/cm or lb/ft/in.
 - [BMI Calculator: Body Mass Index for Adults (kg or lb)](https://mes.fm/bmicalculator): Free BMI calculator for adults in kg/cm or lb/ft/in: your body mass index, WHO or Asian category, healthy weight for your height and a BMI chart.
+- [BMI Tracker: Free Weight and BMI Log, Chart and Calendar](https://mes.fm/bmi-tracker): Free BMI tracker without an account: log your weight in kg or lb, see your BMI on a chart and calendar, set a goal, save to Excel. Stays on your device.
 - [BMR Calculator](https://mes.fm/bmr-calculator): Free BMR calculator: find your basal metabolic rate and daily calories (TDEE) from your age, sex, weight and height.
 - [Body Fat Calculator](https://mes.fm/body-fat-calculator): Free body fat calculator: estimate your body fat percentage with the U.S. Navy tape-measure method (neck, waist, hips) or the BMI method.
 - [Body Surface Area Calculator](https://mes.fm/body-surface-area-calculator): Free body surface area (BSA) calculator for adults and children with ten formulas: Mosteller, Du Bois, Haycock, Gehan and George, Boyd and more.
@@ -179,7 +180,7 @@ Notes for AI tools:
 - [MES Falling Blocks](https://mes.fm/blocks): Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.
 - [MES Falling Plank Simulator](https://mes.fm/falling-plank-simulator): Free falling plank paradox simulator: a hinged plank against a dropped ball, in slow motion, with graphs and every step worked out.
 - [MES Faster-Than-Light Shadow Simulator](https://mes.fm/faster-than-light-shadow-simulator): Free faster-than-light shadow simulator: swing a torch beam or move a finger in front of a lamp and watch the spot or shadow on the Moon or a far screen move faster than...
-- [MES Favourites](https://mes.fm/fav): Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to...
+- [MES Favourites](https://mes.fm/fav): Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link.
 - [MES Feeds](https://mes.fm/feeds): RSS feeds for everything new on MES: tools, posts, livestreams and videos. Paste a link into any feed reader; updates are announced on Hive with Podping.
 - [MES File Safety Check](https://mes.fm/file-check): Free file safety check: spot disguised programs, macros, PDF JavaScript, zip bombs and phishing files, get hashes for VirusTotal and check links. Nothing is uploaded.
 - [MES Files](https://mes.fm/files): Free file manager with two sides, tabs, folder sizes, previews and batch rename. An alternative to Finder and File Explorer. Nothing is uploaded.
@@ -278,6 +279,7 @@ Notes for AI tools:
 - [MES Screenshot](https://mes.fm/screenshot): Free online screenshot tool: capture your screen, a window or a tab, crop, add arrows, text and numbered steps, blur private parts, copy or download. Nothing uploaded.
 - [MES Search Engines](https://mes.fm/search-engines): Type your search once and open it in Google (.com, .ca, .co.uk and more), Bing, DuckDuckGo, Brave, Yandex and 60+ other search engines, AI assistants and video sites, in...
 - [MES SEO Checker](https://mes.fm/seo): Free SEO checker: enter any web page and get a clear on-page SEO audit: title and meta description length, headings, canonical, robots, Open Graph and social cards,...
+- [MES Setup for Brave](https://mes.fm/brave-setup): Turn off Brave's extras step by step: wallet, Leo AI, VPN, Rewards, news and sponsored pictures.
 - [MES Shader Gallery](https://mes.fm/shaders): Free animated backgrounds made by code: change colours, speed and shape, save a PNG or a looping MP4 (16:9, 9:16, square). In your browser, nothing uploaded.
 - [MES Share Launcher](https://mes.fm/share): Free social media share launcher: paste your post once and get ready-to-paste text for X, Facebook, Instagram, TikTok, YouTube, Threads, Bluesky, Reddit and 20+ more...
 - [MES Short Links](https://mes.fm/go): Every MES short link in one searchable list: mes.fm/pomodoro, mes.fm/physics-playlist and more.

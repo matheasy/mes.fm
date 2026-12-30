@@ -1,0 +1,57 @@
+	<script src="/main_js/panel-view.js?v=1" defer></script>
+	<div class="tu bs" id="bs">
+		<p class="bs-intro"><b>Tick a step when you have done it</b>. Your ticks are remembered in this browser.</p>
+		<section class="tu-card bs-card" id="bs-card">
+			<div class="bs-head"><h2>Your Brave</h2><span id="bs-bar"></span></div>
+			<div class="bs-prog"><div class="bs-track" aria-hidden="true"><i id="bs-fill"></i></div><b id="bs-count" aria-live="polite"></b></div>
+			<div class="bs-cols">
+				<div class="bs-left">
+					<div class="bs-win" id="bs-win" role="group" aria-label="Drawing of a Brave window. Press an extra to go to its step.">
+						<div class="bs-tabs" aria-hidden="true"><i></i><i></i><i></i><span>New Tab</span></div>
+						<div class="bs-tool"><span class="bs-url">Search or type a web address</span><button type="button" data-p="rewards" title="Rewards">&#9651;</button><span class="bs-gain bs-exts" data-gain="ext" title="Your extensions">&#127769; &#128266; A+</span><button type="button" data-p="leo" title="Leo AI">&#10024;</button><button type="button" data-p="wallet" title="Wallet">&#128091;</button><button type="button" data-p="vpn" title="VPN">VPN</button></div>
+						<div class="bs-gain bs-bmbar" data-gain="bar">&#128193; Recipes &nbsp; &#128193; Work &nbsp; &#128278; Weather</div>
+						<div class="bs-body"><button type="button" class="bs-side" data-p="side" title="Sidebar"><span>&#128172;</span><span>&#128091;</span><span>&#10024;</span><span>+</span></button>
+							<div class="bs-page"><button type="button" class="bs-photo" data-p="sponsored" title="Sponsored picture"><span>Sponsored picture</span></button>
+								<div class="bs-over"><button type="button" class="bs-stats" data-p="stats" title="Statistics"><b>12,345</b> trackers blocked</button><div class="bs-search" aria-hidden="true">&#128269; Search the web</div><button type="button" class="bs-cards" data-p="cards" title="Cards"><span>VPN: buy now</span><span>Start a Talk call</span><span>Earn rewards</span></button><button type="button" class="bs-news" data-p="news" title="News feed"><b>News</b><span></span><span></span><span></span></button></div>
+								<p class="bs-quiet" aria-hidden="true">Quiet.</p></div></div>
+					</div>
+					<p class="tu-note">A drawing, not your real window. Press an extra in it to jump to its step.</p>
+					<div class="bs-acts"><button type="button" class="tu-btn tu-btn--ghost" id="bs-peek" aria-pressed="false">Show the end result</button><button type="button" class="tu-btn tu-btn--ghost" id="bs-reset">Untick everything</button></div>
+				</div>
+				<div class="bs-steps" id="bs-steps"></div>
+			</div>
+			<p class="tu-note">For Brave on a computer (Windows, Mac, Linux). Checked with version 157.1.99 on December 29, 2026; names move around between versions, so if you can&rsquo;t find one, type it in the search box at the top of Settings. On phones Brave has fewer switches; the VPN entry, for one, can&rsquo;t be hidden there.</p>
+		</section>
+
+		<h2 id="bs-extensions">MES extensions for Brave</h2>
+		<p>Free, no accounts, no tracking. Pick only what you will use: every extension costs a little memory.</p>
+		<div class="bs-ext">
+			<a href="/dark-mode"><img src="/img/dark-mode-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Dark Mode</b><small>Any website dark, or light</small></span></a>
+			<a href="/read-aloud"><img src="/img/read-aloud-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Read Aloud</b><small>Listen to pages, words highlighted</small></span></a>
+			<a href="/videospeed"><img src="/img/videospeed-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Video Speed</b><small>0.1x to 16x on any video</small></span></a>
+			<a href="/volume-booster"><img src="/img/volume-booster-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Volume Booster</b><small>Quiet videos up to 600%</small></span></a>
+			<a href="/text-size"><img src="/img/text-size-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Text Size</b><small>Bigger text, same layout</small></span></a>
+			<a href="/archive#extension"><img src="/img/archive-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Archive</b><small>Find or save a copy of a page</small></span></a>
+			<a href="/site-traffic#extension"><img src="/img/site-traffic-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>Site Rank</b><small>How popular a site is</small></span></a>
+			<a href="/browser"><img src="/img/browser-logo.png" alt="" width="56" height="56" loading="lazy"><span><b>All extensions</b><small>The full list</small></span></a>
+		</div>
+
+		<h2 id="bs-off">Switch extras off completely (advanced)</h2>
+		<div class="tu-card">
+			<p style="margin-top:0;">The steps above hide things. Brave also reads a settings file, made for companies, that switches a feature off for everyone on the computer. You need an administrator account. Brave&rsquo;s menu will then say <b>&ldquo;Managed by your organization&rdquo;</b>: that is you.</p>
+			<div class="bs-offs" id="bs-offs" role="group" aria-label="What to switch off"></div>
+			<div class="bs-os" id="bs-os" role="group" aria-label="Your computer"><button type="button" class="tu-chip" data-os="win">Windows</button><button type="button" class="tu-chip" data-os="mac">Mac</button><button type="button" class="tu-chip" data-os="linux">Linux</button><button type="button" class="tu-chip" id="bs-undo" aria-pressed="false">Undo version</button></div>
+			<ol class="bs-how" id="bs-how"></ol>
+			<pre class="bs-code" id="bs-code" tabindex="0"></pre>
+			<div class="bs-acts"><button type="button" class="tu-btn tu-btn--primary" id="bs-dl">Download the file</button><button type="button" class="tu-btn tu-btn--ghost" id="bs-copy">Copy</button></div>
+			<p class="tu-note"><b>If you have a crypto wallet in Brave, write down its recovery phrase before switching Wallet off.</b> Brave says these settings are for people with technical knowledge. We wrote them from Brave&rsquo;s own help page and have not run them on every system, so read them first. A computer from work or school may already have its own rules: ask there.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Questions</h2>
+			<h3>Does this make Brave faster?</h3><p>A little, mostly on the new tab. The real gain is fewer buttons and no advertising pictures. Hidden features you never open use next to nothing.</p>
+			<h3>Is there a Brave without the extras?</h3><p>Yes: Brave sells <b>Brave Origin</b>, a one-time purchase that takes these extras out (free on Linux). The steps here cost nothing. See <a href="https://support.brave.app/hc/en-us/articles/38561489788173-What-is-Brave-Origin" rel="noopener" target="_blank">Brave&rsquo;s page about it</a>.</p>
+			<h3>Where do my ticks go?</h3><p>They stay in this browser. Nothing is sent to mes.fm, and this page can&rsquo;t see or change your real settings.</p>
+			<h3>Where is this from?</h3><p>From Brave&rsquo;s help pages <a href="https://support.brave.app/hc/en-us/articles/38305898674957-How-do-I-hide-or-disable-features-in-Brave" rel="noopener" target="_blank">How do I hide or disable features</a> and <a href="https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy" rel="noopener" target="_blank">Group Policy</a>. MES is not connected to Brave Software.</p>
+		</div>
+	</div>

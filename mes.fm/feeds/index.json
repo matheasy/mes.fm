@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-28T00:25:28-07:00",
-   "newest": "Vancouver Train Ride",
+   "updated": "2026-12-29T11:45:10-07:00",
+   "newest": "MES Keys",
    "latest": [
+    {
+     "t": "MES Keys",
+     "l": "https://mes.fm/keys",
+     "d": "2026-12-29"
+    },
     {
      "t": "Vancouver Train Ride",
      "l": "https://mes.fm/vancouver-train-ride",
@@ -30,11 +35,6 @@
     {
      "t": "Alternating Series Calculator",
      "l": "https://mes.fm/alternating-series-calculator",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Infinite Series Calculator",
-     "l": "https://mes.fm/infinite-series-calculator",
      "d": "2026-12-28"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-28T00:25:28-07:00",
-   "newest": "Vancouver Train Ride",
+   "updated": "2026-12-29T11:45:10-07:00",
+   "newest": "MES Keys",
    "latest": [
+    {
+     "t": "MES Keys",
+     "l": "https://mes.fm/keys",
+     "d": "2026-12-29"
+    },
     {
      "t": "Vancouver Train Ride",
      "l": "https://mes.fm/vancouver-train-ride",
@@ -69,11 +74,6 @@
     {
      "t": "Alternating Series Calculator",
      "l": "https://mes.fm/alternating-series-calculator",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Infinite Series Calculator",
-     "l": "https://mes.fm/infinite-series-calculator",
      "d": "2026-12-28"
     }
    ]

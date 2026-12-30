@@ -1781,6 +1781,11 @@ APPS = {
                       tag="Bigger or smaller text on any website.", accent="#0e7490", dark="#0b5568", tint="#e3f4f8",
                       desc="Free MES Text Size browser extension for Chrome, Brave and Edge: A- and A+ for any website, changing only the text (not pictures or layout), remembered per site, from 50% to 300%. Private, no tracking.",
                       js_v="2"),
+    # Brave setup (2026-12-29): a checklist for hiding Brave's extras, with a drawn window; lib.js = the steps + Brave's own policy files.
+    "brave-setup": dict(tools_extra=EXT_TAB, title="MES Setup for Brave", page_title="MES Setup for Brave",
+                        tag="A quiet Brave browser in five minutes.", accent="#c2410c", dark="#8f2f08", tint="#fdeee5",
+                        desc="Turn off Brave's extras step by step: wallet, Leo AI, VPN, Rewards, news and sponsored pictures. Tick each step and watch the browser window get cleaner, then add useful free extensions.",
+                        js_v="1"),
     # Contact page (mes.fm/contact = contact.html, rebuilt 2026-10-25 from the 2016 classic page). The Zotabox form (embed in content.html,
     # widget zbwid-4d9973a2) still delivers the mail; /main_js/contact-prefill.js fills it from ?name=&email=&subject=&message= (used by the
     # rating row, the Android tester banners and the homepage suggestion link: keep that contract) and exposes window.MESContactFill for the
@@ -2283,7 +2288,7 @@ APPS = {
                 tag="Real and adjusted stats, by your rules.", accent="#0b5c9e", dark="#083f6d", tint="#dcebfa",
                 desc="Every NHL skater, goalie and team since 1917-18, with real and adjusted stats. Drag Gretzky's 1981-82 into today's NHL, rank the best seasons and careers by league scoring, best scorers, team or your own formula, compare players in one chart, and see how scoring changed over 108 seasons.",
                 meta_desc="NHL stats since 1917, real and adjusted: move any season to any era, rank seasons and careers, compare players, set your own rules and formula.",
-                js_v="3", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                js_v="4", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/percentagecalculator'>Percentage</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/percentagecalculator\">Percentage Calculator</a></li>"),
     "random-generators": dict(title="MES Random Generators", page_title="Random Generators: Words, Names, Teams, Wheel, Colors and More",

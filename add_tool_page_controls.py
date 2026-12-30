@@ -235,6 +235,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("grade-6-math-practice-test", "MES Practice Tests", "/practice-tests"),
     ("grade-8-math-practice-test", "MES Practice Tests", "/practice-tests"),
     ("grade-10-numeracy-practice-test", "MES Practice Tests", "/practice-tests"),
+    ("bmi-tracker", "BMI Calculator", "/bmicalculator"),   # 2026-12-29 the calculator's diary on its own page (brand option)
     ("bmi-calculator-kids", "BMI Calculator", "/bmicalculator"),   # 2026-10-27 kids & teens sub-page of the BMI brand (brand option)
     ("calculadora-gpa", "Calculadora de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
     ("calculateur-gpa", "Calculateur de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
@@ -336,6 +337,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("read-aloud", "Read Aloud"),
     ("dark-mode", "Dark Mode"),
     ("volume-booster", "Volume Booster"),   # download page of the MES volume booster extension
+    ("brave-setup", "MES Setup for Brave"),
     ("text-size", "Text Size"),   # download page of the MES text size extension   # download page of the MES dark / light mode browser extension   # download page of the MES text-to-speech browser extension   # download page of the MES browser extension   # also built by build_tool_apps.py (ad-free)
     ("go", "Short Links"),   # also built by build_tool_apps.py (wide, ad-free)   # also built by build_tool_apps.py (wide page, ad-free)
     ("typing-test", "Typing Test"),   # also built by build_tool_apps.py

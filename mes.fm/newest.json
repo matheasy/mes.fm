@@ -2,6 +2,14 @@
  "generated": "2026-12-29",
  "calculators": [
   {
+   "href": "/bmi-tracker",
+   "title": "BMI Tracker",
+   "icon": "/img/bmi-tracker-logo.png",
+   "desc": "Log your weight and see your BMI over time on a chart and a calendar, with a goal. Stays on your device.",
+   "added": "2026-12-29",
+   "kind": "calculator"
+  },
+  {
    "href": "/taxi-fare-calculator",
    "title": "Taxi Fare Calculator",
    "icon": "/img/taxi-fare-calculator-logo.png",
@@ -88,17 +96,17 @@
    "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
-  },
-  {
-   "href": "/midterm-grade-calculator",
-   "title": "Midterm Grade Calculator",
-   "icon": "/img/midterm-grade-calculator-logo.png",
-   "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
-   "added": "2026-12-06",
-   "kind": "calculator"
   }
  ],
  "tools": [
+  {
+   "href": "/brave-setup",
+   "title": "MES Setup for Brave",
+   "icon": "/img/brave-setup-logo.png",
+   "desc": "Turn off Brave's wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.",
+   "added": "2026-12-29",
+   "kind": "tool"
+  },
   {
    "href": "/keys",
    "title": "MES Keys",
@@ -186,17 +194,25 @@
    "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/eye-test",
-   "title": "Eye Test",
-   "icon": "/img/eye-test-logo.png",
-   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/bmi-tracker",
+   "title": "BMI Tracker",
+   "icon": "/img/bmi-tracker-logo.png",
+   "desc": "Log your weight and see your BMI over time on a chart and a calendar, with a goal. Stays on your device.",
+   "added": "2026-12-29",
+   "kind": "calculator"
+  },
+  {
+   "href": "/brave-setup",
+   "title": "MES Setup for Brave",
+   "icon": "/img/brave-setup-logo.png",
+   "desc": "Turn off Brave's wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.",
+   "added": "2026-12-29",
+   "kind": "tool"
+  },
   {
    "href": "/keys",
    "title": "MES Keys",
@@ -244,22 +260,6 @@
    "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
    "added": "2026-12-28",
    "kind": "calculator"
-  },
-  {
-   "href": "/bike-ride",
-   "title": "Bike Ride",
-   "icon": "/img/bike-ride-logo.png",
-   "desc": "A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/new-year-countdown",
-   "title": "New Year Countdown",
-   "icon": "/img/new-year-countdown-logo.png",
-   "desc": "Days, hours and seconds to midnight in any city, with fireworks, a world map and full screen for the party.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ]
 }
