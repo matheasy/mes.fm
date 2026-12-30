@@ -5680,7 +5680,9 @@
 		var out = [];
 		areas.forEach(function (a) {
 			var w = wb.Sheets[a.sheet], d = w["!data"] || [], rows = w["!rows"] || [], cs = w["!cols"] || [], g = a.g;
-			for (var r = g.s.r; r <= Math.min(g.e.r, g.s.r + 20000); r++) {
+			// a series that runs over a whole table leaves its total row out, as Excel does (one bar as tall as all the others together)
+			var tot = g.e.r > g.s.r && allTables().some(function (t) { return t.totals && t.sheet === a.sheet && t.g.e.r === g.e.r && g.s.r >= t.g.s.r && g.s.c >= t.g.s.c && g.e.c <= t.g.e.c; }) ? 1 : 0;
+			for (var r = g.s.r; r <= Math.min(g.e.r - tot, g.s.r + 20000); r++) {
 				if (vis && rows[r] && rows[r].hidden && g.e.r > g.s.r) continue;
 				for (var c = g.s.c; c <= Math.min(g.e.c, g.s.c + 2000); c++) {
 					if (vis && cs[c] && cs[c].hidden && g.e.c > g.s.c) continue;
@@ -5733,13 +5735,15 @@
 			});
 		});
 	}
+	// the last row a chart or picture of this sheet reaches
+	function objBottom() { var x = sx(), b = 0; (x && x.objects || []).forEach(function (o) { var a = o.anchor; if (a.to) b = Math.max(b, a.to.r); else if (a.from) b = Math.max(b, a.from.r + Math.ceil((a.ext ? a.ext.h : 0) / 15)); }); (ws()["!mescharts"] || []).forEach(function (c) { if (c.at && c.at.to) b = Math.max(b, c.at.to.r); }); return Math.min(b, nRows + 5000); }
 	function drawObjects(now) {
 		if (!now) { clearTimeout(objT); objT = setTimeout(function () { drawObjects(true); }, 60); return; }
 		if (chP && (!wb || chWs !== ws() || !chGet(chP))) chClose();   // another sheet or file
 		var box = $("xl-objs"); if (!box) return;
 		var x = wb && sx();
 		var mine = ws()["!mescharts"];
-		if ((!x || !x.objects.length) && !(mine && mine.length) || !S.objs || isSF() || YD(NR) > MAXH) { box.innerHTML = ""; return; }
+		if ((!x || !x.objects.length) && !(mine && mine.length) || !S.objs || (view() && view().sort) || YD(NR) > MAXH) { box.innerHTML = ""; return; }
 		opsSync();
 		var html = [], dark = isDark(), shifts = x ? X.sheetShifts(x.name, wb.__ops) : [];
 		(x ? x.objects : []).forEach(function (o, i) {
@@ -6513,7 +6517,7 @@
 			value: function (r, c) { var row = d[r]; return X.cellValue(row ? row[c] : undefined); },
 			text: function (r, c) { var row = d[r]; return disp(row ? row[c] : undefined); } });
 		if (rows && base) rows.splice(0, base);
-		if (rows) { v.dataN = rows.length; if (!(v.sort || v.filters.length || ff.filters.length)) for (var r = nRows; r < nRows + 60; r++) rows.push(r); }   // room to type below the data
+		if (rows) { v.dataN = rows.length; if (!v.sort && v.filters.concat(ff.filters).every(function (f) { return f.r2 != null; })) for (var r = nRows, r9 = Math.max(nRows + 60, objBottom() + 3); r < r9; r++) rows.push(r); }   // room to type below the data, and the charts and pictures there (a table's filter leaves the rows under it alone)
 		v.rows = rows; v.inv = null;
 		layout();
 		if (keep) { var dr = ar == null ? null : displayRow(ar); if (dr == null) dr = drNear(ar || 0); sel = { ar: dr == null ? 0 : dr, ac: sel.ac, fr: dr == null ? 0 : dr, fc: sel.ac, mode: "" }; }
@@ -6532,6 +6536,7 @@
 	$("xl-sasc").onclick = function () { sortBy(1); };
 	$("xl-sdesc").onclick = function () { sortBy(-1); };
 	function colLabel(c) { var h = base ? disp(getCell(0, c)) : ""; return X.colName(c) + (h ? ": " + (h.length > 24 ? h.slice(0, 23) + "…" : h) : ""); }
+	var barAuto = false;
 	function renderFilterBar() {
 		if (!wb) return;
 		var v = views[wb.SheetNames[si]], bar = $("xl-filterbar");
@@ -6550,9 +6555,10 @@
 		});
 		$("xl-fchips").innerHTML = chips.join("");
 		$("xl-fclear").hidden = !chips.length;
-		if (chips.length && bar.hidden) bar.hidden = false;
+		// the bar comes with the filters of a sheet and goes with them, unless you opened it yourself
+		if (chips.length && bar.hidden) { bar.hidden = false; barAuto = true; } else if (!chips.length && barAuto && !bar.contains(document.activeElement)) { bar.hidden = true; barAuto = false; $("xl-filt").setAttribute("aria-pressed", "false"); }
 	}
-	$("xl-filt").onclick = function () { if (!wb) return; var bar = $("xl-filterbar"); bar.hidden = !bar.hidden; renderFilterBar(); if (!bar.hidden) $("xl-fval").focus(); };
+	$("xl-filt").onclick = function () { if (!wb) return; var bar = $("xl-filterbar"); bar.hidden = !bar.hidden; barAuto = false; renderFilterBar(); if (!bar.hidden) $("xl-fval").focus(); };
 	$("xl-fop").onchange = function () { $("xl-fval").disabled = /blank/.test(this.value); };
 	function addFilter() {
 		var c = +$("xl-fcol").value, op = $("xl-fop").value, val = $("xl-fval").value;
