@@ -1461,6 +1461,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-tr').addEventListener('input', function () { setTr(+this.value); });
 	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Slider hidden. Format shows it again.'); });
 
+	/* the slider can be dragged by any part that is not the slider itself. Its place = percent of the free room on the graph, so it stays in view at every size */
+	(function () {
+		var bar = $('g3-trbar'), grip = $('g3-trgrip'), KEY = 'mes-graph3d:trpos', pos = null, d = null;
+		try { var q = JSON.parse(localStorage.getItem(KEY) || 'null'); if (q && isFinite(q.x) && isFinite(q.y)) pos = clip(q); } catch (e) {}
+		function clip(q) { return { x: Math.max(0, Math.min(100, +q.x)), y: Math.max(0, Math.min(100, +q.y)) }; }
+		function paint() {
+			bar.classList.toggle('is-moved', !!pos); var s = bar.style; if (!pos) { s.left = s.top = s.bottom = s.transform = ''; return; }
+			s.left = 'calc(6px + (100% - 12px) * ' + pos.x / 100 + ')'; s.top = 'calc(6px + (100% - 12px) * ' + pos.y / 100 + ')'; s.bottom = 'auto'; s.transform = 'translate(' + -pos.x + '%,' + -pos.y + '%)';
+		}
+		function keep() { try { if (pos) localStorage.setItem(KEY, JSON.stringify(pos)); else localStorage.removeItem(KEY); } catch (e) {} }
+		function room() { var s = $('g3-stage').getBoundingClientRect(), b = bar.getBoundingClientRect(); return { x: b.left - s.left - 6, y: b.top - s.top - 6, w: Math.max(1, s.width - 12 - b.width), h: Math.max(1, s.height - 12 - b.height) }; }
+		function put(r, x, y) { pos = clip({ x: x / r.w * 100, y: y / r.h * 100 }); paint(); }
+		bar.addEventListener('pointerdown', function (e) {
+			if (e.button > 0 || e.target.closest('input, #g3-trx')) return; e.preventDefault(); d = { r: room(), x: e.clientX, y: e.clientY, on: false }; try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+		});
+		bar.addEventListener('pointermove', function (e) {
+			if (!d) return; var x = e.clientX - d.x, y = e.clientY - d.y; if (!d.on && Math.hypot(x, y) < 4) return; d.on = true; bar.classList.add('is-drag'); put(d.r, d.r.x + x, d.r.y + y);
+		});
+		function end() { if (!d) return; if (d.on) keep(); d = null; bar.classList.remove('is-drag'); }
+		bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+		bar.addEventListener('dblclick', function (e) { if (e.target.closest('input, #g3-trx')) return; pos = null; paint(); keep(); });
+		grip.addEventListener('keydown', function (e) {
+			var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = e.shiftKey ? 40 : 10, r; if (e.key === 'Home') { e.preventDefault(); pos = null; paint(); keep(); return; }
+			if (!k) return; e.preventDefault(); e.stopPropagation(); r = room(); put(r, r.x + k[0] * s, r.y + k[1] * s); keep();
+		});
+		paint();
+	})();
+
 	/* labels on the graph: drag to move, click to change the words */
 	function mark(r) { if (r === onLabel) return; onLabel = r; pointLabels.forEach(function (l) { l.el.classList.toggle('is-on', l.r === r); }); }   // the one whose corner dot stays (a finger cannot hover)
 	/* the size after pulling the corner by (x, y): how far it went along the label's diagonal */
