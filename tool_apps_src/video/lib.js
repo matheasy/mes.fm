@@ -879,6 +879,70 @@
 	};
 	V.animName = function (a) { var p = V.animPreset(a.kind); return p ? p.name + (/^slide/.test(p.id) ? " " + p.desc.toLowerCase() : "") : "Animation"; };
 
+	/* ---------- copy and paste animations ---------- */
+	// ids = only these (null = all of the clip's). Each keeps the state it started from; pre = still exactly what its card makes (only its
+	// time was changed), so it is made anew for the clip it is pasted on (a slide in comes from outside the frame whatever the clip's size)
+	V.copyAnims = function (c, ids) {
+		var L = sortedAnims(c).filter(function (a) { return !ids || ids.indexOf(a.id) >= 0; }); if (!L.length) return null;
+		return { v: 1, clip: c.id, media: c.media || "", dur: V.dur(c), base: V.baseState(c), items: L.map(function (a) {
+			var pre = false, w = /^(custom|zoompan|autozoom)$/.test(a.kind) || !V.animPreset(a.kind) ? null : V.animValues(a.kind, V.stateAt(c, a.t), null, 1, 1);
+			if (w) pre = ["to", "from"].every(function (k) {
+				var x = a[k] || {}, y = w[k] || {}, kx = Object.keys(x);
+				return kx.length === Object.keys(y).length && kx.every(function (q) { return y[q] != null && (Math.abs(x[q] - y[q]) < 1e-4 || (/^slide/.test(a.kind) && (x[q] < 0 ? y[q] < 0 : x[q] > 1 && y[q] > 1))); });
+			});
+			return { a: JSON.parse(JSON.stringify(a)), z: !!(a.to && a.to.scale != null && Math.abs(a.to.scale - V.stateAt(c, a.t).scale) > 1e-6), pre: pre };
+		}) };
+	};
+	// the values of a copied animation for clip c. The same clip, or another part of the same file: exactly the same framing. Another clip:
+	// the same change from where that clip sits (2x bigger, 10% to the right). s = its state there, box = its size on the frame
+	V.pasteValues = function (cb, it, c, s, box, W, H) {
+		var a = it.a, sb = cb.base, tb = V.baseState(c), same = c.id === cb.clip || (cb.media && c.media === cb.media), z = same ? 1 : tb.scale / Math.max(1e-6, sb.scale);
+		if (it.pre) return V.animValues(a.kind, s, box, W, H);
+		function map(o) {
+			if (!o) return null; var r = Object.assign({}, o); if (same) return r; var f = it.z ? z : 1;
+			if (r.scale != null) r.scale *= z; if (r.x != null) r.x = tb.x + (r.x - sb.x) * f; if (r.y != null) r.y = tb.y + (r.y - sb.y) * f;
+			if (r.rot != null) r.rot = tb.rot + r.rot - sb.rot; if (r.op != null) r.op = V.clamp(r.op * tb.op / Math.max(1e-6, sb.op), 0, 1);
+			return r;
+		}
+		var out = {}, to = map(a.to), from = map(a.from); if (to) out.to = to; if (from) out.from = from; return out;
+	};
+	// a free stretch for one animation of length d from rel on, among the others (it moves behind the ones in the way, and gets shorter
+	// when the room ends sooner). null = no room
+	V.pasteSlot = function (anims, rel, d, len) {
+		var L = sortedAnims({ anims: anims }), MIN = Math.min(0.1, d), t = V.clamp(rel, 0, Math.max(0, len - MIN));
+		L.forEach(function (a) { if (t < a.t + a.d - 1e-6 && t + MIN > a.t + 1e-6) t = Math.max(t, a.t + a.d); });
+		var end = len; L.forEach(function (a) { if (a.t >= t - 1e-6) end = Math.min(end, a.t); });
+		return end - t >= MIN - 1e-6 ? { t: r6(t), d: r6(Math.min(d, end - t)) } : null;
+	};
+	function r6(v) { return Math.round(v * 1e6) / 1e6; }
+	// when the copied animations play on a clip of length len. at = seconds into the clip (they start there), null = the same times as in
+	// the copied clip: those that ended with that clip end with this one too, and a shorter clip gets them closer together
+	V.pasteTimes = function (cb, at, len) {
+		var L = cb.items.map(function (q) { return { t: q.a.t, d: q.a.d }; }), t0 = L[0].t, end = 0, k = 1; L.forEach(function (q) { end = Math.max(end, q.t + q.d); });
+		if (at != null) {
+			var span = end - t0, room = len - at; if (span > room) { if (room < span * 0.25) { at = Math.max(0, len - span); room = len - at; } k = Math.min(1, room / span); }
+			return L.map(function (q) { return { t: r6(at + (q.t - t0) * k), d: r6(Math.max(0.02, q.d * k)) }; });
+		}
+		var tail = L.map(function (q) { return q.t > 0.25 && cb.dur - q.t - q.d < 0.25; });
+		if (L.length === 1) { var d1 = Math.min(L[0].d, len); return [{ t: r6(tail[0] ? len - d1 : V.clamp(L[0].t, Math.min(0, L[0].t), len - d1)), d: r6(d1) }]; }
+		if (len < cb.dur && (end > len + 1e-6 || tail.some(Boolean))) return L.map(function (q) { return { t: r6(q.t * len / cb.dur), d: r6(Math.max(0.02, q.d * len / cb.dur)) }; });
+		return L.map(function (q, i) { return { t: r6(q.t + (tail[i] ? len - cb.dur : 0)), d: q.d }; });
+	};
+	// paste on clip c. at as above; boxOf(state) -> { w, h } of the clip on the frame. One animation never removes another one; several
+	// take the place of the ones they meet (same times: of all). -> the new ids, null = no room
+	V.pasteAnims = function (c, cb, at, boxOf, W, H) {
+		var len = V.dur(c), many = cb.items.length > 1, T = V.pasteTimes(cb, at, len), keep = c.anims || [], ids = [];
+		if (many) keep = at == null ? [] : keep.filter(function (a) { return !T.some(function (q) { return q.t < a.t + a.d - 1e-6 && a.t < q.t + q.d - 1e-6; }); });
+		else { var sl = V.pasteSlot(keep, T[0].t, T[0].d, len); if (!sl) return null; T = [sl]; }
+		var now = Object.assign({}, c, { anims: keep.slice() });
+		cb.items.forEach(function (it, i) {
+			var s = V.stateAt(now, T[i].t), v = V.pasteValues(cb, it, c, s, boxOf ? boxOf(s) : null, W, H); if (!v) return;
+			var a = { id: V.uid("a"), t: T[i].t, d: T[i].d, ease: it.a.ease, kind: it.a.kind }; if (v.to) a.to = v.to; if (v.from) a.from = v.from;
+			now.anims.push(a); ids.push(a.id);
+		});
+		c.anims = V.cleanAnims(now.anims); return ids;
+	};
+
 	/* ---------- preview view: zoom and pan of the canvas inside the stage ---------- */
 	// fit the W x H frame into a cw x ch stage with margin pixels around it -> { k (stage px per frame px), ox, oy (frame origin) }
 	V.viewFit = function (cw, ch, W, H, margin) {

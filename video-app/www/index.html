@@ -335,11 +335,25 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-menu {position:relative;} #vd .vd-pop {position:absolute;top:110%;left:0;z-index:30;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.3em;min-width:19em;box-shadow:0 10px 30px rgba(0,0,0,0.5);display:flex;flex-direction:column;}
 	#vd .vd-pop button, #vd .vd-pop a {background:transparent;border:0;text-align:left;font:inherit;font-size:0.92em;padding:0.5em 0.7em;border-radius:0.35em;cursor:pointer;display:flex;justify-content:space-between;text-decoration:none;min-height:36px;align-items:center;} #vd .vd-pop button:hover, #vd .vd-pop a:hover {background:var(--vd-btnh);} #vd .vd-pop hr {border:0;border-top:1px solid var(--vd-line);margin:0.25em 0;width:100%;}
 	#vd .vd-main {display:grid;grid-template-columns:62px var(--vd-lw,250px) 6px minmax(0,1fr) 6px var(--vd-rw,290px);min-height:0;}
-	#vd .vd.vd-noleft .vd-main {grid-template-columns:62px 0 0 minmax(0,1fr) 6px var(--vd-rw,290px);} #vd .vd.vd-noright .vd-main {grid-template-columns:62px var(--vd-lw,250px) 6px minmax(0,1fr) 0 0;}
-	#vd .vd.vd-noleft.vd-noright .vd-main {grid-template-columns:62px 0 0 minmax(0,1fr) 0 0;}
-	#vd .vd.vd-noleft .vd-left, #vd .vd.vd-noleft #vd-lgrip, #vd .vd.vd-noright .vd-insp, #vd .vd.vd-noright #vd-rgrip {display:none;}
+	#vd .vd.vd-noleft .vd-main {grid-template-columns:62px 0 24px minmax(0,1fr) 6px var(--vd-rw,290px);} #vd .vd.vd-noright .vd-main {grid-template-columns:62px var(--vd-lw,250px) 6px minmax(0,1fr) 24px 0;}
+	#vd .vd.vd-noleft.vd-noright .vd-main {grid-template-columns:62px 0 24px minmax(0,1fr) 24px 0;}
+	#vd .vd.vd-noleft .vd-left, #vd .vd.vd-noright .vd-insp {display:none;} #vd .vd.vd-noleft #vd-lgrip, #vd .vd.vd-noright #vd-rgrip {visibility:hidden;}
 	/* fixed columns: a hidden panel (display:none) must not let the picture slide into its empty column */
 	#vd .vd-main > .vd-rail {grid-column:1;} #vd .vd-main > .vd-left {grid-column:2;} #vd #vd-lgrip {grid-column:3;} #vd .vd-main > .vd-center {grid-column:4;} #vd #vd-rgrip {grid-column:5;} #vd .vd-main > .vd-insp {grid-column:6;}
+	/* the tab on a side pane's edge: hides it; when hidden it is a strip along the edge of the screen that brings it back */
+	#vd .vd-main {position:relative;}
+	@media (min-width:901px) {#vd .vd-main > .vd-rail, #vd .vd-main > .vd-left, #vd #vd-lgrip, #vd .vd-main > .vd-center, #vd #vd-rgrip, #vd .vd-main > .vd-insp {grid-row:1;}}   /* a tab shares its column with the divider: without a row it would push the rest down */
+	#vd .vd-ptab {align-self:center;justify-self:center;position:relative;z-index:6;width:16px;height:72px;padding:0;border:1px solid #4b5a73;border-radius:8px;background:var(--vd-btn);color:var(--vd-fg);font:inherit;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;grid-row:1;user-select:none;-webkit-user-select:none;}
+	#vd .vd-ptab--l {grid-column:3;} #vd .vd-ptab--r {grid-column:5;} #vd .vd-ptab span {display:none;}
+	#vd .vd-ptab::before {content:"";position:absolute;inset:-6px -4px;}
+	#vd .vd-ptab i {width:7px;height:7px;border:solid currentColor;border-width:2px 0 0 2px;transform:translateX(1.5px) rotate(-45deg);} #vd .vd-ptab--r i {transform:translateX(-1.5px) rotate(135deg);}
+	#vd .vd-ptab:hover, #vd .vd-ptab:focus-visible {background:var(--vd-sel);border-color:var(--vd-sel);color:#00131f;outline:0;}
+	#vd .vd-ptab[aria-expanded="false"] {width:100%;height:100%;border-radius:0;border-width:0 1px 0 0;border-color:var(--vd-line);background:var(--vd-panel);flex-direction:column;gap:9px;} #vd .vd-ptab--r[aria-expanded="false"] {border-width:0 0 0 1px;}
+	#vd .vd-ptab[aria-expanded="false"]:hover, #vd .vd-ptab[aria-expanded="false"]:focus-visible {background:var(--vd-sel);}
+	#vd .vd-ptab[aria-expanded="false"] span {display:block;writing-mode:vertical-rl;font-size:0.82em;font-weight:700;color:inherit;} #vd .vd-ptab--l[aria-expanded="false"] span {transform:rotate(180deg);}
+	#vd .vd-ptab--l[aria-expanded="false"] i {transform:translateX(-1.5px) rotate(135deg);} #vd .vd-ptab--r[aria-expanded="false"] i {transform:translateX(1.5px) rotate(-45deg);}
+	html body.dark-mode #vd .vd-ptab {border-color:#4b5a73;} html body.dark-mode #vd .vd-ptab[aria-expanded="false"] {border-color:var(--vd-line);} html body.dark-mode #vd .vd-ptab:hover, html body.dark-mode #vd .vd-ptab:focus-visible {border-color:var(--vd-sel);color:#00131f;}
+	#vd .vd-anrow {margin:0.5em 0;}
 	#vd .vd-rail {background:#0d1118;border-right:1px solid var(--vd-line);display:flex;flex-direction:column;gap:2px;padding:0.3em 0.2em;overflow:auto;min-height:0;}
 	#vd .vd-rail button {background:transparent;border:0;border-radius:0.4em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0.15em;padding:0.45em 0.1em;font:inherit;font-size:0.68em;line-height:1.15;color:var(--vd-dim);text-align:center;min-height:52px;}
 	#vd .vd-rail button i {font-style:normal;font-size:1.65em;line-height:1;filter:grayscale(0.35);} #vd .vd-rail .vd-ri-t {font-family:Georgia,serif;font-weight:700;} #vd .vd-rail .vd-ri-s {font-size:1.3em;color:#e11d48;filter:none;}
@@ -496,10 +510,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#vd .vd.vd-winmode {grid-template-rows:auto minmax(0,1fr) 7px auto var(--vd-tlh,minmax(180px,40%)) auto;}
 		#vd .vd-main, #vd .vd.vd-noleft .vd-main, #vd .vd.vd-noright .vd-main, #vd .vd.vd-noleft.vd-noright .vd-main {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;}
 		#vd .vd-vgrip {display:none;}
+		/* one below the other: the tab is a bar above the pane it folds away */
+		#vd .vd-ptab, #vd .vd-ptab[aria-expanded="false"] {grid-column:auto;grid-row:auto;width:100%;height:36px;border-radius:0;border-width:1px 0 0;border-color:var(--vd-line);background:var(--vd-panel2);flex-direction:row;gap:9px;touch-action:manipulation;}
+		#vd .vd-ptab span, #vd .vd-ptab[aria-expanded="false"] span {display:block;writing-mode:horizontal-tb;transform:none;font-size:0.88em;font-weight:700;} #vd .vd-ptab i {transform:translateY(2px) rotate(45deg) !important;} #vd .vd-ptab[aria-expanded="false"] i {transform:translateY(-2px) rotate(225deg) !important;}
 		#vd .vd-main > .vd-rail, #vd .vd-main > .vd-left, #vd #vd-lgrip, #vd .vd-main > .vd-center, #vd #vd-rgrip, #vd .vd-main > .vd-insp {grid-column:auto;}
 		#vd .vd-rail {flex-direction:row;border-right:0;border-top:1px solid var(--vd-line);overflow-x:auto;} #vd .vd-rail button {flex:1 0 auto;min-width:64px;}
 		#vd .vd-rail button[aria-selected="true"] {box-shadow:inset 0 -3px 0 var(--vd-acc);}
 		#vd .vd-left {max-height:none;} #vd .vd-pane {max-height:26em;}
+		#vd .vd-main > .vd-center {order:-6;} #vd .vd-main > .vd-rail {order:-5;} #vd .vd-main > .vd-ptab--l {order:-4;} #vd .vd-main > .vd-left {order:-3;} #vd .vd-main > .vd-ptab--r {order:-2;} #vd .vd-main > .vd-insp {order:-1;}
 		#vd .vd-center {order:-1;} #vd .vd-stagewrap {min-height:0;aspect-ratio:16 / 9;flex:none;}
 		#vd .vd.vd-winmode .vd-main {overflow:auto;}
 		#vd .vd-bin, #vd .vd-insp {border:0;border-top:1px solid var(--vd-line);max-height:none;}
@@ -1059,6 +1077,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #vd .vd{--vd-acc:#e32650;--vd-video:#2758e2;--vd-audio:#12f7b6;--vd-text:#f37616}
+	body.dark-mode #vd .vd-ptab:hover,body.dark-mode #vd .vd-ptab:focus-visible{color:#5cc0ff}
 	body.dark-mode #vd .vd-rail{background:#394b6a}
 	body.dark-mode #vd .vd-rail .vd-ri-s{color:#ec6e8a}
 	body.dark-mode #vd .vd-card:hover{background:#3e4d66}
@@ -1208,7 +1227,7 @@ html.ph #vd .vd-top{grid-row:1;grid-column:1;padding:4px 6px;gap:5px} html.ph #v
 html.ph #vd #vd-tlgrip{grid-row:3;grid-column:1} html.ph #vd .vd-tools{grid-row:4;grid-column:1;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;scrollbar-width:none} html.ph #vd .vd-tools>*{flex:none} html.ph #vd .vd-tools .vd-sp{display:none}
 html.ph #vd .vd-tl{grid-row:5;grid-column:1;min-height:0}
 html.ph #vd .vd-main>.vd-rail{grid-row:6;grid-column:1;order:0;flex-direction:row;overflow-x:auto;padding:2px;scrollbar-width:none;border-top:1px solid var(--vd-line)} html.ph #vd .vd-rail button{flex:0 0 auto;min-width:66px;min-height:50px}
-html.ph #vd .vd-vgrip,html.ph #vd-tgl-left,html.ph #vd-tgl-right,html.ph #vd .vd-top>.vd-cvs,html.ph #vd .vd-vz,html.ph #vd .vd-speed,html.ph #vd .vd-sec1,html.ph #vd .vd-jbtn,html.ph #vd-name,html.ph #vd [data-tact=lock],html.ph #vd [data-tact=mag],html.ph #vd .vd-tgrip,html.ph #vd .vd-twh{display:none!important}
+html.ph #vd .vd-vgrip,html.ph #vd .vd-ptab,html.ph #vd-tgl-left,html.ph #vd-tgl-right,html.ph #vd .vd-top>.vd-cvs,html.ph #vd .vd-vz,html.ph #vd .vd-speed,html.ph #vd .vd-sec1,html.ph #vd .vd-jbtn,html.ph #vd-name,html.ph #vd [data-tact=lock],html.ph #vd [data-tact=mag],html.ph #vd .vd-tgrip,html.ph #vd .vd-twh{display:none!important}
 html.ph #vd .vd-search{display:none} html.ph.ph-find #vd .vd-search{display:block;position:fixed;z-index:80;left:calc(var(--sl) + 6px);right:calc(var(--sr) + 6px);top:calc(var(--st) + 4px);max-width:none;background:var(--vd-panel)} html.ph #vd .vd-sres{width:100%;max-width:none;max-height:50vh}
 html.ph #vd .vd-main>.vd-left,html.ph #vd .vd-main>.vd-insp{grid-row:3/6;grid-column:1;order:0;z-index:20;max-height:none;border:0;border-top:1px solid var(--vd-line);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);background:var(--vd-panel);position:absolute;inset:-7vh 0 0 0;width:auto}
 html.ph #vd .vd-pane{max-height:none} html.ph #vd .vd-main>.vd-insp{overflow:auto;padding:26px .7em 1em}
@@ -1415,10 +1434,12 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 					<section class="vd-pane" data-pane="vfx" role="tabpanel" aria-label="Visual effects" hidden><div class="vd-panehead"><b>Visual effects</b></div><p class="vd-hint">Tap to use it on the selected clips, or drag it onto a clip.</p><div class="vd-cards" data-cards="vfx"></div></section>
 					<section class="vd-pane" data-pane="anim" role="tabpanel" aria-label="Animations" hidden><div class="vd-panehead"><b>Animations</b><span class="vd-sp"></span><label class="vd-chk">Length <select id="vd-andur" aria-label="Animation length"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="1.5">1.5 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option></select></label></div>
 						<label class="vd-chk vd-anease">Easing <select id="vd-anease" aria-label="Easing of new animations"></select></label>
-						<p class="vd-hint">Tap to add one to the selected clip at the playhead (slide in and fade in go at its start, slide out and fade out at its end), or drag it onto a clip. Each animation shows as an arrow on the clip: drag it to move it, drag its ends to change its length, tap it to jump to its end. With the playhead at an animation's end, drag the clip in the preview to change where it ends up.</p>
+						<p class="vd-hint">Tap to add one to the selected clip at the playhead (slide in and fade in go at its start, slide out and fade out at its end), or drag it onto a clip. Each animation shows as an arrow on the clip: drag it to move it, drag its ends to change its length, tap it to jump to its end. With the playhead at an animation's end, drag the clip in the preview to change where it ends up. To use one again: tap its arrow, copy it, then paste it at the playhead or on other clips.</p>
+						<div class="vd-row vd-anrow"><button type="button" class="vd-btn vd-sm" id="vd-an-copy" title="Copy the selected animation (its arrow), or all animations of the selected clip">Copy animation</button><button type="button" class="vd-btn vd-sm" id="vd-an-paste" disabled>Paste animation</button></div>
 						<div class="vd-cards" data-cards="anim"></div></section>
 				</aside>
-				<div class="vd-vgrip" id="vd-lgrip" role="separator" aria-orientation="vertical" aria-label="Library width" tabindex="0" title="Drag to change the width (double-tap: normal)"></div>
+				<div class="vd-vgrip" id="vd-lgrip" role="separator" aria-orientation="vertical" aria-label="Library width" tabindex="0" title="Drag to change the width (very narrow = hide it; double-tap: normal)"></div>
+				<button type="button" class="vd-ptab vd-ptab--l" id="vd-ltab" aria-controls="vd-left" aria-expanded="true"><i aria-hidden="true"></i><span>Library</span></button>
 				<div class="vd-center">
 					<div class="vd-stagewrap" id="vd-stagewrap"><canvas id="vd-canvas" width="640" height="360" aria-label="Preview"></canvas>
 						<div class="vd-vz" id="vd-vz" role="toolbar" aria-label="Preview zoom">
@@ -1460,7 +1481,8 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 						<button type="button" class="vd-btn vd-sm" id="vd-barbtn" title="Size of these bars: Normal, Compact (one thin row each) or Minimal (the timeline tools hide; their keys still work). Key B. You can also drag an empty part of a bar up or down.">&#9636; <span class="vd-lbl" id="vd-barlbl">Normal</span></button>
 					</div>
 				</div>
-				<div class="vd-vgrip" id="vd-rgrip" role="separator" aria-orientation="vertical" aria-label="Properties width" tabindex="0" title="Drag to change the width (double-tap: normal)"></div>
+				<div class="vd-vgrip" id="vd-rgrip" role="separator" aria-orientation="vertical" aria-label="Properties width" tabindex="0" title="Drag to change the width (very narrow = hide it; double-tap: normal)"></div>
+				<button type="button" class="vd-ptab vd-ptab--r" id="vd-rtab" aria-controls="vd-insp" aria-expanded="true"><i aria-hidden="true"></i><span>Properties</span></button>
 				<aside class="vd-insp" id="vd-insp" aria-label="Properties"></aside>
 			</div>
 			<div class="vd-hgrip" id="vd-tlgrip" role="separator" aria-orientation="horizontal" aria-label="Timeline height" tabindex="0" title="Drag to make the preview or the timeline bigger (double-tap: normal)"><i></i></div>
@@ -1509,7 +1531,7 @@ html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:n
 					<dt>Shift + drag on the time ruler</dt><dd>Highlight a part: Play always starts at its beginning and stops at its end (Esc or &times; ends that; the video and the export do not change)</dd><dt>&larr; &rarr;</dt><dd>One frame (hold to keep stepping; Shift: 1 second)</dd><dt>&uarr; &darr;, Ctrl+Alt+&larr; &rarr;</dt><dd>Previous / next clip edge (start or end of a clip, or a mark), as in Camtasia</dd><dt>Home / End</dt><dd>Start / end</dd><dt>Alt+&larr; / Alt+&rarr;</dt><dd>Back to where you were before a big jump (clicking the timeline, start / end, Home / End, typing a time) / forward again</dd><dt>Ctrl+G</dt><dd>Type a time to go to (also click the time under the preview)</dd>
 					<dt>Delete</dt><dd>Delete; Shift+Delete closes the gap</dd>
 					
-					<dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo / redo</dd><dt>Ctrl+X / C / V</dt><dd>Cut / copy / paste clips (paste goes to the playhead; right-click a track for &ldquo;Paste here&rdquo;)</dd><dt>Ctrl+D</dt><dd>Duplicate</dd><dt>Arrows after clicking the preview</dt><dd>Move the selected picture or title 1 pixel (Shift: 10); click the timeline to get the frame-stepping arrows back</dd><dt>Alt+&uarr; / &darr;</dt><dd>Move the selected clips up / down a track (or drag them; several clips move together)</dd><dt>Right-click</dt><dd>Menu for a clip, an empty spot or a track</dd>
+					<dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo / redo</dd><dt>Ctrl+X / C / V</dt><dd>Cut / copy / paste clips (paste goes to the playhead; right-click a track for &ldquo;Paste here&rdquo;). After a click on an animation&rsquo;s arrow: that animation</dd><dt>Ctrl+D</dt><dd>Duplicate</dd><dt>Arrows after clicking the preview</dt><dd>Move the selected picture or title 1 pixel (Shift: 10); click the timeline to get the frame-stepping arrows back</dd><dt>Alt+&uarr; / &darr;</dt><dd>Move the selected clips up / down a track (or drag them; several clips move together)</dd><dt>Right-click</dt><dd>Menu for a clip, an empty spot or a track</dd>
 					<dt>Drag a corner or side in the preview</dt><dd>Resize the clip; the opposite corner or side stays put and the one you drag snaps to the edges of the frame (Shift: resize from the centre, Alt: snapping off / on)</dd><dt>Ctrl + wheel / pinch</dt><dd>Zoom the preview (drag the grey area around the frame, the middle button, or Space + drag, to move it)</dd><dt>Ctrl+G / Ctrl+Shift+G</dt><dd>Group the selected clips / ungroup (a click then selects the whole group; Alt + click picks one)</dd><dt>Ctrl+Shift+A</dt><dd>Separate video and audio</dd><dt>Alt + drag a linked clip</dt><dd>Move it without its partner</dd><dt>Ctrl+S / Ctrl+E</dt><dd>Save project file / export</dd><dt>Alt + drag</dt><dd>Move without snapping</dd>
 				</dl>
 			</div>

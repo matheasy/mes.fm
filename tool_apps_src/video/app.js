@@ -204,11 +204,12 @@
 		var txt = ""; try { txt = (e.clipboardData && e.clipboardData.getData("text/plain")) || ""; } catch (x) { /* ignore */ }
 		// our own Ctrl+C put a marker on the system clipboard: paste the clips, not whatever picture / file was copied before
 		if (txt.indexOf(CLIPMARK) === 0 && readClip()) { e.preventDefault(); VE.paste(); return; }
+		if (txt.indexOf(ANMARK) === 0 && readAnim()) { e.preventDefault(); VE.pasteAnim(); return; }
 		var fs = [].slice.call((e.clipboardData && e.clipboardData.files) || []); if (fs.length) { e.preventDefault(); pasteFiles(fs); return; }
 		// copied text (not our own clips marker): a title at the playhead with that text
 		var tt = txt.replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 		if (tt) { e.preventDefault(); pasteTitle(tt); return; }
-		if (readClip()) { e.preventDefault(); VE.paste(); }   // Ctrl+V with copied clips
+		if (readClip() || readAnim()) { e.preventDefault(); VE.pasteAny(); }   // Ctrl+V with copied clips or animations
 	});
 
 	/* ---------- pasted pictures (screenshots, an image copied in a browser / Photo Editor): they arrive with no file on disk and
@@ -289,7 +290,7 @@
 	/* ---------- clip clipboard: cut / copy / paste (kept in this browser, so it also works between tabs and projects that share the media) ---------- */
 	var CLIPKEY = "mes-video-editor:clipboard", CLIPMARK = "MES Video Editor clips ", clipMem = null, pasteT = 0;
 	// Ctrl+V with nothing editable focused: some browsers (Safari) send no paste event then, so paste the copied clips ourselves if none arrives
-	VE.pasteKey = function () { clearTimeout(pasteT); pasteT = setTimeout(function () { pasteT = 0; if (readClip()) VE.paste(); }, 120); };
+	VE.pasteKey = function () { clearTimeout(pasteT); pasteT = setTimeout(function () { pasteT = 0; if (readClip() || readAnim()) VE.pasteAny(); }, 120); };
 	function readClipAny() { return readClip(); }
 	function readClip() { if (clipMem) return clipMem; try { var c = JSON.parse(localStorage.getItem(CLIPKEY)); if (c && c.clips && c.clips.length) return (clipMem = c); } catch (e) { /* ignore */ } return null; }
 	window.addEventListener("storage", function (e) { if (e.key === CLIPKEY) clipMem = null; });
@@ -308,6 +309,52 @@
 		return true;
 	};
 	VE.cut = function () { if (!VE.copy(true)) return; var n = clipMem.clips.length; VE.del(false); toast("Cut " + n + " clip" + (n === 1 ? "" : "s") + ". Ctrl+V pastes them at the playhead."); };
+	/* copied animations (V.copyAnims in lib.js), kept like the clips. With an arrow selected Ctrl+C / Ctrl+X take that animation, as Delete does;
+	   Ctrl+V pastes what was copied last */
+	var ANKEY = "mes-video-editor:anims", ANMARK = "MES Video Editor animation ", anMem = null;
+	function readAnim() { if (anMem) return anMem; try { var c = JSON.parse(localStorage.getItem(ANKEY)); if (c && c.items && c.items.length && c.base) return (anMem = c); } catch (e) { /* ignore */ } return null; }
+	window.addEventListener("storage", function (e) { if (e.key === ANKEY) anMem = null; });
+	function animClip() { return VE.animSel ? VE.selected().filter(function (c) { return (c.anims || []).some(function (a) { return a.id === VE.animSel; }); })[0] : null; }
+	function anWords(cb) { return cb.items.length === 1 ? "“" + V.animName(cb.items[0].a) + "”" : cb.items.length + " animations"; }
+	VE.animCopied = function () { return !!readAnim(); };
+	// one = an animation's id; without it the selected arrow, else everything on the selected clip
+	VE.copyAnim = function (one, quiet) {
+		var c = one ? VE.P.clips.filter(function (q) { return (q.anims || []).some(function (a) { return a.id === one; }); })[0] : animClip(), id = one || (c && VE.animSel) || null;
+		if (!c) c = VE.selected().filter(function (q) { return q.anims && q.anims.length; })[0];
+		if (!c) { toast(VE.selected().length ? "This clip has no animations yet." : "Select an animation (its arrow on the clip) or a clip that has animations first."); return false; }
+		var cb = V.copyAnims(c, id ? [id] : null); if (!cb) return false;
+		cb.at = Date.now(); anMem = cb; try { localStorage.setItem(ANKEY, JSON.stringify(cb)); } catch (e) { /* this tab only */ }
+		try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ANMARK + cb.at).catch(function () { /* ignore */ }); } catch (e) { /* ignore */ }
+		renderAnBtns();
+		if (!quiet) toast("Copied " + anWords(cb) + ". Move the playhead or select other clips, then " + MK + "V pastes it there.", 5000);
+		return true;
+	};
+	VE.copyAllAnims = function () { var a = VE.animSel; VE.animSel = null; VE.copyAnim(); VE.animSel = a; };
+	// where: "head" = starts at the playhead, "same" = the times it had in its own clip, nothing = the playhead for the clips it is in, else the same times
+	VE.pasteAnim = function (where) {
+		var cb = readAnim(); if (!cb) { toast("No animation copied yet: click an animation's arrow on a clip and press " + MK + "C."); return; }
+		function usable(c) { var tr = V.track(VE.P, c.track); return c.type !== "audio" && !(tr && tr.lock); }
+		var sel = VE.selected(), list = sel.filter(usable), done = 0, none = 0, away = 0, last = null, short = 0;
+		if (!list.length && sel.length) { toast(sel.some(function (c) { return c.type !== "audio"; }) ? "That layer is locked." : "Sound has nothing to animate: select a video, a picture or a title."); return; }
+		if (!list.length) {   // nothing selected: the copied clip if the playhead is in it, else the top one there
+			var here = VE.P.clips.filter(function (c) { var tr = V.track(VE.P, c.track); return usable(c) && !(tr && tr.hide) && V.active(c, VE.t); });
+			here.sort(function (a, b) { return (b.id === cb.clip) - (a.id === cb.clip) || VE.P.tracks.indexOf(V.track(VE.P, a.track)) - VE.P.tracks.indexOf(V.track(VE.P, b.track)); });
+			list = here.slice(0, 1); if (!list.length) { toast("Select the clips that should get the animation, or put the playhead on one."); return; }
+		}
+		list.forEach(function (c) {
+			var rel = VE.t - c.start, at = where !== "same" && rel > -1e-6 && rel < V.dur(c) - 1e-6 ? Math.max(0, rel) : null; if (where === "head" && at == null) { away++; return; }
+			var ids = V.pasteAnims(c, cb, at, function (s) { var r = VE.rectOf(measure, c, VE.P.w, VE.P.h, posOf(s)); return r ? { w: r.dw, h: r.dh } : null; }, VE.P.w, VE.P.h);
+			if (!ids || !ids.length) { none++; return; } done++; last = ids; if (ids.length === 1 && c.anims.some(function (a) { return a.id === ids[0] && a.d < cb.items[0].a.d - 1e-3; })) short++;
+		});
+		if (!done) { toast(away ? "The playhead is not on " + (list.length > 1 ? "any of the selected clips." : "the selected clip.") : "No room there: other animations fill the rest of the clip."); return; }
+		VE.sel = list.map(function (c) { return c.id; }); VE.animSel = done === 1 && last.length === 1 ? last[0] : null;
+		VE.commit("Paste animation"); VE.emit("select"); VE.tl.markSel();
+		toast("Pasted " + anWords(cb) + (done > 1 ? " on " + done + " clips" : "") + (short ? " (shorter: there was less room)" : "") + (none ? ". No room on " + none + "." : away ? ". " + away + " skipped: the playhead is not on " + (away > 1 ? "them." : "it.") : "."));
+	};
+	VE.copyAny = function () { return animClip() ? VE.copyAnim() : VE.copy(); };
+	VE.cutAny = function () { if (!animClip()) return VE.cut(); if (VE.copyAnim(null, true)) { VE.del(false); toast("Cut " + anWords(anMem) + ". " + MK + "V pastes it."); } };
+	VE.pasteAny = function () { var c = readClip(), a = readAnim(); if (a && (!c || (a.at || 0) > (c.at || 0))) VE.pasteAnim(); else VE.paste(); };
+	function renderAnBtns() { var b = $("vd-an-paste"), cb = readAnim(); if (b) { b.disabled = !cb; b.title = cb ? "Paste " + anWords(cb) + " on the selected clips (" + MK + "V)" : "Copy an animation first"; } }
 	// paste at time at (default the playhead); onTrack = the track that was right-clicked (the copied clips move there, keeping their rows relative to each other)
 	VE.paste = function (at, onTrack) {
 		var cb = readClip(); if (!cb) { toast("Nothing copied yet: select clips and press Ctrl+C (or right-click → Copy)."); return; }
@@ -482,8 +529,16 @@
 		function sep() { if (items.length && items[items.length - 1] !== "-") items.push("-"); }
 		var tname = tr ? tr.name : "";
 		if (c) {
-			it("Cut", K + "X", VE.cut); it("Copy", K + "C", function () { VE.copy(); });
-			it("Paste at the playhead", K + "V", function () { VE.paste(); }, !cb);
+			var an = info.anim, ab = readAnim(), newer = ab && (!cb || (ab.at || 0) > (cb.at || 0)), nan = (c.anims || []).length;
+			if (an) { it("Copy this animation", K + "C", function () { VE.copyAnim(an); }); it("Delete this animation", "Del", function () { VE.animSel = an; VE.del(false); }); }
+			if (c.type !== "audio") {
+				if (nan && !(an && nan === 1)) it("Copy all animations of this clip (" + nan + ")", "", VE.copyAllAnims);
+				if (ab) { it("Paste " + (ab.items.length > 1 ? ab.items.length + " animations" : "the animation") + " at the playhead", newer ? K + "V" : "", function () { VE.pasteAnim("head"); }, !sel.some(function (q) { return V.active(q, VE.t); }));
+					if (sel.length > 1 || ab.clip !== c.id) it("Paste " + (ab.items.length > 1 ? "them" : "it") + " at the same time as in " + (ab.items.length > 1 ? "their" : "its") + " own clip" + (sel.length > 1 ? " (" + sel.length + " clips)" : ""), "", function () { VE.pasteAnim("same"); }); }
+			}
+			sep();
+			it(an ? "Cut the clip" : "Cut", an ? "" : K + "X", VE.cut); it(an ? "Copy the clip" : "Copy", an ? "" : K + "C", function () { VE.copy(); });
+			it(newer ? "Paste the copied clip at the playhead" : "Paste at the playhead", newer ? "" : K + "V", function () { VE.paste(); }, !cb);
 			it("Duplicate", K + "D", VE.duplicate);
 			sep();
 			it("Split at the playhead", keyOf("split"), VE.split, !(V.active(c, VE.t) && VE.t > c.start));
@@ -501,7 +556,7 @@
 				it("Hold the last frame (1 s still)", "Alt+drag end", function () { VE.holdFrame(c, 1, "end"); });
 				it("Hold the first frame (1 s still)", "Alt+drag start", function () { VE.holdFrame(c, 1, "start"); });
 			}
-			it("Delete", "Del", function () { VE.del(false); }); it("Ripple delete (close the gap)", "Shift+Del", function () { VE.del(true); });
+			it(an ? "Delete the clip" : "Delete", an ? "" : "Del", function () { VE.animSel = null; VE.del(false); }); it("Ripple delete (close the gap)", an ? "" : "Shift+Del", function () { VE.animSel = null; VE.del(true); });
 			sep();
 			it("Move up a layer", "Alt+↑", function () { VE.moveRow(-1); }); it("Move down a layer", "Alt+↓", function () { VE.moveRow(1); });
 			sep();
@@ -1066,11 +1121,12 @@
 	/* ---------- Edit menu: every common edit in one place, with the shortcut and what Undo / Redo would do ---------- */
 	var em = $("vd-editmenu"), mac = /Mac|iP/.test(navigator.platform || ""), MK = mac ? "⌘" : "Ctrl+";
 	function editItems() {
-		var sel = VE.selected(), has = sel.length > 0, cb = (function () { try { return !!readClipAny(); } catch (e) { return false; } })(), c0 = sel[0], tr0 = c0 && V.track(VE.P, c0.track);
+		var sel = VE.selected(), has = sel.length > 0, cb = (function () { try { return !!readClipAny(); } catch (e) { return false; } })(), c0 = sel[0], tr0 = c0 && V.track(VE.P, c0.track), ac = animClip(), ab = readAnim();
 		var ul = VE.hist.undoLabel(), rl = VE.hist.redoLabel(), inClip = VE.P.clips.some(function (c) { return VE.t > c.start && VE.t < V.end(c); });
 		return [
 			["undo", "Undo" + (ul ? " " + ul.toLowerCase() : ""), MK + "Z", !VE.hist.canUndo()], ["redo", "Redo" + (rl ? " " + rl.toLowerCase() : ""), MK + (mac ? "⇧Z" : "Y"), !VE.hist.canRedo()], "-",
-			["cut", "Cut", MK + "X", !has], ["copy", "Copy", MK + "C", !has], ["paste", "Paste at the playhead", MK + "V", !cb], ["dup", "Duplicate", MK + "D", !has], "-",
+			["cut", ac ? "Cut the animation" : "Cut", MK + "X", !has], ["copy", ac ? "Copy the animation" : "Copy", MK + "C", !has], ["paste", ab && (!cb || (ab.at || 0) > (readClip().at || 0)) ? "Paste the animation" : "Paste at the playhead", MK + "V", !cb && !ab], ["dup", "Duplicate", MK + "D", !has], "-",
+			["ancopy", "Copy all animations of the clip", "", !sel.some(function (c) { return c.anims && c.anims.length; })], ["anhead", "Paste animations at the playhead", "", !ab], ["ansame", "Paste animations at the same times", "", !ab || !has], "-",
 			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", keyOf("split"), !inClip], ["splitall", "Split all layers at the playhead", keyOf("splitAll"), !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
 			["all", "Select all", MK + "A", !VE.P.clips.length], ["track", "Select everything on " + (tr0 ? tr0.name : "this layer"), "", !tr0], ["after", "Select everything after the playhead", "", !VE.P.clips.length], ["none", "Select nothing", "Esc", !has], "-",
 			["up", "Move up a layer", "Alt+↑", !has], ["down", "Move down a layer", "Alt+↓", !has], ["addlayer", "Add a layer", "", false], ["noempty", "Delete empty layers", "", !V.emptyTracks(VE.P).length], ["sep", c0 && VE.canCombine(sel.length > 1 ? sel : [c0]) ? "Combine video and sound into one clip" : "Separate video and audio", MK + "⇧A", !(c0 && (VE.canCombine(sel.length > 1 ? sel : [c0]) || (c0.type === "video" && VE.hasSound(c0))))], ["link", "Link video and sound", "", !V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])], "-",
@@ -1087,7 +1143,7 @@
 		var b = e.target.closest("[data-ea]"); if (!b || b.disabled) return; em.hidden = true; $("vd-editbtn").setAttribute("aria-expanded", "false");
 		var a = b.getAttribute("data-ea"), sel = VE.selected(), c0 = sel[0];
 		({
-			undo: VE.undo, redo: VE.redo, cut: VE.cut, copy: function () { VE.copy(); }, paste: function () { VE.paste(); }, dup: VE.duplicate,
+			undo: VE.undo, redo: VE.redo, cut: VE.cutAny, copy: VE.copyAny, paste: VE.pasteAny, dup: VE.duplicate, ancopy: VE.copyAllAnims, anhead: function () { VE.pasteAnim("head"); }, ansame: function () { VE.pasteAnim("same"); },
 			del: function () { VE.del(false); }, ripple: function () { VE.del(true); }, split: VE.split, splitall: VE.splitAll, cutrange: function () { $("vd-cutrange").click(); },
 			all: function () { VE.sel = VE.P.clips.map(function (c) { return c.id; }); VE.emit("select"); },
 			track: function () { VE.sel = V.onTrack(VE.P, c0.track).map(function (c) { return c.id; }); VE.emit("select"); },
@@ -1760,8 +1816,9 @@
 		var snd = soundsIn(sel);
 		var h = "<h3>" + sel.length + ' clips selected</h3><p class="vd-sub">Shift- or Ctrl-click clips to add or remove them.</p>';
 		if (snd.length) h += soundSection(snd);
+		if (readAnim() && sel.some(function (c) { return c.type !== "audio"; })) h += '<div class="vd-sec"><b>Animations</b><p class="vd-sub">Copied: ' + esc(anWords(readAnim())) + '. Paste on all of these clips:</p><div class="vd-row">' + anPasteBtns() + "</div></div>";
 		h += '<div class="vd-row vd-acts"><button type="button" class="vd-btn vd-sm vd-primary" id="vd-grpbtn">&#9635; Group them</button><button type="button" class="vd-btn vd-sm" data-ca="split">Split at playhead</button><button type="button" class="vd-btn vd-sm" data-ca="dup">Duplicate</button><button type="button" class="vd-btn vd-sm" data-ca="del">Delete</button></div>';
-		insp.innerHTML = h; INSP_LIVE = {}; var gb = $("vd-grpbtn"); if (gb) { if (sel.every(V.isGroup)) { gb.innerHTML = "Ungroup"; gb.classList.remove("vd-primary"); gb.onclick = function () { VE.ungroupSel(); }; } else gb.onclick = function () { VE.groupSel(); }; } bindSound(snd); bindActs(); wireRanges();
+		insp.innerHTML = h; INSP_LIVE = {}; bindAnPaste(); var gb = $("vd-grpbtn"); if (gb) { if (sel.every(V.isGroup)) { gb.innerHTML = "Ungroup"; gb.classList.remove("vd-primary"); gb.onclick = function () { VE.ungroupSel(); }; } else gb.onclick = function () { VE.groupSel(); }; } bindSound(snd); bindActs(); wireRanges();
 	}
 	function renderProject() {
 		var p = VE.P, d = V.duration(p);
@@ -2656,7 +2713,7 @@
 		if (mod && !e.altKey && (k === "t" || k === "T")) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) VE.splitAll(); else VE.split(); return; }   // Camtasia's own keys on a Mac; a browser keeps them for its tabs, the programs don't
 		if (mod && (k === "d" || k === "D")) { e.preventDefault(); VE.duplicate(); return; }
 		if (mod && (k === "g" || k === "G")) { e.preventDefault(); if (e.shiftKey) VE.ungroupSel(); else VE.groupSel(); return; }
-		if (mod && !e.shiftKey && !e.altKey && /^[cx]$/i.test(k) && !String(window.getSelection && window.getSelection() || "")) { if (VE.selected().length) { e.preventDefault(); if (/x/i.test(k)) VE.cut(); else VE.copy(); } return; }
+		if (mod && !e.shiftKey && !e.altKey && /^[cx]$/i.test(k) && !String(window.getSelection && window.getSelection() || "")) { if (VE.selected().length) { e.preventDefault(); if (/x/i.test(k)) VE.cutAny(); else VE.copyAny(); } return; }
 		if (mod && !e.shiftKey && !e.altKey && (k === "v" || k === "V")) { VE.pasteKey(); return; }   // the paste event (if the browser sends one) cancels this and decides
 		if (e.altKey && !mod && (k === "ArrowUp" || k === "ArrowDown")) { e.preventDefault(); VE.moveRow(k === "ArrowUp" ? -1 : 1); return; }
 		if (mod && e.shiftKey && (k === "a" || k === "A")) { e.preventDefault(); var ss = VE.selected(); if (VE.canCombine(ss)) VE.combine(ss); else VE.separate(ss); return; }
@@ -3080,6 +3137,7 @@
 		if (UI.tlh) app.style.setProperty("--vd-tlh", UI.tlh + "px"); else app.style.removeProperty("--vd-tlh");
 		app.classList.toggle("vd-noleft", !!UI.noLeft); app.classList.toggle("vd-noright", !!UI.noRight);
 		$("vd-tgl-left").setAttribute("aria-pressed", !UI.noLeft); $("vd-tgl-right").setAttribute("aria-pressed", !UI.noRight);
+		[["vd-ltab", !UI.noLeft, "library"], ["vd-rtab", !UI.noRight, "properties"]].forEach(function (q) { var b = $(q[0]); b.setAttribute("aria-expanded", q[1]); b.title = (q[1] ? "Hide the " : "Show the ") + q[2] + (q[1] ? " (or drag its edge)" : " (click, or drag it open)"); });
 		var cat = UI.cat || "media";
 		app.querySelectorAll("#vd-rail [data-cat]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-cat") === cat && !UI.noLeft); });
 		app.querySelectorAll("#vd-left [data-pane]").forEach(function (s) { s.hidden = s.getAttribute("data-pane") !== cat; });
@@ -3107,8 +3165,21 @@
 		el.addEventListener("dblclick", function () { reset(); relayout(); });
 		el.addEventListener("keydown", function (e) { var k = e.key, s = e.shiftKey ? 64 : 16, dd = { ArrowLeft: -s, ArrowRight: s, ArrowUp: -s, ArrowDown: s }[k]; if (dd == null) return; set(get(), dd); relayout(); e.preventDefault(); e.stopPropagation(); });
 	}
-	grip($("vd-lgrip"), "x", function () { return UI.lw || 250; }, function (v, dx) { UI.lw = V.clamp(Math.round(v + dx), 170, 560); }, function () { delete UI.lw; });
-	grip($("vd-rgrip"), "x", function () { return UI.rw || 290; }, function (v, dx) { UI.rw = V.clamp(Math.round(v - dx), 200, 600); }, function () { delete UI.rw; });
+	/* the side panes: dragging an edge very narrow hides the pane (its width before that is kept), and the tab on the edge (vd-ltab / vd-rtab)
+	   hides it with a click; the tab stays at the edge of the screen and brings the pane back with a click or by dragging it open */
+	function pane(gripId, tabId, no, w, norm, lo, hi, dir) {
+		function get() { return UI[no] ? 0 : UI[w] || norm; }
+		function set(v, dx) { var x = Math.round(v + dx * dir); if (x < lo * 0.6) { UI[no] = true; if (v) UI[w] = v; } else { UI[no] = false; UI[w] = V.clamp(x, lo, hi); } }
+		grip($(gripId), "x", get, set, function () { delete UI[w]; });
+		var tab = $(tabId), d = null, moved = false;
+		tab.addEventListener("pointerdown", function (e) { if (e.button > 0 || !tab.offsetWidth) return; moved = false; d = { x: e.clientX, v: get() }; tab.setPointerCapture(e.pointerId); });
+		tab.addEventListener("pointermove", function (e) { if (!d) return; var dx = e.clientX - d.x; if (!moved && Math.abs(dx) < 5) return; if (window.matchMedia("(max-width:900px)").matches) return; moved = true; set(d.v, dx); applyLayout(); });
+		function up() { if (d && moved) relayout(); d = null; }
+		tab.addEventListener("pointerup", up); tab.addEventListener("pointercancel", up);
+		tab.addEventListener("click", function () { if (moved) { moved = false; return; } UI[no] = !UI[no]; relayout(); });
+	}
+	pane("vd-lgrip", "vd-ltab", "noLeft", "lw", 250, 170, 560, 1);
+	pane("vd-rgrip", "vd-rtab", "noRight", "rw", 290, 200, 600, -1);
 	grip($("vd-tlgrip"), "y", function () { return UI.tlh || Math.round($("vd-tl").getBoundingClientRect().height); }, function (v, dy) {
 		var max = Math.max(160, (app.clientHeight || 800) - 240); if (window.matchMedia("(max-width:900px)").matches && !UI.win) max = 1200;
 		UI.tlh = V.clamp(Math.round(v - dy), 80, max);
@@ -3602,28 +3673,32 @@
 			P.pickRect(function (r) { if (r) make(r); });
 		} else make(null);
 	};
+	function anPasteBtns() { var cb = readAnim(); return cb ? '<button type="button" class="vd-btn vd-sm" data-an-paste="head" title="The copied animation starts at the playhead">Paste at playhead</button><button type="button" class="vd-btn vd-sm" data-an-paste="same" title="The copied animation plays at the same time after the clip starts (or before it ends) as in the clip it came from">Paste, same time</button>' : ""; }
+	function bindAnPaste() { insp.querySelectorAll("[data-an-paste]").forEach(function (b) { b.onclick = function () { VE.pasteAnim(b.getAttribute("data-an-paste")); }; }); insp.querySelectorAll("[data-an-copyall]").forEach(function (b) { b.onclick = function () { VE.copyAllAnims(); renderInsp(); }; }); }
+	$("vd-an-copy").onclick = function () { if (VE.copyAnim()) renderInsp(); }; $("vd-an-paste").onclick = function () { VE.pasteAnim(); }; renderAnBtns();
 	function animSection(c) {
 		var L = (c.anims || []).slice().sort(function (a, b) { return a.t - b.t; }), rel = VE.t - c.start, tol = 0.5 / VE.P.fps;
 		var h = '<div class="vd-sec"><b>Animations</b>';
-		if (!L.length) return h + '<p class="vd-sub">None yet. Open <i>Animations</i> in the library on the left: zoom in, zoom-n-pan, slide in, fade, spin&hellip;</p><div class="vd-row"><button type="button" class="vd-btn vd-sm" data-an-open>Show the animations</button></div></div>';
+		if (!L.length) return h + '<p class="vd-sub">None yet. Open <i>Animations</i> in the library on the left: zoom in, zoom-n-pan, slide in, fade, spin&hellip;</p><div class="vd-row"><button type="button" class="vd-btn vd-sm" data-an-open>Show the animations</button>' + anPasteBtns() + "</div></div>";
 		var NAMES = { x: "left/right", y: "up/down", scale: "size", rot: "turn", op: "opacity", cl: "crop left", ct: "crop top", cr: "crop right", cb: "crop bottom" };
 		L.forEach(function (a) {
 			var at = Math.abs(rel - (a.t + a.d)) <= tol ? "end" : Math.abs(rel - a.t) <= tol ? "start" : rel > a.t && rel < a.t + a.d ? "in" : "", keys = Object.keys(a.to || {});
-			h += '<div class="vd-an' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + esc(a.id) + '"><div class="vd-anh"><b>' + esc(V.animName(a)) + '</b><small>' + (at === "end" ? "playhead at its end" : at === "start" ? "playhead at its start" : at === "in" ? "playhead inside it" : "") + '</small><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm vd-ico" data-anact="start" title="Playhead to its start" aria-label="Playhead to its start">&#8676;</button><button type="button" class="vd-btn vd-sm vd-ico" data-anact="end" title="Playhead to its end (then drag the clip in the preview to change where it ends up)" aria-label="Playhead to its end">&#8677;</button><button type="button" class="vd-btn vd-sm vd-ico" data-anact="del" title="Delete this animation" aria-label="Delete this animation">&times;</button></div>' +
+			h += '<div class="vd-an' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + esc(a.id) + '"><div class="vd-anh"><b>' + esc(V.animName(a)) + '</b><small>' + (at === "end" ? "playhead at its end" : at === "start" ? "playhead at its start" : at === "in" ? "playhead inside it" : "") + '</small><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm vd-ico" data-anact="start" title="Playhead to its start" aria-label="Playhead to its start">&#8676;</button><button type="button" class="vd-btn vd-sm vd-ico" data-anact="end" title="Playhead to its end (then drag the clip in the preview to change where it ends up)" aria-label="Playhead to its end">&#8677;</button><button type="button" class="vd-btn vd-sm vd-ico" data-anact="copy" title="Copy this animation (then paste it somewhere else on this clip or on other clips)" aria-label="Copy this animation">&#10697;</button><button type="button" class="vd-btn vd-sm vd-ico" data-anact="del" title="Delete this animation" aria-label="Delete this animation">&times;</button></div>' +
 				'<div class="vd-grid">' + num("vd-an-t-" + a.id, "Starts", Math.round(a.t * 100) / 100, 0.05, null, null, "s", "Seconds after the clip starts") + num("vd-an-d-" + a.id, "Takes", Math.round(a.d * 100) / 100, 0.05, 0.05, 600, "s") +
 				'<label class="vd-f vd-wide"><span>Easing</span><select data-anease aria-label="Easing">' + V.EASES.map(function (q) { return '<option value="' + q[0] + '"' + (a.ease === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label></div>" +
 				(keys.length ? '<p class="vd-sub">Ends with ' + keys.map(function (k) { var v = a.to[k]; return NAMES[k] + " " + (k === "rot" ? Math.round(v * 10) / 10 + "°" : Math.round(v * 1000) / 10 + "%"); }).join(", ") + ".</p>" : "") +
 				(a.from ? '<p class="vd-sub">Starts from ' + Object.keys(a.from).map(function (k) { var v = a.from[k]; return k === "op" ? "opacity " + Math.round(v * 100) + "%" : k === "x" ? (v < 0.5 ? "off the left" : "off the right") : k === "y" ? (v > 0.5 ? "below the frame" : "above the frame") : k === "scale" ? "tiny" : NAMES[k]; }).join(", ") + ".</p>" : "") + "</div>";
 		});
-		return h + '<div class="vd-row"><button type="button" class="vd-btn vd-sm" data-an-open>+ Add an animation</button><button type="button" class="vd-btn vd-sm" data-an-clear>Remove all</button></div></div>';
+		return h + '<div class="vd-row"><button type="button" class="vd-btn vd-sm" data-an-open>+ Add an animation</button><button type="button" class="vd-btn vd-sm" data-an-copyall title="Copy all animations of this clip, to paste them on other clips">Copy all</button>' + anPasteBtns() + '<button type="button" class="vd-btn vd-sm" data-an-clear>Remove all</button></div></div>';
 	}
 	function bindAnims(c) {
+		bindAnPaste();
 		insp.querySelectorAll("[data-an-open]").forEach(function (b) { b.onclick = function () { UI.cat = "anim"; UI.noLeft = false; relayout(); }; });
 		var cl = insp.querySelector("[data-an-clear]"); if (cl) cl.onclick = function () { c.anims = null; VE.animSel = null; VE.commit("Remove animations"); };
 		insp.querySelectorAll(".vd-an").forEach(function (box) {
 			var id = box.getAttribute("data-aid"), a = (c.anims || []).filter(function (x) { return x.id === id; })[0]; if (!a) return;
 			box.addEventListener("focusin", function () { if (VE.animSel !== id) { VE.animSel = id; insp.querySelectorAll(".vd-an").forEach(function (x) { x.classList.toggle("is-sel", x === box); }); VE.tl.markSel(); } });
-			box.querySelectorAll("[data-anact]").forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-anact"); VE.animSel = id; if (k === "del") { c.anims = V.cleanAnims(c.anims.filter(function (x) { return x !== a; })); VE.animSel = null; VE.commit("Delete animation"); } else { P.seek(Math.min(V.end(c) - 1e-3, Math.max(c.start, c.start + a.t + (k === "end" ? a.d : 0)))); renderInsp(); VE.tl.markSel(); } }; });
+			box.querySelectorAll("[data-anact]").forEach(function (b) { b.onclick = function () { var k = b.getAttribute("data-anact"); VE.animSel = id; if (k === "copy") { VE.copyAnim(id); renderInsp(); } else if (k === "del") { c.anims = V.cleanAnims(c.anims.filter(function (x) { return x !== a; })); VE.animSel = null; VE.commit("Delete animation"); } else { P.seek(Math.min(V.end(c) - 1e-3, Math.max(c.start, c.start + a.t + (k === "end" ? a.d : 0)))); renderInsp(); VE.tl.markSel(); } }; });
 			var ti = $("vd-an-t-" + id), di = $("vd-an-d-" + id), es = box.querySelector("[data-anease]");
 			if (ti) ti.onchange = function () { var v = parseFloat(ti.value); if (!isFinite(v)) return renderInsp(); a.t = V.clamp(v, -a.d + 0.02, V.dur(c)); c.anims = V.cleanAnims(c.anims); VE.commit("Animation timing"); };
 			if (di) di.onchange = function () { var v = parseFloat(di.value); if (!isFinite(v)) return renderInsp(); a.d = V.clamp(v, 0.05, 600); VE.commit("Animation length"); };

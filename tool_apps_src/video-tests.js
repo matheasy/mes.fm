@@ -672,6 +672,28 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	const z = { start: 0, x: 0.5, y: 0.5, scale: 1, anims: [{ id: "a", t: 1, d: 1, to: { scale: 2 } }] }; V.setPlaceAt(z, 4, { scale: 1.5, x: 0.6, y: 0.7 });
 	const b = V.stateAt(z, 0), f = V.stateAt(z, 4); ok(b.x === 0.5 && b.scale === 1 && f.x === 0.6 && f.y === 0.7 && f.scale === 1.5, "resizing after a zoom leaves the time before it alone");
 }
+// copy and paste animations
+{
+	const W = 1920, H = 1080, box = s => ({ w: W * s.scale, h: H * s.scale }), an = (t, d, kind, to, from) => Object.assign({ id: V.uid("a"), t, d, ease: "inout", kind }, to ? { to } : {}, from ? { from } : {});
+	const zoom = { x: 0.3, y: 0.6, scale: 2, rot: 0, op: 1 }, A = clip({ id: "A", media: "m1", out: 20, anims: [an(2, 1, "custom", zoom), an(8, 1, "zoomout", { x: 0.5, y: 0.5, scale: 1, rot: 0 })] });
+	const one = V.copyAnims(A, [A.anims[0].id]), all = V.copyAnims(A), end = (c, t) => { const s = V.stateAt(c, t); return [s.x, s.y, s.scale].map(v => Math.round(v * 1000) / 1000); };
+	eq(one.items.length, 1, "copy one"); eq(all.items.map(q => q.pre), [false, true], "a custom one keeps its values, an untouched card is made anew"); eq(V.copyAnims(clip({ out: 5 })), null, "nothing to copy");
+	let ids = V.pasteAnims(A, one, 12, box, W, H); eq(ids.length, 1, "pasted later on the same clip"); eq(A.anims.length, 3, "the others stay"); eq(end(A, 13), [0.3, 0.6, 2], "same clip: the same framing"); eq(end(A, 11), [0.5, 0.5, 1], "nothing before it");
+	eq(V.pasteAnims(A, one, 2, box, W, H).length, 1, "where one is already"); eq(A.anims.map(a => a.t), [2, 3, 8, 12], "it goes behind that one"); eq(A.anims[1].d, 1, "full length");
+	const B = clip({ id: "B", media: "m2", out: 1.6 }); V.pasteAnims(B, one, 1, box, W, H); eq([B.anims[0].t, B.anims[0].d], [1, 0.6], "less room: shorter"); eq(end(B, 1.6), [0.3, 0.6, 2], "still ends up in the same place");
+	const C = clip({ id: "C", media: "m2", out: 1.6 }); V.pasteAnims(C, one, null, box, W, H); eq([C.anims[0].t, C.anims[0].d], [0.6, 1], "same time in a shorter clip: as late as fits");
+	const D = clip({ id: "D", media: "m2", out: 10, anims: [an(1, 1, "tilt", { rot: 10 })] }); V.pasteAnims(D, all, null, box, W, H); eq(D.anims.map(a => [a.t, a.d]), [[2, 1], [8, 1]], "all at the same times take the place of the old ones"); eq(end(D, 9), [0.5, 0.5, 1], "zoomed out again");
+	const E = clip({ id: "E", media: "m2", out: 5 }); V.pasteAnims(E, all, null, box, W, H); eq(E.anims.map(a => [a.t, a.d]), [[0.5, 0.25], [2, 0.25]], "a clip a quarter as long: closer together");
+	const F = clip({ id: "F", media: "m2", out: 9, anims: [an(0, 1, "fadein", null, { op: 0 }), an(4.5, 1, "tilt", { rot: 10 }), an(6, 1, "tilt", { rot: 0 })] }); V.pasteAnims(F, all, 4, box, W, H); eq(F.anims.map(a => a.kind), ["fadein", "custom", "tilt", "zoomout"], "several at the playhead replace only what they meet"); near(F.anims[3].t + F.anims[3].d, 9, 1e-6, "fitted into the rest of the clip");
+	const small = clip({ id: "S", media: "m3", out: 10, x: 0.8, y: 0.8, scale: 0.3 }); V.pasteAnims(small, one, 3, box, W, H); eq(end(small, 4), [0.74, 0.83, 0.6], "a small clip: twice its own size, moved in proportion");
+	const mv = clip({ id: "M", media: "m1", out: 10, anims: [an(1, 1, "custom", { x: 0.7, y: 0.5, scale: 1, rot: 0, op: 1 })] }), sm2 = clip({ id: "S2", media: "m3", out: 10, x: 0.2, scale: 0.3 }); V.pasteAnims(sm2, V.copyAnims(mv), 1, box, W, H); eq(end(sm2, 2), [0.4, 0.5, 0.3], "a plain move: the same distance, the size stays");
+	const cut = clip({ id: "R", media: "m1", out: 10, x: 0.3, y: 0.6, scale: 2 }); V.pasteAnims(cut, one, 1, box, W, H); eq(end(cut, 2), [0.3, 0.6, 2], "another part of the same file: the same framing, not twice as much");
+	const sl = clip({ id: "L", media: "m1", out: 10, anims: [an(0, 1, "slidein-l", null, { x: -0.51 })] }), s3 = clip({ id: "S3", media: "m3", out: 10, x: 0.9, scale: 0.3 }); V.pasteAnims(s3, V.copyAnims(sl), null, box, W, H); near(s3.anims[0].from.x, -0.16, 1e-6, "slide in: from outside the frame at this clip's size");
+	const fo = clip({ id: "O", media: "m1", out: 10, anims: [an(9, 1, "fadeout", { op: 0 })] }), lg = clip({ id: "O2", media: "m3", out: 30 }); V.pasteAnims(lg, V.copyAnims(fo), null, box, W, H); eq([lg.anims[0].t, lg.anims[0].d], [29, 1], "what ended with its clip ends with this one");
+	const full = clip({ id: "Z", media: "m3", out: 2, anims: [an(0, 2, "tilt", { rot: 10 })] }); eq(V.pasteAnims(full, one, 0.5, box, W, H), null, "no room"); eq(full.anims.length, 1, "left alone");
+	eq(V.pasteAnims(clip({ id: "T", media: "m3", out: 10 }), JSON.parse(JSON.stringify(one)), 9.98, box, W, H).length, 1, "playhead at the very end: still fits");
+	const sp = clip({ id: "P", media: "m1", out: 10, anims: [an(0, 1, "spin", { rot: 360 })] }); V.pasteAnims(sp, V.copyAnims(sp), 5, box, W, H); eq(sp.anims[1].to.rot, 720, "a second spin turns again");
+}
 console.log(pass + " passed, " + fail + " failed");
 /* pauses of MES recordings (2026-12-19) */
 (function () {

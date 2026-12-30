@@ -497,8 +497,9 @@
 		if (!row && !e.target.closest("#vd-rulerwrap")) return;
 		e.preventDefault(); drag = null;
 		var c = ce ? V.clip(VE.P, ce.getAttribute("data-id")) : null;
-		if (c && VE.sel.indexOf(c.id) < 0) { VE.sel = [c.id]; VE.emit("select"); }
-		if (VE.ctxMenu) VE.ctxMenu(e.clientX, e.clientY, { clip: c, track: row ? V.track(VE.P, row.getAttribute("data-track")) : null, head: !!head, t: head ? VE.t : Math.max(0, x2t(e.clientX)) });
+		var mk = c && e.target.closest(".vd-an-mk"), aid = mk ? mk.getAttribute("data-aid") : null;   // on an animation's arrow: that one
+		if (c && (VE.sel.indexOf(c.id) < 0 || aid !== VE.animSel)) { if (aid || VE.sel.indexOf(c.id) < 0) VE.sel = [c.id]; VE.animSel = aid; VE.emit("select"); markSel(); }
+		if (VE.ctxMenu) VE.ctxMenu(e.clientX, e.clientY, { clip: c, anim: aid, track: row ? V.track(VE.P, row.getAttribute("data-track")) : null, head: !!head, t: head ? VE.t : Math.max(0, x2t(e.clientX)) });
 	});
 	inner.addEventListener("pointerup", finish); inner.addEventListener("pointercancel", finish);
 	function markSel() { var s = {}; VE.sel.forEach(function (i) { s[i] = 1; }); rows.querySelectorAll(".vd-clip").forEach(function (el) { el.classList.toggle("is-sel", !!s[el.getAttribute("data-id")]); }); rows.querySelectorAll(".vd-an-mk").forEach(function (el) { el.classList.toggle("is-sel", el.getAttribute("data-aid") === VE.animSel); }); }
