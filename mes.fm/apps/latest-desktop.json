@@ -127,12 +127,12 @@
   }
  },
  "calculators": {
-  "v": "1.0.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.1.0",
+  "what": "A weight and BMI diary, percentages to GPA at once, and handy buttons on every percentage calculation.",
   "sha": {
-   "windows": "105031722cda7634778521954b5ab53cc9bbf462a7e121ea8d7898736b8f3b21",
-   "mac-intel": "e284e797479b80dca903bfd3f078512e20c434c9459ecee7e103461fdd21d668",
-   "mac": "724f067d01e74827bbd8074cd6f8803cd08794fceb89fa39ffcd06340606f9e8"
+   "mac": "e662361c93a3dc2c514361261e9c7561bf68836bf204a3cf7d615b65c62c0646",
+   "mac-intel": "119177db147f7c78e3f832acfa354e9bdb65859a060735c7b089cd5b31a5b668",
+   "windows": "7990d37557d5d9a75144dfd285c7c2ee1b7c1e3eb8ceb06ee684da7698817a2a"
   }
  },
  "draw": {
