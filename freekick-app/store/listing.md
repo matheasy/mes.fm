@@ -29,6 +29,10 @@ Made by Math Easy Solutions (mes.fm). No real teams, leagues or players.
 
 soccer,football,free kick,penalty,goalkeeper,shootout,curl,physics,sports,offline,no ads,kids
 
+## What's new in 1.2
+
+• Zoom: − and + buttons in 3D and 2D, a pinch works too, and one tap goes back to the normal view
+
 ## What's new in 1.1.1
 
 • The app no longer says that an update is available when you already have the newest version
