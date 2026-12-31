@@ -148,12 +148,12 @@
 },
 "/bmi-tracker":{
 "added":"2026-12-29",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/bmr-calculator":{
@@ -478,7 +478,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/file-check":{

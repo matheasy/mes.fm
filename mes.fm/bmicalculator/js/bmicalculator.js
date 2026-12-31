@@ -986,7 +986,7 @@
 			var m = q("#bt-more"); if (moreP) return moreP;
 			m.innerHTML = '<div class="bt-cloud"><div class="tu-label">☁ A file in your own cloud</div><p class="tu-note">Keeps one CSV file up to date in your OneDrive, Dropbox or Google Drive, or in any folder of this computer (also iCloud Drive). It opens in Excel. Anyone who can open that account or folder can read it.</p><div class="bm-btns" id="bt-cloudrow"></div></div>' +
 				'<div class="bt-hive"><div class="tu-label">⛓ Encrypted on the Hive blockchain</div><p class="tu-note">For people with a <a href="https://hive.io" target="_blank" rel="noopener">Hive</a> account. The diary is locked in this browser before it is sent. Choose the passphrase lock to be safe from quantum computers too. A save can never be deleted, and others can see that you saved something, not what.</p><div id="bt-hv"></div></div>';
-			moreP = load("/main_js/cloud-files.js?v=5").then(cloudInit).catch(function (e) { q("#bt-cloudrow").textContent = e.message; moreP = null; })
+			moreP = load("/main_js/cloud-files.js?v=7").then(cloudInit).catch(function (e) { q("#bt-cloudrow").textContent = e.message; moreP = null; })
 				.then(function () { return load("/main_js/hive.js?v=2"); }).then(function () { return load("/main_js/hive-store.js?v=5"); }).then(hiveInit).catch(function (e) { q("#bt-hv").textContent = e.message; moreP = null; });
 			return moreP;
 		}
@@ -1007,7 +1007,9 @@
 			if (k && k.p !== "file") put(k.ref);
 			else if (k && k.hid && window.indexedDB) { var r = indexedDB.open("mes-cloud"); r.onsuccess = function () { try { var g = r.result.transaction("h").objectStore("h").get(k.hid); g.onsuccess = function () { if (g.result) { g.result.__mclId = k.hid; put(g.result); } }; } catch (e) { /* ignore */ } }; }
 		}
-		try { if (web && localStorage.getItem(CKEY)) { q("#bt-more").hidden = false; q('[data-k="more"]').setAttribute("aria-expanded", "true"); setTimeout(more, 0); } } catch (e) { /* ignore */ }
+		// back from the Dropbox / Microsoft sign-in (?code=&state=): cloud-files.js finishes it, so load it now even when nothing was linked before
+		function returning() { var s = new URLSearchParams(location.search).get("state"), i = s && JSON.parse(localStorage.getItem("mes-cloud:here:" + s) || "null"); return !!(i && i.app === "bmi-tracker"); }
+		try { if (web && (localStorage.getItem(CKEY) || returning())) { q("#bt-more").hidden = false; q('[data-k="more"]').setAttribute("aria-expanded", "true"); setTimeout(more, 0); } } catch (e) { /* ignore */ }
 		function hiveInit() {
 			var box = q("#bt-hv"), HV = window.MESHive, HS = window.MESHiveStore, A = "bmi-tracker", N = "diary", saves = null; if (!HV || !HS) { box.textContent = "The Hive scripts did not load."; return; }
 			function msg(t, bad) { var m = q("#bt-hvmsg"); if (m) { m.textContent = t || ""; m.className = "tu-note" + (bad ? " bt-warn" : ""); } }
