@@ -1547,14 +1547,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
 		cam.tx += (-dx * right.x + dy * up.x) * per; cam.ty += (-dx * right.y + dy * up.y) * per; cam.tz += (-dx * right.z + dy * up.z) * per;
 	}
+	/* Shift + the wheel held down (or Alt) and drag: the surface slides through the region with the mouse. Over the floor (x and y), or up and down (z) when seen from the side. */
+	function slideStart(p) {
+		camera.updateMatrixWorld(); var r = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), u = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), side = Math.abs(cam.phi) < 20, f = Math.hypot(u.x, u.y) || 1;
+		turn = null; return { x: p.x, y: p.y, from: cloneDom(dom), home: homeDom || cloneDom(dom), k: [L.kx, L.ky, L.kz], per: 2 * (cam.dist || fitDist()) * Math.tan(camera.fov * Math.PI / 360) / H,
+			// what a move of 1 to the right and 1 up on the screen is along x, y, z
+			r: !side ? [r.x, r.y, 0] : Math.abs(r.x) >= Math.abs(r.y) ? [1 / r.x, 0, 0] : [0, 1 / r.y, 0], u: side ? [0, 0, 1 / (u.z || 1)] : [u.x / f / f, u.y / f / f, 0] };
+	}
+	function slideTo(s, p) {
+		var n = cloneDom(s.from), dx = (p.x - s.x) * s.per, dy = (s.y - p.y) * s.per;
+		['x', 'y', 'z'].forEach(function (a, i) { var b = s.from[a], q = G3.niceStep((b[1] - b[0]) / 400), m = Math.round(-(dx * s.r[i] + dy * s.u[i]) / s.k[i] / q) * q; n[a] = [+(b[0] + m).toPrecision(12), +(b[1] + m).toPrecision(12)]; });
+		setDom(n, true, true); homeDom = s.home;   // Home goes back to where it was
+	}
 	function rotateBy(dx, dy) { cam.theta -= dx * 0.45; cam.phi = Math.max(-89.9, Math.min(89.9, cam.phi + dy * 0.45)); }
 	canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+	canvas.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); });   // no scrolling by itself on Windows
 	canvas.addEventListener('pointerdown', function (e) {
 		if (!T) return;
 		try { canvas.setPointerCapture(e.pointerId); } catch (err) {} var p = localPos(e); pointers[e.pointerId] = p; canvas.focus({ preventScroll: true });
 		tween = null; dragging = true; hideHover(); press = { x: p.x, y: p.y, t: Date.now() };
 		var ids = Object.keys(pointers);
-		if (ids.length === 1) drag = { x: p.x, y: p.y, pan: e.button === 2 || e.button === 1 || e.shiftKey || e.ctrlKey || e.metaKey };
+		if (ids.length === 1) drag = { x: p.x, y: p.y, pan: e.button === 2 || e.button === 1 || e.shiftKey || e.ctrlKey || e.metaKey, slide: (e.button === 1 && e.shiftKey) || (!e.button && e.altKey) ? slideStart(p) : null };
 		else if (ids.length === 2) { press = null; turn = null; var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, dist: cam.dist || fitDist(), dom: cloneDom(dom), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; }
 	});
 	canvas.addEventListener('pointermove', function (e) {
@@ -1568,7 +1581,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				if (rz) { turn = turn || { d: pinch.dom, k: 1 }; regionBy(by); } else cam.dist = Math.max(R * 0.15, Math.min(R * 30, pinch.dist * by));
 				panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my;
 			} else if (drag) {
-				if (drag.pan) panBy(p.x - old.x, p.y - old.y); else rotateBy(p.x - old.x, p.y - old.y);
+				if (drag.slide) slideTo(drag.slide, p); else if (drag.pan) panBy(p.x - old.x, p.y - old.y); else rotateBy(p.x - old.x, p.y - old.y);
 			}
 			requestRender(); return;
 		}
@@ -1580,10 +1593,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 	canvas.addEventListener('pointerup', function (e) {
 		var p = localPos(e), c = press; press = null; endPointer(e);
-		if (T && c && !e.button && !e.shiftKey && Date.now() - c.t < 600 && Math.hypot(p.x - c.x, p.y - c.y) < (e.pointerType === 'touch' ? 10 : 5)) pinAt(p);
+		if (T && c && !e.button && !e.shiftKey && !e.altKey && Date.now() - c.t < 600 && Math.hypot(p.x - c.x, p.y - c.y) < (e.pointerType === 'touch' ? 10 : 5)) pinAt(p);
 	}); canvas.addEventListener('pointercancel', endPointer);
 	canvas.addEventListener('pointerleave', function () { hideHover(); });
-	canvas.addEventListener('wheel', function (e) { if (!T) return; e.preventDefault(); var by = e.shiftKey && !e.deltaY ? e.deltaX : e.deltaY;   // a Mac turns Shift + wheel into scrolling sideways
+	canvas.addEventListener('wheel', function (e) { if (!T) return; e.preventDefault(); if (drag && drag.slide) return; var by = e.shiftKey && !e.deltaY ? e.deltaX : e.deltaY;   // a Mac turns Shift + wheel into scrolling sideways
 		if (by) zoomBy(Math.exp(by * (e.ctrlKey ? 0.01 : 0.0012)), e.shiftKey); }, { passive: false });
 	canvas.addEventListener('keydown', function (e) {
 		if (!T) return;
@@ -1730,7 +1743,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-type').addEventListener('blur', function () { typeEnd(true); });
 
 	/* your own words on the picture, mes.fm/3d to begin with (main_js/graph-mark.js) */
-	var mark = window.MESMark ? MESMark.make({ stage: $('g3-stage'), text: 'mes.fm/3d', say: toast, get: function () { return St; }, set: setMark }) : null;
+	var picText = window.MESMark ? MESMark.make({ stage: $('g3-stage'), text: 'mes.fm/3d', say: toast, get: function () { return St; }, set: setMark }) : null;
 	function setMark(o, done) { St = G3.styleOf(Object.assign({}, St, o)); if (done !== false) { fmtPaint(); saveSoon(); } }
 	if (window.MESColors) MESColors.attach(panel, 'input[data-k=mc]', { home: layoutEl, first: ['#e11d48'].concat(G3.PALETTE) });
 	/* Format: how the whole graph looks */
@@ -1747,14 +1760,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
 			'<h4>Numbers</h4>' + sl('fs', 'Size', 1) + ck('b', 'Bold') +
 			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
-			(mark ? mark.fields(ck, tx, sl) : '') + '<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
+			(picText ? picText.fields(ck, tx, sl) : '') + '<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
 		fmtPaint();
 	};
 	function labelable() { return rows.filter(function (r) { return r.text.trim() && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind); }); }
 	function fmtPaint() {
-		if (mark) mark.paint();
+		if (picText) picText.paint();
 		trPaint(); if (openP !== 'fmt') return;
-		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') mark.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
+		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') picText.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
 		['xn', 'yn', 'zn'].forEach(function (k, i) { panel.querySelector('[data-k=' + k + ']').placeholder = St.an && autoN ? autoN[i] : 'xyz'[i]; });
 		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
@@ -1763,7 +1776,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function styled(o) { var cw = St.cw, gn = St.gn; St = G3.styleOf(o); axPaint(); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw || gn !== St.gn) scheduleBuild(false); } requestRender(); saveSoon(); }
 	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
 	panel.addEventListener('input', function (e) {
-		var i = e.target; if (openP !== 'fmt') return; var mv = mark && mark.value(i); if (mv) { setMark(mv); return; }
+		var i = e.target; if (openP !== 'fmt') return; var mv = picText && picText.value(i); if (mv) { setMark(mv); return; }
 		if (i.dataset.opt) { opts[i.dataset.opt] = i.checked; paintToggles(); buildHelpers(); saveSoon(); return; }
 		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
@@ -1806,7 +1819,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				ctx.font = l.font; ctx.fillStyle = l.color; ctx.fillText(l.el.textContent, l.sx, l.sy);
 			});
 			if (o.eq) list(dk);
-			if (mark) mark.draw(ctx, W, H);
+			if (picText) picText.draw(ctx, W, H);
 		} finally {
 			asDark = null; clear = false; W = keep.W; H = keep.H; cam.dist = keep.dist; hoverDot.visible = keep.dot; renderer.setPixelRatio(keep.pr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); look(); draw();
 		}
