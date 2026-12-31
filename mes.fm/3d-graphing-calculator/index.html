@@ -599,6 +599,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #g3.tu .g3-dual::before {background:#454c58;} html body.dark-mode #g3.tu .g3-dual i, html body.dark-mode #g3.tu .g3-dual button {background:#a78bdf;} html body.dark-mode #g3.tu .g3-dual button {border-color:#1a1a1a;} html body.dark-mode #g3.tu .g3-pinlab {background:rgba(240,242,246,0.93);color:#14161b;}
 	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-size {grid-template-columns:auto 40px 1fr 40px 4em;} #g3 .g3-size button, #g3 .g3-size input {height:40px;} #g3 .g3-dual {height:44px;} #g3 .g3-dual::before {top:19px;} #g3 .g3-dual i {top:15px;height:14px;} #g3 .g3-dual button {top:9px;width:26px;height:26px;margin-left:-13px;} #g3 #g3-phide {min-height:40px;margin-top:-0.5em;}}
 	@media (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-dom-row {grid-template-columns:0.9em 3.3em 1fr 3.3em;gap:0.3em;} body.g3-win #g3 .g3-dom-row input {padding-left:0.25em;padding-right:0.25em;} body.g3-win #g3 .g3-size {grid-template-columns:auto 34px 1fr 34px auto;gap:0.3em;}}
+	#g3 .g3-toolbar .g3-help {font-weight:800;min-width:2.2em;}
+	/* full screen shows the picture alone: its own ? */
+	#g3 .g3-help2 {display:none;} #g3 .g3-stage:fullscreen .g3-help2 {display:block;position:absolute;right:14px;bottom:14px;z-index:3;width:40px;height:40px;padding:0;border:1px solid #c5cbd5;border-radius:50%;background:#fff;color:#1f2733;font:800 18px/1 system-ui,sans-serif;cursor:pointer;opacity:0.75;} #g3 .g3-stage:fullscreen .g3-help2:hover, #g3 .g3-stage:fullscreen .g3-help2:focus-visible {opacity:1;}
+	html body.dark-mode #g3 .g3-stage:fullscreen .g3-help2 {background:#2b2d34;color:#eceff4;border-color:#555964;}
 
 
 	@media print {
@@ -778,6 +782,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #g3 .g3-dual button:focus-visible{outline:3px solid #065cc6}
 	body.dark-mode #g3 .g3-domain .g3-ck,body.dark-mode #g3 .g3-probe .g3-ck{color:#d1d5db}
 	body.dark-mode #g3 #g3-phide{border:1px solid #404a58;background:#1a1a1a;color:#d1d5db}
+	body.dark-mode #g3 .g3-stage:fullscreen .g3-help2{border:1px solid #373f4c;background:#1a1a1a;color:#d1d5db}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1046,11 +1051,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="g3-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="g3-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="g3-link" class="g3-share" title="A short link to this graph" aria-expanded="false">Share link</button>
+					<button type="button" id="g3-help" class="g3-help" title="How to use it, and keyboard shortcuts you can change (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<button type="button" id="g3-win" class="g3-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
 					<button type="button" id="g3-full" title="Full screen" aria-label="Full screen">⛶</button>
 				</div>
 				<div class="g3-stage" id="g3-stage">
 					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, Shift and scroll to change the graphed region, Alt-drag to move it, arrow keys to rotate."></canvas>
+					<button type="button" class="g3-help2" id="g3-help2" title="How to use it, and keyboard shortcuts (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How many grid lines the surfaces have, each way"><span>Lines</span><input type="range" id="g3-gn" min="4" max="60" step="2"></label><output id="g3-gnv" for="g3-gn"></output><label title="How dark the grid lines are (how light in dark mode)"><span>Line strength</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>
@@ -1175,7 +1182,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/main_js/graph-mark.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=19" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/main_js/graph-mark.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/graph-help.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=20" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

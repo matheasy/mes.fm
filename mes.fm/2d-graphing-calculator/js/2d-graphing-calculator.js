@@ -1023,9 +1023,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 	canvas.addEventListener('keydown', function (e) {
 		var k = e.key, step = 0.1;
 		if (k === 'ArrowLeft') view.cx -= W * step / view.sx; else if (k === 'ArrowRight') view.cx += W * step / view.sx;
-		else if (k === 'ArrowUp') view.cy += H * step / view.sy; else if (k === 'ArrowDown') view.cy -= H * step / view.sy;
-		else if (k === '+' || k === '=') { zoomAt(1.25, { x: W / 2, y: H / 2 }); return; } else if (k === '-' || k === '_') { zoomAt(0.8, { x: W / 2, y: H / 2 }); return; }
-		else if (k === '0') { homeView(); return; } else return;
+		else if (k === 'ArrowUp') view.cy += H * step / view.sy; else if (k === 'ArrowDown') view.cy -= H * step / view.sy; else return;   // the other keys: MESHelp
 		e.preventDefault(); setMoving(); draw();
 	});
 	/* labels: drag to move, click to change the words */
@@ -1331,6 +1329,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 	function changed(structure) {
 		compileAll(); rows.forEach(updateMsg); renderParams(false); draw(); scheduleKeys(); saveSoon();
 	}
+
+	/* "?": how to use it, the mouse, and keys that can be changed (main_js/graph-help.js) */
+	function hit(id) { return function () { $(id).click(); }; }
+	function out(f) { return f; }   // full screen has the toolbar and the list
+	if (window.MESHelp) MESHelp.make({ store: 'mes-graph2d:keys', name: 'the 2D graph', buttons: [$('gc-help')], home: function () { return document.fullscreenElement || layoutEl; }, onopen: closePanel,
+		how: ['<b>Type an equation</b> such as y = x^2, or pick one under Examples. <b>+ Add</b> puts another one on the same graph.', '<b>Look around:</b> drag the graph to move it, scroll to zoom.', '<b>Find key points:</b> click an equation to see where it crosses zero, its tops and where it meets the others.', '<b>Change how it looks:</b> the &#9881; beside an equation is for that one, <b>Format</b> is for the whole graph.', '<b>Table</b> lists x and y, to copy into a spreadsheet.', '<b>Keep or share it:</b> Picture, Share link and My graphs.'],
+		mouse: function () { return [['Drag', 'move the graph'], ['Scroll', 'zoom'], ['Shift + scroll', 'zoom x only'], ['Alt + scroll', 'zoom y only'], ['Point at a curve', 'read x and y'], ['One finger', 'move the graph'], ['Two fingers', 'zoom']]; },
+		acts: [
+		['home', 'Back to the normal view', 'View', ['0', 'H'], homeView], ['in', 'Zoom in', 'View', ['+'], function () { zoomAt(1.25, { x: W / 2, y: H / 2 }); }, 1], ['out', 'Zoom out', 'View', ['-'], function () { zoomAt(0.8, { x: W / 2, y: H / 2 }); }, 1], ['sq', 'Same scale for x and y (1:1)', 'View', ['1'], hit('gc-sq')],
+		['win', 'Fill the window', 'View', ['W'], hit('gc-win')], ['full', 'Full screen', 'View', ['F'], hit('gc-full')],
+		['add', 'New equation', 'Equations', ['N'], out(function () { if ($('gc-sidebtn').offsetParent) $('gc-sidebtn').click(); $('gc-add').click(); })], ['list', 'Show or hide the equations list', 'Equations', ['L'], out(function () { $($('gc-sidebtn').offsetParent ? 'gc-sidebtn' : 'gc-hide').click(); })],
+		['deg', 'Degrees or radians', 'Graph', ['D'], hit('gc-deg')], ['text', 'Show or hide your text on the picture', 'Graph', ['T'], function () { setMark({ mk: St.mk ? 0 : 1 }); }],
+		['fmt', 'Format', 'Panels', ['O'], hit('gc-fmt')], ['mine', 'My graphs', 'Panels', ['M'], hit('gc-mine')], ['tab', 'Table of values', 'Panels', ['B'], hit('gc-tab')], ['png', 'Picture', 'Panels', ['P'], hit('gc-png')], ['link', 'Share link', 'Panels', ['K'], hit('gc-link')], ['help', 'This list', 'Panels', ['?'], null]],
+		fixed: [['Arrow keys', 'move the graph (click it first)'], ['Ctrl+Z', 'undo'], ['Ctrl+Y', 'redo'], ['Esc', 'close a panel, then leave the filled window']] });
 
 	/* ---------- start-up ---------- */
 	var q = new URLSearchParams(location.search), s = null, own = GC.decodeLink(location.search);

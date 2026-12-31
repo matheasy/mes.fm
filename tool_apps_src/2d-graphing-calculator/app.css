@@ -243,3 +243,4 @@
 	html body.dark-mode #gc.tu .gc-opts {background:#22252b;color:#9dbcff;border-color:#5f86d8;} html body.dark-mode #gc.tu .gc-opts[aria-expanded="true"] {background:#9dbcff;color:#101a2c;}
 	#gc .gc-toolbar button[hidden], #gc .gc-ropt .gc-an[hidden] {display:none;}
 	@media (max-width:640px) {#gc .gc-opts {min-width:40px;min-height:40px;}}
+	#gc .gc-toolbar .gc-help {font-weight:800;min-width:2.2em;}

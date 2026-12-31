@@ -64,11 +64,13 @@
 					<button type="button" id="g3-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="g3-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="g3-link" class="g3-share" title="A short link to this graph" aria-expanded="false">Share link</button>
+					<button type="button" id="g3-help" class="g3-help" title="How to use it, and keyboard shortcuts you can change (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<button type="button" id="g3-win" class="g3-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
 					<button type="button" id="g3-full" title="Full screen" aria-label="Full screen">⛶</button>
 				</div>
 				<div class="g3-stage" id="g3-stage">
 					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, Shift and scroll to change the graphed region, Alt-drag to move it, arrow keys to rotate."></canvas>
+					<button type="button" class="g3-help2" id="g3-help2" title="How to use it, and keyboard shortcuts (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How many grid lines the surfaces have, each way"><span>Lines</span><input type="range" id="g3-gn" min="4" max="60" step="2"></label><output id="g3-gnv" for="g3-gn"></output><label title="How dark the grid lines are (how light in dark mode)"><span>Line strength</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>

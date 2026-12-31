@@ -1601,9 +1601,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	canvas.addEventListener('keydown', function (e) {
 		if (!T) return;
 		var k = e.key;
-		if (k === 'ArrowLeft') rotateBy(-12, 0); else if (k === 'ArrowRight') rotateBy(12, 0); else if (k === 'ArrowUp') rotateBy(0, -12); else if (k === 'ArrowDown') rotateBy(0, 12);
-		else if (k === '+' || k === '=') { zoomBy(0.85); return; } else if (k === '-' || k === '_') { zoomBy(1 / 0.85); return; }
-		else if (k === '0') { $('g3-home').click(); return; } else return;
+		if (k === 'ArrowLeft') rotateBy(-12, 0); else if (k === 'ArrowRight') rotateBy(12, 0); else if (k === 'ArrowUp') rotateBy(0, -12); else if (k === 'ArrowDown') rotateBy(0, 12); else return;   // the other keys: MESHelp
 		e.preventDefault(); tween = null; requestRender(); saveSoon();
 	});
 	var hoverPending = null;
@@ -1993,6 +1991,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	/* ---------- change pipeline ---------- */
 	function changed() { compileAll(); axPaint(); rows.forEach(updateMsg); renderParams(false); scheduleBuild(false); saveSoon(); }
 	function domChanged(busy) { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(!!busy); } }
+
+	/* "?": how to use it, the mouse, and keys that can be changed (main_js/graph-help.js) */
+	function hit(id) { return function () { $(id).click(); }; }
+	function view3(v) { return function () { document.querySelector('.g3-toolbar [data-view=' + v + ']').click(); }; }
+	function out(f) { return function () { if (document.fullscreenElement === stage) document.exitFullscreen().then(function () { setTimeout(f, 60); }); else f(); }; }   // full screen is the picture alone: panels need the page
+	if (window.MESHelp) MESHelp.make({ store: 'mes-graph3d:keys', name: 'the 3D graph', buttons: [$('g3-help'), $('g3-help2')], home: function () { return document.fullscreenElement || layoutEl; }, onopen: closePanel,
+		how: ['<b>Type an equation</b> such as z = x^2 - y^2, or pick one under Examples. <b>+ Add</b> puts another one on the same graph.', '<b>Look around:</b> drag the graph to turn it, scroll to come closer.', '<b>Read a point:</b> click the surface. Its x, y and z show under "Value at a point".', '<b>Show more or less of the surface</b> with the bars under "Graphed region".', '<b>Change how it looks:</b> the &#9881; beside an equation is for that one, <b>Format</b> is for the whole graph.', '<b>Keep or share it:</b> Picture, Share link and My graphs.'],
+		mouse: function () { var a = 'come closer or go further away', b = 'show more or less of the surface'; return [['Drag', 'turn the graph'], ['Right-drag', 'move the picture'], ['Scroll', rz ? b : a], ['Shift + scroll', rz ? a : b], ['Shift + hold wheel, drag', 'slide the surface through the region'], ['Alt + drag', 'the same, without a wheel'], ['Click', 'keep a point of the surface'], ['One finger', 'turn the graph'], ['Two fingers', 'move and zoom']]; },
+		swap: { text: function () { return rz ? 'Make scrolling come closer instead' : 'Make scrolling change the region instead'; }, run: function () { setRz(!rz); } },
+		acts: [
+		['home', 'Back to the normal view', 'View', ['0', 'H'], hit('g3-home')], ['in', 'Zoom in', 'View', ['+'], function () { zoomBy(0.85); }, 1], ['out', 'Zoom out', 'View', ['-'], function () { zoomBy(1 / 0.85); }, 1],
+		['top', 'From above', 'View', ['1'], view3('top')], ['front', 'From the front', 'View', ['2'], view3('front')], ['side', 'From the side', 'View', ['3'], view3('side')], ['iso', 'Isometric', 'View', ['4'], view3('iso')], ['spin', 'Spin on or off', 'View', ['R'], hit('g3-spin')],
+		['win', 'Fill the window', 'View', ['W'], out(hit('g3-win'))], ['full', 'Full screen', 'View', ['F'], hit('g3-full')],
+		['add', 'New equation', 'Equations', ['N'], out(function () { if ($('g3-sidebtn').offsetParent) $('g3-sidebtn').click(); $('g3-add').click(); })], ['list', 'Show or hide the equations list', 'Equations', ['L'], out(function () { $($('g3-sidebtn').offsetParent ? 'g3-sidebtn' : 'g3-hide').click(); })],
+		['box', 'Box or axes', 'Graph', ['B'], hit('g3-box')], ['grid', 'Grid on the floor', 'Graph', ['G'], hit('g3-grid')], ['deg', 'Degrees or radians', 'Graph', ['D'], hit('g3-deg')], ['text', 'Show or hide your text on the picture', 'Graph', ['T'], function () { setMark({ mk: St.mk ? 0 : 1 }); }],
+		['fmt', 'Format', 'Panels', ['O'], out(hit('g3-fmt'))], ['mine', 'My graphs', 'Panels', ['M'], out(hit('g3-mine'))], ['png', 'Picture', 'Panels', ['P'], out(hit('g3-png'))], ['link', 'Share link', 'Panels', ['K'], out(hit('g3-link'))], ['help', 'This list', 'Panels', ['?'], null]],
+		fixed: [['Arrow keys', 'turn the graph (click it first)'], ['Ctrl+Z', 'undo'], ['Ctrl+Y', 'redo'], ['Esc', 'close a panel, then leave the filled window']] });
 
 	/* ---------- start-up ---------- */
 	var q = new URLSearchParams(location.search), s = null, own = G3.decodeLink(location.search);
