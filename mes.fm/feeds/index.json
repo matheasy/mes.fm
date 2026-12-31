@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-29T23:21:39-07:00",
-   "newest": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
+   "updated": "2026-12-30T23:14:40-07:00",
+   "newest": "Clicker: Design Your Own",
    "latest": [
+    {
+     "t": "Clicker: Design Your Own",
+     "l": "https://mes.fm/clicker",
+     "d": "2026-12-30"
+    },
     {
      "t": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
      "l": "https://mes.fm/usa-bombs-cuba",
@@ -31,11 +36,6 @@
      "t": "MES Setup for Brave",
      "l": "https://mes.fm/brave-setup",
      "d": "2026-12-29"
-    },
-    {
-     "t": "MES Keys",
-     "l": "https://mes.fm/keys",
-     "d": "2026-12-29"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-29T22:18:35-07:00",
-   "newest": "BMI Tracker",
+   "updated": "2026-12-30T23:14:40-07:00",
+   "newest": "Clicker: Design Your Own",
    "latest": [
+    {
+     "t": "Clicker: Design Your Own",
+     "l": "https://mes.fm/clicker",
+     "d": "2026-12-30"
+    },
     {
      "t": "BMI Tracker",
      "l": "https://mes.fm/bmi-tracker",
@@ -69,11 +74,6 @@
     {
      "t": "Vancouver Train Ride",
      "l": "https://mes.fm/vancouver-train-ride",
-     "d": "2026-12-28"
-    },
-    {
-     "t": "Taxi Fare Calculator",
-     "l": "https://mes.fm/taxi-fare-calculator",
      "d": "2026-12-28"
     }
    ]

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 06:21:39 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:14:40 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Clicker: Design Your Own</title>
+    <link>https://mes.fm/clicker</link>
+    <guid isPermaLink="true">https://mes.fm/clicker</guid>
+    <pubDate>Thu, 31 Dec 2026 06:14:40 GMT</pubDate>
+    <category>Tools</category>
+    <description>Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.</description>
+    <media:thumbnail url="https://mes.fm/img/clicker-logo.png"/>
+  </item>
   <item>
     <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
     <link>https://mes.fm/usa-bombs-cuba</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 11, I have uploaded (with permission) Christian Hampton’s epic and game changing documentary on 9/11, the advanced technology involved, and…</description>
     <media:thumbnail url="https://cdn.steemitimages.com/DQmQ9zi1NtAqMYWQ29pn4eVCPxfvthv8zoxySpcx2hHMLNv/#911Truth%20Part%2011%20911%20Alchemy%20Documentary.jpeg"/>
-  </item>
-  <item>
-    <title>Part 10: War Criminal George Bush Jokes about WMDs while Pure Evil ‘Journalists’ Laugh</title>
-    <link>https://mes.fm/911truth-10-bush-wmd-jokes</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-10-bush-wmd-jokes</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 10, I have uploaded a short clip of psychopath and War Criminal George W. Bush joking about the “Weapons of Mass Destruction (WMDs)” lie…</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmXbGEFtgPnFn1F1MpEjc97Nz7DzPGmC6CLp7TYYGVAGc6/#911Truth%20Part%2010%20Bush%20and%20&#x27;Journalists&#x27;%20Joke%20of%20WMDs.jpeg"/>
   </item>
 </channel>
 </rss>
