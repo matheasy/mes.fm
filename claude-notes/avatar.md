@@ -20,6 +20,13 @@
 - **Hide the explanations**: the help is a `.tu-seo` block, so `seo-fold.js` adds the site's "How it works & questions" bar by itself.
 - **Browser checks**: touch taps right beside a button are moved onto the button by Chrome, so a test tap needs about 14 px of free room.
 
+### Hats over hair, close-up, hide the top (2026-12-30, /edits c18fe7b551a8)
+
+- **Hair under a hat**: `RIM` + `underHat()` in `kit/05-hair.js` cut every hair drawing (back, front, plaits) to below the rim, so no style can stick out behind or above. A new hat that covers the hair needs a line in `hatHides` AND in `RIM` (the tests check). Pony tail, puffs and bubble braid hang lower under a hat. In 3D (`10-solid.js`) the hair behind the head starts as deep as the hat (`rimY`) and falls back below it; `backs()` draws slices between the two halves, which closed the dotted seam along long hair when turned (not for the front sheet: slices made the cap drip). To look at all of it: draw `MESAvatar.draw(ctx, a, x, y, s, {crop: "bust", yaw: .7})` for every hat x hair in a grid.
+- **Close-up**: `look = {z, x, y}` in `app.js`, maths in `lib.js` (`lookAt`, `lookClamp`). Everything on the person is placed through `V.px / V.py / V.size`, already zoomed, so taps and gems hit the right spot; `solidDoll` paints only the visible part, so it stays sharp. The village has `vz` / `vPY`. A change of Whole / Half / Face starts at 1 again.
+- **Scrolling decision**: the plain wheel zooms only when the picture fills the window or was clicked (`stage` has the focus); otherwise the page scrolls. One finger scrolls the page (`pan-y`) until the picture is zoomed. Two fingers always zoom (`touchstart` / `touchmove` are stopped for two fingers on the canvas).
+- `is-notop` hides the bar with tabs and buttons; not remembered on purpose, so nobody opens the page without its tabs.
+
 ## App (`avatar-app/`, fm.mes.avatar)
 
 - `cd avatar-app && python3 build-www.py && npx cap sync`; Android `./gradlew bundleRelease` with JDK 21; iOS from `ios/App/project.yml` (`xcodegen generate`). Native parts (save to photos, share, speech) = plugin `AvatarNative`, reached as `Capacitor.Plugins.AvatarNative` (there is no `registerPlugin` without the bundler). iPhone speech is on-device only; Android opens Google's own speech screen, so no keyboard appears.
