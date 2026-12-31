@@ -230,6 +230,7 @@ const SECTIONS = [
         // Newest first. Each stats page gets the filter chips (`cats`) of the Q/A it belongs to, copied
         // from the Q/A item with the same number (see the QA_CATEGORIES block below).
         items: [
+          { href: "https://mes.fm/math-qa-76-stats", title: "76: Stats" },
           { href: "https://mes.fm/math-qa-75-stats", title: "75: Stats" },
           { href: "https://mes.fm/math-qa-74-stats", title: "74: Stats" },
           { href: "https://mes.fm/math-qa-73-stats", title: "73: Stats" },
