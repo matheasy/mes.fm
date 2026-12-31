@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 06:04:36 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 06:21:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
+    <link>https://mes.fm/usa-bombs-cuba</link>
+    <guid isPermaLink="true">https://mes.fm/usa-bombs-cuba</guid>
+    <pubDate>Wed, 30 Dec 2026 06:21:39 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>WW3 checkup: the USA drops 32 bombs on Havana, Trump accuses Cuba of funding Black Lives Matter in Minnesota, and Israeli intelligence allegedly warned of &quot;Iranian drones&quot; in Cuba.</description>
+    <media:thumbnail url="https://mes.fm/usa-bombs-cuba/img/trump-cuba-black-lives-matter-minnesota.jpg"/>
+  </item>
   <item>
     <title>New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault &amp; More (Android Testers Wanted)</title>
     <link>https://mes.fm/new-hive-apps</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 10, I have uploaded a short clip of psychopath and War Criminal George W. Bush joking about the “Weapons of Mass Destruction (WMDs)” lie…</description>
     <media:thumbnail url="https://cdn.steemitimages.com/DQmXbGEFtgPnFn1F1MpEjc97Nz7DzPGmC6CLp7TYYGVAGc6/#911Truth%20Part%2010%20Bush%20and%20&#x27;Journalists&#x27;%20Joke%20of%20WMDs.jpeg"/>
-  </item>
-  <item>
-    <title>Part 8: North Tower Literally Turning to Dust (Fast Forward 45X Speed)</title>
-    <link>https://mes.fm/911truth-8-north-tower-dust-45x</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-8-north-tower-dust-45x</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>While working on some bombshell videos, I came across a 45 minute video of World Trade Center Building 1 (WTC 1, Tower 1, or the North Tower) LITERALLY…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23z7JHh7kt2t66BEkKbCjb31HQBoCPbFZmj3C2ppw1vom5ryjQH2HstxdSt4DjXvC9DqS.jpeg"/>
   </item>
 </channel>
 </rss>

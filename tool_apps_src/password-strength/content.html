@@ -1,0 +1,121 @@
+	<div class="tu pws" id="pws">
+		<p class="pws-lock">🔒 <b>What you type stays in this page.</b> It is not sent, not saved, not put in the address and not logged. Once the page is open it works with the internet switched off too. To be extra safe, try one that is built like yours instead of your real one.</p>
+
+		<!-- ============ TESTER ============ -->
+		<section class="tu-card pws-card" id="pws-test">
+			<div class="pws-top"><h2 class="pws-h">How strong is it?</h2><span class="pws-vb" id="pws-vb"></span></div>
+			<label class="pws-lab" for="pws-in">Type a password, or pick an example</label>
+			<div class="pws-inrow">
+				<input type="password" class="tu-input tu-input--big pws-in" id="pws-in" maxlength="128" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-no-voice placeholder="Try one here">
+				<button type="button" class="pws-eye" id="pws-show" aria-pressed="false">Show</button>
+			</div>
+			<div class="pws-quick" id="pws-quick" aria-label="Quick examples"></div>
+
+			<div class="pws-verdict" id="pws-verdict" aria-live="polite">
+				<div class="pws-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+				<div class="pws-word" id="pws-word"></div>
+				<p class="pws-say" id="pws-say"></p>
+			</div>
+
+			<div class="pws-two">
+				<div>
+					<h3 class="pws-h3">What a guesser sees</h3>
+					<p class="pws-small" id="pws-tilehint">Tap the characters somebody already knows, for example because they looked over your shoulder.</p>
+					<div class="pws-tiles" id="pws-tiles"></div>
+					<div class="pws-kbtns"><button type="button" class="tu-chip" data-known="half">They know the first half</button><button type="button" class="tu-chip" data-known="last">All but the last 4</button><button type="button" class="tu-chip" data-known="none">They know nothing</button></div>
+					<ul class="pws-tips" id="pws-tips"></ul>
+				</div>
+				<div>
+					<h3 class="pws-h3">How long until it is guessed</h3>
+					<div class="pws-opts">
+						<label>The stolen site stored it with<select class="tu-select" id="pws-hash"></select></label>
+						<label>Big group: <b id="pws-cards-t"></b> graphics cards<input type="range" id="pws-cards" min="1" max="6" step="1" value="3" aria-label="Number of graphics cards in the big group"></label>
+					</div>
+					<div class="pws-legend"><span><i class="pws-k k-brute"></i>Tries everything</span><span><i class="pws-k k-smart"></i>Guesses smartly</span><span id="pws-leg-part"><i class="pws-k k-part"></i>Knows a part</span></div>
+					<div class="pws-chart" id="pws-chart"></div>
+					<p class="pws-small">The scale is not even: every step to the right is many times longer. Times are averages. A lucky guess can come sooner.</p>
+				</div>
+			</div>
+			<details class="pws-more"><summary>How it is worked out</summary><div id="pws-math"></div></details>
+		</section>
+
+		<!-- ============ MAKER ============ -->
+		<section class="tu-card pws-card" id="pws-make">
+			<div class="pws-top"><h2 class="pws-h">Make a good one</h2><span class="pws-vb" id="pws-vb2"></span></div>
+			<div class="tu-seg pws-seg" id="pws-mode" role="group" aria-label="Kind of password"><button type="button" data-m="words" aria-pressed="true">Words you can remember</button><button type="button" data-m="chars" aria-pressed="false">Random characters</button></div>
+			<output class="pws-out" id="pws-out" aria-live="polite"></output>
+			<div class="pws-obtns"><button type="button" class="tu-btn tu-btn--primary" id="pws-new">🎲 Another one</button><button type="button" class="tu-btn" id="pws-copy">Copy</button><button type="button" class="tu-btn" id="pws-use">Test it above</button></div>
+			<p class="pws-osay" id="pws-osay"></p>
+			<div class="pws-mopts" data-for="words">
+				<label class="pws-rl">Words: <b id="pws-nw-t"></b><input type="range" id="pws-nw" min="3" max="10" value="7"></label>
+				<label class="pws-rl">Between the words<select class="tu-select" id="pws-sep"><option value="-">a dash (-)</option><option value=" ">a space</option><option value=".">a dot (.)</option><option value="_">an underscore (_)</option></select></label>
+				<label class="pws-ck"><input type="checkbox" id="pws-cap"> Capital letters</label>
+				<label class="pws-ck"><input type="checkbox" id="pws-dig"> Add a number</label>
+			</div>
+			<div class="pws-mopts" data-for="chars" hidden>
+				<label class="pws-rl">Length: <b id="pws-nc-t"></b><input type="range" id="pws-nc" min="8" max="64" value="18"></label>
+				<label class="pws-ck"><input type="checkbox" id="pws-l" checked> abc</label><label class="pws-ck"><input type="checkbox" id="pws-u" checked> ABC</label><label class="pws-ck"><input type="checkbox" id="pws-d" checked> 123</label><label class="pws-ck"><input type="checkbox" id="pws-s" checked> !#$</label>
+				<label class="pws-ck"><input type="checkbox" id="pws-clear"> No look-alikes (l, 1, O, 0)</label>
+			</div>
+			<p class="pws-small">Made in your browser with its secure random numbers (<code>crypto.getRandomValues</code>). Nobody else sees it. The words come from a list of 1,296 short words by the Electronic Frontier Foundation (<a href="https://www.eff.org/dice" target="_blank" rel="noopener">EFF</a>, CC BY 3.0 US). The strength counts on the guesser having that list too.</p>
+		</section>
+
+		<!-- ============ EXAMPLES ============ -->
+		<section class="tu-card pws-card" id="pws-ex">
+			<div class="pws-top"><h2 class="pws-h">Examples: tap one to test it</h2><span class="pws-vb" id="pws-vb3"></span></div>
+			<div class="pws-exbar"><input type="search" class="tu-input" id="pws-exq" placeholder="Search the examples" aria-label="Search the examples" autocomplete="off"><div class="tu-chips" id="pws-excat"></div></div>
+			<div class="pws-exs" id="pws-exs"></div>
+			<p class="pws-small">Times are for <span id="pws-ex-note"></span>. Do not use any of these: they are printed here for everyone to read.</p>
+		</section>
+
+		<!-- ============ LENGTH ============ -->
+		<section class="tu-card pws-card" id="pws-len">
+			<div class="pws-top"><h2 class="pws-h">Longer beats trickier</h2><span class="pws-vb" id="pws-vb4"></span></div>
+			<p>Time to try random passwords of each length, for <span id="pws-len-note"></span>. This table is only for passwords picked at random. One made from words or dates falls much sooner.</p>
+			<div class="tu-table-wrap"><table class="pws-heat" id="pws-heat"></table></div>
+			<div class="pws-heatkey" id="pws-heatkey"></div>
+		</section>
+
+		<!-- ============ QUANTUM ============ -->
+		<section class="tu-card pws-card" id="pws-q">
+			<div class="pws-top"><h2 class="pws-h">What about quantum computers?</h2><span class="pws-vb" id="pws-vb5"></span></div>
+			<p>A large quantum computer could search with <b>Grover's algorithm</b>: about the <i>square root</i> of the normal number of steps. In bits, the strength is cut in half. No quantum computer today can do this to a real password.</p>
+			<div class="pws-qbars" id="pws-qbars"></div>
+			<label class="pws-rl">If the machine could do <b id="pws-qs-t"></b> steps a second<input type="range" id="pws-qs" min="3" max="12" step="1" value="6"></label>
+			<p class="pws-osay" id="pws-qsay"></p>
+			<ul class="pws-list">
+				<li><b>The honest part:</b> the speed on that slider is a what-if, not a measurement. Nobody knows how fast such machines will be.</li>
+				<li>Grover's steps must run one after another. A thousand machines are not a thousand times faster, which is the trick normal password guessing depends on. NIST, the US standards office, says of the same attack on AES keys that it will quite likely bring "little or no advantage" (<a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs" target="_blank" rel="noopener">NIST questions and answers</a>).</li>
+				<li>A slow hash slows the quantum computer too, because it must work through the hash at every step.</li>
+				<li><b>Want to be safe either way?</b> Pick at random with 128 bits or more: 21 random characters or 13 words from the list above. Half of 128 is still 64 bits, done one step after another.</li>
+				<li>Quantum computers are a bigger threat to the public keys behind websites and coins. See <a href="/quantum-safe-check">Is this website quantum-safe?</a></li>
+			</ul>
+		</section>
+
+		<!-- ============ SPEEDS ============ -->
+		<section class="tu-card pws-card" id="pws-sp">
+			<div class="pws-top"><h2 class="pws-h">How fast can passwords be tried?</h2><span class="pws-vb" id="pws-vb6"></span></div>
+			<p>Good websites do not keep your password. They keep a scrambled version, called a hash. When a list of hashes is stolen, a guesser scrambles guess after guess and compares. The kind of hash decides how fast that goes. Tap one to use it in the test above.</p>
+			<div class="pws-speeds" id="pws-speeds"></div>
+			<p class="pws-small" id="pws-src"></p>
+		</section>
+		<div class="tu-toast" id="pws-toast" role="status"></div>
+	</div>
+
+	<div class="tu tu-seo">
+		<h2>How to make a password that holds</h2>
+		<h3>1. Let chance pick it</h3>
+		<p>People are predictable: a name, a year, a capital at the start, an exclamation mark at the end. Guessing programs try those first. A password picked by dice or by a computer has no pattern to find.</p>
+		<h3>2. Make it long</h3>
+		<p>Every extra random character multiplies the work. Changing <code>a</code> to <code>@</code> hardly does. The US guideline NIST SP 800-63B asks for at least 15 characters where a password is the only lock, and tells websites not to demand special characters or regular changes (<a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener">section 3.1.1.2</a>).</p>
+		<h3>3. Use each one once</h3>
+		<p>When one website is robbed, the stolen passwords are tried everywhere else. A strong password used twice is only as safe as the weaker website. A password manager remembers them, so you learn just one or two long phrases.</p>
+		<h3>4. Add a second lock</h3>
+		<p>Turn on a second step (an app code or a security key) or a passkey where you can. Then a guessed password is not enough.</p>
+		<h3>Has my password been stolen already?</h3>
+		<p>This page cannot tell: strength and leaks are different things. The <a href="/password-check">MES Password Breach Check</a> looks it up without sending your password. To keep keys and recovery phrases locked away, see <a href="/keys">MES Keys</a>. To see how scrambling works, try <a href="/cryptography">MES Cryptography</a>.</p>
+		<h3>How exact are these times?</h3>
+		<p>They are estimates. "Tries everything" is plain arithmetic. "Guesses smartly" looks for common passwords, words, names, dates, keyboard paths and repeats, and assumes a guesser tries the likely ones first. It knows only a small part of what real guessers know, so a password with a personal meaning can be weaker than shown. For one made by the maker on this page the number is exact, because we know how it was picked. The number of cards and the 10 guesses a second at a careless login are our own examples. The 100 tries at a careful login follow the limit in NIST SP 800-63B.</p>
+		<h3>Is it safe to type my password here?</h3>
+		<p>The page has no code that sends or saves it, and its settings tell your browser not to contact any other website from here. The box is emptied when you leave. Still, a good habit is never to type a real password anywhere but its own login page: test one that is built the same way.</p>
+	</div>

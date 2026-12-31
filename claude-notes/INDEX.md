@@ -156,6 +156,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `parallax.md`: MES 3D Photo & Parallax
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
+- `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art
 - `paste.md`: MES Paste; My pastes as tiles; Speed first
 - `pdf.md`: Opens where you were; Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its o...
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...

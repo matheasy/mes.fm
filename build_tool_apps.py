@@ -474,6 +474,14 @@ APPS = {
                            desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
+    # MES Password Strength (2026-12-30, mes.fm/password-strength, /edits afc8b556a583): how long a password holds against different guessers. lib.js = MESPS on
+    # top of MESPw (lib_from), tests node tool_apps_src/password-strength-tests.js. secure=True like /keys: no ads, comments, sidebar or foreign code, strict
+    # Content-Security-Policy in vercel.json, so that "what you type stays here" is enforced by the browser. Notes: claude-notes/password-strength.md.
+    "password-strength": dict(title="MES Password Strength Checker", page_title="Password Strength Checker: How Long Would It Take to Crack?",
+                              tag="See how long your password would hold.", accent="#6d3fc4", dark="#55309c", tint="#f0eafb",
+                              desc="Free, private password strength checker: see how long a password would hold against a login page, one graphics card or a thousand, by trying everything, by guessing smartly, or when somebody already knows a part of it. With 25 examples, real hashing speeds, a length table, quantum computers explained honestly, and a maker of strong passwords and passphrases. Nothing you type leaves your browser.",
+                              meta_desc="Free private password strength checker: time to crack for real attackers, 25 examples, quantum computers explained, and a strong password maker. Nothing is sent.",
+                              js_v="1", no_ads=True, no_comments=True, no_sidebar=True, secure=True, lib_from=["password-check"], pre_js=["/main_js/panel-view.js?v=2"], head_extra=PAGE3_HEAD),
     # MES Keys (2026-12-29, mes.fm/keys): encrypted vault for key files and secrets. lib.js = MESVault (format + crypto, tests node tool_apps_src/keys-tests.js),
     # import.js = KVIn (PDF / QR / OCR), reader.* = the offline reader (node tool_apps_src/keys/build-reader.js). secure=True: harden_page.py runs last (no
     # code from other sites, no inline scripts: strict Content-Security-Policy in vercel.json). No ads, comments, sidebar. Notes: claude-notes/keys.md.
