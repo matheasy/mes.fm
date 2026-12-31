@@ -368,7 +368,9 @@ html body.dark-mode #pb.pb { --pb-line:#454b55; --pb-soft:#2a2e35; --pb-bg:#1d20
 #pb > .tu-card > h2, #pb .pb-minetop h2 { margin-top:0; border:0; font-size:1.2em; font-weight:700; }
 #pb .pb-minetop { display:flex; flex-wrap:wrap; gap:.5em 1em; align-items:center; justify-content:space-between; } #pb .pb-minetop h2 { margin:0; } #pb .pb-minetop .tu-input { flex:0 1 16em; padding:.4em .6em; font-size:.95em; }
 #pb .pb-hrow { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; margin:.6em 0; } #pb .pb-hrow .tu-input { flex:0 1 15em; }
-#pb .pb-two { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 17em), 1fr)); gap:1.6em; } #pb .pb-opt { display:flex; flex-direction:column; align-items:flex-start; gap:.55em; } #pb .pb-opt h3 { margin:0; font-size:1.05em; font-weight:700; } #pb .pb-opt p { margin:0; font-size:.93em; }
+#pb .pb-three { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 12.8em), 1fr)); gap:.8em; margin:.8em 0; } #pb .pb-three .pb-opt { min-width:0; padding:1em; border:1px solid var(--pb-line); border-radius:.6em; background:var(--pb-soft); } #pb .pb-three .pb-opt--link { border:2px solid var(--accent); } #pb .pb-three .pb-opt > .tu-btn { margin-top:auto; } #pb .pb-hvis { width:100%; } #pb .pb-hvis button { flex:1 1 0; }
+#pb .pb-facts { margin:0; font-size:.93em; line-height:1.45; } #pb .pb-facts dt { color:var(--pb-num); font-size:.88em; font-weight:600; margin:0; } #pb .pb-facts dd { color:var(--pb-ink); margin:0 0 .5em; overflow-wrap:anywhere; }
+#pb .pb-opt { display:flex; flex-direction:column; align-items:flex-start; gap:.55em; } #pb .pb-opt h3 { margin:0; font-size:1.05em; font-weight:700; } #pb .pb-opt p { margin:0; font-size:.93em; }
 #pb .pb-list { list-style:none; margin:.5em 0; padding:0; } #pb .pb-list li { display:flex; flex-wrap:wrap; gap:.4em .8em; align-items:center; padding:.6em 0; border-top:1px solid var(--pb-line); }
 #pb .pb-list .pb-n { flex:1 1 14em; min-width:0; overflow-wrap:anywhere; } #pb .pb-list small { display:block; color:var(--pb-num); font-size:.85em; margin-top:.15em; } #pb .pb-list .pb-n b { font-weight:600; }
 #pb .pb-list .pb-acts { display:flex; flex-wrap:wrap; gap:.35em; } #pb .pb-list pre { flex-basis:100%; max-height:14em; overflow:auto; background:var(--pb-soft); color:var(--pb-ink); padding:.6em; font-size:.85em; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
@@ -555,10 +557,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="twitter:image" content="https://mes.fm/paste/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Paste">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Paste", "url": "https://mes.fm/paste", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Paste", "url": "https://mes.fm/paste", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or keep it forever with a permanent link on the Hive blockchain. No sign-up."}
     </script>
     <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long is a paste kept?", "acceptedAnswer": {"@type": "Answer", "text": "As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud."}}, {"@type": "Question", "name": "Can I edit or delete a paste?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device."}}, {"@type": "Question", "name": "How do I keep my pastes in order?", "acceptedAnswer": {"@type": "Answer", "text": "Everything you share or keep shows up under My pastes as tiles with the first lines, or as a list. Put them in folders (drag a tile onto a folder, or use its ⋯ button), pin the ones you use most, search inside them, and choose several to copy their links, move or delete them together. Keep it here saves a text in this browser without making a link, and someone else's paste can be kept from its own page."}}, {"@type": "Question", "name": "Can mes.fm read my private paste?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password."}}, {"@type": "Question", "name": "How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?", "acceptedAnswer": {"@type": "Answer", "text": "Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file."}}, {"@type": "Question", "name": "What does saving to Hive do?", "acceptedAnswer": {"@type": "Answer", "text": "A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good."}}, {"@type": "Question", "name": "What is not allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it."}}, {"@type": "Question", "name": "How big can a paste be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 500 KB of text, about 10,000 lines of code. A public Hive post can hold 55 KB."}}]}
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long is a paste kept?", "acceptedAnswer": {"@type": "Answer", "text": "As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every normal paste has an end date. For something permanent, use a permanent link on Hive, or your own cloud."}}, {"@type": "Question", "name": "How do I make a paste that never ends?", "acceptedAnswer": {"@type": "Answer", "text": "Press Hive blockchain, log in with Hive Keychain and choose Permanent link. The text is written to the blockchain and mes.fm gives it the next number. Public can be read by everyone, and since the numbers count up, anyone can look through them. Link only is encrypted: the key is only in the link, after the #, so keep the link safe. It holds roughly 110 KB after compression. Nobody can delete the text from the blockchain, but the account that saved it can take its page on mes.fm down."}}, {"@type": "Question", "name": "Can I edit or delete a paste?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device."}}, {"@type": "Question", "name": "How do I keep my pastes in order?", "acceptedAnswer": {"@type": "Answer", "text": "Everything you share or keep shows up under My pastes as tiles with the first lines, or as a list. Put them in folders (drag a tile onto a folder, or use its ⋯ button), pin the ones you use most, search inside them, and choose several to copy their links, move or delete them together. Keep it here saves a text in this browser without making a link, and someone else's paste can be kept from its own page."}}, {"@type": "Question", "name": "Can mes.fm read my private paste?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password."}}, {"@type": "Question", "name": "How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?", "acceptedAnswer": {"@type": "Answer", "text": "Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file."}}, {"@type": "Question", "name": "What does saving to Hive do?", "acceptedAnswer": {"@type": "Answer", "text": "There are three ways, all kept for good. A permanent link is read on its own page at mes.fm and is not a post, so your followers don't see it. A private copy is encrypted and only you can open it. A public post appears on your Hive blog and in your followers' feeds, with all rewards burned."}}, {"@type": "Question", "name": "What is not allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it."}}, {"@type": "Question", "name": "How big can a paste be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 500 KB of text, about 10,000 lines of code. A public Hive post can hold 55 KB."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -745,7 +747,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Free Pastebin: Share Text and Code, Private or Public</h1>                                        <p class="page-description">Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Free Pastebin: Share Text and Code, Private or Public</h1>                                        <p class="page-description">Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or keep it forever with a permanent link on the Hive blockchain. No sign-up.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu pb" id="pb" data-mode="edit">
 		<div class="pb-editing" id="pb-editing" hidden></div>
@@ -803,24 +805,50 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<section class="tu-card pb-hive" id="pb-hive" hidden aria-labelledby="pb-hive-h">
 			<h2 id="pb-hive-h">Save to the Hive blockchain</h2>
-			<p class="tu-note">You sign it yourself with Hive Keychain. mes.fm never sees your keys, and the text doesn't pass through mes.fm. <b>Anything written to Hive stays there forever: nobody can delete it.</b></p>
+			<p class="tu-note">You sign it yourself with Hive Keychain. mes.fm never sees your keys, and the text goes straight from your browser to Hive. <b>Anything written to Hive stays there forever: nobody can delete it.</b></p>
 			<div id="pb-hive-user" class="pb-hrow"></div>
 			<div id="pb-hive-main" hidden>
-				<div class="pb-two">
+				<div class="pb-three">
+					<div class="pb-opt pb-opt--link">
+						<h3>&#9854;&#65039; Permanent link</h3>
+						<p class="pb-lead">Like a normal paste, but it never ends.</p>
+						<div class="tu-seg pb-hvis" role="group" aria-label="Who can read the permanent link">
+							<button type="button" id="pb-hv-pub" aria-pressed="true">Public</button>
+							<button type="button" id="pb-hv-link" aria-pressed="false">&#128279; Link only</button>
+						</div>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd id="pb-hv-who"></dd>
+							<dt>Where it shows</dt><dd>Only on its own page, <span id="pb-hv-ex"></span></dd>
+							<dt>Your followers</dt><dd><b>Don't see it.</b> It is not a post: not on your blog, no votes, no comments, no rewards.</dd>
+						</dl>
+						<button type="button" class="tu-btn tu-btn--primary" id="pb-hv-save">Save forever, get the link</button>
+					</div>
 					<div class="pb-opt">
-						<h3>Private copy</h3>
-						<p>Encrypted in your browser, for you alone. Others can see that you saved something and how big it is, not what it says.</p>
-						<label class="pb-ck"><input type="checkbox" id="pb-hive-enc" checked disabled> Encrypt</label>
+						<h3>&#128274; Private copy</h3>
+						<p class="pb-lead">A backup for yourself, always encrypted.</p>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd>Only you, with your key or passphrase.</dd>
+							<dt>Where it shows</dt><dd>Only under Open my Hive saves. There is no link.</dd>
+							<dt>Your followers</dt><dd><b>Don't see it.</b> It is not a post.</dd>
+						</dl>
+						<label hidden><input type="checkbox" id="pb-hive-enc" checked></label>
 						<button type="button" class="tu-btn" id="pb-hive-save">Save encrypted to Hive</button>
-						<button type="button" class="tu-btn tu-btn--ghost" id="pb-hive-list">Open my Hive saves</button>
 					</div>
 					<div class="pb-opt pb-opt--pub">
-						<h3>Public post</h3>
-						<p>A normal Hive post on your blog that everyone can read, vote and comment on. <b>All of its rewards are burned</b> (sent to @null), so it earns you nothing.</p>
-						<label class="pb-ck"><input type="checkbox" id="pb-hive-ok"> I understand it is public and permanent</label>
-						<button type="button" class="tu-btn" id="pb-hive-post" disabled>Publish on Hive</button>
+						<h3>&#128227; Public post</h3>
+						<p class="pb-lead">A normal Hive post on your blog.</p>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd>Everyone.</dd>
+							<dt>Where it shows</dt><dd>On your Hive blog, on PeakD, Ecency and every other Hive site.</dd>
+							<dt>Your followers</dt><dd><b>See it in their feed</b>, and can vote and comment.</dd>
+							<dt>Rewards</dt><dd>All burned (sent to @null), so it earns you nothing.</dd>
+						</dl>
+						<label class="pb-ck"><input type="checkbox" id="pb-hive-ok"> I understand it goes to my followers</label>
+						<button type="button" class="tu-btn" id="pb-hive-post" disabled>Publish on my blog</button>
 					</div>
 				</div>
+				<p class="tu-note">All three can be seen on the blockchain as &ldquo;this account saved something&rdquo;, with the size and time.</p>
+				<button type="button" class="tu-btn tu-btn--ghost" id="pb-hive-list">Open my Hive saves</button>
 				<ul class="pb-list" id="pb-hive-saves"></ul>
 			</div>
 			<p class="pb-msg" id="pb-hive-msg" role="status" hidden></p>
@@ -857,11 +885,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<li><b>Anyone with the link</b> makes a short link. The paste is never listed anywhere and search engines are told to stay away.</li>
 			<li><b>Private</b> encrypts the title and text in your browser (AES-256). The key is only in the link, after the #, a part browsers never send to a website, so mes.fm can't read the paste. Add a password to lock it a second time.</li>
 			<li><b>Delete after the first reader</b> is for a password or a secret note: it can be opened once, then it is gone.</li>
-			<li><b>Save it</b> as a text file, PDF or Word document, in your own OneDrive, Dropbox or Google Drive, or on the Hive blockchain.</li>
+			<li><b>Save it</b> as a text file, PDF or Word document, in your own OneDrive, Dropbox or Google Drive.</li>
+			<li><b>Permanent link</b> keeps the text on the Hive blockchain and gives it a short numbered address such as mes.fm/paste/123 that never ends. For this one you need a free Hive account.</li>
 		</ul>
 		<h3>Questions</h3>
 		<h4>How long is a paste kept?</h4>
-		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud.</p>
+		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every normal paste has an end date. For something permanent, use a permanent link on Hive, or your own cloud.</p>
+		<h4>How do I make a paste that never ends?</h4>
+		<p>Press Hive blockchain, log in with Hive Keychain and choose Permanent link. The text is written to the blockchain and mes.fm gives it the next number. <b>Public</b> can be read by everyone, and since the numbers count up, anyone can look through them. <b>Link only</b> is encrypted: the key is only in the link, after the #, so keep the link safe. It holds roughly 110 KB after compression. Nobody can delete the text from the blockchain, but the account that saved it can take its page on mes.fm down.</p>
 		<h4>Can I edit or delete a paste?</h4>
 		<p>Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device.</p>
 		<h4>How do I keep my pastes in order?</h4>
@@ -871,7 +902,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<h4>How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?</h4>
 		<p>Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file.</p>
 		<h4>What does saving to Hive do?</h4>
-		<p>A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good.</p>
+		<p>There are three ways, all kept for good. A <b>permanent link</b> is read on its own page at mes.fm and is not a post, so your followers don't see it. A <b>private copy</b> is encrypted and only you can open it. A <b>public post</b> appears on your Hive blog and in your followers' feeds, with all rewards burned.</p>
 		<h4>What is not allowed?</h4>
 		<p>Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it.</p>
 		<h4>How big can a paste be?</h4>
@@ -945,7 +976,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=2" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=6" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

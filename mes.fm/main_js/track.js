@@ -32,8 +32,8 @@
   var qs = q.toString();
   var data = new URLSearchParams({
     site: location.hostname,
-    path: (/^\/f\/[a-z0-9]+$/.test(location.pathname) ? '/fav' : /^\/define\/[^\/]+\/?$/.test(location.pathname) ? '/define' : /^\/r\/[a-z0-9]+\/?$/.test(location.pathname) ? '/reminder' : /^\/(v\/[a-z0-9]+|hp\/[^\/]+\/[^\/]+)\/?$/.test(location.pathname) ? '/polls' : /^\/p\/[a-z0-9]+\/?$/.test(location.pathname) ? '/party' : /^\/(pb\/|paste-view(\/|$))/.test(location.pathname) ? '/paste' : location.pathname) + (qs ? '?' + qs : ''),   // short links (/f/<id>, /r/<id>) count as their page, never with the id
-    referrer: (document.referrer || '').replace(/(\/pb\/).*/, '$1'),   // never the id of a shared paste
+    path: (/^\/f\/[a-z0-9]+$/.test(location.pathname) ? '/fav' : /^\/define\/[^\/]+\/?$/.test(location.pathname) ? '/define' : /^\/r\/[a-z0-9]+\/?$/.test(location.pathname) ? '/reminder' : /^\/(v\/[a-z0-9]+|hp\/[^\/]+\/[^\/]+)\/?$/.test(location.pathname) ? '/polls' : /^\/p\/[a-z0-9]+\/?$/.test(location.pathname) ? '/party' : /^\/(pb\/|paste\/[0-9a-f]+\/?$|paste-view(\/|$))/.test(location.pathname) ? '/paste' : location.pathname) + (qs ? '?' + qs : ''),   // short links (/f/<id>, /r/<id>) count as their page, never with the id
+    referrer: (document.referrer || '').replace(/(\/(?:pb|paste)\/).*/, '$1'),   // never the id of a shared paste
     ad: paid
   });
   // Presses of our own desktop download buttons (/download/<app>-<mac|mac-intel|windows>), for /installs: GitHub's own count

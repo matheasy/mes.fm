@@ -142,6 +142,8 @@
 	P.newLinkKey = function () { return P.b64u(rnd(32)); };
 	P.okLinkKey = function (k) { return typeof k === "string" && /^[A-Za-z0-9_-]{43}$/.test(k); };
 	P.linkCheck = function (lk) { return sub().digest("SHA-256", u8("mes-paste-open|" + lk)).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("").slice(0, 32); }); };
+	/** the first 32 hex characters of a SHA-256: a permanent link's header carries it of linkCheck(), so only a reader can report it */
+	P.sha32 = function (s) { return sub().digest("SHA-256", u8(s)).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("").slice(0, 32); }); };
 	function keyFrom(lk, pass, salt, rounds, use) {
 		var link = P.unb64u(lk);
 		var pw = pass ? sub().importKey("raw", u8(String(pass).normalize("NFC")), "PBKDF2", false, ["deriveBits"]).then(function (k) { return sub().deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: rounds }, k, 256); }) : Promise.resolve(new ArrayBuffer(0));
@@ -168,6 +170,49 @@
 			return sub().decrypt({ name: "AES-GCM", iv: P.unb64u(r.iv), additionalData: u8(AAD) }, k, P.unb64u(r.d));
 		}).then(function (b) { b = new Uint8Array(b); return r.z ? pipe(b, new DecompressionStream("deflate-raw")) : b; }, function () { var e = new Error(r.s ? "That password doesn't open it." : "The key in this link doesn't open it. Is the whole link there?"); e.code = "key"; throw e; })
 			.then(function (b) { var j = JSON.parse(new TextDecoder().decode(b)); return { t: P.title(j.t).slice(0, P.MAX_TITLE), x: P.text(j.x || ""), l: P.okLang(j.l) ? j.l : "text" }; });
+	};
+
+	/* ---------- permanent links: a paste kept on Hive, read at mes.fm/paste/<number> (2026-12-31) ----------
+	   The text is one save of MESHiveStore (custom_json "mes_store", app "paste", name "forever"; main_js/hive-store.js writes and unpacks it):
+	   header e:0 = public, e:3 = locked with the key in the link. Its address is the number mes.fm gave it, or the id of its last
+	   transaction (40 hex characters), which needs no list of mes.fm. Everything here is pure; the server uses it too. */
+	P.HV = { id: "mes_store", app: "paste", name: "forever" };
+	P.NUM_RE = /^[1-9]\d{0,8}$/; P.TRX_RE = /^[0-9a-f]{40}$/;
+	P.hiveLink = function (ref, lk) { return "https://mes.fm/paste/" + ref + (lk ? "#" + lk : ""); };
+	/** {ref, lk} from /paste/123#key or /paste/<transaction>#key */
+	P.parseHive = function (href) { var m = /\/paste\/([1-9]\d{0,8}|[0-9a-f]{40})\/?(?:\?[^#]*)?(?:#([A-Za-z0-9_-]{43}))?(?:#.*)?$/.exec(String(href)); return m ? { ref: m[1], lk: m[2] || "" } : null; };
+	/** our records in a transaction as [account, json] */
+	function records(tx) {
+		var out = [];
+		(tx && Array.isArray(tx.operations) ? tx.operations : []).forEach(function (op) {
+			var b = op && op[0] === "custom_json" && op[1]; if (!b || b.id !== P.HV.id || (b.required_auths || []).length || (b.required_posting_auths || []).length !== 1) return;
+			var j; try { j = JSON.parse(b.json); } catch (e) { return; }
+			if (j && j.v === 1 && j.a === P.HV.app && j.n === P.HV.name) out.push([b.required_posting_auths[0], j]);
+		});
+		return out;
+	}
+	/** the start of a permanent paste in its last transaction: {a account, s save id, c pieces, h header, p earlier transactions} or null */
+	P.hiveHead = function (tx) {
+		var r = records(tx).filter(function (x) { var j = x[1]; return j.i === 0 && j.h && typeof j.h === "object" && /^[0-9a-f]{4,32}$/.test(j.s) && j.c >= 1 && j.c <= 20 && (j.h.e === 0 || j.h.e === 3); })[0]; if (!r) return null;
+		var j = r[1], p = Array.isArray(j.h.p) ? j.h.p : []; if (p.length > 3 || !p.every(function (t) { return P.TRX_RE.test(t); })) return null;
+		return { a: r[0], s: j.s, c: j.c, h: j.h, p: p };
+	};
+	/** all its transactions -> what MESHiveStore.unpack() reads */
+	P.hiveEntry = function (head, txs) {
+		var parts = {}; txs.forEach(function (tx) { records(tx).forEach(function (r) { var j = r[1]; if (r[0] === head.a && j.s === head.s && j.c === head.c && j.i >= 0 && j.i < head.c && typeof j.d === "string" && parts[j.i] === undefined) parts[j.i] = j.d; }); });
+		var pay = "", n = 0; for (var i = 0; i < head.c; i++) if (parts[i] !== undefined) { pay += parts[i]; n++; }
+		return { app: P.HV.app, name: P.HV.name, s: head.s, header: head.h, complete: n === head.c, payload: n === head.c ? pay : "" };
+	};
+	/** did the account that saved it sign a "take it down" in this transaction? */
+	P.hiveGone = function (tx, account, s) { return records(tx).some(function (r) { return r[0] === account && r[1].x === s; }); };
+	/** what was saved -> {t, x, l}, cleaned */
+	P.hiveDoc = function (j) { j = j && typeof j === "object" ? j : {}; return { t: P.title(typeof j.t === "string" ? j.t : "").slice(0, P.MAX_TITLE), x: P.text(typeof j.x === "string" ? j.x : ""), l: P.okLang(j.l) ? j.l : "text" }; };
+	/** why a public one gets no page here, or "" */
+	P.hiveBad = function (d) {
+		if (!d.x.trim()) return "there is no text in it";
+		if (P.bytes(d.x) > P.MAX_TEXT) return "too big: " + P.kb(P.MAX_TEXT) + " at most";
+		if (P.hasSlur(d.t) || P.hasSlur(d.x)) return "it contains a slur, which public pastes may not have";
+		var sp = P.linkSpam(d.t, d.x); return sp ? "it looks like spam: " + sp : "";
 	};
 
 	/* ---------- a public Hive post whose rewards are burned ---------- */

@@ -2,7 +2,8 @@
    (MESPaste). Server: mes.fm/api/paste.js. Text of a shared paste is only ever shown escaped (highlight.js escapes too), never as HTML or links.
    This browser: localStorage mes-paste:v1 = {o: options, mine: [a record: see "my pastes" below, vid}, mes-paste:draft,
    mes-paste:fz; sessionStorage mes-paste:go hands a text or a paste to edit from the shared page to the editor (never through the address).
-   127.0.0.1 / ?mock=1: an in-browser stand-in for the server. */
+   127.0.0.1 / ?mock=1: an in-browser stand-in for the server. ?mock=1 also has a stand-in for Hive and Keychain (nothing is sent).
+   Permanent links: the text is on Hive, mes.fm/paste/<number> or /paste/<transaction> shows it (P.parseHive, readHive below). */
 (function () {
 	"use strict";
 	var P = window.MESPaste, T = window.MESText, root = document.getElementById("pb");
@@ -27,6 +28,10 @@
 	function script(src) { script.c = script.c || {}; return script.c[src] || (script.c[src] = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { delete script.c[src]; no(new Error("A part of the page did not load. Check your connection.")); }; document.head.appendChild(s); })); }
 	function download(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000); }
 	function shareLink(id, lk) { return MOCK && LOCAL ? location.origin + "/paste-view/?p=" + id + (lk ? "#" + lk : "") : P.link(id, lk); }
+	function hiveLink(ref, lk) { return MOCK ? location.origin + "/paste-view" + (LOCAL ? "/" : "") + "?mock=1&h=" + ref + (lk ? "#" + lk : "") : P.hiveLink(ref, lk); }
+	/** the address of a record of My pastes */
+	function mlink(m) { return m.h ? "https://peakd.com/@" + m.h : m.tx ? hiveLink(m.fv || m.tx, m.lk) : shareLink(m.id, m.lk); }
+	function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 	function day(ms) { return new Date(ms).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
 
 	/* ---------- the server ---------- */
@@ -40,6 +45,8 @@
 		var K = "mes-paste:mock", all = load(K) || {}, now = Date.now(), r = all[b.id];
 		function no(st, m, j) { var e = new Error(m); e.status = st; e.j = j || {}; return Promise.reject(e); }
 		function put() { return store(K, all); }
+		if (/^h(new|get|gone)$/.test(b.act)) return mockForever(b, no);
+		if (b.act === "report" && /^h:/.test(b.id)) return Promise.resolve({ ok: true });
 		if (r && r.e <= now) { delete all[b.id]; r = null; put(); }
 		if (b.act === "new" || b.act === "save") {
 			var c = P.clean(b, now); if (c.error) return no(400, c.error.charAt(0).toUpperCase() + c.error.slice(1) + ".");
@@ -57,6 +64,41 @@
 		var p = Object.assign({ id: b.id }, r); delete p.k;
 		if (r.b && !mine) { if (!b.open) return Promise.resolve({ burn: true, private: !!r.d, pass: !!r.s, e: r.e }); delete all[b.id]; put(); return Promise.resolve({ p: p, burnt: true }); }
 		return Promise.resolve({ p: Object.assign(p, { mine: mine, views: 0 }) });
+	}
+
+	/* ---------- permanent links on Hive ---------- */
+	/** asks again while Hive or the numbering is not ready (425) */
+	function patient(body, tries) { return api(body).catch(function (e) { if (e.status !== 425 || tries <= 1) throw e; return wait(2000).then(function () { return patient(body, tries - 1); }); }); }
+	function getTx(id) { return window.MESHive.call("condenser_api.get_transaction", [id]); }
+	/** a transaction -> {head, entry}; the text still has to be unpacked */
+	function readHive(trx) {
+		return getTx(trx).then(function (tx) {
+			var head = P.hiveHead(tx); if (!head) throw new Error("There is no permanent paste in that Hive transaction.");
+			return Promise.all(head.p.map(getTx)).then(function (more) { return { head: head, entry: P.hiveEntry(head, more.concat(tx)) }; });
+		});
+	}
+	/* ?mock=1: a pretend account, wallet and chain in localStorage */
+	function mockHive() {
+		var H = window.MESHive, K = "mes-paste:mockchain"; if (!/[?&]mock=1\b/.test(location.search) || !H || H.__mock) return; H.__mock = 1;
+		var chain = function () { return load(K) || []; };
+		H.user = function () { return { name: "test-account" }; }; H.logout = function () {}; H.memoOk = function () { return true; };
+		H.call = function (m, p) {
+			var c = chain();
+			if (/get_transaction$/.test(m)) { var t = c.filter(function (x) { return x.transaction_id === p[0]; })[0]; return t ? Promise.resolve(t) : Promise.reject(new Error("Unknown Transaction")); }
+			if (/get_account_history$/.test(m)) { var i = 0, out = []; c.forEach(function (t) { t.operations.forEach(function (o) { out.push([i++, { op: o, trx_id: t.transaction_id, block: t.block_num, timestamp: new Date(t.at).toISOString().slice(0, 19) }]); }); }); return Promise.resolve(out); }
+			return Promise.reject(new Error("Not in the stand-in: " + m));
+		};
+		H.keychain = function () { return Promise.resolve({
+			requestBroadcast: function (u, ops, k, cb) { var c = chain(), id = Array.from(crypto.getRandomValues(new Uint8Array(20)), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); c.push({ transaction_id: id, block_num: c.length + 1, at: Date.now(), operations: ops }); store(K, c); setTimeout(function () { cb({ success: true, result: { id: id } }); }, 50); },
+			requestEncodeMessage: function (a, b, m, k, cb) { cb({ success: true, result: "#mock" + m.slice(1) }); }, requestVerifyKey: function (a, m, k, cb) { cb({ success: true, result: "#" + m.slice(5) }); }
+		}); };
+	}
+	function mockForever(b, no) {
+		var K = "mes-paste:mockforever", all = load(K) || [], n = P.NUM_RE.test(b.id) ? +b.id : all.map(function (r) { return r.trx; }).indexOf(b.id || b.trx) + 1, r = all[n - 1], tx = b.trx && (load("mes-paste:mockchain") || []).filter(function (t) { return t.transaction_id === b.trx; })[0];
+		if (b.act === "hnew" && !r) { var h = P.hiveHead(tx); if (!h) return no(400, "That Hive transaction holds no permanent paste."); r = { trx: b.trx, a: h.a, s: h.s, k: h.h.e === 3 ? 1 : 0, c: Date.now() }; n = all.push(r); store(K, all); }
+		if (!r) return no(404, "There is no permanent paste with this address.");
+		if (b.act === "hgone") { if (!P.hiveGone(tx, r.a, r.s)) return no(403, "Only the Hive account that saved it can take it down."); r.hid = 1; store(K, all); return Promise.resolve({ ok: true }); }
+		return r.hid ? no(410, "The person who saved this paste took it down.") : Promise.resolve({ n: n, trx: r.trx, a: r.a, k: r.k, c: r.c });
 	}
 
 	/* ---------- lines with numbers and colours ---------- */
@@ -205,8 +247,8 @@
 			$("visnote").textContent = on ? "Encrypted in your browser. Only people with the whole link can read it, and mes.fm can't." : "Not listed anywhere, but anyone who has the link can read it.";
 		}
 		$("vopen").onclick = function () { setPriv(false); S.o.priv = 0; save(); }; $("vpriv").onclick = function () { setPriv(true); S.o.priv = 1; save(); }; setPriv(priv);
-		function expiries() { var keep = E ? '<option value="keep">as now (' + esc(P.left(E.e - Date.now())) + ")</option>" : "", cur = E ? "keep" : (P.EXPIRY.some(function (x) { return x[0] === S.o.exp; }) ? S.o.exp : "1mo"); $("exp").innerHTML = keep + P.EXPIRY.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join(""); $("exp").value = cur; }
-		$("exp").onchange = function () { if (this.value !== "keep") { S.o.exp = this.value; save(); } };
+		function expiries() { var keep = E ? '<option value="keep">as now (' + esc(P.left(E.e - Date.now())) + ")</option>" : "", cur = E ? "keep" : (P.EXPIRY.some(function (x) { return x[0] === S.o.exp; }) ? S.o.exp : "1mo"); $("exp").innerHTML = keep + P.EXPIRY.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + (E ? "" : '<option value="hive">Never (kept on Hive)…</option>'); $("exp").value = cur; }
+		$("exp").onchange = function () { if (this.value === "hive") { expiries(); if ($("hive").hidden) $("hivebtn").click(); else $("hive").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; } if (this.value !== "keep") { S.o.exp = this.value; save(); } };
 		function setE(e) {
 			E = e; expiries(); $("go").textContent = e ? "Save the changes" : "Make the link"; $("editing").hidden = !e; $("burn").checked = !!(e && e.b);
 			if (e) { setPriv(!!e.lk); $("editing").innerHTML = "<span>You are editing <b>" + esc(e.t || "Untitled") + '</b>. Its link stays the same.</span> <button type="button" class="pb-lk">Make a new paste instead</button>'; $("editing").querySelector("button").onclick = function () { setE(null); touched(); }; }
@@ -249,6 +291,7 @@
 
 		/* ----- my pastes: tiles or a list, folders, pins (all of it only in this browser). A record of S.mine is
 		   - a link of yours {id, key, lk, t, l, c, e, b, p}   - a Hive post {h, t, l, c}
+		   - a permanent link on Hive {id: "hv-<transaction>", tx, fv: its number (0 = not yet), lk, a: account}, no key, f: 1 = someone else's
 		   - a text kept here without a link {id: "keep-…", loc: 1}, its text in localStorage mes-paste:k:<id>
 		   - someone else's paste you kept from its page {id, lk, f: 1}, no key
 		   and any of them can have g = folder, pin = 1, s = first lines for the tile, n = bytes. ----- */
@@ -259,8 +302,8 @@
 		function ask4(cur) { var n = prompt("Name of the folder:", cur || ""); return n == null ? null : P.folderName(n); }
 		function act(m, a, label, main) { return '<button type="button" class="tu-chip' + (main ? " pb-chip--main" : "") + '" data-m="' + a + '">' + label + "</button>"; }
 		function tile(m, now) {
-			var id = rid(m), on = !!picked[id], left = m.e ? P.left(m.e - now) : "", kind = m.h ? "Hive post" : m.loc ? "Kept here, no link" : m.f ? "Someone else’s" : m.lk ? "🔒 Private" + (m.p ? " + password" : "") : "Link";
-			var first = m.h ? '<a class="tu-chip" href="https://peakd.com/@' + esc(m.h) + '" target="_blank" rel="noopener">Open</a>' : m.loc ? act(m, "load", "Open", 1) + act(m, "copyx", "Copy text") : act(m, "copy", "Copy link", 1) + (m.f ? '<a class="tu-chip" href="' + esc(shareLink(m.id, m.lk)) + '" target="_blank" rel="noopener">Open</a>' : act(m, "edit", "Edit"));
+			var id = rid(m), on = !!picked[id], left = m.e ? P.left(m.e - now) : "", kind = m.h ? "Hive post, on your blog" : m.tx ? "♾️ Permanent" + (m.fv ? " no. " + m.fv : "") + (m.lk ? " · 🔗 link only" : " · public") + (m.f ? " · someone else’s" : "") : m.loc ? "Kept here, no link" : m.f ? "Someone else’s" : m.lk ? "🔒 Private" + (m.p ? " + password" : "") : "Link";
+			var first = m.h ? '<a class="tu-chip" href="https://peakd.com/@' + esc(m.h) + '" target="_blank" rel="noopener">Open</a>' : m.loc ? act(m, "load", "Open", 1) + act(m, "copyx", "Copy text") : act(m, "copy", "Copy link", 1) + (m.f || m.tx ? '<a class="tu-chip" href="' + esc(mlink(m)) + '" target="_blank" rel="noopener">Open</a>' : act(m, "edit", "Edit"));
 			var more = moreId === id;
 			return '<li class="pb-tile' + (m.pin ? " is-pin" : "") + (on ? " is-on" : "") + '" data-id="' + esc(id) + '" draggable="' + !picking + '" style="--th:' + P.hue(m.l || "text") + '">'
 				+ (picking ? '<label class="pb-tick"><input type="checkbox" data-m="tick"' + (on ? " checked" : "") + ' aria-label="Choose ' + esc(m.t || "Untitled") + '"></label>' : '<button type="button" class="pb-pin" data-m="pin" aria-pressed="' + !!m.pin + '" title="' + (m.pin ? "Unpin" : "Keep at the front") + '" aria-label="' + (m.pin ? "Unpin " : "Keep at the front: ") + esc(m.t || "Untitled") + '">' + (m.pin ? "★" : "☆") + "</button>")
@@ -268,10 +311,10 @@
 				+ '<div class="pb-n"><b>' + esc(m.t || "Untitled") + '</b><small><span class="pb-tag">' + esc(P.langName(m.l)) + "</span> " + kind + (m.b ? " · read once" : "") + (left ? " · ends in " + esc(left) : "") + (m.n ? " · " + P.kb(m.n) : "") + (m.g ? ' · <button type="button" class="pb-lk" data-m="folder">📁 ' + esc(m.g) + "</button>" : "") + "</small>"
 				+ (m.e && m.c ? '<i class="pb-life" title="Time left"><i style="width:' + Math.max(2, Math.min(100, Math.round(100 * (m.e - now) / Math.max(1, m.e - m.c)))) + '%"></i></i>' : "") + "</div>"
 				+ (picking ? "" : '<div class="pb-acts">' + first + '<button type="button" class="tu-chip pb-dots" data-m="more" aria-expanded="' + more + '" aria-label="More for ' + esc(m.t || "Untitled") + '">⋯</button></div>'
-					+ (more ? '<div class="pb-acts pb-moreacts"><label>Folder <select class="tu-select" data-m="move">' + folderOpts(m.g) + "</select></label>" + (m.h || m.f ? act(m, "forget", "Remove from list") : act(m, "del", "Delete")) + "</div>" : "")) + "</li>";
+					+ (more ? '<div class="pb-acts pb-moreacts"><label>Folder <select class="tu-select" data-m="move">' + folderOpts(m.g) + "</select></label>" + (m.h || m.f || m.tx ? act(m, "forget", "Remove from list") : act(m, "del", "Delete")) + "</div>" : "")) + "</li>";
 		}
 		function paintMine() {
-			var now = Date.now(), n = S.mine.length; S.mine = S.mine.filter(function (m) { return m.h || m.loc || m.e > now; }); if (S.mine.length !== n) save();
+			var now = Date.now(), n = S.mine.length; S.mine = S.mine.filter(function (m) { return m.h || m.loc || m.tx || m.e > now; }); if (S.mine.length !== n) save();
 			var all = S.mine, gs = P.folders(all), o = S.o; if (folder && folder !== "*pin" && !gs.some(function (g) { return g[0] === folder; })) folder = "";
 			$("mine").hidden = !all.length; $("jump").hidden = !all.length; $("jump").textContent = "My pastes (" + all.length + ")"; $("start").hidden = !!all.length || !!ta.value;
 			if (!all.length) picking = false;
@@ -310,8 +353,8 @@
 		$("bulk").onclick = function (e) {
 			var b = e.target.closest("[data-b]"); if (!b) return; var a = b.dataset.b, ms = Object.keys(picked).map(rec).filter(Boolean);
 			if (a === "all") { P.shelf(S.mine, { q: $("q").value, g: folder, sort: S.o.sort }).forEach(function (m) { picked[rid(m)] = 1; }); paintMine(); }
-			else if (a === "links") { var L = ms.filter(function (m) { return !m.loc; }); if (!L.length) { toast("Texts kept here have no link."); return; } copy(L.map(function (m) { return (m.t || "Untitled") + "\n" + (m.h ? "https://peakd.com/@" + m.h : shareLink(m.id, m.lk)); }).join("\n\n"), L.length + (L.length === 1 ? " link copied" : " links copied")); }
-			else if (a === "del" && ms.length && confirm("Delete " + ms.length + (ms.length === 1 ? " paste" : " pastes") + "? Their links stop working. This can't be undone." + (ms.some(function (m) { return m.h || m.f; }) ? "\n\nHive posts and other people's pastes are only taken off this list." : ""))) {
+			else if (a === "links") { var L = ms.filter(function (m) { return !m.loc; }); if (!L.length) { toast("Texts kept here have no link."); return; } copy(L.map(function (m) { return (m.t || "Untitled") + "\n" + mlink(m); }).join("\n\n"), L.length + (L.length === 1 ? " link copied" : " links copied")); }
+			else if (a === "del" && ms.length && confirm("Delete " + ms.length + (ms.length === 1 ? " paste" : " pastes") + "? Their links stop working. This can't be undone." + (ms.some(function (m) { return m.h || m.f || m.tx; }) ? "\n\nHive posts, permanent links and other people's pastes are only taken off this list." : ""))) {
 				b.disabled = true; ms.reduce(function (pr, m) { return pr.then(function (bad) { return remove(m).then(function () { return bad; }, function () { return bad + 1; }); }); }, Promise.resolve(0)).then(function (bad) { picked = {}; b.disabled = false; paintMine(); toast(bad ? bad + " could not be deleted. Try again." : "Deleted"); });
 			}
 		};
@@ -326,12 +369,12 @@
 			if (picking) { if (a !== "tick" && ev.target.closest(".pb-tick")) return; if (picked[id]) delete picked[id]; else picked[id] = 1; paintMine(); return; }
 			if (!a || a === "move") return;
 			if (a === "peek") a = m.loc ? "load" : m.key ? "edit" : "go";
-			if (a === "go") window.open(m.h ? "https://peakd.com/@" + m.h : shareLink(m.id, m.lk), "_blank", "noopener");
+			if (a === "go") window.open(mlink(m), "_blank", "noopener");
 			else if (a === "pin") put([id], function (x) { if (x.pin) delete x.pin; else x.pin = 1; });
 			else if (a === "more") { moreId = moreId === id ? "" : id; paintMine(); var d = $("minelist").querySelector('[data-m="more"][aria-expanded="true"]'); if (d) d.focus(); }
 			else if (a === "folder") { folder = m.g; paintMine(); }
-			else if (a === "forget") { off(m); paintMine(); }
-			else if (a === "copy") copy(shareLink(m.id, m.lk), "Link copied");
+			else if (a === "forget") { if (m.tx && m.lk && !confirm("Take “" + (m.t || "Untitled") + "” off this list?\n\nIts link goes too, with the only key that opens it. Copy the link first if you still need it.")) return; off(m); paintMine(); }
+			else if (a === "copy") copy(mlink(m), "Link copied");
 			else if (a === "copyx") { var k = kept(m); if (k) copy(k.x, "Text copied"); }
 			else if (a === "load") { var t = kept(m); if (t && sure()) { setE(null); setDoc(t.t, t.x, t.l); D.loc = m.id; D.dirty = false; $("work").scrollIntoView({ block: "start" }); ta.focus({ preventScroll: true }); } }
 			else if (a === "edit") { if (sure()) edit(m); }
@@ -371,7 +414,7 @@
 			var f = this.files[0]; if (!f) return;
 			f.text().then(function (s) {
 				var j = JSON.parse(s); if (j.app !== "mes-paste" || !Array.isArray(j.mine)) throw 0;
-				fresh(); var add = j.mine.filter(function (m) { return m && (typeof m.h === "string" ? /^[a-z0-9.-]+\/[a-z0-9-]+$/.test(m.h) && !S.mine.some(function (x) { return x.h === m.h; }) : m.loc ? /^keep-[a-z0-9]{6,20}$/.test(m.id) && typeof m.x === "string" && !rec(m.id) && store(KEEP + m.id, { t: P.title(m.t), x: P.text(m.x), l: P.okLang(m.l) ? m.l : "text" }) : P.ID_RE.test(m.id) && (m.f ? !m.key : P.HEX_RE.test(m.key)) && (!m.lk || P.okLinkKey(m.lk)) && !own(m.id)); }).map(function (m) { return { id: m.id, h: m.h, key: m.key, lk: m.lk || "", t: P.title(m.t).slice(0, 255), l: P.okLang(m.l) ? m.l : "text", c: +m.c || 0, e: +m.e || 0, b: m.b ? 1 : 0, p: m.p ? 1 : 0 }; });
+				fresh(); var add = j.mine.filter(function (m) { return m && (typeof m.h === "string" ? /^[a-z0-9.-]+\/[a-z0-9-]+$/.test(m.h) && !S.mine.some(function (x) { return x.h === m.h; }) : m.loc ? /^keep-[a-z0-9]{6,20}$/.test(m.id) && typeof m.x === "string" && !rec(m.id) && store(KEEP + m.id, { t: P.title(m.t), x: P.text(m.x), l: P.okLang(m.l) ? m.l : "text" }) : m.tx ? P.TRX_RE.test(m.tx) && m.id === "hv-" + m.tx && (!m.lk || P.okLinkKey(m.lk)) && !own(m.id) : P.ID_RE.test(m.id) && (m.f ? !m.key : P.HEX_RE.test(m.key)) && (!m.lk || P.okLinkKey(m.lk)) && !own(m.id)); }).map(function (m) { return { id: m.id, h: m.h, key: m.key, lk: m.lk || "", t: P.title(m.t).slice(0, 255), l: P.okLang(m.l) ? m.l : "text", c: +m.c || 0, e: +m.e || 0, b: m.b ? 1 : 0, p: m.p ? 1 : 0, loc: m.loc ? 1 : undefined, f: m.f ? 1 : undefined, tx: m.tx, fv: m.tx && P.NUM_RE.test(m.fv) ? +m.fv : undefined, s: typeof m.s === "string" ? P.snip(m.s) : undefined, n: +m.n || undefined, g: m.g ? P.folderName(String(m.g)) : undefined, pin: m.pin ? 1 : undefined }; });
 				S.mine = S.mine.concat(add).sort(function (a, b) { return b.c - a.c; }); save(); paintMine(); toast(add.length ? "Restored " + add.length : "Nothing new in that file");
 			}).catch(function () { say("That is not a backup of My pastes.", "err"); });
 		};
@@ -395,7 +438,7 @@
 		}
 
 		/* ----- Hive ----- */
-		var H = window.MESHive, HS = window.MESHiveStore, hb = false, saves = [];
+		mockHive(); var H = window.MESHive, HS = window.MESHiveStore, hb = false, saves = [];
 		function hsay(m, c) { say(m, c, $("hive-msg")); }
 		function paintHive() {
 			var u = H && H.user(), el = $("hive-user");
@@ -420,19 +463,58 @@
 			if (!HS.canEncrypt()) { hsay("The Keychain phone app can't use your memo key. Pick Passphrase above to lock the save with a passphrase instead.", "err"); return; }
 			run(HS.save("paste", "paste", { v: 1, t: d.t, x: d.x, l: d.l }, { encrypt: true, onProgress: function (m) { hsay(m); } }).then(function (r) { D.kept = true; hsay("Saved to Hive, encrypted (" + P.kb(r.bytes) + "). Open it on any device with Open my Hive saves.", "ok"); }));
 		};
+		/* a permanent link: the text on Hive, read at mes.fm/paste/<number> */
+		var hvLink = S.o.hv === "link";
+		function setHv(on) {
+			hvLink = on; $("hv-pub").setAttribute("aria-pressed", String(!on)); $("hv-link").setAttribute("aria-pressed", String(on));
+			$("hv-who").innerHTML = on ? "Only people with the whole link. It is <b>encrypted</b>, and the key is only in the link: lose the link and nobody can open it." : "<b>Everyone.</b> The numbers count up, so people can look through them.";
+			$("hv-ex").textContent = on ? "mes.fm/paste/123#key" : "mes.fm/paste/123";
+		}
+		$("hv-pub").onclick = function () { setHv(false); S.o.hv = "pub"; save(); }; $("hv-link").onclick = function () { setHv(true); S.o.hv = "link"; save(); }; setHv(hvLink);
+		function forever(m) { return patient({ act: "hnew", trx: m.tx }, 15).then(function (r) { fresh(); var x = own(m.id); if (x) { x.fv = r.n; save(); paintMine(); } return r.n; }); }
+		function ready(m, note) { $("done").hidden = false; $("donet").textContent = "Your permanent link"; $("link").value = mlink(m); $("openlink").href = mlink(m); $("openlink").hidden = false; $("sharelink").hidden = !navigator.share; $("donenote").textContent = note; $("done").scrollIntoView({ block: "nearest" }); }
+		$("hv-save").onclick = function () {
+			if (hb) return; var d = doc(), u = H.user(), only = hvLink, lk = only ? P.newLinkKey() : ""; if (!u) return;
+			if (!d.x.trim()) { hsay("Type or paste some text first.", "err"); return; }
+			if (P.bytes(d.x) > P.MAX_TEXT) { hsay("That is too big: " + P.kb(P.MAX_TEXT) + " of text at most.", "err"); return; }
+			if (!only) { var why = P.hiveBad(d); if (why) { hsay("It can't get a public page: " + why + ".", "err"); return; } }
+			var sec = P.secrets(d.x);
+			if (!confirm((sec.length ? "Careful: this looks like it holds " + sec.join(" and ") + ".\n\n" : "") + "Save this text to Hive forever, as @" + u.name + "?\n\n" + (only ? "It is encrypted. Anyone who gets the whole link can read it, now and always." : "Everyone can read it. It is not a post, so your followers don't see it.") + "\n\nIt can never be deleted from the blockchain.")) return;
+			var m = null;
+			run((only ? P.linkCheck(lk).then(P.sha32) : Promise.resolve("")).then(function (kh) {
+				return HS.save("paste", P.HV.name, { v: 1, t: d.t, x: d.x, l: d.l }, { encrypt: only, linkKey: lk || undefined, chain: true, head: kh ? { kh: kh } : {}, onProgress: function (t) { hsay(t); } });
+			}).then(function (r) {
+				fresh(); m = { id: "hv-" + r.trx, tx: r.trx, fv: 0, lk: lk, a: u.name, t: d.t || P.firstLine(d.x), l: d.l, c: Date.now(), s: P.snip(d.x), n: P.bytes(d.x) }; if (folder && folder !== "*pin") m.g = folder;
+				S.mine.unshift(m); save(); paintMine(); D.kept = true; hsay("Saved on Hive. Getting its number…");
+				return forever(m).then(function (n) {
+					m.fv = n; hsay("Saved forever as number " + n + ".", "ok");
+					ready(m, only ? "Keep the whole link: the key after the # is nowhere else, only in this browser under My pastes." : "Everyone can read it, for good. It is under My pastes too."); copy(mlink(m), "Link copied");
+				}, function (e) { ready(m, "This is its backup address, which works without a number."); hsay("It is saved on Hive, but it got no short number: " + e.message + " The longer link below works too." , "err"); });
+			}));
+		};
+		function mineTx(s) { return S.mine.filter(function (m) { return m.tx === s.trx; })[0]; }
 		function listSaves() {
 			var u = H.user(); if (!u) return Promise.resolve(); hsay("Looking through your Hive history…");
 			return HS.list(u.name, { app: "paste" }).then(function (a) {
 				saves = a; hsay(a.length ? "" : "No saves from MES Paste on this account yet.");
-				$("hive-saves").innerHTML = a.map(function (s, i) { var t = Date.parse(/Z$/.test(s.time) ? s.time : s.time + "Z"); return '<li><span class="pb-n"><b>' + esc(day(t)) + "</b><small>" + esc(HS.lockLabel(s)) + " · " + esc(P.kb(s.bytes || 0)) + (s.complete ? "" : " · a part is missing") + '</small></span><span class="pb-acts">' + (s.complete ? '<button type="button" class="tu-chip" data-o="' + i + '">Open here</button>' : "") + '<button type="button" class="tu-chip" data-f="' + i + '" title="It leaves this list, but stays on the blockchain">Hide</button></span></li>'; }).join("");
+				$("hive-saves").innerHTML = a.map(function (s, i) { var t = Date.parse(/Z$/.test(s.time) ? s.time : s.time + "Z"); return '<li><span class="pb-n"><b>' + esc(day(t)) + "</b><small>" + (s.name === P.HV.name ? "♾️ permanent link, " : "") + esc(HS.lockLabel(s)) + " · " + esc(P.kb(s.bytes || 0)) + (s.complete ? "" : " · a part is missing") + '</small></span><span class="pb-acts">' + (s.complete ? '<button type="button" class="tu-chip" data-o="' + i + '">Open here</button>' + (s.name === P.HV.name ? '<button type="button" class="tu-chip" data-c="' + i + '">Copy link</button>' : "") : "") + '<button type="button" class="tu-chip" data-f="' + i + '" title="It leaves this list, but stays on the blockchain">' + (s.name === P.HV.name ? "Take down" : "Hide") + '</button></span></li>'; }).join("");
 			});
 		}
 		$("hive-list").onclick = function () { if (!hb) run(listSaves()); };
 		$("hive-saves").onclick = function (e) {
-			var b = e.target.closest("button"); if (!b || hb) return; var s = saves[+(b.dataset.o || b.dataset.f)]; if (!s) return;
-			if (b.dataset.f) { run(HS.forget("paste", "paste", s.s).then(function () { b.closest("li").remove(); hsay("Hidden from this list.", "ok"); })); return; }
-			if (!sure()) return; hsay("Confirm in Keychain, or type your passphrase, to unlock it…");
-			run(HS.load(s).then(function (d) { setE(null); setDoc(P.title(d.t), P.text(d.x), P.okLang(d.l) ? d.l : "auto"); touched(); D.kept = true; hsay("Opened.", "ok"); $("work").scrollIntoView({ block: "start" }); }));
+			var b = e.target.closest("button"); if (!b || hb) return; var s = saves[+(b.dataset.o || b.dataset.f || b.dataset.c)]; if (!s) return;
+			var perm = s.name === P.HV.name, mt = perm && mineTx(s);
+			if (perm && s.lock === "link" && !(mt && mt.lk) && !b.dataset.f) { hsay("The key of this one is only in its link, and that link is not in this browser. Open the link you kept.", "err"); return; }
+			if (b.dataset.c) { if (mt && mt.fv) { copy(mlink(mt), "Link copied"); return; } hsay("Getting its number…"); run(patient({ act: "hnew", trx: s.trx }, 5).then(function (r) { hsay(""); copy(hiveLink(r.n, mt && mt.lk), "Link copied"); })); return; }
+			if (perm && b.dataset.f) {
+				if (!confirm("Take this permanent link down?\n\nYou sign it in Keychain. Its page on mes.fm stops working for everyone, for good. The record itself stays on the blockchain, where nobody can delete it.")) return;
+				run(HS.forget("paste", s.name, s.s).then(function (r) { return HS.trxOf(r) || HS.findTrx(H.user().name, function (j) { return j.x === s.s; }, 8); }).then(function (t) {
+					return patient({ act: "hgone", id: s.trx, trx: t }, 15).catch(function (e) { if (e.status !== 404 && e.status !== 410) throw new Error("It left your list, but its page could not be taken down: " + e.message); });
+				}).then(function () { b.closest("li").remove(); if (mt) { off(mt); paintMine(); } hsay("Taken down.", "ok"); })); return;
+			}
+			if (b.dataset.f) { run(HS.forget("paste", s.name, s.s).then(function () { b.closest("li").remove(); hsay("Hidden from this list.", "ok"); })); return; }
+			if (!sure()) return; if (s.encrypted && !perm) hsay("Confirm in Keychain, or type your passphrase, to unlock it…");
+			run((perm ? HS.unpack(s, { linkKey: mt && mt.lk }) : HS.load(s)).then(function (d) { setE(null); setDoc(P.title(d.t), P.text(d.x), P.okLang(d.l) ? d.l : "auto"); touched(); D.kept = true; hsay("Opened.", "ok"); $("work").scrollIntoView({ block: "start" }); }));
 		};
 		$("hive-post").onclick = function () {
 			if (hb) return; var d = doc(), u = H.user(); if (!u) return;
@@ -460,7 +542,7 @@
 		function queue() {
 			var k = $("rkey").value.trim(); try { sessionStorage.setItem("mes-paste:rk", k); } catch (e) {}
 			return api({ act: "reported", admin: k }).then(function (r) {
-				$("rlist").innerHTML = r.pastes.map(function (p) { return '<li data-id="' + esc(p.id) + '"><span class="pb-n"><b>' + esc(p.t || (p.private ? "Private paste (can't be read here)" : "Untitled")) + "</b><small>" + p.reports + " reports: " + esc(Object.keys(p.why).map(function (w) { return w + " " + p.why[w]; }).join(", ")) + " · " + (p.hidden ? "hidden" : "still showing") + " · " + esc(day(p.c)) + '</small></span><span class="pb-acts"><button type="button" class="tu-chip" data-r="ok">Keep</button><button type="button" class="tu-chip" data-r="hide">Hide</button><button type="button" class="tu-chip" data-r="del">Delete</button></span>' + (p.x ? "<pre>" + esc(p.x) + "</pre>" : "") + "</li>"; }).join("") || "<li>Nothing is reported.</li>";
+				$("rlist").innerHTML = r.pastes.map(function (p) { return '<li data-id="' + esc(p.id) + '"><span class="pb-n"><b>' + esc(p.t || (p.private ? "Private paste (can't be read here)" : "Untitled")) + "</b>" + (p.link === undefined ? "" : ' <a href="/paste/' + esc(p.id.slice(2)) + '" target="_blank" rel="noopener">' + (p.link ? "locked, needs its link" : "read it") + "</a>") + "<small>" + p.reports + " reports: " + esc(Object.keys(p.why).map(function (w) { return w + " " + p.why[w]; }).join(", ")) + " · " + (p.hidden ? "hidden" : "still showing") + " · " + esc(day(p.c)) + '</small></span><span class="pb-acts"><button type="button" class="tu-chip" data-r="ok">Keep</button><button type="button" class="tu-chip" data-r="hide">Hide</button><button type="button" class="tu-chip" data-r="del">Delete</button></span>' + (p.x ? "<pre>" + esc(p.x) + "</pre>" : "") + "</li>"; }).join("") || "<li>Nothing is reported.</li>";
 			}, function (e) { $("rlist").innerHTML = "<li>" + esc(e.message) + "</li>"; });
 		}
 		$("rform").onsubmit = function (e) { e.preventDefault(); queue(); };
@@ -484,6 +566,7 @@
 		document.body.setAttribute("data-no-rating", "");
 		var at = P.parseLink(location.href), kc = "", cur = null, gone = false;
 		if (!at) { var q = new URLSearchParams(location.search).get("p") || "", h = location.hash.slice(1); if (P.ID_RE.test(q)) at = { id: q, lk: P.okLinkKey(h) ? h : "" }; }
+		var hv = null, hq = new URLSearchParams(location.search).get("h") || ""; if (MOCK && hq) hv = P.parseHive("/paste/" + hq + location.hash); else if (!at) hv = P.parseHive(location.pathname + location.hash);
 		window.addEventListener("hashchange", function () { location.reload(); });
 		function gate(m, html) { $("gate").hidden = false; $("work").hidden = true; $("gatemsg").textContent = m; var b = $("gatebox"); b.innerHTML = html || ""; return b; }
 		function fail(e) {
@@ -492,10 +575,40 @@
 				b.querySelector("form").onsubmit = function (ev) { ev.preventDefault(); var p = P.parseLink(b.querySelector("input").value.trim()); if (p && p.lk) { if (p.id === at.id) location.hash = p.lk; else location.href = shareLink(p.id, p.lk); } else toast("That is not a whole link."); };
 				return;
 			}
-			gate(e.message, e.status ? '<p class="tu-note">Pastes are deleted when their time is up, when their maker deletes them, or after the first reader.</p>' : "");
+			gate(e.message, e.status && !hv ? '<p class="tu-note">Pastes are deleted when their time is up, when their maker deletes them, or after the first reader.</p>' : "");
 		}
+		if (hv) { at = { id: "", lk: hv.lk }; permanent(hv).catch(fail); }
 		if (!at) { gate("This link is not complete.", '<p><a href="/paste">Make a paste</a></p>'); return; }
+		/** a permanent paste: its number leads to a transaction, the text comes straight from Hive into this browser */
+		function permanent(v) {
+			var trx = P.TRX_RE.test(v.ref) ? v.ref : "", info = null;
+			$("gatemsg").textContent = "Getting it from the Hive blockchain…";
+			return Promise.all([script("/main_js/hive.js?v=2"), script("/main_js/hive-store.js?v=6")]).then(function () {
+				mockHive();
+				return api({ act: "hget", id: v.ref }).catch(function (e) {
+					if (!trx || e.status === 410) throw e;                       // by its transaction it opens without mes.fm's list
+					return e.status === 404 ? api({ act: "hnew", trx: trx }).catch(function (x) { if (x.status === 400 || x.status === 410) throw x; return null; }) : null;
+				});
+			}).then(function (r) { info = r; if (r) trx = r.trx; return readHive(trx).catch(function (e) { throw new Error(/no permanent paste/.test(e.message) ? e.message : "The Hive servers did not answer or don't have it yet. Try again in a minute."); }); }).then(function (o) {
+				var only = o.head.h.e === 3; fresh(); at.id = "hv-" + trx; at.tx = trx; at.n = info ? info.n : 0; at.a = o.head.a;
+				if (only && !at.lk) { var k = own(at.id); if (k && k.lk) at.lk = k.lk; }
+				function open() {
+					return window.MESHiveStore.unpack(o.entry, { linkKey: at.lk }).then(function (j) {
+						var d = P.hiveDoc(j), why = only ? "" : P.hiveBad(d); if (why) throw new Error("This paste is not shown here: " + why + ".");
+						return (only ? P.linkCheck(at.lk) : Promise.resolve("")).then(function (c) { kc = c; show(d, { c: info && info.c || Date.parse(o.head.h.t) || Date.now(), hive: 1, only: only }); });
+					});
+				}
+				if (only && !at.lk) { needLink("This permanent paste is locked and the link is missing its key, the part after #. Paste the whole link here:"); return; }
+				return open().catch(function (e) { if (e.code === "key") needLink("The key in this link is not the right one. Paste the whole link here:"); else throw e; });
+			});
+			function needLink(m) {
+				var b = gate(m, '<form><input class="tu-input" aria-label="Whole link" placeholder="https://mes.fm/paste/123#…" autocomplete="off"><button class="tu-btn tu-btn--primary">Open</button></form>');
+				b.querySelector("form").onsubmit = function (ev) { ev.preventDefault(); var m2 = /#([A-Za-z0-9_-]{43})$/.exec(b.querySelector("input").value.trim()); if (!m2) toast("That is not a whole link."); else if (location.hash === "#" + m2[1]) location.reload(); else location.hash = m2[1]; };
+			}
+		}
+		if (hv) { view(); return; }
 		fresh(); var me = own(at.id); if (me && !at.lk && me.lk) at.lk = me.lk;
+		view();
 		(at.lk ? P.linkCheck(at.lk) : Promise.resolve("")).then(function (k) { kc = k; return ask(false); }).catch(fail);
 		function ask(open) {
 			var b = { act: "get", id: at.id }; if (kc) b.kc = kc; if (me && me.key) b.key = me.key; if (open) b.open = true;
@@ -515,23 +628,25 @@
 			cur = { t: d.t, x: d.x, l: d.l }; $("gate").hidden = true; $("work").hidden = false;
 			$("vtitle").textContent = d.t || "Untitled paste"; document.title = (d.t || "Untitled paste") + " | MES Paste";
 			var s = P.stats(d.x);
-			$("vmeta").textContent = P.langName(d.l) + " · " + s.lines.toLocaleString() + (s.lines === 1 ? " line · " : " lines · ") + P.kb(s.bytes) + " · made " + day(p.c) + (p.u ? ", changed " + day(p.u) : "") + (gone ? "" : " · ends in " + P.left(p.e - Date.now())) + (p.d ? " · private" : "") + (p.mine && !p.b ? " · opened " + p.views + (p.views === 1 ? " time" : " times") + " by others" : "");
+			$("vmeta").textContent = P.langName(d.l) + " · " + s.lines.toLocaleString() + (s.lines === 1 ? " line · " : " lines · ") + P.kb(s.bytes) + " · made " + day(p.c) + (p.u ? ", changed " + day(p.u) : "") + (gone ? "" : p.hive ? " · ♾️ kept forever on Hive, saved by @" + at.a + (p.only ? " · 🔗 link only" : " · public") : " · ends in " + P.left(p.e - Date.now())) + (p.d ? " · private" : "") + (p.mine && !p.b ? " · opened " + p.views + (p.views === 1 ? " time" : " times") + " by others" : "");
 			if (gone) say("This paste is now deleted from mes.fm and this link no longer works. Copy or download it if you need it.");
 			else if (p.hidden) say("This paste was reported and is hidden. Only you can still see it.", "err");
 			else if (p.mine && p.b) say("Only you see this without deleting it. The next person to open it will be the last.");
-			raw = []; shown = []; plain(d.x); colour(d.x, d.l); srcButton(d.l); $("edit").hidden = !p.mine; at.e = p.e; at.s = p.s; $("keepv").hidden = gone || p.mine || !!p.b; if (own(at.id)) { $("keepv").setAttribute("aria-pressed", "true"); $("keepv").textContent = "★ In My pastes"; } $("copylink").hidden = $("report").hidden = gone; if (p.mine) $("report").hidden = true;
+			raw = []; shown = []; plain(d.x); colour(d.x, d.l); srcButton(d.l); $("edit").hidden = !p.mine; at.e = p.e; at.s = p.s; $("keepv").hidden = gone || p.mine || !!p.b; $("permlink").hidden = !p.hive; if (own(at.id)) { $("keepv").setAttribute("aria-pressed", "true"); $("keepv").textContent = "★ In My pastes"; } $("copylink").hidden = $("report").hidden = gone; if (p.mine) $("report").hidden = true;
 			$("raw").onclick = function () {
-				if (!MOCK && !p.d && !p.b) { window.open("/pb/" + at.id + "/raw", "_blank", "noopener"); return; }
+				if (!MOCK && !p.d && !p.b && !p.hive) { window.open("/pb/" + at.id + "/raw", "_blank", "noopener"); return; }
 				var u = URL.createObjectURL(new Blob([cur.x], { type: "text/plain;charset=utf-8" })); window.open(u, "_blank"); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
 			};
 		}
 		function hand(o) { try { sessionStorage.setItem(GO, JSON.stringify(o)); location.href = LOCAL ? "/paste/" : "/paste"; } catch (e) { copy(cur.x, "Too big to hand over: the text is copied, paste it in the editor."); } }
+		function view() {
 		$("copy").onclick = function () { copy(cur.x, "Text copied"); };
-		$("copylink").onclick = function () { copy(shareLink(at.id, at.lk), "Link copied"); };
+		$("copylink").onclick = function () { copy(at.tx ? hiveLink(at.n || at.tx, at.lk) : shareLink(at.id, at.lk), "Link copied"); };
+		$("permlink").onclick = function () { copy(hiveLink(at.tx, at.lk), "Backup link copied"); };
 		$("fork").onclick = function () { hand(cur); };
 		$("keepv").onclick = function () {
 			fresh(); if (own(at.id)) { toast("It is already under My pastes."); return; }
-			S.mine.unshift({ id: at.id, lk: at.lk, f: 1, t: cur.t || P.firstLine(cur.x), l: cur.l, c: Date.now(), e: at.e, s: at.s ? "" : P.snip(cur.x), n: P.bytes(cur.x) }); save(); this.setAttribute("aria-pressed", "true"); this.textContent = "★ In My pastes"; toast("Find it at mes.fm/paste under My pastes, in this browser");
+			S.mine.unshift({ id: at.id, tx: at.tx, fv: at.n, a: at.a, lk: at.lk, f: 1, t: cur.t || P.firstLine(cur.x), l: cur.l, c: Date.now(), e: at.e, s: at.s ? "" : P.snip(cur.x), n: P.bytes(cur.x) }); save(); this.setAttribute("aria-pressed", "true"); this.textContent = "★ In My pastes"; toast("Find it at mes.fm/paste under My pastes, in this browser");
 		}; $("edit").onclick = function () { hand({ edit: at.id }); };
 		wireDownloads(function () { return cur; });
 		$("report").onclick = function () {
@@ -539,10 +654,11 @@
 			b.innerHTML = "<form><b>What is wrong with this paste?</b>" + P.REASONS.map(function (r) { return '<label><input type="radio" name="pb-r" value="' + r[0] + '"> ' + esc(r[1]) + "</label>"; }).join("") + '<button type="submit" class="tu-btn tu-btn--primary">Send the report</button></form>';
 			b.querySelector("form").onsubmit = function (e) {
 				e.preventDefault(); var c = b.querySelector("input:checked"); if (!c) { toast("Pick a reason."); return; } save();
-				var q = { act: "report", id: at.id, vid: S.vid, r: c.value }; if (kc) q.kc = kc;
+				if (at.tx && !at.n) { toast("It has no number yet, so it can't be reported. Reload the page in a minute."); return; } var q = { act: "report", id: at.tx ? "h:" + at.n : at.id, vid: S.vid, r: c.value }; if (kc) q.kc = kc;
 				api(q).then(function (r) { b.innerHTML = "<p>" + (r.again ? "You already reported this paste." : "Thank you. " + (r.hidden ? "The paste is hidden now." : "Someone will look at it.")) + "</p>"; }, function (x) { toast(x.message); });
 			};
 		};
+		}
 		window.MESPasteDebug = { cur: function () { return cur; } };
 	}
 })();

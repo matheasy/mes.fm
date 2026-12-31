@@ -28,7 +28,7 @@
 },
 "/ai":{
 "added":"2026-11-18",
-"updated":"2026-12-28",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/ai-detector":{
@@ -78,7 +78,7 @@
 },
 "/avatar":{
 "added":"2026-12-23",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/baby-feeding-log":{
@@ -98,7 +98,7 @@
 },
 "/basketball":{
 "added":"2026-12-26",
-"updated":"2026-12-27",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/bending-stress-calculator":{
@@ -173,7 +173,7 @@
 },
 "/bowling":{
 "added":"2026-12-26",
-"updated":"2026-12-27",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/brave-setup":{
@@ -253,7 +253,7 @@
 },
 "/clicker":{
 "added":"2026-12-30",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/clock":{
@@ -298,7 +298,7 @@
 },
 "/copy-text":{
 "added":"2026-10-03",
-"updated":"2026-12-23",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/countdown-timer":{
@@ -318,7 +318,7 @@
 },
 "/crm":{
 "added":"2026-12-07",
-"updated":"2026-12-23",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/crypto-explorer":{
@@ -333,7 +333,7 @@
 },
 "/curling":{
 "added":"2026-12-26",
-"updated":"2026-12-27",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/cwa-calculator":{
@@ -478,7 +478,7 @@
 },
 "/fav":{
 "added":"2026-10-15",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/feeds":{
@@ -563,7 +563,7 @@
 },
 "/golf":{
 "added":"2026-12-27",
-"updated":"2026-12-27",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/gpacalculator":{
@@ -703,12 +703,12 @@
 },
 "/investment-tracker":{
 "added":"2026-11-23",
-"updated":"2026-12-27",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/iq-test":{
 "added":"2026-12-26",
-"updated":"2026-12-26",
+"updated":"2026-12-31",
 "type":"Simulation"
 },
 "/iran-war-tracker":{
@@ -718,7 +718,7 @@
 },
 "/jet-ski-racing":{
 "added":"2026-12-30",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/julia-set-explorer":{
@@ -993,7 +993,7 @@
 },
 "/paste":{
 "added":"2026-12-21",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/pdf":{
@@ -1188,7 +1188,7 @@
 },
 "/rock-rumble":{
 "added":"2026-12-30",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/scan":{
@@ -1288,7 +1288,7 @@
 },
 "/sp500":{
 "added":"2026-12-27",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{
@@ -1503,7 +1503,7 @@
 },
 "/watch":{
 "added":"2026-11-07",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/water-intake-calculator":{
@@ -1533,12 +1533,12 @@
 },
 "/workout-planner":{
 "added":"2026-10-29",
-"updated":"2026-12-28",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/world-war-odds":{
 "added":"2026-12-11",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/youngs-modulus-calculator":{

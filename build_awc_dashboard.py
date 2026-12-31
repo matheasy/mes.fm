@@ -62,7 +62,7 @@ PAGES = {
         'desc': 'Your list of changes for alpinewestcreative.com: add an edit, a bug or an idea (paste a screenshot too), and MES goes over them and replies under each one. Everyone who knows the login sees the same list.',
         'script': 'edits/js/edits.js',
         # loaded before the page script (absolute: her domain does not serve /main_js)
-        'pre': ['https://mes.fm/main_js/hive.js?v=2', 'https://mes.fm/main_js/hive-store.js?v=5', 'https://mes.fm/main_js/select-search.js'],
+        'pre': ['https://mes.fm/main_js/hive.js?v=2', 'https://mes.fm/main_js/hive-store.js?v=6', 'https://mes.fm/main_js/select-search.js'],
         'drop': [],
         'swap': [
             # keep the Hive and Telegram parts in the page (the script expects them), just out of sight

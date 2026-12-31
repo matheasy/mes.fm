@@ -2,14 +2,15 @@
 process.env.UPSTASH_REDIS_REST_URL = "http://redis.test"; process.env.UPSTASH_REDIS_REST_TOKEN = "t";
 const fs = require("fs"), path = require("path");
 const store = new Map(), exp = new Map();
-let down = false;
+let down = false, hiveDown = false, asked = 0; const chain = {};
 global.fetch = async (url, opts) => {
   if (down) throw new Error("down");
+  if (!/redis\.test/.test(url)) { const q = JSON.parse(opts.body); asked++; if (hiveDown) throw new Error("hive"); if (/get_block_header/.test(q.method)) return { json: async () => ({ result: { timestamp: "2026-12-31T00:00:00" } }) }; const t = chain[q.params[0]]; return { json: async () => t ? { result: t } : { error: { message: "Assert Exception:false: Unknown Transaction " + q.params[0] } } }; }
   const Z = (k) => { if (!store.has(k)) store.set(k, new Map()); return store.get(k); };
   const out = JSON.parse(opts.body).map((c) => {
     const [op, k, a, b] = c;
     switch (op) {
-      case "SET": if (c.includes("NX") && store.has(k)) return { result: null }; if (c.includes("XX") && !store.has(k)) return { result: null }; store.set(k, a); exp.set(k, c[c.indexOf("EXAT") + 1]); return { result: "OK" };
+      case "SET": if (c.includes("NX") && store.has(k)) return { result: null }; if (c.includes("XX") && !store.has(k)) return { result: null }; store.set(k, a); if (c.includes("EXAT")) exp.set(k, c[c.indexOf("EXAT") + 1]); else exp.delete(k); return { result: "OK" };
       case "GET": return { result: store.has(k) ? store.get(k) : null };
       case "GETDEL": { const v = store.has(k) ? store.get(k) : null; store.delete(k); return { result: v }; }
       case "INCR": case "INCRBY": case "DECRBY": { const v = (Number(store.get(k)) || 0) + (op === "INCR" ? 1 : op === "INCRBY" ? Number(a) : -Number(a)); store.set(k, String(v)); return { result: v }; }
@@ -75,6 +76,39 @@ const used = () => Number(store.get("paste:total") || 0);
   eq(ops.map((o) => o[0]), ["comment", "comment_options"], "two operations"); eq(ops[1][1].extensions, [[0, { beneficiaries: [{ account: "null", weight: 10000 }] }]], "all rewards burned"); eq(ops[0][1].permlink, ops[1][1].permlink, "same post"); ok(/^[a-z0-9-]+$/.test(ops[0][1].permlink), "permlink characters");
   ok(ops[0][1].body.startsWith("````javascript\n"), "fence longer than any inside"); ok(P.hiveBody({ x: "Just words.", l: "text" }).startsWith("Just words.\n"), "prose posted as prose");
 
+  // ---- permanent links on Hive
+  const HS = require("../mes.fm/main_js/hive-store.js"), T40 = () => require("crypto").randomBytes(20).toString("hex");
+  let noId = false; const W = globalThis; W.MESHive = { user: () => ({ name: "ann" }), memoOk: () => false,
+    keychain: async () => ({ requestBroadcast: (u, ops, k, cb) => { const t = T40(); chain[t] = { transaction_id: t, block_num: 7, operations: JSON.parse(JSON.stringify(ops)) }; last1 = t; cb({ success: true, result: noId ? {} : { id: t } }); } }),
+    call: async () => Object.values(chain).flatMap((t) => t.operations.map((o, i) => [i, { op: o, trx_id: t.transaction_id, block: 7, timestamp: "2026-12-31T00:00:00" }])) };
+  let last1 = "";
+  const keep = async (d, k) => HS.save("paste", P.HV.name, Object.assign({ v: 1 }, d), { encrypt: !!k, linkKey: k, chain: true, head: k ? { kh: await P.sha32(await P.linkCheck(k)) } : {} });
+  const readBack = async (trx, k) => { const h1 = P.hiveHead(chain[trx]); return P.hiveDoc(await HS.unpack(P.hiveEntry(h1, h1.p.map((t) => chain[t]).concat(chain[trx])), { linkKey: k })); };
+  const pubDoc = { t: "Forever", x: "kept é😀 " + "again ".repeat(50), l: "text" }, big1 = { t: "", x: require("crypto").randomBytes(60000).toString("base64"), l: "text" };
+  let s1 = await keep(pubDoc); eq(s1.trx, last1, "transaction id returned"); eq(await readBack(s1.trx), pubDoc, "public round trip"); ok(!("p" in P.hiveHead(chain[s1.trx]).h), "one transaction lists no others");
+  let s2 = await keep(big1); eq([s2.txs > 1, P.hiveHead(chain[s2.trx]).p.length], [true, s2.txs - 1], "a big one lists its earlier transactions"); eq(await readBack(s2.trx), big1, "big round trip");
+  Object.values(chain).forEach((t) => t.operations.forEach((o) => ok(Buffer.byteLength(o[1].json) <= 8192, "within Hive's limit")));
+  noId = true; eq((await keep(pubDoc)).trx, last1, "a wallet that tells no id: found in the history"); noId = false;
+  let s3 = await keep(doc, lk); eq(await readBack(s3.trx, lk), doc, "link only round trip"); ok(!JSON.stringify(chain[s3.trx]).includes(lk) && !JSON.stringify(chain[s3.trx]).includes(await P.linkCheck(lk)), "neither the key nor its check is on the chain");
+  eq([await readBack(s3.trx, P.newLinkKey()).catch((e) => e.code), await readBack(s3.trx).catch((e) => e.code)], ["key", "nolink"], "wrong key, no key");
+  eq([P.parseHive(P.hiveLink(123, lk)), P.parseHive("/paste/" + s1.trx), P.parseHive("/paste/0"), P.parseHive("/paste/js"), P.parseHive("/paste")], [{ ref: "123", lk }, { ref: s1.trx, lk: "" }, null, null, null], "addresses");
+  let q1 = await post({ act: "hnew", trx: s1.trx }); eq([q1.code, q1.body.n, q1.body.a, q1.body.k, q1.body.c], [200, 1, "ann", 0, Date.UTC(2026, 11, 31)], "first number"); eq((await post({ act: "hnew", trx: s1.trx })).body.n, 1, "asking again gives the same number");
+  eq((await Promise.all([1, 2, 3].map(() => post({ act: "hnew", trx: s2.trx })))).filter((x) => x.code === 200).every((x) => x.body.n === 2), true, "at once: one number"); q1 = await post({ act: "hnew", trx: s3.trx }); eq([q1.body.n, q1.body.k], [3, 1], "numbers count up without gaps");
+  eq([(await post({ act: "hget", id: "3" })).body.trx, (await post({ act: "hget", id: s3.trx })).body.n, (await post({ act: "hget", id: "99" })).code, (await post({ act: "hget", id: "paste" })).code], [s3.trx, 3, 404, 404], "looked up by number or transaction");
+  eq([(await post({ act: "hnew", trx: T40() })).code, (await post({ act: "hnew", trx: "x" })).code], [425, 400], "not on the chain yet, nonsense");
+  const slur = await keep({ t: "", x: "kikes", l: "text" }); eq((await post({ act: "hnew", trx: slur.trx })).code, 400, "public slur gets no number");
+  const bad1 = T40(); chain[bad1] = JSON.parse(JSON.stringify(chain[s2.trx])); chain[bad1].operations.forEach((o) => { const j = JSON.parse(o[1].json); if (j.h) { delete j.h.p; o[1].json = JSON.stringify(j); } }); eq((await post({ act: "hnew", trx: bad1 })).code, 400, "a part is missing");
+  const oth = T40(); chain[oth] = { operations: [["custom_json", { id: "other", required_auths: [], required_posting_auths: ["ann"], json: "{}" }]] }; eq((await post({ act: "hnew", trx: oth })).code, 400, "some other transaction");
+  const bomb = T40(), zb = require("zlib").deflateRawSync(Buffer.alloc(6 * 1048576, 32)).toString("base64"); chain[bomb] = { operations: [HS.customJson("ann", JSON.stringify({ v: 1, a: "paste", n: "forever", s: "abcdef", i: 0, c: 1, d: zb, h: { e: 0, z: "d" } }))] }; eq((await post({ act: "hnew", trx: bomb })).code, 400, "a packed bomb is refused");
+  hiveDown = true; eq([(await post({ act: "hnew", trx: T40() })).code, (await post({ act: "hget", id: "1" })).code], [502, 200], "Hive down"); hiveDown = false;
+  const rv = (i) => String(i).repeat(32).slice(0, 32); eq((await post({ act: "report", id: "h:3", vid: rv(1), r: "spam" })).code, 403, "a locked one is reported by its readers only");
+  for (let i = 1; i < 4; i++) q1 = await post({ act: "report", id: "h:3", vid: rv(i), r: "spam", kc: await P.linkCheck(lk) }); eq([q1.body.hidden, (await post({ act: "hget", id: "3" })).code, (await post({ act: "hget", id: s3.trx })).code, (await post({ act: "hnew", trx: s3.trx })).code], [true, 410, 410, 410], "reports hide it under both addresses");
+  process.env.PASTE_ADMIN_KEY = "k".repeat(40); const ad = process.env.PASTE_ADMIN_KEY; q1 = await post({ act: "reported", admin: ad }); eq([q1.body.pastes.length, q1.body.pastes[0].id, q1.body.pastes[0].link], [1, "h:3", true], "in the review list");
+  await post({ act: "mod", id: "h:3", admin: ad, do: "ok" }); eq((await post({ act: "hget", id: "3" })).code, 200, "kept"); await post({ act: "mod", id: "h:3", admin: ad, do: "del" }); eq([(await post({ act: "hnew", trx: s3.trx })).code, (await post({ act: "reported", admin: ad })).body.pastes.length], [410, 0], "deleted = hidden for good, no new number"); delete process.env.PASTE_ADMIN_KEY;
+  const gone = (who, s) => { const t = T40(); chain[t] = { operations: [HS.customJson(who, HS.tombstone("paste", "forever", s))] }; return t; };
+  eq([(await post({ act: "hgone", id: s1.trx, trx: gone("eve", s1.saveId) })).code, (await post({ act: "hgone", id: "1", trx: gone("ann", "abcdef") })).code, (await post({ act: "hget", id: "1" })).code], [403, 403, 200], "only its owner, only that one");
+  eq([(await post({ act: "hgone", id: s1.trx, trx: gone("ann", s1.saveId) })).code, (await post({ act: "hget", id: "1" })).code], [200, 410], "taken down by its owner"); eq([exp.get("paste:h:2"), exp.get("paste:hx:" + s2.trx)], [undefined, undefined], "no end date");
+
   // ---- the server: open pastes
   let r = await post(NEW()); eq(r.code, 200, "new"); const id = r.body.id, key = r.body.key;
   ok(P.ID_RE.test(id) && P.HEX_RE.test(key), "id and key"); ok(!store.get("paste:" + id).includes(key), "only a hash of the key is stored"); eq(exp.get("paste:" + id), Math.ceil(JSON.parse(store.get("paste:" + id)).e / 1000), "expiry set in the store");
@@ -137,7 +171,7 @@ const used = () => Number(store.get("paste:total") || 0);
     let got = ""; const w = { URLSearchParams, navigator: { sendBeacon: (u, d) => { got = String(d); }, webdriver: false }, location: { hostname: "mes.fm", pathname: p, search, hash: "#" + lk }, document: { referrer: ref }, history: {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, matchMedia: () => ({ matches: false }), addEventListener() {} };
     w.window = w; new Function(...Object.keys(w), src)(...Object.values(w)); return got;
   }
-  for (const [p, s, rf] of [["/pb/abcd2345", "", "https://news.test/"], ["/pb/abcd2345/raw", "", "https://a.test/"], ["/paste-view", "?p=abcd2345", "https://a.test/"], ["/paste", "?x=abcd2345", "https://mes.fm/pb/abcd2345"]]) { const g = sent(p, s, rf); ok(/path=%2Fpaste(&|$)/.test(g), "counted as /paste: " + p + " " + g); ok(!/abcd2345/.test(g) && !g.includes(lk), "no id: " + p); }
+  for (const [p, s, rf] of [["/pb/abcd2345", "", "https://news.test/"], ["/pb/abcd2345/raw", "", "https://a.test/"], ["/paste-view", "?p=abcd2345", "https://a.test/"], ["/paste", "?x=abcd2345", "https://mes.fm/pb/abcd2345"], ["/paste/123", "", "https://mes.fm/paste/abcd2345"]]) { const g = sent(p, s, rf); ok(/path=%2Fpaste(&|$)/.test(g), "counted as /paste: " + p + " " + g); ok(!/abcd2345/.test(g) && !g.includes(lk), "no id: " + p); }
 
   // My pastes: order, folders, search
   const L = [{ id: "a", t: "Soup", l: "text", c: 1, e: 900, n: 5, g: "Recipes", s: "tomato" }, { id: "b", t: "parser", l: "python", c: 2, e: 100, n: 50, pin: 1 }, { id: "c", t: "", l: "json", c: 3, n: 9, g: "work" }, { id: "d", t: "Bread", l: "text", c: 4, e: 500, g: "Recipes" }], ids = (o) => P.shelf(L, o).map((m) => m.id).join("");

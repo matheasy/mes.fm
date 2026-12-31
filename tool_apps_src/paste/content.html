@@ -55,24 +55,50 @@
 
 		<section class="tu-card pb-hive" id="pb-hive" hidden aria-labelledby="pb-hive-h">
 			<h2 id="pb-hive-h">Save to the Hive blockchain</h2>
-			<p class="tu-note">You sign it yourself with Hive Keychain. mes.fm never sees your keys, and the text doesn't pass through mes.fm. <b>Anything written to Hive stays there forever: nobody can delete it.</b></p>
+			<p class="tu-note">You sign it yourself with Hive Keychain. mes.fm never sees your keys, and the text goes straight from your browser to Hive. <b>Anything written to Hive stays there forever: nobody can delete it.</b></p>
 			<div id="pb-hive-user" class="pb-hrow"></div>
 			<div id="pb-hive-main" hidden>
-				<div class="pb-two">
+				<div class="pb-three">
+					<div class="pb-opt pb-opt--link">
+						<h3>&#9854;&#65039; Permanent link</h3>
+						<p class="pb-lead">Like a normal paste, but it never ends.</p>
+						<div class="tu-seg pb-hvis" role="group" aria-label="Who can read the permanent link">
+							<button type="button" id="pb-hv-pub" aria-pressed="true">Public</button>
+							<button type="button" id="pb-hv-link" aria-pressed="false">&#128279; Link only</button>
+						</div>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd id="pb-hv-who"></dd>
+							<dt>Where it shows</dt><dd>Only on its own page, <span id="pb-hv-ex"></span></dd>
+							<dt>Your followers</dt><dd><b>Don't see it.</b> It is not a post: not on your blog, no votes, no comments, no rewards.</dd>
+						</dl>
+						<button type="button" class="tu-btn tu-btn--primary" id="pb-hv-save">Save forever, get the link</button>
+					</div>
 					<div class="pb-opt">
-						<h3>Private copy</h3>
-						<p>Encrypted in your browser, for you alone. Others can see that you saved something and how big it is, not what it says.</p>
-						<label class="pb-ck"><input type="checkbox" id="pb-hive-enc" checked disabled> Encrypt</label>
+						<h3>&#128274; Private copy</h3>
+						<p class="pb-lead">A backup for yourself, always encrypted.</p>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd>Only you, with your key or passphrase.</dd>
+							<dt>Where it shows</dt><dd>Only under Open my Hive saves. There is no link.</dd>
+							<dt>Your followers</dt><dd><b>Don't see it.</b> It is not a post.</dd>
+						</dl>
+						<label hidden><input type="checkbox" id="pb-hive-enc" checked></label>
 						<button type="button" class="tu-btn" id="pb-hive-save">Save encrypted to Hive</button>
-						<button type="button" class="tu-btn tu-btn--ghost" id="pb-hive-list">Open my Hive saves</button>
 					</div>
 					<div class="pb-opt pb-opt--pub">
-						<h3>Public post</h3>
-						<p>A normal Hive post on your blog that everyone can read, vote and comment on. <b>All of its rewards are burned</b> (sent to @null), so it earns you nothing.</p>
-						<label class="pb-ck"><input type="checkbox" id="pb-hive-ok"> I understand it is public and permanent</label>
-						<button type="button" class="tu-btn" id="pb-hive-post" disabled>Publish on Hive</button>
+						<h3>&#128227; Public post</h3>
+						<p class="pb-lead">A normal Hive post on your blog.</p>
+						<dl class="pb-facts">
+							<dt>Who can read it</dt><dd>Everyone.</dd>
+							<dt>Where it shows</dt><dd>On your Hive blog, on PeakD, Ecency and every other Hive site.</dd>
+							<dt>Your followers</dt><dd><b>See it in their feed</b>, and can vote and comment.</dd>
+							<dt>Rewards</dt><dd>All burned (sent to @null), so it earns you nothing.</dd>
+						</dl>
+						<label class="pb-ck"><input type="checkbox" id="pb-hive-ok"> I understand it goes to my followers</label>
+						<button type="button" class="tu-btn" id="pb-hive-post" disabled>Publish on my blog</button>
 					</div>
 				</div>
+				<p class="tu-note">All three can be seen on the blockchain as &ldquo;this account saved something&rdquo;, with the size and time.</p>
+				<button type="button" class="tu-btn tu-btn--ghost" id="pb-hive-list">Open my Hive saves</button>
 				<ul class="pb-list" id="pb-hive-saves"></ul>
 			</div>
 			<p class="pb-msg" id="pb-hive-msg" role="status" hidden></p>
@@ -109,11 +135,14 @@
 			<li><b>Anyone with the link</b> makes a short link. The paste is never listed anywhere and search engines are told to stay away.</li>
 			<li><b>Private</b> encrypts the title and text in your browser (AES-256). The key is only in the link, after the #, a part browsers never send to a website, so mes.fm can't read the paste. Add a password to lock it a second time.</li>
 			<li><b>Delete after the first reader</b> is for a password or a secret note: it can be opened once, then it is gone.</li>
-			<li><b>Save it</b> as a text file, PDF or Word document, in your own OneDrive, Dropbox or Google Drive, or on the Hive blockchain.</li>
+			<li><b>Save it</b> as a text file, PDF or Word document, in your own OneDrive, Dropbox or Google Drive.</li>
+			<li><b>Permanent link</b> keeps the text on the Hive blockchain and gives it a short numbered address such as mes.fm/paste/123 that never ends. For this one you need a free Hive account.</li>
 		</ul>
 		<h3>Questions</h3>
 		<h4>How long is a paste kept?</h4>
-		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud.</p>
+		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every normal paste has an end date. For something permanent, use a permanent link on Hive, or your own cloud.</p>
+		<h4>How do I make a paste that never ends?</h4>
+		<p>Press Hive blockchain, log in with Hive Keychain and choose Permanent link. The text is written to the blockchain and mes.fm gives it the next number. <b>Public</b> can be read by everyone, and since the numbers count up, anyone can look through them. <b>Link only</b> is encrypted: the key is only in the link, after the #, so keep the link safe. It holds roughly 110 KB after compression. Nobody can delete the text from the blockchain, but the account that saved it can take its page on mes.fm down.</p>
 		<h4>Can I edit or delete a paste?</h4>
 		<p>Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device.</p>
 		<h4>How do I keep my pastes in order?</h4>
@@ -123,7 +152,7 @@
 		<h4>How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?</h4>
 		<p>Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file.</p>
 		<h4>What does saving to Hive do?</h4>
-		<p>A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good.</p>
+		<p>There are three ways, all kept for good. A <b>permanent link</b> is read on its own page at mes.fm and is not a post, so your followers don't see it. A <b>private copy</b> is encrypted and only you can open it. A <b>public post</b> appears on your Hive blog and in your followers' feeds, with all rewards burned.</p>
 		<h4>What is not allowed?</h4>
 		<p>Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it.</p>
 		<h4>How big can a paste be?</h4>

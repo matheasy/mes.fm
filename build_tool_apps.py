@@ -307,7 +307,7 @@ APPS = {
                tag="Free AI on your own computer, 10 free messages a day with Hive, or top AI models paid per message.", accent="#4f46e5", dark="#3730a3", tint="#ecebfd",
                desc="Chat with AI for free: small models run privately in your browser with no account, and every Hive account gets 10 free messages a day. For harder work use Claude, ChatGPT, GPT Image 2 or Grok Imagine and pay per message in HBD, with the exact price shown first. No plan, no sign-up; chats stay in your browser.",
                meta_desc="Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.",
-               js_v="36", js_parts=["rich.js", "local.js", "agent.js", "paper.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
+               js_v="36", js_parts=["rich.js", "local.js", "agent.js", "paper.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
     "email": dict(title="MES Mail", page_title="MES Mail: Quantum-Safe Encrypted Email for Hive",
                   tag="Private, end-to-end encrypted mail between Hive accounts.", accent="#3b4cca", dark="#2c3a9e", tint="#e6e9fb",
                   desc="Free encrypted email for Hive: send end-to-end encrypted messages to any Hive account, stored on the blockchain and readable only by the people you write to. Quantum-safe (ML-KEM-768 + X25519 and AES-256), threads and replies, Sent folder, classic memo reader. No server, no sign-up.",
@@ -337,14 +337,14 @@ APPS = {
     # tests tool_apps_src/paste-tests.js. One script for both pages: rebuild them together. On localhost / ?mock=1 it runs on an in-browser stand-in.
     "paste": dict(title="MES Paste", page_title="Free Pastebin: Share Text and Code, Private or Public", doc_title="Free Pastebin: Share Text and Code Privately | MES Paste",
                   tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
-                  desc="Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up.",
+                  desc="Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or keep it forever with a permanent link on the Hive blockchain. No sign-up.",
                   meta_desc="Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.",
-                  js_v="2", faq_ld=True, lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"],
-                  pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=4", "/main_js/select-search.js?v=2", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
+                  js_v="3", faq_ld=True, lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"],
+                  pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=4", "/main_js/select-search.js?v=2", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
     "paste-view": dict(title="MES Paste", page_title="Shared Paste",
                   tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
                   desc="Text shared with MES Paste.",
-                  js_v="2", src="paste", content="view.html", js_path="paste/js/paste.js", lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"], logo_from="paste", no_ads=True, no_comments=True,
+                  js_v="3", src="paste", content="view.html", js_path="paste/js/paste.js", lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"], logo_from="paste", no_ads=True, no_comments=True,
                   pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"],
                   head_extra='<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="origin"><script>document.documentElement.setAttribute("data-no-rating","")</script>' + PAGE3_HEAD),
     # MES Party (2026-11-07, mes.fm/party; an invitation is mes.fm/p/<id> = vercel rewrite to /party?e=<id>): invitations + RSVPs like Partiful.
@@ -403,7 +403,7 @@ APPS = {
                   tag="Just the video. No feed, no comments.", accent="#be185d", dark="#9d174d", tint="#fce7f1",
                   desc="Free distraction-free video player: paste YouTube, 3Speak, Odysee, Rumble, BitChute or X links and watch them on a plain page with no recommendations or comments. Up next list, save for later, resume where you stopped, speed up to 16x. Nothing is uploaded.",
                   meta_desc="Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations, no comments. Up next list, save for later, resume, speed control.",
-                  js_v="51", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/desktop-card.js?v=1"]),
+                  js_v="51", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=3", "/main_js/desktop-card.js?v=1"]),
     # MES Mic Test (2026-10-28, mes.fm/mic-test): live dBFS meter (OBS style), verdict, noise floor, 10 s recording, spectrogram, speaker test; OBS / macOS / Yeti help.
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
@@ -565,7 +565,7 @@ APPS = {
                     tag="What traders pay on Taiwan, NATO and Russia, nuclear weapons and other big-power clashes.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
                     desc="Free world war odds page: the prediction markets' own prices on a Chinese invasion or blockade of Taiwan, NATO and Russia, US clashes with Russia or China, nuclear tests and other questions closest to a world war, a calculator to combine them with your own judgement, the Doomsday Clock since 1947 and what the Iran war has cost. Readings, not forecasts.",
                     meta_desc="World War 3 odds from prediction markets: Taiwan, NATO and Russia, nuclear tests, US-China clashes, a calculator to combine them, and the Doomsday Clock.",
-                    js_v="3", lib_from=["signals"], js_parts=["model.js"], vars={"SEO": "@seo/en.html"}, pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", own_look=True), tab=1,
+                    js_v="3", lib_from=["signals"], js_parts=["model.js"], vars={"SEO": "@seo/en.html"}, pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", own_look=True), tab=1,
                     share_img="world-war-odds/img/share.jpg", nav_extra=SIG_NAV_INFO, menu_extra=SIG_NAV_MENU),
     # MES Iran War Tracker (2026-12-10, mes.fm/iran-war-tracker): strike map (hand-entered, dated, each with its source: data.js), Strait of Hormuz
     # transits (IMF PortWatch), energy damage + oil / gas prices, US cost estimates (MESSig.WAR_COSTS via lib_from signals), prediction markets,
@@ -645,7 +645,7 @@ APPS = {
                   tag="Every company in the index: price, history, and how it did against the S&amp;P 500.", accent="#1b4f8f", dark="#123763", tint="#e1ecf9",
                   desc="Free S&amp;P 500 tracker: every company of the index with price, price history, market cap, P/E, dividend, risk and changes from 1 day to 10 years, each compared with the index. Sortable table with your own columns, heat map, tiles, sectors, comparison chart, favourites and lists you can share, export or save encrypted to Hive. Information only, not advice.",
                   meta_desc="All S&amp;P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.",
-                  js_v="4", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
+                  js_v="4", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
@@ -657,7 +657,7 @@ APPS = {
                       tag="Stocks, funds, crypto and wallets in one place. Private, no sign-up.", accent="#15803d", dark="#166534", tint="#dcfce7",
                       desc="Free portfolio tracker for stocks, ETFs, mutual funds and crypto: add your trades or import a CSV from your broker or exchange, add Bitcoin, Ethereum, Hive, XRP and Solana wallet addresses, and see live value, gains and losses, dividends, realized gains by tax year (average cost or FIFO), value over time and allocation charts in any currency. No account: your portfolio stays in your browser.",
                       meta_desc="Free private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, tax-year realized gains, wallet balances, CSV import. No sign-up.",
-                      js_v="6", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3"]),
+                      js_v="6", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=3"]),
     "elections": dict(title="MES Elections", page_title="Elections Tracker: 2026 US Midterms, Canada and BC Results, Election Calendar",
                       tag="Results and market odds side by side, with every source. No spin.", accent="#0f6e6e", dark="#0a4f4f", tint="#dff3f2",
                       desc="Free, neutral elections tracker: the 2026 US midterms with every House, Senate and governor race priced by Polymarket and Kalshi, a build-your-own-outcome seat map, Canada's 2025 federal election and today's House of Commons, British Columbia's 2024 and 2026 elections with seats-versus-votes and majority tools, and a calendar of upcoming elections worldwide with sources.",
@@ -793,12 +793,12 @@ APPS = {
                 tag="Contacts, deals and follow-ups, private in your browser.", accent="#2f5fd0", dark="#2449a8", tint="#e3ebfc",
                 desc="Free private CRM in your browser: contacts, companies, a drag-and-drop sales pipeline, call and email notes, follow-up reminders, Google / Outlook CSV and vCard import and export. Sync through your own Dropbox, OneDrive, Google Drive or a folder, or back up encrypted to Hive. No sign-up.",
                 meta_desc="Free private CRM: contacts, companies, drag-and-drop deals pipeline, follow-up reminders, CSV and vCard import. Sync to your own cloud or encrypted Hive.",
-                js_v="1", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=2"]),
+                js_v="1", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=2"]),
     "copy-text": dict(title="MES Copy Text", page_title="Copy Text",
                       tag="Save text once, copy it anytime, synced to your own cloud.", accent="#a16207", dark="#7a4a05", tint="#fbf1d9",
                       desc="Free online copy and paste notepad: save the texts you paste again and again (replies, signatures, addresses, links, hashtags, prompts) on boards and copy any of them with one click. Private, kept in your browser, with file backups and optional encrypted backups to your Hive account.",
                       meta_desc="Free copy and paste notepad: save texts you reuse on boards, copy any with one click. Private, in your browser, with encrypted Hive backups.",
-                      js_v="24", js_parts=["sync.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
+                      js_v="24", js_parts=["sync.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
     # Typing Test: WPM / accuracy / consistency test (time, words, passage, own text; 5 difficulty levels; weak-key practice; challenge links). lib.js = word lists, seeded text,
     # typing state machine + results maths (node-testable: tool_apps_src/typing-test-tests.js), app.js = UI. Medium-wide page, no sidebar. localStorage "mes-typingtest:v1".
     "typing-test": dict(title="MES Typing Test", page_title="Typing Test",
@@ -1732,7 +1732,7 @@ APPS = {
                             tag="Plan your week, rotate your workouts, track your streak.", accent="#1d7a46", dark="#155c34", tint="#e2f3e8",
                             desc="Free workout routine planner: plan each day of your week with times and activities in your own categories, keep a Currently-at marker that moves to the next workout when you finish one, run training lists and rotations, drag and drop everything, log workouts and see your streak and calendar. Import from Excel, print, share as a link. No sign-up.",
                             meta_desc="Free workout routine planner: plan your week, rotate workouts with a Currently-at marker, drag and drop, track your streak, and import or export Excel.",
-                            js_v="5", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"]),
+                            js_v="5", pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6"]),
     # Famous Birthdays (new 2026-10-21, mes.fm/birthday; aliases /birthdays /celebrity-birthdays /famous-birthdays /born-today ...): who shares your birthday, born today,
     # name search, filters (field / country / era / living), same date + same year + nearest. Data = mes.fm/birthday/data/MM.json + index.json from Wikidata (CC0),
     # written by build_birthdays.py (+ birthday_extras.json). lib.js = BD (helpers + loader; tests tool_apps_src/birthday-tests.js); Sun sign / Chinese animal from the
@@ -1843,7 +1843,7 @@ APPS = {
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
                 js_v="29", no_ads=True, no_comments=True,
-                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
+                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Quality Control (private, mes.fm/qc, behind the middleware.js password like /edits; /edits 9a106775dba6): every page with dates, views,
     # checks and its edits. pages.json = build_qc_pages.py, checks + views = api/qc.js (lib.js copy at api/_qc-lib.js), edits = api/edits.js (list "qc").
@@ -2007,7 +2007,7 @@ APPS = {
     "fav": dict(no_sidebar=True, title="MES Favourites", page_title="MES Favourites: Your Own Start Page and Bookmarks",
                 tag="Your favourite MES pages, your way.", accent="#a15c07", dark="#7a4505", tint="#fdf0d8",
                 desc="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups, and take the list to another device with one link. Plus bookmarks of any website: bring in your browser's bookmarks and keep them in a folder on your computer, your own cloud, or encrypted on Hive.",
-                js_v="7", js_parts=["bookmarks.js"], pre_js=["/main_js/site-search.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"], no_ads=True),
+                js_v="7", js_parts=["bookmarks.js"], pre_js=["/main_js/site-search.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=5"], no_ads=True),
     # MES Ratings (mes.fm/ratings): results of the "Rate this page" stars every public page carries (main_js/rating.js, loaded lazily by
     # site-search.js; votes = /api/rating, Upstash): Top rated (Bayesian average), Most rated, Recently rated, section chips, and a feedback box
     # that only sends by email / the contact form. Local preview falls back to ratings/data/sample.json. Wide, ad-free, no sidebar.
@@ -2289,7 +2289,7 @@ APPS = {
                 tag="Fresh puzzles, a score, every answer explained.", accent="#3451b2", dark="#263c86", tint="#e4ebfd",
                 desc="Free online IQ test for fun: 36 fresh puzzles in 30 minutes (or 12 in 10) with patterns, folded paper, turned shapes, number series, words and logic. Check all your questions before you hand in, see your score at once with every answer explained, and join the leaderboard. No sign-up. Not a clinical test.",
                 meta_desc="Free IQ test for fun: 36 fresh puzzles, instant score, every answer explained, leaderboard. No sign-up, no e-mail. Not a clinical test.",
-                js_v="1", js_parts=["bank.js"], vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/score-share.js?v=1"],
+                js_v="1", js_parts=["bank.js"], vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/score-share.js?v=1"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test'>Typing Test</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/optical-illusions'>Illusions</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test\">Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/optical-illusions\">Optical Illusions</a></li>"),
     "nhl-stats": dict(title="MES NHL Stats", page_title="NHL Stats Since 1917, Adjusted to Any Era: Compare Players Across History",
@@ -2381,7 +2381,7 @@ APPS = {
                 tag="Make a person, dress them up, give them a home.", accent="#7c4dea", dark="#4f2ba8", tint="#efe7ff",
                 desc="Free avatar maker for kids and grown-ups: choose girl or boy and any age from baby to grandparent, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, decorate houses in your own village, and play 104 games with the person you made: puzzles, action, sport and memory, each at three levels.",
                 meta_desc="Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.",
-                js_v="8", js_parts=["scene.js", "games.js", "games-more.js", "games-new.js", "games-kit.js", "games-jam.js", "games-think.js", "games-brain.js", "games-action.js", "games-sport.js", "games-list.js"], pre_js=["/main_js/avatar-kit.js?v=4", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
+                js_v="8", js_parts=["scene.js", "games.js", "games-more.js", "games-new.js", "games-kit.js", "games-jam.js", "games-think.js", "games-brain.js", "games-action.js", "games-sport.js", "games-list.js"], pre_js=["/main_js/avatar-kit.js?v=4", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=5"]),
     # MES Bubble Burst (2026-12-21, mes.fm/bubble-burst; the page was mes.fm/dyeburst until 2026-12-30, "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
     "bubble-burst": dict(title="MES Bubble Burst", src="dyeburst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",
@@ -2395,21 +2395,21 @@ APPS = {
                 tag="Design it. Tap it. Watch the sprinkles fly.", accent="#c2255c", dark="#8f1a43", tint="#ffe3ec",
                 desc="A free clicker game where you design the thing you click: a cookie, a donut, a rubber duck, a clicky key cap, a paw and more, in any colours, with toppings, faces, 26 sounds and tunes that play as you tap. Hire helpers from a puppy to a star whale, catch lucky stars, finish goals, throw parties, and come back to the sprinkles they made while you were away. Play the 60 second Rush for the Hive leaderboard. Nothing to buy, works offline, and your game can be saved to a file, your cloud or Hive.",
                 meta_desc="Free clicker game you design yourself: cookies, donuts, key caps, any colours, 26 sounds and tunes. Helpers, offline progress and a 60 second Rush.",
-                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Rock Rumble (2026-12-30, mes.fm/rock-rumble): cannon cart against bouncing numbered rocks, riders from /avatar. tool_apps_src/rock-rumble
     # (lib.js = MESRock rules + bot + ranked records, art.js, sound.js, app.js). Tests: rock-rumble-tests.js.
     "rock-rumble": dict(title="MES Rock Rumble", page_title="Rock Rumble: Blast the Bouncing Rocks, 60 Levels",
                 tag="Slide the cart. Break the rocks. Mind your head.", accent="#b4430f", dark="#83300a", tint="#ffe8db",
                 desc="A free rock blasting game. Slide your cannon cart under bouncing rocks and shoot their numbers down to zero: every rock breaks into two smaller ones. 60 levels in six places, six bosses, ice, lava, iron and boom rocks, power-ups, and a workshop for the coins you catch. Put your own MES avatar in the cart. Today's Rumble and Endless have Hive leaderboards. Nothing to buy, works offline.",
                 meta_desc="Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.",
-                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Jet Ski Racing (2026-12-31, mes.fm/jet-ski-racing): 3D jet ski and speedboat racing on real waves. tool_apps_src/jet-ski-racing (lib.js = MESJet:
     # waves, hull physics, computer riders, ranked time trials; view.js = three.js; sound.js; app.js). Tests: jet-ski-racing-tests.js.
     "jet-ski-racing": dict(title="MES Jet Ski Racing", page_title="Jet Ski Racing: 3D Boat Racing on Real Waves",
                 tag="Read the waves. Hit the gates. Fly.", accent="#0b6fa4", dark="#084f76", tint="#dff2fb",
                 desc="A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Race five rivals through a lagoon, a smuggler's cave, a neon harbour, a glacier and a storm. Gates and flips charge the boost. Four jet skis, two boats, a cup, and time trials with a ghost and a Hive leaderboard.",
                 meta_desc="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.",
-                js_v="1", js_parts=["view.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+                js_v="1", js_parts=["view.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Landsnip (2026-12-23, mes.fm/landsnip): land-capture game (leave your land, draw a loop, come home). tool_apps_src/landsnip (lib.js = MESSnip rules + maps +
     # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
     "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",
@@ -2462,24 +2462,24 @@ APPS = {
                 tag="Two courses, a mini-golf garden and every golf word explained.", accent="#1b7a43", dark="#0d4a26", tint="#e2f4e8",
                 desc="Full golf and mini-golf in 3D with a real ball flight: wind, spin, slopes, sand and water. Play alone, against the computer, with friends on one device or online. A caddie helps beginners, and a visual guide explains par, birdie, bogey, driver, putter and the rest.",
                 meta_desc="Free golf and mini-golf game in 3D: two courses, 9 mini-golf lanes, online rounds without an account, a leaderboard on Hive and a visual guide to golf scores, clubs and words.",
-                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "school.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1", "/main_js/cloud-files.js?v=5"]),
+                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "school.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1", "/main_js/cloud-files.js?v=5"]),
     "basketball": dict(title="MES Basketball", page_title="Arcade Basketball: Shoot Hoops Alone or Against Someone Online",
                 tag="45 seconds, five balls, one hoop.", accent="#b8480b", dark="#7e3006", tint="#fdeadd",
                 desc="The hoop machine from the arcade, with real ball physics. Play five rounds with a moving hoop, race the computer or a friend on the same device, play live against someone online, or race a run that somebody saved on Hive.",
                 meta_desc="Free arcade basketball hoop game with real ball physics: five rounds, two players on one device, live online races and Hive challenges. No account needed.",
-                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
     "bowling": dict(title="MES Bowling", page_title="Bowling: 3D Game and Score Calculator for 10-Pin, 5-Pin and More",
                 tag="Strike, spare, and where the points come from.", accent="#b0232f", dark="#7a141d", tint="#f9e4e5",
                 desc="Bowl in 3D with real ball and pin physics, or use the score calculator for a real game: ten-pin, five-pin, candlepin and duckpin. The lessons show step by step how strikes and spares are scored, with pictures and equations.",
                 meta_desc="Free 3D bowling game and bowling score calculator for 10-pin, 5-pin, candlepin and duckpin, with a step-by-step guide to scoring strikes and spares.",
-                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "pins.js", "view3d.js", "calc.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "pins.js", "view3d.js", "calc.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Curling Simulator (2026-12-26): tool_apps_src/curling (lib.js = MESCurl ice physics + rules + computer; view3d.js = CU3D). Shared by the sports
     # games: main_js/sport3d.js (MESSport3D stage), sport-kit/kit.js (MESSport page kit), _sport.css. Tests: node tool_apps_src/curling-tests.js.
     "curling": dict(title="MES Curling Simulator", page_title="Curling Simulator: Throw, Sweep and Score in 3D",
                 tag="Real ice physics: draw, guard, take out, hurry hard.", accent="#1c5fb8", dark="#12407f", tint="#dfeaf8",
                 desc="Play curling in 3D with real ice physics: throw draws, guards and takeouts, sweep to carry a stone further, and play full matches with ends, the hammer and the free guard zone against the computer or a friend. Draw contest, shot puzzles, rules and scoring explained.",
                 meta_desc="Free 3D curling simulator with real ice physics: draws, takeouts, sweeping, ends and the hammer. Play the computer or a friend, and learn the scoring.",
-                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1"]),
     "poker": dict(title="MES Poker", page_title="Texas Hold'em Poker: Play Free and Calculate Your Odds",
                 tag="Play Hold'em, see your odds.", accent="#166534", dark="#14532d", tint="#dcf3e3",
                 desc="Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand rankings, and your session statistics kept on your device.",

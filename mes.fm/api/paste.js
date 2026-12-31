@@ -9,6 +9,14 @@
 // POST {act:"reported", admin} / {act:"mod", id, admin, do:"hide"|"ok"|"del"}   env PASTE_ADMIN_KEY (or POLL_ADMIN_KEY), >= 32 characters
 // GET  ?raw=1&id=                          -> text/plain, open pastes only, and only for a browser window: scripts can't use mes.fm as a file host
 //
+// Permanent links (mes.fm/paste/<number>): the text is on the Hive blockchain, here is only `paste:h:<n>` = {hv, trx, a, s, k link-only?, kh, c}
+// and `paste:hx:<trx>` = n, both without an end. Anyone may ask for a number for a save that is really on Hive (it is read there first,
+// and a public one must pass the rules of open pastes); the transaction address works without this list.
+// POST {act:"hnew", trx}                   -> {n, trx, ...}   425 = not on the chain yet, ask again
+// POST {act:"hget", id: number | trx}      -> {n, trx, a, k, c}
+// POST {act:"hgone", id, trx}              -> {ok}   trx = the owner's signed "hide" on Hive: its page here is taken down
+// report / mod take the id "h:<number>"; "del" hides it for good, since a deleted one could just be numbered again
+//
 // Limits: per network and hour LIM, plus NET_DAY bytes a day per network; every paste expires (<= 1 year); and all pastes together may take
 // PASTE_MAX_MB (default 120) of the database the rest of mes.fm shares: `paste:all` (sorted by end date, member "<id>|<bytes>") gives back
 // the space of expired ones. There is no public list of pastes anywhere.
@@ -16,7 +24,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const L = require('./_paste-lib.js');
 
-const LIM = { n: 20, g: 600, w: 120, r: 30, a: 60 };
+const LIM = { n: 20, g: 600, w: 120, r: 30, a: 60, f: 20, ft: 300 };
 const NET_DAY = 6 * 1048576;
 const REPORT_HIDE = 3;
 const MIN_MS = 1200;
@@ -73,6 +81,28 @@ function pub(id, r) {
   return o;
 }
 const meta = (id, r) => ({ id, burn: true, private: !!r.d, pass: !!r.s, c: r.c, e: r.e });
+
+// ---------- permanent links on Hive ----------
+const NODES = ['https://api.hive.blog', 'https://api.deathwing.me', 'https://api.openhive.network'];
+async function hive(method, params) {
+  let missing = false;
+  for (const node of NODES) {
+    try {
+      const r = await fetch(node, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', method, params, id: 1 }), signal: AbortSignal.timeout(5000) });
+      const j = await r.json();
+      if (j.result) return j.result;
+      if (/unknown transaction/i.test((j.error && j.error.message) || '')) missing = true;
+    } catch (e) { /* the next one */ }
+  }
+  if (missing) return null;
+  throw new Error('hive');
+}
+const getTx = (t) => hive('condenser_api.get_transaction', [t]);
+const HK = (n) => 'h:' + n;
+const isH = (id) => /^h:[1-9]\d{0,8}$/.test(id);
+const hpub = (n, r) => ({ n, trx: r.trx, a: r.a, k: r.k, c: r.c });
+/** the number of a transaction (0 = none) */
+async function numOf(trx) { const [n] = await redis([['GET', 'paste:hx:' + trx]]); return Number(n) || 0; }
 
 async function raw(req, res, now) {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -147,6 +177,45 @@ module.exports = async (req, res) => {
       return bad(502, 'could not save, try again');
     }
 
+    if (act === 'hget' || act === 'hgone') {
+      if (await limited(act === 'hget' ? 'g' : 'ft', ipH)) return bad(429, 'too many requests from your network, try again later');
+      const ref = String(b.id || ''), n = L.NUM_RE.test(ref) ? Number(ref) : L.TRX_RE.test(ref) ? await numOf(ref) : 0;
+      const r = n ? unpack((await redis([['GET', K(HK(n))]]))[0]) : null;
+      if (!r) return bad(404, 'there is no permanent paste with this address');
+      if (act === 'hget') return r.hid ? bad(410, r.own ? 'the person who saved this paste took it down' : 'this paste was hidden after reports', { hidden: true }) : res.status(200).json(hpub(n, r));
+      if (!L.TRX_RE.test(String(b.trx || ''))) return bad(400, 'bad request');
+      const tx = await getTx(b.trx); if (!tx) return bad(425, 'it is not on the blockchain yet');
+      if (!L.hiveGone(tx, r.a, r.s)) return bad(403, 'only the Hive account that saved it can take it down');
+      r.hid = r.hid || now; r.own = 1; await redis([['SET', K(HK(n)), pack(r)]]);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (act === 'hnew') {
+      const trx = String(b.trx || ''); if (!L.TRX_RE.test(trx)) return bad(400, 'bad request');
+      if (await limited('ft', ipH)) return bad(429, 'too many requests from your network, try again later');
+      const have = async () => { const n = await numOf(trx), r = n ? unpack((await redis([['GET', K(HK(n))]]))[0]) : null; return r && { n, r }; };
+      const said = (o) => o.r.hid ? bad(410, 'this paste was taken down', { hidden: true }) : res.status(200).json(hpub(o.n, o.r));
+      let o = await have(); if (o) return said(o);
+      const tx = await getTx(trx); if (!tx) return bad(425, 'it is not on the blockchain yet');
+      const head = L.hiveHead(tx); if (!head) return bad(400, 'that Hive transaction holds no permanent paste');
+      const more = await Promise.all(head.p.map(getTx)); if (more.some((t) => !t)) return bad(425, 'a part of it is not on the blockchain yet');
+      const e = L.hiveEntry(head, more.concat(tx)); if (!e.complete) return bad(400, 'a part of this paste is missing');
+      if (head.h.e === 0) {
+        let d; try { const z = Buffer.from(e.payload, 'base64'); d = L.hiveDoc(JSON.parse((head.h.z === 'd' ? zlib.inflateRawSync(z, { maxOutputLength: 4 * 1048576 }) : z).toString('utf8'))); } catch (x) { return bad(400, 'this paste is damaged'); }
+        const why = L.hiveBad(d); if (why) return bad(400, why);
+      }
+      if (await limited('f', ipH)) return bad(429, 'too many permanent pastes from your network, try again in an hour');
+      let c = 0; try { c = Date.parse((await hive('condenser_api.get_block_header', [tx.block_num])).timestamp + 'Z') || 0; } catch (x) { /* only the date */ }
+      const [mine] = await redis([['SET', 'paste:hl:' + trx, '1', 'EX', 20, 'NX']]);      // one at a time, so no number is used twice or skipped
+      if (mine !== 'OK') return bad(425, 'it is getting its number');
+      o = await have(); if (o) return said(o);
+      const r = { v: 1, hv: 1, trx, a: head.a, s: head.s, k: head.h.e === 3 ? 1 : 0, c: c || now };
+      if (r.k && L.HEX_RE.test(String(head.h.kh || ''))) r.kh = head.h.kh;
+      const [n] = await redis([['INCR', 'paste:hn']]);
+      await redis([['SET', K(HK(n)), pack(r)], ['SET', 'paste:hx:' + trx, String(n)]]);
+      return res.status(200).json(hpub(n, r));
+    }
+
     if (act === 'reported' || act === 'mod') {
       const ak = process.env.PASTE_ADMIN_KEY || process.env.POLL_ADMIN_KEY || '';
       if (await limited('a', ipH)) return bad(429, 'too many requests, try again later');
@@ -158,21 +227,24 @@ module.exports = async (req, res) => {
           const pid = arr[i], [row, rr] = await redis([['GET', K(pid)], ['HGETALL', K(pid) + ':r']]), r = unpack(row);
           if (!r) { await redis([['ZREM', 'paste:reported', pid]]); continue; }
           const why = {}, rv = rr || []; for (let j = 1; j < rv.length; j += 2) why[rv[j]] = (why[rv[j]] || 0) + 1;
-          list.push({ id: pid, reports: Number(arr[i + 1]) || 0, why, hidden: !!r.hid, private: !!r.d, burn: !!r.b, t: r.t || '', x: r.d ? '' : r.x.slice(0, 3000), c: r.c, e: r.e, n: r.n });
+          list.push({ id: pid, reports: Number(arr[i + 1]) || 0, why, hidden: !!r.hid, private: !!r.d, burn: !!r.b, t: r.hv ? 'Permanent paste ' + pid.slice(2) + ' by @' + r.a : r.t || '', x: r.d || r.hv ? '' : r.x.slice(0, 3000), c: r.c, e: r.e, n: r.n, link: r.hv ? !!r.k : undefined });
         }
         return res.status(200).json({ pastes: list });
       }
     }
 
     const id = String(b.id || '');
-    if (!L.ID_RE.test(id)) return bad(404, 'this paste does not exist or has ended');
-    const load = async () => { const r = unpack((await redis([['GET', K(id)]]))[0]); return r && r.e > now ? r : null; };
+    const HV = isH(id) && (act === 'mod' || act === 'report');
+    if (!HV && !L.ID_RE.test(id)) return bad(404, 'this paste does not exist or has ended');
+    const load = async () => { const r = unpack((await redis([['GET', K(id)]]))[0]); return r && (HV || r.e > now) ? r : null; };
+    const put = (r) => HV ? ['SET', K(id), pack(r)] : ['SET', K(id), pack(r), 'EXAT', Math.ceil(r.e / 1000), 'XX'];
 
     if (act === 'mod') {
       const r = await load(); if (!r) { await redis([['ZREM', 'paste:reported', id]]); return bad(404, 'this paste does not exist or has ended'); }
+      if (b.do === 'del' && HV) { r.hid = r.hid || now; await redis([put(r), ['ZREM', 'paste:reported', id]]); return res.status(200).json({ ok: true, hidden: true }); }
       if (b.do === 'del') { await forget(id, r); return res.status(200).json({ ok: true, deleted: true }); }
       if (b.do === 'hide') r.hid = r.hid || now; else if (b.do === 'ok') delete r.hid; else return bad(400, 'bad action');
-      const cm = [['SET', K(id), pack(r), 'EXAT', Math.ceil(r.e / 1000), 'XX']];
+      const cm = [put(r)];
       if (b.do === 'ok') cm.push(['DEL', K(id) + ':r', K(id) + ':rip'], ['ZREM', 'paste:reported', id]);
       await redis(cm);
       return res.status(200).json({ ok: true, hidden: !!r.hid });
@@ -214,12 +286,12 @@ module.exports = async (req, res) => {
       if (!REASONS.includes(b.r)) return bad(400, 'pick a reason');
       if (await limited('r', ipH)) return bad(429, 'too many reports from your network, try again later');
       const r = await load(); if (!r) return bad(404, 'this paste does not exist or has ended');
-      if (r.d && !same(b.kc, r.kc)) return bad(403, 'open the paste first');
-      const ex = Math.ceil(r.e / 1000), bid = sha('pv|' + b.vid).slice(0, 32);
+      if (HV ? r.kh && !same(sha(String(b.kc || '')).slice(0, 32), r.kh) : r.d && !same(b.kc, r.kc)) return bad(403, 'open the paste first');
+      const ex = Math.ceil((HV ? now + 400 * 86400000 : r.e) / 1000), bid = sha('pv|' + b.vid).slice(0, 32);
       const [first] = await redis([['HSETNX', K(id) + ':r', bid, b.r]]);
       if (first !== 1) return res.status(200).json({ ok: true, again: true, hidden: !!r.hid });
       const out = await redis([['HINCRBY', K(id) + ':rip', ipH, 1], ['HLEN', K(id) + ':rip'], ['ZINCRBY', 'paste:reported', 1, id], ['EXPIREAT', K(id) + ':r', ex], ['EXPIREAT', K(id) + ':rip', ex]]);
-      if (!r.hid && out[1] >= REPORT_HIDE) { r.hid = now; await redis([['SET', K(id), pack(r), 'EXAT', ex, 'XX']]); }
+      if (!r.hid && out[1] >= REPORT_HIDE) { r.hid = now; await redis([put(r)]); }
       return res.status(200).json({ ok: true, hidden: !!r.hid });
     }
     return bad(400, 'bad request');

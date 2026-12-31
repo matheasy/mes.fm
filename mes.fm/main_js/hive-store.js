@@ -40,6 +40,13 @@
    - Every save keeps the lock it was made with forever (the chain can't be edited); re-saving with the passphrase only protects
      the new save. Pages call encModeUI(checkbox, onChange) to show the choice; save({encrypt:true}) uses it; load() asks.
 
+   Link lock (2026-12-31, header e: 3; MES Paste's permanent links)
+   - save(app, name, data, {encrypt: true, linkKey}) encrypts with a random 32-byte AES-256-GCM key (43 base64url characters) that is
+     only ever in the part of a link after the #: whoever has the link can read it, nobody else, quantum computers included.
+     Header {e:3, iv}. Never on the chain: the key. Reading: unpack(entry, {linkKey}).
+   - {chain: true}: the header also lists the ids of the save's earlier transactions (p), so a reader finds the whole save from the
+     id of its last transaction, without the account's history. save() returns trx (that id). {head: {...}} adds header fields.
+
    Pure helpers (b64, chunking, op building, assembling saves from history) are exported for node tests:
    node tool_apps_src/hive-store-tests.js */
 (function (root) {
@@ -147,8 +154,8 @@
             var e = by[k]; if (dead[k] || !e.header) return;
             var have = Object.keys(e.parts).length;
             e.complete = have === e.count;
-            e.encrypted = e.header.e === 1 || e.header.e === 2;
-            e.lock = e.header.e === 2 ? "pass" : e.header.e === 1 ? "memo" : "";
+            e.encrypted = e.header.e === 1 || e.header.e === 2 || e.header.e === 3;
+            e.lock = e.header.e === 3 ? "link" : e.header.e === 2 ? "pass" : e.header.e === 1 ? "memo" : "";
             e.bytes = +e.header.b || 0;
             e.payload = e.complete ? Array.apply(null, { length: e.count }).map(function (x, i) { return e.parts[i]; }).join("") : "";
             delete e.parts;
@@ -204,17 +211,30 @@
     function aad(app, name, saveId) { return utf8(ID + "/" + V + "/" + app + "/" + name + "/" + saveId); }
     function sha16(bytes) { return crypto.subtle.digest("SHA-256", bytes).then(function (d) { return hex(new Uint8Array(d)).slice(0, 16); }); }
 
+    /* the key in a link: 32 bytes as 43 base64url characters */
+    function linkBytes(k) {
+        if (typeof k !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(k)) { var e = new Error("The link's key is missing or not whole."); e.code = "nolink"; throw e; }
+        return unb64(k.replace(/-/g, "+").replace(/_/g, "/") + "=");
+    }
+
     /* data -> {header, payload}. wrapKey(hexKey) -> Promise of the wrapped key string (Keychain memo encoding in the browser). */
     function pack(data, o) {
         var raw = utf8(JSON.stringify(data));
         var saveId = o.saveId || newSaveId();
         var usePass = o.encrypt && typeof o.pass === "string";
-        var header = { e: usePass ? 2 : o.encrypt ? 1 : 0, z: "", b: raw.length, t: new Date(o.now || Date.now()).toISOString() };
+        var header = { e: !o.encrypt ? 0 : o.linkKey ? 3 : usePass ? 2 : 1, z: "", b: raw.length, t: new Date(o.now || Date.now()).toISOString() };
+        for (var hk in o.head || {}) header[hk] = o.head[hk];
         return deflate(raw).then(function (z) {
             var body = raw;
             if (z && z.length < raw.length) { body = z; header.z = "d"; }
             if (!o.encrypt) return sha16(raw).then(function (h) { header.sha = h; return { saveId: saveId, header: header, payload: b64(body) }; });
             var key = randomBytes(32), iv = randomBytes(12);
+            if (o.linkKey) {
+                header.iv = b64(iv);
+                return crypto.subtle.importKey("raw", linkBytes(o.linkKey), "AES-GCM", false, ["encrypt"])
+                    .then(function (ck) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: aad(o.app, o.name, saveId) }, ck, body); })
+                    .then(function (ct) { return { saveId: saveId, header: header, payload: b64(new Uint8Array(ct)) }; });
+            }
             if (usePass) {
                 var salt = randomBytes(16), rounds = o.rounds || PASS_ROUNDS;
                 header.kd = "pbkdf2-sha256"; header.i = rounds; header.sa = b64(salt); header.iv = b64(iv);
@@ -238,7 +258,12 @@
         var h = e.header, body;
         try { body = unb64(e.payload); } catch (x) { return Promise.reject(new Error("This save is damaged.")); }
         var p = Promise.resolve(body);
-        if (h.e === 2) {
+        if (h.e === 3) {
+            p = Promise.resolve().then(function () { return crypto.subtle.importKey("raw", linkBytes(o.linkKey), "AES-GCM", false, ["decrypt"]); }).then(function (ck) {
+                return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(h.iv), additionalData: aad(e.app, e.name, e.s) }, ck, body)
+                    .catch(function () { var w = new Error("The key in this link doesn't open it. Is the whole link there?"); w.code = "key"; throw w; });
+            }).then(function (ab) { return new Uint8Array(ab); });
+        } else if (h.e === 2) {
             if (h.kd !== "pbkdf2-sha256" || !(h.i >= 1000 && h.i <= 50000000)) return Promise.reject(new Error("This save uses a lock this page doesn't know."));
             if (!o.getPass) return Promise.reject(new Error("This save is locked with a passphrase."));
             var tries = 0;
@@ -332,31 +357,56 @@
         });
     }
 
-    /* save(app, name, data, {encrypt, onProgress(msg)}) -> {saveId, chunks, txs, bytes} */
+    /* the transaction id in a Keychain answer ("" when it gave none), and the newest transaction of the account whose
+       mes_store json passes test(json): read from the history, for wallets that don't tell the id */
+    function trxOf(r) { var x = r && r.result, id = typeof x === "string" ? x : x && (x.tx_id || x.id); return /^[0-9a-f]{40}$/.test(id || "") ? id : ""; }
+    function findTrx(account, test, tries) {
+        return H().call("condenser_api.get_account_history", [account, -1, 100, FILTER_CUSTOM_JSON, 0], { timeout: 15000 }).catch(function () { return []; }).then(function (r) {
+            for (var i = (r || []).length - 1; i >= 0; i--) if (ours(r[i])) { try { if (test(JSON.parse(r[i][1].op[1].json))) return r[i][1].trx_id; } catch (e) {} }
+            if (tries <= 1) return "";
+            return sleep(2500).then(function () { return findTrx(account, test, tries - 1); });
+        });
+    }
+
+    /* save(app, name, data, {encrypt, onProgress(msg), linkKey, chain, head}) -> {saveId, chunks, txs, bytes, trx} (trx only with chain) */
     function save(app, name, data, opt) {
         opt = opt || {};
         var say = opt.onProgress || function () {};
         return Promise.resolve().then(function () {
             var account = need();
-            if (opt.encrypt && (opt.lock || lockMode()) === "memo" && !memoOk()) { var ne = new Error(H().NO_MEMO || "Encryption is not available with this login."); ne.code = "nomemo-has"; throw ne; }
-            var mode = opt.lock || lockMode();
+            if (opt.encrypt && !opt.linkKey && (opt.lock || lockMode()) === "memo" && !memoOk()) { var ne = new Error(H().NO_MEMO || "Encryption is not available with this login."); ne.code = "nomemo-has"; throw ne; }
+            var mode = opt.linkKey ? "link" : opt.lock || lockMode();
             var getPw = (opt.encrypt && mode === "pass") ? (opt.pass || knownPass(account) ? Promise.resolve(opt.pass || knownPass(account)) : askPass({ mode: "save", account: account })) : Promise.resolve(null);
             return getPw.then(function (pw) {
             if (opt.encrypt && mode === "pass") { if (typeof pw !== "string") { var c = new Error("Cancelled."); c.code = "cancel"; throw c; } say("Locking the data with your passphrase (quantum-safe)…"); }
-            else if (opt.encrypt) say("Confirm in Keychain: encrypt the backup key to your own memo key…");
-            return pack(data, { encrypt: !!opt.encrypt, pass: pw == null ? undefined : pw, app: app, name: name, wrapKey: wrapKeyFor(account) });
+            else if (opt.encrypt && !opt.linkKey) say("Confirm in Keychain: encrypt the backup key to your own memo key…");
+            var none = "0000000000000000000000000000000000000000", head = opt.head || {};
+            if (opt.chain) { head = JSON.parse(JSON.stringify(head)); head.p = [none, none, none]; }   /* room for the ids of the earlier transactions: 20 chunks = 4 at most */
+            return pack(data, { encrypt: !!opt.encrypt, linkKey: opt.linkKey, head: head, pass: pw == null ? undefined : pw, app: app, name: name, wrapKey: wrapKeyFor(account) });
             }).then(function (pk) {
                 var jsons = chunkJsons(app, name, pk.saveId, pk.header, pk.payload);
-                var txs = buildTxs(account, jsons), i = 0;
+                var txs = buildTxs(account, jsons), i = 0, ids = [];
                 function next() {
-                    if (i >= txs.length) return { saveId: pk.saveId, chunks: jsons.length, txs: txs.length, bytes: pk.payload.length, header: pk.header };
-                    var t = txs[i];
+                    if (i >= txs.length) return { saveId: pk.saveId, chunks: jsons.length, txs: txs.length, bytes: pk.payload.length, header: pk.header, trx: ids[ids.length - 1] || "" };
+                    var t = txs[i], sent = JSON.parse(t[t.length - 1][1].json);
+                    if (opt.chain && i === txs.length - 1) {   /* chunk 0 is the last operation of the last transaction */
+                        if (ids.length) sent.h.p = ids.slice(); else delete sent.h.p;
+                        t[t.length - 1][1].json = JSON.stringify(sent);
+                    }
                     say("Confirm in Keychain: save part " + (i + 1) + " of " + txs.length + " to Hive…");
                     return (i ? sleep(TX_GAP_MS) : Promise.resolve()).then(function () {
                         return kcCall(function (k, done) {
                             k.requestBroadcast(account, t, "Posting", done, null, "Save " + app + " data to Hive" + (txs.length > 1 ? " (" + (i + 1) + "/" + txs.length + ")" : ""));
                         });
-                    }).then(function () { i++; return next(); });
+                    }).then(function (r) {
+                        if (!opt.chain) return "";
+                        var id = trxOf(r); if (id) return id;
+                        say("Looking for it on the blockchain…");
+                        return findTrx(account, function (j) { return j.s === sent.s && j.i === sent.i; }, 8).then(function (f) {
+                            if (!f) { var e = new Error("It was sent to Hive, but could not be found there yet. Look under Open my Hive saves in a minute before you save it again."); e.code = "notrx"; throw e; }
+                            return f;
+                        });
+                    }).then(function (id) { ids.push(id); i++; return next(); });
                 }
                 return next();
             });
@@ -431,7 +481,7 @@
     function forget(app, name, saveId) {
         return Promise.resolve().then(function () {
             var account = need();
-            return kcCall(function (k, done) { k.requestBroadcast(account, [customJson(account, tombstone(app, name, saveId))], "Posting", done, null, "Hide a Hive save"); });
+            return kcCall(function (k, done) { k.requestBroadcast(account, [customJson(account, tombstone(app, name, saveId))], "Posting", done, null, "Hide a Hive save"); });   /* trxOf(answer) = its transaction */
         });
     }
     /* hide several saves at once: up to OPS_PER_TX tombstones per transaction (one Keychain prompt each), TX_GAP_MS apart */
@@ -451,7 +501,7 @@
     function explorer(trx) { return "https://hivehub.dev/tx/" + encodeURIComponent(trx); }
 
     /* ---------- lock choice + passphrase dialog (browser only; self-contained CSS, light + dark) ---------- */
-    function lockLabel(e) { return !e || !e.encrypted ? "👁 public" : e.lock === "pass" ? "🛡 passphrase (quantum-safe)" : "🔒 memo key"; }
+    function lockLabel(e) { return !e || !e.encrypted ? "👁 public" : e.lock === "link" ? "🔗 link only" : e.lock === "pass" ? "🛡 passphrase (quantum-safe)" : "🔒 memo key"; }
     var CSS = ".mhs-ov{position:fixed;inset:0;z-index:2147483646;background:rgba(10,14,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}" +
         ".mhs-card{background:#fff;color:#1d2330;border-radius:12px;max-width:470px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 18px 60px rgba(0,0,0,.35)}" +
         ".mhs-card *{color:inherit;box-sizing:border-box}.mhs-card h3{margin:0 0 6px;font-size:1.15em;line-height:1.3}.mhs-card p{margin:6px 0;font-size:.93em}" +
@@ -564,7 +614,7 @@
         ID: ID, V: V, JSON_MAX: JSON_MAX, OPS_PER_TX: OPS_PER_TX, MAX_CHUNKS: MAX_CHUNKS,
         b64: b64, unb64: unb64, hex: hex, unhex: unhex, okName: okName, newSaveId: newSaveId,
         chunkJsons: chunkJsons, buildTxs: buildTxs, customJson: customJson, tombstone: tombstone, assemble: assemble,
-        pack: pack, unpack: unpack,
+        pack: pack, unpack: unpack, trxOf: trxOf, findTrx: findTrx,
         passKey: passKey, passBits: passBits, generatePass: generatePass, PASS_ROUNDS: PASS_ROUNDS, QPAGE: QPAGE,
         lockMode: lockMode, setLock: setLock, forgetPass: forgetPass, isRemembered: isRemembered, askPass: askPass, encModeUI: encModeUI, lockLabel: lockLabel,
         SINCE: SINCE, save: save, list: list, load: load, forget: forget, forgetMany: forgetMany, canEncrypt: canEncrypt, rcPercent: rcPercent, explorer: explorer
