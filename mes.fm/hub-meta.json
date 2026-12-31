@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-30",
+"generated":"2026-12-31",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -483,7 +483,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/file-check":{
@@ -1208,7 +1208,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/search-engines":{

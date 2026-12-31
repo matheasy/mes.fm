@@ -177,6 +177,13 @@ KEYMAP = {}
 SKIP_LINK = re.compile(r"peakd\.com|hive\.blog|ecency\.com|inleo\.io|mes\.fm/")
 
 
+def fix_hash(t):
+    """Old thumbnails have a raw "#" in the file name: the browser cuts the address there and the picture is broken (%23).
+    A bare "%", as in "70% Weight", is refused by the server (%25)."""
+    return re.sub(r'(https://cdn\.steemitimages\.com/\w+/)#([^"<>\n]*?\.(?:jpe?g|png|gif))',
+                  lambda m: m.group(1) + "%23" + re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", m.group(2)), t)
+
+
 def build(page, items, brands, today):
     key = page["hive"]
     meta = json.load(open(post_path(key, ".json"), encoding="utf-8"))
@@ -188,7 +195,7 @@ def build(page, items, brands, today):
     if first["hub"] == "911" and title.startswith("Part "):
         title = "#911Truth " + title
     poster = first["image"] or meta["image"] or (f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg" if yt else "")
-    poster = re.sub(r"^https://images\.hive\.blog/\d+x\d+/", "", poster)
+    poster = re.sub(r"^https://images\.hive\.blog/\d+x\d+/", "", fix_hash(poster))
     peakd = f'https://peakd.com/{meta["category"]}/@{meta["author"]}/{meta["permlink"]}'
     md_body, extra = clean_head(md)
     # old Steemit-era posts separate their lines with tab-only lines ("\t\n\t\n"): PeakD shows a break there, `marked`
@@ -196,6 +203,7 @@ def build(page, items, brands, today):
     md_body = re.sub(r"(?m)^[ \t]+$", "", md_body)
     md_body = md_body.replace("Old Testament, ?????", "Old Testament, \u05d9\u05d4\u05d5\u05d4")   # Hebrew lost on chain (#AntiGravity Part 1)
     body = M.postprocess(M.md_to_html(M.preprocess(md_body, speak, yt)), speak, yt)
+    body = fix_hash(body)   # before `poster not in body` below, else the thumbnail is added twice
     # pictures whose old host is gone (ipfs.busy.org) are page-local copies
     for old, new in IMAGES.get(page["slug"], {}).items():
         body = body.replace(f'src="{esc(old)}"', f'src="{new}"')
@@ -282,8 +290,7 @@ def build(page, items, brands, today):
         raise SystemExit(f"{page['slug']}: leftover from the reference page")
     i = T.index("</style>")
     T = T[:i] + CSS + T[i:]
-    # old thumbnails have a raw "#" in the file name: the browser cuts the address there and the picture is broken
-    T = re.sub(r'(https://cdn\.steemitimages\.com/\w+/)#', r"\1%23", T)
+    T = fix_hash(T)
     return T
 
 
