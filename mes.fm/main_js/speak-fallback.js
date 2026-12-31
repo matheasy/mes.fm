@@ -58,7 +58,7 @@
             "body.dark-mode .mes-spfb button:hover,body.dark .mes-spfb button:hover{background:#c4302b;color:#fff}" +
             "body.dark-mode .mes-spfb .mes-spfb-alt,body.dark .mes-spfb .mes-spfb-alt{color:#8ab4f8}" +
             "body.dark-mode .mes-spfb.is-hot,body.dark .mes-spfb.is-hot{color:#ffb4ab}" +
-            ".mes-vspeed.has-spfb{flex-wrap:nowrap}.mes-vspeed .mes-spfb{margin:0 auto 0 0;font-size:1em;flex:0 1 auto;min-width:0}.mes-vspeed.has-spfb .mes-vspeed__g,.mes-vspeed.has-spfb .mes-vspeed__lab{flex:none;white-space:nowrap}@media (max-width:560px){.mes-vspeed.has-spfb{flex-wrap:wrap;row-gap:.45em}.mes-vspeed.has-spfb .mes-spfb{flex:1 1 100%}}";
+            ".mes-vspeed .mes-spfb{margin:0 auto 0 0;font-size:1em;flex:0 1 auto;min-width:0}.mes-vspeed.has-spfb .mes-vspeed__g,.mes-vspeed.has-spfb .mes-vspeed__lab{flex:none;white-space:nowrap}@media (max-width:560px){.mes-vspeed.has-spfb{flex-wrap:wrap;row-gap:.45em}.mes-vspeed.has-spfb .mes-spfb{flex:1 1 100%}}";
         document.head.appendChild(st);
     }
 
