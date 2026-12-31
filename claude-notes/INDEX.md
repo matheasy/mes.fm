@@ -182,6 +182,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2
 - `reynolds-number-calculator.md`: Reynolds Number Calculator + Sum of Integers Calculator
+- `rock-rumble.md`: MES Rock Rumble; Source; Two arenas; Exact arithmetic; Levels are not ranked; Balance; Avatars; Rocks turn but the light does not; Debug; Icon and share picture
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
 - `school-physics.md`: School Physics hub + simulators; Shared kit

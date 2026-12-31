@@ -1171,6 +1171,11 @@
 "updated":"2026-12-24",
 "type":"Calculator"
 },
+"/rock-rumble":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
+"type":"Game"
+},
 "/scan":{
 "added":"2026-12-12",
 "updated":"2026-12-26",

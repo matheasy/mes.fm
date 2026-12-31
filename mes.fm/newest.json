@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/clicker",
    "title": "Clicker: Design Your Own",
    "icon": "/img/clicker-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/sp500",
-   "title": "S&P 500 Tracker",
-   "icon": "/img/sp500-logo.png",
-   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
   {
    "href": "/clicker",
    "title": "Clicker: Design Your Own",
@@ -250,14 +258,6 @@
    "title": "Shared DNA Calculator",
    "icon": "/img/shared-dna-calculator-logo.png",
    "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
-   "href": "/alternating-series-calculator",
-   "title": "Alternating Series Calculator",
-   "icon": "/img/alternating-series-calculator-logo.png",
-   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
    "added": "2026-12-28",
    "kind": "calculator"
   }

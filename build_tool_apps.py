@@ -2381,6 +2381,13 @@ APPS = {
                 desc="A free clicker game where you design the thing you click: a cookie, a donut, a rubber duck, a clicky key cap, a paw and more, in any colours, with toppings, faces, 26 sounds and tunes that play as you tap. Hire helpers from a puppy to a star whale, catch lucky stars, finish goals, throw parties, and come back to the sprinkles they made while you were away. Play the 60 second Rush for the Hive leaderboard. Nothing to buy, works offline, and your game can be saved to a file, your cloud or Hive.",
                 meta_desc="Free clicker game you design yourself: cookies, donuts, key caps, any colours, 26 sounds and tunes. Helpers, offline progress and a 60 second Rush.",
                 js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+    # MES Rock Rumble (2026-12-30, mes.fm/rock-rumble): cannon cart against bouncing numbered rocks, riders from /avatar. tool_apps_src/rock-rumble
+    # (lib.js = MESRock rules + bot + ranked records, art.js, sound.js, app.js). Tests: rock-rumble-tests.js.
+    "rock-rumble": dict(title="MES Rock Rumble", page_title="Rock Rumble: Blast the Bouncing Rocks, 60 Levels",
+                tag="Slide the cart. Break the rocks. Mind your head.", accent="#b4430f", dark="#83300a", tint="#ffe8db",
+                desc="A free rock blasting game. Slide your cannon cart under bouncing rocks and shoot their numbers down to zero: every rock breaks into two smaller ones. 60 levels in six places, six bosses, ice, lava, iron and boom rocks, power-ups, and a workshop for the coins you catch. Put your own MES avatar in the cart. Today's Rumble and Endless have Hive leaderboards. Nothing to buy, works offline.",
+                meta_desc="Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.",
+                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Landsnip (2026-12-23, mes.fm/landsnip): land-capture game (leave your land, draw a loop, come home). tool_apps_src/landsnip (lib.js = MESSnip rules + maps +
     # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
     "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",
