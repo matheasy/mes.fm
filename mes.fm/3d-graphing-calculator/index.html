@@ -328,7 +328,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.g3-ibtn {cursor:pointer;border:0;background:transparent;color:#778;font-size:1.05em;padding:0.3em 0.3em;border-radius:0.3em;line-height:1;margin-top:0.2em;}
 	.g3-ibtn:hover {background:#eef1f5;color:#222;}
 	.g3-eye[aria-pressed="false"] {opacity:0.45;}
-	.g3-gear[aria-expanded="true"] {background:#eef1f5;color:#222;}
+	#g3 .g3-gear {display:inline-flex;align-items:center;justify-content:center;min-width:2em;min-height:2em;padding:0.25em;border:1px solid var(--accent);background:#fff;color:var(--accent);} #g3 .g3-gear svg {display:block;}
+	#g3 .g3-gear:hover {background:#ece6fa;} #g3 .g3-gear[aria-expanded="true"] {background:var(--accent);color:#fff;}
+	html body.dark-mode #g3.tu .g3-gear {background:#22252b;color:#c9b6ff;border-color:#8f74d8;} html body.dark-mode #g3.tu .g3-gear[aria-expanded="true"] {background:#c9b6ff;color:#17131f;}
+	#g3 .g3-toolbar button[hidden], #g3 .g3-opts .g3-an[hidden] {display:none;} #g3 .g3-opts .g3-an {flex:1 1 100%;}
 	.g3-opts {flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0.4em 0.9em;align-items:center;margin:0.1em 0 0.2em 2.1em;font-size:0.85em;color:#4a5160;}
 	.g3-opts[hidden] {display:none;}
 	.g3-opts label {display:inline-flex;gap:0.35em;align-items:center;}
@@ -346,7 +349,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.g3-param .g3-lim input {width:4.2em;padding:0.1em 0.25em;font-size:1em;border:1px solid #cfd5dd;border-radius:0.25em;background:#fff;color:#222;}
 	.g3-play[aria-pressed="true"] {color:var(--accent);}
 	.g3-domain {border-top:1px solid #eceff3;margin-top:0.6em;}
-	.g3-dom-row {display:grid;grid-template-columns:1.2em 4.6em 1fr 4.6em;gap:0.5em;align-items:center;margin:0.35em 0;font-size:0.92em;}
+	.g3-dom-row {display:grid;grid-template-columns:minmax(1.2em,auto) 4.6em 1fr 4.6em;gap:0.5em;align-items:center;margin:0.35em 0;font-size:0.92em;}
 	.g3-dom-row b {font-family:ui-monospace,Menlo,monospace;}
 	.g3-dom-row input {width:100%;min-width:0;padding:0.25em 0.35em;border:1px solid #b9c1cc;border-radius:0.3em;background:#fff;color:#222;font-family:ui-monospace,Menlo,monospace;}
 	.g3-dom-row input.is-err {border-color:#b3261e;}
@@ -723,7 +726,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .g3-msg.is-err{color:#e87973}
 	body.dark-mode .g3-ibtn{color:#9b9ba1}
 	body.dark-mode .g3-ibtn:hover{background:#191c20;color:#dddddd}
-	body.dark-mode .g3-gear[aria-expanded="true"]{background:#191c20;color:#dddddd}
+	body.dark-mode #g3 .g3-gear{background:#1a1a1a}
+	body.dark-mode #g3 .g3-gear:hover{background:#1b1527}
 	body.dark-mode .g3-opts{color:#a4a8b0}
 	body.dark-mode .g3-opts select{border:1px solid #2f3742;background:#1a1a1a;color:#dddddd}
 	body.dark-mode .g3-keys button{border:1px solid #2f3742;background:#17181c;color:#cccccc}
@@ -1011,7 +1015,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="g3-dom-row"><b>z</b><input type="text" inputmode="text" data-ax="z" data-i="0" aria-label="z from"><div class="g3-dual" data-ax="z"><i></i><button type="button" role="slider" data-i="0" aria-label="z from"></button><button type="button" role="slider" data-i="1" aria-label="z to"></button></div><input type="text" inputmode="text" data-ax="z" data-i="1" aria-label="z to"></div>
 					<label class="g3-ck"><input type="checkbox" id="g3-rz"> Zooming the graph grows or shrinks the region</label>
 					<div class="g3-dom-acts"><button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-fit" title="Choose z so that the surfaces fit">Fit z to the surface</button> <button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-reset">Reset to −5 … 5</button></div>
-					<p class="tu-note">Drag the ends of a bar, or its middle to move it. Surfaces are cut off at the edge of the region.</p>
+					<p class="tu-note">Drag the ends of a bar, or its middle to move it. Shift + scroll on the graph changes the size. Surfaces are cut off at the edge of the region.</p>
 				</div>
 			</div>
 			<div class="g3-main">
@@ -1019,13 +1023,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="g3-sidebtn" class="g3-sidebtn" title="Show the equations list again">&#9776; Show equations</button>
 					<button type="button" id="g3-home" title="Reset the view" aria-label="Reset view">⌂</button>
 					<button type="button" id="g3-zout" title="Zoom out" aria-label="Zoom out">&minus;</button><button type="button" id="g3-zin" title="Zoom in" aria-label="Zoom in">+</button>
-					<button type="button" id="g3-rzb" aria-pressed="true"></button>
+					<button type="button" id="g3-rzb" aria-pressed="false"></button>
 					<button type="button" data-view="top" title="Look down from above">Top</button>
 					<button type="button" data-view="front" title="Look from the front (along y)">Front</button>
 					<button type="button" data-view="side" title="Look from the side (along x)">Side</button>
 					<button type="button" data-view="iso" title="Isometric view">Iso</button>
 					<button type="button" id="g3-spin" title="Rotate automatically" aria-pressed="false">⟳ Spin</button>
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
+					<button type="button" id="g3-names" aria-pressed="true" hidden></button>
 					<button type="button" id="g3-grid" title="Show the grid on the xy plane" aria-pressed="true">Grid</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
@@ -1039,7 +1044,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="g3-full" title="Full screen" aria-label="Full screen">⛶</button>
 				</div>
 				<div class="g3-stage" id="g3-stage">
-					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, Shift and scroll to change the graphed region, arrow keys to rotate."></canvas>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move this slider (double-click: back to the corner)" aria-label="Move the transparency slider: drag it, or use the arrow keys">&#10303;</button><label>Transparency <input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv"></output><button type="button" id="g3-trx" title="Hide this slider (Format shows it again)" aria-label="Hide the transparency slider">&#10005;</button></div>
@@ -1048,7 +1053,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
 				<div class="g3-panel" id="g3-panel" role="dialog" hidden></div>
-				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom (<b>Zoom: region</b> shows more or less of the graph, <b>Zoom: view</b> only moves you closer) &middot; point at a surface to read its (x, y, z), click or tap it to keep the point.</p>
+				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; <b>Shift + scroll</b> to show more or less of the graph (the <b>Zoom</b> button swaps the two) &middot; point at a surface to read its (x, y, z), click or tap it to keep the point.</p>
 			</div>
 			<div class="g3-vgrip" id="g3-vgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag up or down to resize (double-click: normal size)" aria-label="Height of the graph"></div>
 		</div>
@@ -1064,12 +1069,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<tr><td><code>(u cos(v), u sin(v), u)</code></td><td>a parametric surface; <code>{0&lt;=u&lt;=2, 0&lt;=v&lt;=2π}</code> sets the ranges (default 0 to 2π)</td></tr>
 					<tr><td><code>(1, 2, 3)</code></td><td>a point</td></tr>
 					<tr><td><code>a = 2</code> &nbsp; <code>z = a sin(x)</code></td><td>letters become sliders; define one with <code>a = 2</code> and press ▶ to animate</td></tr>
-					<tr><td><code>f(x, y) = x y</code> &nbsp; <code>z = f(x, 2)</code></td><td>define your own functions (a 2-variable one is also drawn)</td></tr>
+					<tr><td><code>f(x, y) = x y</code> &nbsp; <code>z = f(x, 2)</code></td><td>define your own functions (a 2-variable one is also drawn; <code>P(L, K) = L K</code> names the axes L, K and P)</td></tr>
 					<tr><td><code>z = x^2 + y^2 {z &lt; 4}</code></td><td>restrict where a surface is drawn</td></tr>
 					<tr><td><code>sqrt</code> <code>abs</code> <code>|x|</code> <code>⌊x⌋</code> <code>⌈x⌉</code> <code>ln</code> <code>log</code> <code>exp</code> <code>sin</code> <code>cos</code> <code>tan</code> <code>atan2</code> <code>sinh</code> <code>mod</code> <code>root</code> <code>min</code> <code>max</code> <code>ylm(l, m, θ, φ)</code> <code>legendre(l, m, x)</code> <code>pi</code> <code>e</code></td><td>functions and constants (<code>ylm</code> = real spherical harmonic, θ from the z axis, φ around it: see the Examples) (<code>⌊ ⌋</code> and <code>⌈ ⌉</code> are on the <a href="/symbols">Symbol Copier</a>)</td></tr>
 				</tbody>
 			</table>
-			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines, own transparency and a label, and gives you the equation as LaTeX.</p>
+			<p class="tu-note">The ⚙ button beside an equation opens its settings: colouring (solid or by height), grid lines, own transparency, a label and the names of the axes. It also gives you the equation as LaTeX.</p>
 			<p class="tu-note">Equations are shown the way you would write them by hand. Click one to change it.</p>
 		</div>
 
@@ -1164,7 +1169,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=11" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=12" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

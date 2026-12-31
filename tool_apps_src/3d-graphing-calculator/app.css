@@ -19,7 +19,10 @@
 	.g3-ibtn {cursor:pointer;border:0;background:transparent;color:#778;font-size:1.05em;padding:0.3em 0.3em;border-radius:0.3em;line-height:1;margin-top:0.2em;}
 	.g3-ibtn:hover {background:#eef1f5;color:#222;}
 	.g3-eye[aria-pressed="false"] {opacity:0.45;}
-	.g3-gear[aria-expanded="true"] {background:#eef1f5;color:#222;}
+	#g3 .g3-gear {display:inline-flex;align-items:center;justify-content:center;min-width:2em;min-height:2em;padding:0.25em;border:1px solid var(--accent);background:#fff;color:var(--accent);} #g3 .g3-gear svg {display:block;}
+	#g3 .g3-gear:hover {background:var(--tint);} #g3 .g3-gear[aria-expanded="true"] {background:var(--accent);color:#fff;}
+	html body.dark-mode #g3.tu .g3-gear {background:#22252b;color:#c9b6ff;border-color:#8f74d8;} html body.dark-mode #g3.tu .g3-gear[aria-expanded="true"] {background:#c9b6ff;color:#17131f;}
+	#g3 .g3-toolbar button[hidden], #g3 .g3-opts .g3-an[hidden] {display:none;} #g3 .g3-opts .g3-an {flex:1 1 100%;}
 	.g3-opts {flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0.4em 0.9em;align-items:center;margin:0.1em 0 0.2em 2.1em;font-size:0.85em;color:#4a5160;}
 	.g3-opts[hidden] {display:none;}
 	.g3-opts label {display:inline-flex;gap:0.35em;align-items:center;}
@@ -37,7 +40,7 @@
 	.g3-param .g3-lim input {width:4.2em;padding:0.1em 0.25em;font-size:1em;border:1px solid #cfd5dd;border-radius:0.25em;background:#fff;color:#222;}
 	.g3-play[aria-pressed="true"] {color:var(--accent);}
 	.g3-domain {border-top:1px solid #eceff3;margin-top:0.6em;}
-	.g3-dom-row {display:grid;grid-template-columns:1.2em 4.6em 1fr 4.6em;gap:0.5em;align-items:center;margin:0.35em 0;font-size:0.92em;}
+	.g3-dom-row {display:grid;grid-template-columns:minmax(1.2em,auto) 4.6em 1fr 4.6em;gap:0.5em;align-items:center;margin:0.35em 0;font-size:0.92em;}
 	.g3-dom-row b {font-family:ui-monospace,Menlo,monospace;}
 	.g3-dom-row input {width:100%;min-width:0;padding:0.25em 0.35em;border:1px solid #b9c1cc;border-radius:0.3em;background:#fff;color:#222;font-family:ui-monospace,Menlo,monospace;}
 	.g3-dom-row input.is-err {border-color:#b3261e;}

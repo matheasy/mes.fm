@@ -542,11 +542,24 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
 		return r;
+	}
+	/** the axes are called what the first drawn equation calls them: P(L, K) = ... gives [L, K, P]; null = the usual x, y, z.
+	 *  Reads the text, so the names stay while the rest is still being typed. rows: {text, desc, err, show} */
+	function axisNames(rows) {
+		for (var i = 0; i < rows.length; i++) {
+			var r = rows[i], m = r.show === false ? null : /^\s*([A-Za-z])\s*\(\s*([A-Za-z])\s*,\s*([A-Za-z])\s*\)\s*=/.exec(r.text); if (r.show === false) continue;
+			if (m && !VARS[m[1]] && m[1] !== 'e') {
+				if (m[2] === m[3] || m[1] === m[2] || m[1] === m[3] || m[2] === 'x' && m[3] === 'y' && /[fgh]/.test(m[1])) return null;   // z = f(x, y) is the usual way
+				return [m[2], m[3], m[1]];
+			}
+			if (!r.err && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind)) return null;
+		}
+		return null;
 	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
@@ -627,7 +640,7 @@ var G3 = (function () {
 		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
 		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
 	}
-	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

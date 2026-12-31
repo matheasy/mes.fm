@@ -542,11 +542,24 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
 		return r;
+	}
+	/** the axes are called what the first drawn equation calls them: P(L, K) = ... gives [L, K, P]; null = the usual x, y, z.
+	 *  Reads the text, so the names stay while the rest is still being typed. rows: {text, desc, err, show} */
+	function axisNames(rows) {
+		for (var i = 0; i < rows.length; i++) {
+			var r = rows[i], m = r.show === false ? null : /^\s*([A-Za-z])\s*\(\s*([A-Za-z])\s*,\s*([A-Za-z])\s*\)\s*=/.exec(r.text); if (r.show === false) continue;
+			if (m && !VARS[m[1]] && m[1] !== 'e') {
+				if (m[2] === m[3] || m[1] === m[2] || m[1] === m[3] || m[2] === 'x' && m[3] === 'y' && /[fgh]/.test(m[1])) return null;   // z = f(x, y) is the usual way
+				return [m[2], m[3], m[1]];
+			}
+			if (!r.err && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind)) return null;
+		}
+		return null;
 	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
@@ -627,7 +640,7 @@ var G3 = (function () {
 		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
 		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
 	}
-	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
@@ -727,7 +740,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function undoBtns() { $('g3-undo').disabled = histAt < 1; $('g3-redo').disabled = histAt >= hist.length - 1; }
 	function undo(d) { if (saveTimer) saveNow(); if (histAt + d < 0 || histAt + d >= hist.length) return; histAt += d; var c = cam; show(JSON.parse(hist[histAt])); cam = c; undoBtns(); requestRender(); }
 	/* put a whole graph on the page */
-	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); fmtPaint(); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
+	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); axPaint(); rows.forEach(updateMsg); renderParams(true); fmtPaint(); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
 	$('g3-undo').onclick = function () { undo(-1); }; $('g3-redo').onclick = function () { undo(1); };
 	layoutEl.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); } });
 
@@ -757,6 +770,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		paramOrder.forEach(function (n) { pmeta[n].row = defined[n] || 0; });
 		Object.keys(pmeta).forEach(function (n) { if (paramOrder.indexOf(n) < 0) { pmeta[n].play = false; } });
 	}
+	/* What the axes are called: your own name (Format), else the first equation's letters (St.an), else x, y, z */
+	var autoN = null, axSig = '';
+	function axName(i) { return St[['xn', 'yn', 'zn'][i]] || (St.an && autoN ? autoN[i] : 'xyz'[i]); }
+	function axShort(i) { var n = axName(i); return n.length < 4 ? n : 'xyz'[i]; }   // where there is only room for a letter
+	function axPaint() {
+		autoN = G3.axisNames(rows); var sig = [0, 1, 2].map(axName).join('|') + '|' + (autoN || ''); if (sig === axSig) return; axSig = sig;
+		var b = $('g3-names'), own = autoN && [0, 1, 2].some(function (i) { return !St[['xn', 'yn', 'zn'][i]] && autoN[i] !== 'xyz'[i]; });
+		b.hidden = !own; b.setAttribute('aria-pressed', String(!!St.an)); b.textContent = 'Names: ' + (St.an && autoN ? autoN : ['x', 'y', 'z']).join(', '); b.title = St.an ? 'The axes are named after the equation. Click: x, y, z' : 'Click to name the axes after the equation: ' + (autoN || []).join(', ');
+		['x', 'y', 'z'].forEach(function (a, i) {
+			var n = axShort(i), row = $('g3-domain').querySelector('.g3-dual[data-ax=' + a + ']').parentNode; row.querySelector('b').textContent = n;
+			Array.prototype.forEach.call(row.querySelectorAll('[data-i]'), function (el) { el.setAttribute('aria-label', n + (el.dataset.i === '0' ? ' from' : ' to')); });
+			if (i < 2) { var p = $('g3-p' + a); p.parentNode.querySelector('b').textContent = n; p.setAttribute('aria-label', n + ' of the point'); $('g3-p' + a + 'n').setAttribute('aria-label', n + ' value'); } else $('g3-dom-fit').textContent = 'Fit ' + n + ' to the surface';
+		});
+		rows.forEach(updateMsg); fmtPaint(); if (T) { buildHelpers(); pinPaint(); }
+	}
+	function namesRow() { return autoN && rows.filter(function (r) { return r.show && G3.axisNames([r]); })[0]; }   // the equation the letters come from
+	$('g3-names').addEventListener('click', function () { styled(withK('an', St.an ? 0 : 1)); });
 	function piStr(v) {   // 12.566 -> "4π", -1.5708 -> "-π/2"
 		var k2 = Math.round(v / Math.PI * 2);
 		if (!v || Math.abs(v / Math.PI * 2 - k2) > 1e-9) return G3.fmtn(v);
@@ -768,7 +798,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (r.err) return r.err;
 		var d = r.desc; if (!d) return '';
 		switch (d.kind) {
-			case 'surface': return (d.def ? 'function ' + d.def + ', drawn as ' : '') + 'surface ' + d.axis + ' = f(' + (d.axis === 'z' ? 'x, y' : d.axis === 'x' ? 'y, z' : 'x, z') + ')';
+			case 'surface': if (d.def && St.an && autoN && d.def === autoN[2] + '(' + autoN[0] + ', ' + autoN[1] + ')') return 'function ' + d.def + ', drawn as a surface';
+				return (d.def ? 'function ' + d.def + ', drawn as ' : '') + 'surface ' + d.axis + ' = f(' + (d.axis === 'z' ? 'x, y' : d.axis === 'x' ? 'y, z' : 'x, z') + ')';
 			case 'def': return 'function ' + d.def;
 			case 'implicit': return 'implicit surface';
 			case 'curve': return 'curve, t ∈ ' + rng(d.t);
@@ -794,13 +825,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			el.innerHTML = '<input type="color" class="g3-color" aria-label="Colour" value="' + r.color + '">' +
 				'<div class="g3-rowmain"><textarea class="g3-in" rows="1" wrap="soft" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="z = x^2 - y^2  or: graph a sphere with radius 7" aria-label="Expression"></textarea><div class="g3-msg"></div></div>' +
 				'<button type="button" class="g3-ibtn g3-eye" aria-label="Show or hide" aria-pressed="' + r.show + '" title="Show / hide">◉</button>' +
-				'<button type="button" class="g3-ibtn g3-gear" aria-label="Style options" aria-expanded="' + r.open + '" title="Colour, grid lines, transparency, label">⚙</button>' +
+				'<button type="button" class="g3-ibtn g3-gear" aria-label="Settings of this equation" aria-expanded="' + r.open + '" title="Settings: colour, grid lines, transparency, label, axis names"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.6 2.9 1.7.7L18.8 4l2.8 2.8-1.6 2.5.7 1.7L23 11.5v1l-2.3.6-.7 1.7 1.6 2.4-2.8 2.8-2.5-1.6-1.7.7L14 22h-4l-.6-2.9-1.7-.7L5.2 20l-2.8-2.8L4 14.7l-.7-1.7L1 12.5v-1l2.3-.6.7-1.7L2.4 6.8 5.2 4l2.5 1.6 1.7-.7zM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg></button>' +
 				'<button type="button" class="g3-ibtn g3-del" aria-label="Delete" title="Delete">✕</button>' +
 				'<div class="g3-opts"' + (r.open ? '' : ' hidden') + '>' +
 				'<label>Colour <select class="g3-style"><option value="s">Solid</option><option value="h">By height</option></select></label>' +
 				'<label><input type="checkbox" class="g3-wire"> Grid lines</label>' +
 				'<label>Transparency <input type="range" class="g3-op" min="0" max="90" step="5" aria-label="Transparency of this one"><output class="g3-opv"></output></label><button type="button" class="g3-same" title="Follow the slider on the graph again">Same as the others</button>' +
-				'<label class="g3-lbl"><input type="checkbox" class="g3-lab"> Label <input type="text" class="g3-ltext" maxlength="120" placeholder="the equation itself" aria-label="Words of the label"></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
+				'<label class="g3-lbl"><input type="checkbox" class="g3-lab"> Label <input type="text" class="g3-ltext" maxlength="120" placeholder="the equation itself" aria-label="Words of the label"></label><label class="g3-an" hidden><input type="checkbox" class="g3-anc"> <span></span></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
 			el.querySelector('.g3-in').value = r.text;
 			el.querySelector('.g3-style').value = r.style;
 			el.querySelector('.g3-ltext').value = r.lt;
@@ -810,7 +841,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	/* how see-through a row is: its own value, or the slider's for surfaces (curves and points stay solid) */
 	function opOf(r) { return r.op != null ? r.op : isSurf(r) ? 1 - St.tr / 100 : 1; }
 	function labOn(r) { return r.lab === -1 ? !!r.desc && r.desc.kind === 'point' : !!r.lab; }
-	function paintOpts(r) { var el = rowEl(r); if (!el) return; var t = Math.round((1 - opOf(r)) * 100); el.querySelector('.g3-op').value = t; el.querySelector('.g3-opv').textContent = t + '%'; el.querySelector('.g3-same').hidden = r.op == null; el.querySelector('.g3-lab').checked = labOn(r); }
+	function paintOpts(r) { var el = rowEl(r); if (!el) return; var t = Math.round((1 - opOf(r)) * 100); el.querySelector('.g3-op').value = t; el.querySelector('.g3-opv').textContent = t + '%'; el.querySelector('.g3-same').hidden = r.op == null; el.querySelector('.g3-lab').checked = labOn(r); var a = el.querySelector('.g3-an'); a.hidden = r !== namesRow(); if (!a.hidden) { a.querySelector('span').textContent = 'Name the axes ' + autoN.join(', ') + ' (off: x, y, z)'; a.querySelector('input').checked = !!St.an; } }
 	function rowEl(r) { return $('g3-rows').querySelector('[data-id="' + r.id + '"]'); }
 	function updateMsg(r) {
 		var el = rowEl(r); if (!el) return; var m = el.querySelector('.g3-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'g3-msg' + (r.err && !w ? ' is-err' : '');
@@ -833,12 +864,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), c = e.target.classList;
 		if (c.contains('g3-style')) { r.style = e.target.value; restyle(r); saveSoon(); }
 		else if (c.contains('g3-lab')) { r.lab = e.target.checked ? 1 : 0; r.lx = r.ly = null; r.lz = 0; fmtPaint(); syncLabels(); requestRender(); saveSoon(); }
+		else if (c.contains('g3-anc')) styled(withK('an', e.target.checked ? 1 : 0));
 		else if (c.contains('g3-wire')) { r.wire = e.target.checked ? 1 : 0; restyle(r); saveSoon(); }
 	});
 	boxRows.addEventListener('focusin', function (e) { var el = e.target.closest('.g3-row'); if (!el) return; if (e.target.classList.contains('g3-in')) lastInput = e.target; setActive(+el.dataset.id); });
 	boxRows.addEventListener('click', function (e) {
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), b;
-		if ((b = e.target.closest('.g3-eye'))) { r.show = !r.show; b.setAttribute('aria-pressed', String(r.show)); restyle(r); saveSoon(); }
+		if ((b = e.target.closest('.g3-eye'))) { r.show = !r.show; b.setAttribute('aria-pressed', String(r.show)); restyle(r); axPaint(); saveSoon(); }
 		else if ((b = e.target.closest('.g3-gear'))) { r.open = !r.open; b.setAttribute('aria-expanded', String(r.open)); el.querySelector('.g3-opts').hidden = !r.open; }
 		else if (e.target.closest('.g3-same')) { r.op = null; paintOpts(r); restyle(r); saveSoon(); }
 		else if (e.target.closest('.g3-lxc')) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); }
@@ -947,8 +979,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 	function evalConst(s) { try { var c = G3.compile(s, { P: {}, F: {}, M: M, userFns: {} }); if (c.used.params.length || c.used.x || c.used.y || c.used.z || c.used.u || c.used.v || c.used.t) return NaN; return c.fn(0, 0, 0, 0, 0, 0); } catch (e) { return NaN; } }
 	/* The region: a Size slider for all of it, a bar with two ends per axis, boxes to type in, and (rz) the zoom of the graph */
-	var RZ = 'mes-graph3d:rz', rz = true, sizing = null, tracks = {};
-	try { rz = localStorage.getItem(RZ) !== '0'; } catch (e) {}
+	var RZ = 'mes-graph3d:rz2', rz = false, sizing = null, tracks = {};
+	try { rz = localStorage.getItem(RZ) === '1'; } catch (e) {}
 	function setDom(d, busy, zoomed) { dom = d; if (!zoomed) homeDom = null; renderDom(); domChanged(busy); saveSoon(); }
 	function sizePos(h) { return Math.round((Math.log10(h) + 2) / 6 * 1000); }   // 0.01 ... 10,000
 	function domPaint() {
@@ -996,10 +1028,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-dom-reset').addEventListener('click', function () { setDom(cloneDom(DEF_DOM)); });
 	$('g3-dom-fit').addEventListener('click', function () {
 		var z = G3.fitZ(rows.filter(function (r) { return r.show && !r.err; }).map(function (r) { return r.desc; }), dom); if (!z) { toast('Type a surface such as z = x^2 - y^2 first.'); return; }
-		var n = cloneDom(dom); n.z = z; setDom(n); toast('z from ' + G3.fmtn(z[0]) + ' to ' + G3.fmtn(z[1]));
+		var n = cloneDom(dom); n.z = z; setDom(n); toast(axShort(2) + ' from ' + G3.fmtn(z[0]) + ' to ' + G3.fmtn(z[1]));
 	});
 	function setRz(on) { rz = on; try { localStorage.setItem(RZ, on ? '1' : '0'); } catch (e) {} rzPaint(); }
-	function rzPaint() { var b = $('g3-rzb'); $('g3-rz').checked = rz; b.textContent = rz ? 'Zoom: region' : 'Zoom: view'; b.setAttribute('aria-pressed', String(rz)); b.title = rz ? 'Zooming shows more or less of the graph. Click: zoom only moves you closer.' : 'Zooming moves you closer. Click: zoom shows more or less of the graph.'; }
+	function rzPaint() { var b = $('g3-rzb'); $('g3-rz').checked = rz; b.textContent = rz ? 'Zoom: region' : 'Zoom: view'; b.setAttribute('aria-pressed', String(rz)); b.title = rz ? 'Scrolling shows more or less of the graph; Shift + scroll moves you closer. Click to swap.' : 'Scrolling moves you closer; Shift + scroll shows more or less of the graph. Click to swap.'; }
 	$('g3-rzb').addEventListener('click', function () { setRz(!rz); }); rzPaint();
 
 	/* ---------- 3D engine ---------- */
@@ -1080,7 +1112,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var L2 = rows.filter(function (r) { return r.show && !r.err && r.desc && r.desc.kind === 'surface' && r.desc.axis === 'z'; }), html = '';
 		if (T && renderer) { pinGroup = new T.Group(); scene.add(pinGroup); }
 		L2.forEach(function (r) {
-			var p = G3.probe(r.desc, pin.x, pin.y); html += '<p><i style="background:' + inkColor(r.color) + '"></i>' + (p ? 'z = <b>' + G3.fmtn(+p.z.toPrecision(6)) + '</b><br><span>slope along x ' + (isFinite(p.dx) ? G3.fmtn(+p.dx.toPrecision(5)) : '&ndash;') + ', along y ' + (isFinite(p.dy) ? G3.fmtn(+p.dy.toPrecision(5)) : '&ndash;') + '</span>' : 'no value here') + '</p>';
+			var p = G3.probe(r.desc, pin.x, pin.y); html += '<p><i style="background:' + inkColor(r.color) + '"></i>' + (p ? esc(axShort(2)) + ' = <b>' + G3.fmtn(+p.z.toPrecision(6)) + '</b><br><span>slope along ' + esc(axShort(0)) + ' ' + (isFinite(p.dx) ? G3.fmtn(+p.dx.toPrecision(5)) : '&ndash;') + ', along ' + esc(axShort(1)) + ' ' + (isFinite(p.dy) ? G3.fmtn(+p.dy.toPrecision(5)) : '&ndash;') + '</span>' : 'no value here') + '</p>';
 			if (!p || !pinGroup || p.z < dom.z[0] || p.z > dom.z[1]) return;
 			var s = pinDot(pin.x, pin.y, p.z); if (!pinTop || r.id === pin.row) pinTop = { at: s.position, t: '(' + G3.fmtn(pin.x) + ', ' + G3.fmtn(pin.y) + ', ' + G3.fmtn(G3.sig(p.z, 5)) + ')' };
 		});
@@ -1329,17 +1361,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			tx.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [sx(v), s.ys * (hy + off), -hz]; }, 0); });
 			ty.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.xs * (hx + off), sy(v), -hz]; }, 1); });
 			tz.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.zc[0] * (hx + off * 0.7), s.zc[1] * (hy + off * 0.7), sz(v)]; }, 2); });
-			addLabel(St.xn || 'x', 'g3-label--axis', function (s) { return [0, s.ys * (hy + off * 2.6), -hz]; }, 0);
-			addLabel(St.yn || 'y', 'g3-label--axis', function (s) { return [s.xs * (hx + off * 2.6), 0, -hz]; }, 1);
-			addLabel(St.zn || 'z', 'g3-label--axis', function (s) { return [s.zc[0] * (hx + off * 1.6), s.zc[1] * (hy + off * 1.6), 0]; }, 2);
+			addLabel(axName(0), 'g3-label--axis', function (s) { return [0, s.ys * (hy + off * 2.6), -hz]; }, 0);
+			addLabel(axName(1), 'g3-label--axis', function (s) { return [s.xs * (hx + off * 2.6), 0, -hz]; }, 1);
+			addLabel(axName(2), 'g3-label--axis', function (s) { return [s.zc[0] * (hx + off * 1.6), s.zc[1] * (hy + off * 1.6), 0]; }, 2);
 			// and on the lines themselves: the edges are out of the picture when you zoom in. A long name stays at the edge only
-			tips.forEach(function (p, i) { if (!p) return; var n = St[['xn', 'yn', 'zn'][i]]; tipName(i, p, n && n.length < 4 ? n : 'xyz'[i]); });
+			tips.forEach(function (p, i) { if (p) tipName(i, p, axShort(i)); });
 		} else if (St.al) {   // no lines: no numbers and names in the air either
 			var ox2 = Math.max(-hx, Math.min(hx, sx(0))), oy2 = Math.max(-hy, Math.min(hy, sy(0))), oz2 = Math.max(-hz, Math.min(hz, sz(0)));
 			tx.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [sx(v), oy2 - off * 0.8, oz2]; }, 0); });
 			ty.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.8, sy(v), oz2]; }, 1); });
 			tz.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.6, oy2 - off * 0.6, sz(v)]; }, 2); });
-			tipName(0, [hx, oy2, oz2], St.xn || 'x'); tipName(1, [ox2, hy, oz2], St.yn || 'y'); tipName(2, [ox2, oy2, hz], St.zn || 'z');
+			tipName(0, [hx, oy2, oz2], axName(0)); tipName(1, [ox2, hy, oz2], axName(1)); tipName(2, [ox2, oy2, hz], axName(2));
 		}
 		if (St.ti) { var tl = document.createElement('span'), tf = Math.max(17, St.fs + 7); tl.className = 'g3-label'; tl.textContent = St.ti; var t0 = { el: tl, at: function () { return [W / 2, tf * 0.95]; }, color: c.ink, font: '700 ' + tf + 'px ' + SANS }; dress(t0); labelBox.appendChild(tl); labels.push(t0); }
 		syncLabels(); requestRender();
@@ -1456,8 +1488,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (!turn) turn = { d: cloneDom(dom), k: 1 }; clearTimeout(turnT); turnT = setTimeout(function () { turn = null; }, 350);
 		var n = G3.scaleDom(turn.d, k); if (!n) return; var home = homeDom || cloneDom(dom); turn.k = k; setDom(n, true, true); homeDom = home; hideHover();
 	}
-	function zoomBy(f) {
-		if (!T) return; if (rz) { regionBy((turn ? turn.k : 1) * f); return; } var d = (cam.dist || fitDist()) * f, R = radius(); cam.dist = Math.max(R * 0.15, Math.min(R * 30, d)); tween = null; requestRender(); saveSoon();
+	function zoomBy(f, other) {   // other = Shift is held: the zoom that is not chosen
+		if (!T) return; if (rz !== !!other) { regionBy((turn ? turn.k : 1) * f); return; } var d = (cam.dist || fitDist()) * f, R = radius(); cam.dist = Math.max(R * 0.15, Math.min(R * 30, d)); tween = null; requestRender(); saveSoon();
 	}
 	function panBy(dx, dy) {
 		var d = cam.dist || fitDist(), per = 2 * d * Math.tan(camera.fov * Math.PI / 360) / H;
@@ -1500,7 +1532,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (T && c && !e.button && !e.shiftKey && Date.now() - c.t < 600 && Math.hypot(p.x - c.x, p.y - c.y) < (e.pointerType === 'touch' ? 10 : 5)) pinAt(p);
 	}); canvas.addEventListener('pointercancel', endPointer);
 	canvas.addEventListener('pointerleave', function () { hideHover(); });
-	canvas.addEventListener('wheel', function (e) { if (!T) return; e.preventDefault(); zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); }, { passive: false });
+	canvas.addEventListener('wheel', function (e) { if (!T) return; e.preventDefault(); var by = e.shiftKey && !e.deltaY ? e.deltaX : e.deltaY;   // a Mac turns Shift + wheel into scrolling sideways
+		if (by) zoomBy(Math.exp(by * (e.ctrlKey ? 0.01 : 0.0012)), e.shiftKey); }, { passive: false });
 	canvas.addEventListener('keydown', function (e) {
 		if (!T) return;
 		var k = e.key;
@@ -1544,7 +1577,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 
 	/* ---------- toolbar ---------- */
 	$('g3-home').addEventListener('click', function () { if (homeDom) setDom(homeDom); homeView(); });
-	$('g3-zin').addEventListener('click', function () { zoomBy(0.8); }); $('g3-zout').addEventListener('click', function () { zoomBy(1.25); });
+	$('g3-zin').addEventListener('click', function (e) { zoomBy(0.8, e.shiftKey); }); $('g3-zout').addEventListener('click', function (e) { zoomBy(1.25, e.shiftKey); });
 	Array.prototype.forEach.call(document.querySelectorAll('.g3-toolbar [data-view]'), function (b) { b.addEventListener('click', function () { goView(b.dataset.view); }); });
 	function paintToggles() {
 		$('g3-spin').setAttribute('aria-pressed', String(opts.spin));
@@ -1639,7 +1672,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-type').addEventListener('blur', function () { typeEnd(true); });
 
 	/* Format: how the whole graph looks */
-	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu'];   // WORDS: what a look leaves as it is
+	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu', 'an'];   // WORDS: what a look leaves as it is
 	function sl(k, name, st) { var d = G3.STYLE[k]; return '<label class="g3-sl">' + name + '<input type="range" data-k="' + k + '" min="' + d[1] + '" max="' + d[2] + '" step="' + st + '"><output></output></label>'; }
 	function ck(k, name) { return '<label class="g3-ck"><input type="checkbox" data-k="' + k + '"> ' + name + '</label>'; }
 	function tx(k, name, ph) { return '<label class="g3-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
@@ -1649,7 +1682,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep this slider on the graph</label>' + sl('gl', 'Grid lines', 5) + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
 			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
 			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') + '<label class="g3-ck"><input type="checkbox" data-pin="1"> &ldquo;Value at a point&rdquo; in the list</label>' +
-			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
+			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
 			'<h4>Numbers</h4>' + sl('fs', 'Size', 1) + ck('b', 'Bold') +
 			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
 			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
@@ -1660,10 +1693,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		trPaint(); if (openP !== 'fmt') return;
 		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
+		['xn', 'yn', 'zn'].forEach(function (k, i) { panel.querySelector('[data-k=' + k + ']').placeholder = St.an && autoN ? autoN[i] : 'xyz'[i]; });
 		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
 		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = G3.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return WORDS.indexOf(k) >= 0 || s[k] === St[k]; }))); });
 	}
-	function styled(o) { var cw = St.cw; St = G3.styleOf(o); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
+	function styled(o) { var cw = St.cw; St = G3.styleOf(o); axPaint(); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
 	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
 	panel.addEventListener('input', function (e) {
 		var i = e.target; if (openP !== 'fmt') return;
@@ -1880,7 +1914,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	new MutationObserver(function () { if (isDark() === wasDark) return; wasDark = isDark(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); rebuildAll(false); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 	/* ---------- change pipeline ---------- */
-	function changed() { compileAll(); rows.forEach(updateMsg); renderParams(false); scheduleBuild(false); saveSoon(); }
+	function changed() { compileAll(); axPaint(); rows.forEach(updateMsg); renderParams(false); scheduleBuild(false); saveSoon(); }
 	function domChanged(busy) { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(!!busy); } }
 
 	/* ---------- start-up ---------- */
@@ -1890,7 +1924,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	else { try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; } }
 	if (own) openLink(own); else if (s && s.r && s.r.length) restore(s); else DEFAULT_ROWS.forEach(function (t) { addRow(t); });
 	activeId = rows[0].id; setDeg(); paintToggles(); layout(); renderDom();
-	renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true);
+	renderRows(); compileAll(); axPaint(); rows.forEach(updateMsg); renderParams(true);
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
 	trPaint(); pinPrefs(); saveNow();

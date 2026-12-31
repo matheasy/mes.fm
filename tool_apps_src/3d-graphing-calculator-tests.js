@@ -34,6 +34,12 @@ for (const t of ["z = tan(x)", "z = 1/x", "z = ⌊x⌋"]) { const g = G3.surface
 	for (const q of [[-5, 5], [0, 1], [-0.02, 0.01], [100, 110], [-3000, 10]]) { const t = G3.trackOf(q[0], q[1]); ok(t[0] < q[0] && t[1] > q[1], "room on both sides of " + q + ": " + t); }
 	const f = t => G3.fitZ([an(t)], b); ok(f("z = x^2 + y^2").join() === "0,50", "bowl " + f("z = x^2 + y^2")); ok(f("z = 3").join() === "1.5,4.5" || f("z = 3")[0] < 3 && f("z = 3")[1] > 3, "a flat surface " + f("z = 3"));
 	{ const q = f("z = sin(x) cos(y)"); ok(q[0] <= -0.99 && q[1] >= 0.99 && q[1] < 2, "waves " + q); } { const q = f("z = 1/(x - 0.013)"); ok(q[1] < 60 && q[1] > 0.5, "a spike does not decide " + q); } ok(G3.fitZ([an("x^2+y^2+z^2=9")], b) === null && f("z = sqrt(-1 - x^2)") === null, "nothing to fit"); }
+/* the axes take the letters of the first drawn equation */
+{ const nm = (...t) => { const l = t.map(q => { const o = typeof q === "string" ? { text: q } : { ...q }; try { o.desc = an(o.text); } catch (e) { o.err = e.message; } return o; }), a = G3.axisNames(l); return a ? a.join("") : null; };
+	const is = (got, want, m) => ok(got === want, "axis names, " + m + ": " + got);
+	is(nm("P(L, K) = 1.01 L^0.75 K^0.25"), "LKP", "P(L, K)"); is(nm("a = 2", "", "P(L,K) = a L K"), "LKP", "after a slider"); is(nm("P(L, K) = 1.01 L^"), "LKP", "half typed"); is(nm("T(x, y) = x y"), "xyT", "T(x, y)");
+	is(nm("f(x, y) = x y"), null, "f(x, y)"); is(nm("z = x y", "P(L, K) = L K"), null, "x, y, z first"); is(nm({ text: "z = x y", show: false }, "P(L, K) = L K"), "LKP", "hidden first"); is(nm("P(L) = L^2", "z = x"), null, "one letter"); is(nm("P(L, L) = L"), null, "twice the same"); is(nm(""), null, "empty");
+	ok(G3.styleOf().an === 1 && G3.decodeLink("?" + G3.encodeLink({ rows: [{ text: "P(L, K) = L K" }], st: G3.styleOf({ an: 0 }) })).st.an === 0, "switched off stays off in a link"); }
 /* short links */
 const rows = ["z = a sin(x) cos(y) {z < 3}", "x^2 + y^2 + z^2 = 9", "", "(cos(t), sin(t), t/3) {-4π<=t<=4π}", "f(x, y) = |x| ~ : ! _ & # %"].map((t, i) => ({ text: t, color: i === 1 ? "#12ab9f" : i === 3 ? G3.PALETTE[0] : G3.PALETTE[i], show: i !== 2, style: i ? "s" : "h", wire: [-1, 0, 1, -1, -1][i], op: i === 1 ? 0.45 : i === 3 ? 1 : null, lab: [-1, 1, 0, 1, -1][i], lt: i === 3 ? "a; b: c ~ 50% & x^2" : "", lx: i === 1 ? 12.5 : null, ly: i === 1 ? -20 : null, lz: i === 1 ? 31.5 : 0 }));
 const whole = { rows, p: [["a", 2.12345, -10, 10, 0], ["l", 3, 0, 6, 1]], deg: true, b: [-3, 3.5, -2, 2, 0, 1000], o: "an", v: [30.5, -12, 1.4, 0.5, 0, -1] }, q3 = G3.encodeLink(whole);

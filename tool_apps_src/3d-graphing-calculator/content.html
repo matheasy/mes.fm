@@ -37,7 +37,7 @@
 					<div class="g3-dom-row"><b>z</b><input type="text" inputmode="text" data-ax="z" data-i="0" aria-label="z from"><div class="g3-dual" data-ax="z"><i></i><button type="button" role="slider" data-i="0" aria-label="z from"></button><button type="button" role="slider" data-i="1" aria-label="z to"></button></div><input type="text" inputmode="text" data-ax="z" data-i="1" aria-label="z to"></div>
 					<label class="g3-ck"><input type="checkbox" id="g3-rz"> Zooming the graph grows or shrinks the region</label>
 					<div class="g3-dom-acts"><button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-fit" title="Choose z so that the surfaces fit">Fit z to the surface</button> <button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-reset">Reset to −5 … 5</button></div>
-					<p class="tu-note">Drag the ends of a bar, or its middle to move it. Surfaces are cut off at the edge of the region.</p>
+					<p class="tu-note">Drag the ends of a bar, or its middle to move it. Shift + scroll on the graph changes the size. Surfaces are cut off at the edge of the region.</p>
 				</div>
 			</div>
 			<div class="g3-main">
@@ -45,13 +45,14 @@
 					<button type="button" id="g3-sidebtn" class="g3-sidebtn" title="Show the equations list again">&#9776; Show equations</button>
 					<button type="button" id="g3-home" title="Reset the view" aria-label="Reset view">⌂</button>
 					<button type="button" id="g3-zout" title="Zoom out" aria-label="Zoom out">&minus;</button><button type="button" id="g3-zin" title="Zoom in" aria-label="Zoom in">+</button>
-					<button type="button" id="g3-rzb" aria-pressed="true"></button>
+					<button type="button" id="g3-rzb" aria-pressed="false"></button>
 					<button type="button" data-view="top" title="Look down from above">Top</button>
 					<button type="button" data-view="front" title="Look from the front (along y)">Front</button>
 					<button type="button" data-view="side" title="Look from the side (along x)">Side</button>
 					<button type="button" data-view="iso" title="Isometric view">Iso</button>
 					<button type="button" id="g3-spin" title="Rotate automatically" aria-pressed="false">⟳ Spin</button>
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
+					<button type="button" id="g3-names" aria-pressed="true" hidden></button>
 					<button type="button" id="g3-grid" title="Show the grid on the xy plane" aria-pressed="true">Grid</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
@@ -65,7 +66,7 @@
 					<button type="button" id="g3-full" title="Full screen" aria-label="Full screen">⛶</button>
 				</div>
 				<div class="g3-stage" id="g3-stage">
-					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, Shift and scroll to change the graphed region, arrow keys to rotate."></canvas>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move this slider (double-click: back to the corner)" aria-label="Move the transparency slider: drag it, or use the arrow keys">&#10303;</button><label>Transparency <input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv"></output><button type="button" id="g3-trx" title="Hide this slider (Format shows it again)" aria-label="Hide the transparency slider">&#10005;</button></div>
@@ -74,7 +75,7 @@
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
 				<div class="g3-panel" id="g3-panel" role="dialog" hidden></div>
-				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom (<b>Zoom: region</b> shows more or less of the graph, <b>Zoom: view</b> only moves you closer) &middot; point at a surface to read its (x, y, z), click or tap it to keep the point.</p>
+				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; <b>Shift + scroll</b> to show more or less of the graph (the <b>Zoom</b> button swaps the two) &middot; point at a surface to read its (x, y, z), click or tap it to keep the point.</p>
 			</div>
 			<div class="g3-vgrip" id="g3-vgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag up or down to resize (double-click: normal size)" aria-label="Height of the graph"></div>
 		</div>
@@ -90,12 +91,12 @@
 					<tr><td><code>(u cos(v), u sin(v), u)</code></td><td>a parametric surface; <code>{0&lt;=u&lt;=2, 0&lt;=v&lt;=2π}</code> sets the ranges (default 0 to 2π)</td></tr>
 					<tr><td><code>(1, 2, 3)</code></td><td>a point</td></tr>
 					<tr><td><code>a = 2</code> &nbsp; <code>z = a sin(x)</code></td><td>letters become sliders; define one with <code>a = 2</code> and press ▶ to animate</td></tr>
-					<tr><td><code>f(x, y) = x y</code> &nbsp; <code>z = f(x, 2)</code></td><td>define your own functions (a 2-variable one is also drawn)</td></tr>
+					<tr><td><code>f(x, y) = x y</code> &nbsp; <code>z = f(x, 2)</code></td><td>define your own functions (a 2-variable one is also drawn; <code>P(L, K) = L K</code> names the axes L, K and P)</td></tr>
 					<tr><td><code>z = x^2 + y^2 {z &lt; 4}</code></td><td>restrict where a surface is drawn</td></tr>
 					<tr><td><code>sqrt</code> <code>abs</code> <code>|x|</code> <code>⌊x⌋</code> <code>⌈x⌉</code> <code>ln</code> <code>log</code> <code>exp</code> <code>sin</code> <code>cos</code> <code>tan</code> <code>atan2</code> <code>sinh</code> <code>mod</code> <code>root</code> <code>min</code> <code>max</code> <code>ylm(l, m, θ, φ)</code> <code>legendre(l, m, x)</code> <code>pi</code> <code>e</code></td><td>functions and constants (<code>ylm</code> = real spherical harmonic, θ from the z axis, φ around it: see the Examples) (<code>⌊ ⌋</code> and <code>⌈ ⌉</code> are on the <a href="/symbols">Symbol Copier</a>)</td></tr>
 				</tbody>
 			</table>
-			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines, own transparency and a label, and gives you the equation as LaTeX.</p>
+			<p class="tu-note">The ⚙ button beside an equation opens its settings: colouring (solid or by height), grid lines, own transparency, a label and the names of the axes. It also gives you the equation as LaTeX.</p>
 			<p class="tu-note">Equations are shown the way you would write them by hand. Click one to change it.</p>
 		</div>
 

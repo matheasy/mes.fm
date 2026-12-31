@@ -95,7 +95,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first; App 1.3 (5), iPhone and Android, 2026-12-29
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
-- `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; 3D: graphed region and point; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right ...
+- `graphing-calculators.md`: 3D: axes named after the equation, scroll = view, clearer gear; 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; 3D: graphed region and point; Typeset equations, whole edges, 3D sharing; Table of val...
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters; Search titles + answers for real queries
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator; Blank side panel
