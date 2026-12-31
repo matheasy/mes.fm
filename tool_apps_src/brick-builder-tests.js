@@ -60,4 +60,21 @@ var w1 = new M.World(64), w2 = new M.World(64); w1.load(car); w2.load(M.normList
 ok(w1.grid.size === w2.grid.size && w2.parts.every(function (p) { return w2.fits(p); }), 'a turned build has no overlaps');
 ok(M.decode('1:zzz,1,1,1,1,1;b1x1,1,2,3,0,0').length === 1, 'decode skips bad parts');
 ok(M.decode('nope') === null, 'decode rejects');
+// "Build it yourself" (2026-12-30): every kids' example can be followed in its own order (each brick touches the ground or something already there), and the new models are one piece
+EX.filter(function (e) { return e.cat === 'kids'; }).forEach(function (e) {
+	var ww = new M.World(32), late = [];
+	e.make().parts.forEach(function (p, i) { ww.add(p); if (M.analyze(ww, { anchored: true, loads: {} }).floating.length) late.push(i + 1); });
+	ok(!late.length, e.id + ' build order: a brick hangs in the air at step ' + late.join(', '));
+});
+['cat', 'xmas', 'cake', 'heli', 'firetruck'].forEach(function (id) {
+	var ww = new M.World(32); ww.load(EX.filter(function (e) { return e.id === id; })[0].make().parts);
+	var g = M.groups(ww); ok((g.list || g).length === 1, id + ' is one piece: ' + (g.list || g).length);
+});
+// mirror: the twin covers the mirrored cells, twice = the same part, and a part on the middle line has none
+M.PARTS.forEach(function (d) { for (var r = 0; r < 4; r++) {
+	var p = { t: d.id, x: 3, y: 0, z: 5, r: r, c: 1 }, q = M.mirrorPart(p, 64), k = function (l, f) { return l.map(function (c) { return [f ? 63 - c[0] : c[0], c[1], c[2]].join(); }).sort().join(' '); };
+	ok(q && JSON.stringify(M.mirrorPart(q, 64)) === JSON.stringify(p), d.id + ' mirrored twice');
+	ok(k(M.cellsOf(p), 1) === k(M.cellsOf(q)), d.id + ' r' + r + ' mirrored cells');
+} });
+ok(M.mirrorPart({ t: 'b2x2', x: 15, y: 0, z: 5, r: 0, c: 1 }, 32) === null, 'a brick on the middle line has no twin');
 console.log(n - bad + '/' + n + ' passed'); if (bad) process.exit(1);

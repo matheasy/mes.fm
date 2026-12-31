@@ -416,10 +416,12 @@
 	}
 	// building order for instructions: bottom first, keeping the original order inside a layer
 	function sortSteps(list) { return list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0].y - b[0].y || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
+	/* the same part on the other side of the middle line of the baseplate (left-right); null when it sits on the line itself */
+	function mirrorPart(p, S) { var sz = size(BY[p.t], p.r), q = { t: p.t, x: S - p.x - sz[0], y: p.y, z: p.z, r: (4 - p.r) & 3, c: p.c }; return q.x < p.x + sz[0] && p.x < q.x + sz[0] ? null : q; }
 	function fmtG(g) { return !isFinite(g) ? 'more than 50 kg' : g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 0 : 1) + ' kg' : Math.round(g) + ' g'; }
 
 	var api = { STUD: STUD, PLATE: PLATE, CLUTCH: CLUTCH, COLORS: COLORS, GLASS: GLASS, PARTS: PARTS, BY: BY, CATS: CATS, MAXY: MAXY,
 		size: size, rot: rot, studAt: studAt, cellsOf: cellsOf, World: World, contacts: contacts, groups: groups, hull: hull, outside: outside,
-		analyze: analyze, breakLoad: breakLoad, crashSplit: crashSplit, rotList: rotList, normList: normList, encode: encode, decode: decode, bom: bom, stats: stats, sortSteps: sortSteps, fmtG: fmtG, archUnder: archUnder };
+		analyze: analyze, breakLoad: breakLoad, crashSplit: crashSplit, rotList: rotList, normList: normList, encode: encode, decode: decode, bom: bom, stats: stats, sortSteps: sortSteps, mirrorPart: mirrorPart, fmtG: fmtG, archUnder: archUnder };
 	if (typeof module === 'object' && module.exports) module.exports = api; else root.MESBrick = api;
 })(typeof window !== 'undefined' ? window : this);

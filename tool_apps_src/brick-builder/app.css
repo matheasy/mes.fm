@@ -275,3 +275,38 @@ html body.dark-mode #bb .tu-seo h2, html body.dark-mode #bb .tu-seo h3, html bod
 	#bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
 	#bb.bb-fill .bb-start, #bb.bb-smash .bb-start {display:none;}
 	html body.dark-mode #bb .bb-startl {color:#e8edf4;} html body.dark-mode #bb .bb-sc {background:#263244;color:#f1f5f9;border-color:#4b5a6e;} html body.dark-mode #bb .bb-sc--w {background:#c2410c;border-color:#c2410c;color:#fff;}
+	#bb .bb-sc--w2 {background:#fff;border-color:#c2410c;color:#9a3412;} html body.dark-mode #bb .bb-sc--w2 {background:#3a2617;border-color:#fb923c;color:#fed7aa;}
+	#bb .bb-vfill {display:none;}
+	/* card on the picture: what to do with the build that just opened; and the panel of "Build it yourself" */
+	#bb .bb-cta, #bb .bb-guide {position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;background:var(--bb-glass);color:var(--bb-text);border:1px solid var(--bb-line);border-radius:14px;padding:9px 12px;box-shadow:0 4px 18px var(--bb-shadow);width:max-content;max-width:calc(100% - 16px);}
+	#bb .bb-cta {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-right:42px;}
+	#bb .bb-ctat b, #bb .bb-gt b {display:block;font-size:1em;} #bb .bb-ctat small, #bb .bb-gt small {display:block;font-size:0.82em;color:var(--bb-dim);}
+	#bb .bb-ctab, #bb .bb-gb {display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+	#bb .bb-ctax {position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--bb-dim);font:inherit;cursor:pointer;} #bb .bb-ctax:hover {background:var(--bb-panel2);}
+	#bb .bb-guide {display:flex;flex-direction:column;gap:7px;min-width:min(330px, calc(100% - 16px));border-color:var(--bb-acc);}
+	#bb .bb-gt {display:flex;align-items:center;gap:8px;} #bb .bb-gi svg {width:52px;height:43px;display:block;}
+	#bb .bb-gp {height:7px;border-radius:99px;background:var(--bb-line);overflow:hidden;} #bb .bb-gp i {display:block;height:100%;background:#f97316;border-radius:99px;transition:width .2s;}
+	#bb.bb-smash .bb-cta, #bb.bb-smash .bb-guide, #bb.bb-stepping .bb-cta {display:none;}
+	#bb.bb-guiding .bb-chip {display:none;} #bb.bb-guiding .bb-canvas {cursor:pointer;} #bb.bb-held .bb-canvas {cursor:grabbing;} #bb .bb-view[data-tool="move"] .bb-canvas {cursor:grab;}
+	#bb .bb-conf {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6;} #bb .bb-conf i {position:absolute;top:-16px;width:11px;height:8px;border-radius:2px;animation:bbconf 2.4s ease-in both;}
+	@keyframes bbconf {to {transform:translate(24px, 900px) rotate(720deg);}}
+	#bb .bb-msave {display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;} #bb .bb-msave .bb-in {flex:1 1 12em;} #bb .bb-mfind {width:100%;margin-top:8px;}
+	#bb .bb-mine {display:flex;flex-direction:column;gap:5px;} #bb .bb-mine .bb-ex {flex:1;} #bb .bb-mb2 {display:flex;gap:4px;} #bb .bb-mb2 .bb-b {flex:1;padding:0.3em 0.3em;font-size:0.78em;}
+	#bb .bb-spic {display:block;width:100%;max-width:26em;margin:0 auto 8px;border-radius:10px;} #bb .bb-surl {width:100%;margin:6px 0 8px;} #bb .bb-ebuilt {margin-bottom:8px;}
+	/* a phone, not filling the window: the buttons are two rows that slide sideways, so the picture is on the first screen */
+	@media (max-width:700px) {
+		#bb:not(.bb-fill) .bb-bar {flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px;} #bb:not(.bb-fill) .bb-bar::-webkit-scrollbar {display:none;}
+		#bb:not(.bb-fill) .bb-bar > *, #bb:not(.bb-fill) .bb-bar .bb-grp {flex:none;flex-wrap:nowrap;} #bb .bb-start {scrollbar-width:none;}
+		#bb:not(.bb-fill) .bb-vfill {display:inline-flex;}
+		#bb .bb-cta {padding:8px 36px 8px 10px;gap:6px;} #bb .bb-guide {padding:7px 9px;gap:5px;} #bb .bb-gi svg {width:42px;height:35px;}
+		#bb.bb.bb-fill:not(.bb-nopan) .bb-cta {bottom:calc(40% + 10px);} #bb.bb.bb-fill.bb-nopan .bb-cta, #bb.bb.bb-fill .bb-guide {bottom:calc(12px + env(safe-area-inset-bottom));}
+		#bb.bb.bb-fill.bb-guiding:not(.bb-shmore) .bb-left {display:none !important;} #bb.bb.bb-fill.bb-shmore .bb-guide {display:none;}
+	}
+	/* a phone held sideways: one slim row at the bottom of the picture */
+	@media (max-height:520px) and (orientation:landscape) {
+		#bb .bb-guide {flex-direction:row;align-items:center;bottom:6px;padding:4px 8px;min-width:0;} #bb .bb-gp {display:none;} #bb .bb-gb, #bb .bb-ctab, #bb .bb-cta {flex-wrap:nowrap;} #bb .bb-ctat small, #bb .bb-empty-in small {display:none;} #bb .bb-cta {bottom:6px;padding:4px 36px 4px 8px;} #bb .bb-gi svg {width:36px;height:30px;}
+	}
+	/* empty plate: the card sits at the bottom and lets clicks through, so the plate itself can be clicked */
+	#bb .bb-empty {align-items:flex-end;padding-bottom:12px;} #bb .bb-empty-in {pointer-events:none;padding:9px 14px;gap:5px;max-width:calc(100% - 16px);} #bb .bb-empty-in b {font-size:1em;} #bb .bb-empty-in .bb-b {pointer-events:auto;}
+	@media (max-width:700px) {#bb.bb.bb-fill:not(.bb-nopan) .bb-empty {bottom:40%;} #bb.bb.bb-fill.bb-nopan .bb-empty {padding-bottom:calc(12px + env(safe-area-inset-bottom));}}
+	#bb.bb-fill .mes-sfbar {display:none !important;} #bb .bb-vtools .bb-vb, #bb .bb-ftools .bb-vb {align-items:center;}

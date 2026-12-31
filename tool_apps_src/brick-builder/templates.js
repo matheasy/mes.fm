@@ -41,6 +41,8 @@
 			},
 			done: function (o) { var r = { parts: list.map(function (p) { return { t: p.t, x: p.x, y: p.y, z: p.z, r: p.r, c: p.c }; }), loads: loads }; for (var k in o || {}) r[k] = o[k]; return r; }
 		};
+		// the same build facing the other way (left-right mirrored), so its front shows in the first view
+		api.flip = function () { var r = api.done(), S = w.size; r.parts.forEach(function (p) { p.x = S - p.x - M.size(M.BY[p.t], p.r)[0]; p.r = (4 - p.r) & 3; }); return r; };
 		return api;
 	}
 
@@ -236,6 +238,71 @@
 				return b.done();
 			} },
 		// ---------------- engineering ----------------
+		{ id: 'cat', cat: 'kids', name: 'Cat', emoji: '🐱', desc: 'A sitting orange cat with pointed ears, green eyes and a tail. Quick to build.',
+			make: function () {
+				var b = B();
+				b.put('b2x2', 13, 14, 0, ORA); b.put('b2x2', 13, 16, 0, ORA); b.put('b1x2', 15, 14, 0, ORA); b.put('b1x4', 15, 15, 0, ORA); b.put('b2x2', 15, 16, 0, ORA);
+				b.put('b1x1', 18, 15, 0, BRN);
+				b.put('b2x4', 13, 14, 1, WHT); b.put('b2x4', 15, 14, 1, ORA);
+				b.put('b2x4', 13, 14, 0, ORA); b.put('b2x4', 13, 16, 0, ORA);
+				b.put('p4x4', 12, 14, 0, ORA);
+				b.put('b1x1', 12, 14, 0, WHT); b.put('b1x2', 12, 15, 1, PNK); b.put('b1x1', 12, 17, 0, WHT); b.put('b1x4', 13, 14, 1, ORA);
+				b.put('b1x1', 12, 14, 0, LIME); b.put('b1x2', 12, 15, 1, ORA); b.put('b1x1', 12, 17, 0, LIME); b.put('b1x4', 13, 14, 1, ORA);
+				b.put('p2x4', 12, 14, 1, ORA); b.put('cone', 12, 14, 0, ORA); b.put('cone', 12, 17, 0, ORA);
+				return b.flip();
+			} },
+		{ id: 'xmas', cat: 'kids', name: 'Christmas tree', emoji: '🎄', desc: 'Green layers that get smaller, coloured lights on the edges and a gold star on top.',
+			make: function () {
+				var b = B(), lights = [RED, YEL, BLUE, ORA, PNK];
+				b.put('b2x2', 15, 15, 0, BRN); b.put('b2x2', 15, 15, 0, BRN);
+				[[8, 12], [6, 13], [4, 14]].forEach(function (L, k) {
+					var n = L[0], q = L[1];
+					b.put(n === 8 ? 'p8x8' : n === 6 ? 'p6x6' : 'p4x4', q, q, 0, GRN);
+					[[q, q], [q + n - 1, q], [q, q + n - 1], [q + n - 1, q + n - 1], [q + n / 2, q], [q + n / 2 - 1, q + n - 1]].forEach(function (c, i) { if (n > 4 || i < 4) b.put('rp1x1', c[0], c[1], 0, lights[(i + k) % 5]); });
+					b.put('b2x4', 14, 14, 0, DGR); b.put('b2x4', 14, 16, 0, DGR);
+				});
+				b.put('b2x2', 15, 15, 0, GRN); b.put('r1x1', 15, 15, 0, GLD); b.put('r1x1', 16, 16, 0, GLD); b.put('p2x2', 15, 15, 0, GLD); b.put('cone', 15, 16, 0, GLD);
+				return b.done();
+			} },
+		{ id: 'cake', cat: 'kids', name: 'Birthday cake', emoji: '🎂', desc: 'Two layers with pink icing and four candles.',
+			make: function () {
+				var b = B();
+				b.put('p8x8', 12, 12, 0, WHT);
+				b.put('b2x6', 13, 13, 0, BRN); b.put('b2x6', 13, 15, 0, BRN); b.put('b2x6', 13, 17, 0, BRN);
+				b.put('p6x6', 13, 13, 0, PNK);
+				[[13, 13], [18, 13], [13, 18], [18, 18], [15, 13], [16, 18], [13, 16], [18, 15]].forEach(function (c, i) { b.put('rp1x1', c[0], c[1], 0, i % 2 ? RED : WHT); });
+				b.put('b2x4', 14, 14, 0, TAN); b.put('b2x4', 14, 16, 0, TAN); b.put('p4x4', 14, 14, 0, PNK);
+				[[14, 14, BLUE], [17, 14, YEL], [14, 17, LIME], [17, 17, SKY]].forEach(function (c) { b.put('r1x1', c[0], c[1], 0, c[2]); b.put('cone', c[0], c[1], 0, ORA); });
+				b.put('r2x2', 15, 15, 0, RED);
+				return b.done();
+			} },
+		{ id: 'heli', cat: 'kids', name: 'Helicopter', emoji: '🚁', desc: 'A glass cabin at the front, a long tail and a big rotor on top.',
+			make: function () {
+				var b = B();
+				b.put('p1x8', 10, 13, 0, DG); b.put('p1x8', 10, 18, 0, DG);
+				[[12, 13], [15, 13], [12, 18], [15, 18]].forEach(function (q) { b.put('r1x1', q[0], q[1], 0, LG); });
+				b.put('p6x6', 11, 13, 0, BLUE);
+				b.put('b2x4', 11, 14, 1, GLS); b.put('b2x4', 13, 14, 1, BLUE); b.put('b2x4', 15, 14, 1, BLUE);
+				b.put('s4x2', 11, 14, 1, GLS); b.put('b2x4', 13, 14, 1, BLUE); b.put('b2x8', 15, 15, 0, BLUE); b.put('b1x1', 15, 14, 0, BLUE); b.put('b1x1', 15, 17, 0, BLUE);
+				b.put('p2x4', 13, 14, 1, YEL); b.put('p2x4', 21, 15, 0, YEL);
+				b.put('s2x2', 23, 15, 3, BLUE); b.put('r2x2', 13, 15, 0, DG);
+				b.put('p2x12', 8, 15, 0, LG); b.put('p2x12', 13, 10, 1, LG); b.put('rp1x1', 13, 15, 0, RED); b.put('rp1x1', 14, 16, 0, RED);
+				return b.flip();
+			} },
+		{ id: 'firetruck', cat: 'kids', name: 'Fire truck', emoji: '🚒', desc: 'A red truck with a glass cab, blue lights and a long ladder on the back.',
+			make: function () {
+				var b = B();
+				[9, 19].forEach(function (x) { b.put('wheel', x, 13, 1, BLK); b.put('wheel', x, 18, 1, BLK); });
+				b.put('p6x10', 8, 13, 0, DG); b.put('p4x6', 18, 13, 1, DG);
+				b.put('b2x6', 8, 13, 0, RED); b.put('b2x6', 8, 15, 0, RED); b.put('b2x6', 8, 17, 0, RED); b.put('b2x6', 14, 13, 1, WHT); b.put('b2x6', 16, 13, 0, RED); b.put('b2x6', 16, 15, 0, RED); b.put('b2x6', 16, 17, 0, RED);
+				b.put('b2x8', 8, 13, 0, RED); b.put('b2x8', 8, 15, 0, RED); b.put('b2x8', 8, 17, 0, RED);
+				b.put('b2x6', 18, 13, 1, RED); b.put('b2x6', 20, 13, 1, GLS);
+				b.put('b2x6', 18, 13, 1, RED); b.put('s4x2', 20, 14, 3, GLS); b.put('s1x2', 20, 13, 3, GLS); b.put('s1x2', 20, 18, 3, GLS);
+				b.put('p2x6', 18, 13, 1, WHT); b.put('rp1x1', 18, 13, 0, BLUE); b.put('rp1x1', 18, 18, 0, BLUE); b.put('r1x1', 19, 15, 0, SKY);
+				b.put('b2x4', 9, 14, 1, LG); b.put('b2x4', 14, 14, 1, LG);
+				b.put('p1x12', 6, 14, 0, LG); b.put('p1x12', 6, 17, 0, LG); [7, 10, 13, 16].forEach(function (x) { b.put('p1x4', x, 14, 1, LG); });
+				return b.done();
+			} },
 		{ id: 'beam-bridge', cat: 'eng', name: 'Beam bridge', emoji: '🌉', desc: 'Two piers and a flat deck. The deck bends like a beam: try the Strength test and press "Find the breaking load".',
 			make: function () {
 				var b = B();
