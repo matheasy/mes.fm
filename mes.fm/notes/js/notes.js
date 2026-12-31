@@ -5643,8 +5643,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	root.querySelectorAll(".nt-pop [data-close]").forEach(function (b) { b.onclick = function () { b.closest(".nt-pop").hidden = true; }; });
 
 	/* ---------- view options ---------- */
-	/* two places: View, and the ☀ / 🌙 button that is always in sight in the toolbar */
-	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : "🌙"; $("nt-theme").textContent = i + " " + w; var b = $("nt-themeb"); b.textContent = i; b.title = w; b.setAttribute("aria-label", w); }
+	/* two places: View, and the ☀ / moon button that is always in sight in the toolbar. The moon is drawn in the colour of the text: the yellow emoji
+	   could hardly be seen on the white toolbar */
+	var MOON = '<svg class="nt-moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg>';
+	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : MOON; $("nt-theme").innerHTML = i + " " + w; var b = $("nt-themeb"); b.innerHTML = i; b.title = w; b.setAttribute("aria-label", w); }
 	$("nt-theme").onclick = $("nt-themeb").onclick = function () {
 		var b = document.getElementById("themeToggleBtn"), ph = document.getElementById("app-look");   // ph: the phone app's own menu, which remembers it and colours the clock bar
 		if (b) b.click(); else if (ph) { ph.value = document.body.classList.contains("dark-mode") ? "light" : "dark"; ph.dispatchEvent(new Event("change")); } else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };
