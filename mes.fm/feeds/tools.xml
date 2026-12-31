@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 06:41:38 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:51:42 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Bubble Burst</title>
+    <link>https://mes.fm/bubble-burst</link>
+    <guid isPermaLink="true">https://mes.fm/bubble-burst</guid>
+    <pubDate>Thu, 31 Dec 2026 06:51:42 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 250 levels, hearts, blocks and glass looks, a daily board, endless mode and power-ups.</description>
+    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
+  </item>
   <item>
     <title>MES Jet Ski Racing</title>
     <link>https://mes.fm/jet-ski-racing</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Turn plain app screenshots into store pictures: headline, pill caption, phone frame, brand-coloured background. Every App Store and Google Play size in one ZIP.</description>
     <media:thumbnail url="https://mes.fm/img/app-screenshots-logo.png"/>
-  </item>
-  <item>
-    <title>Pet &amp; Owner Lookalike</title>
-    <link>https://mes.fm/pet-lookalike</link>
-    <guid isPermaLink="true">https://mes.fm/pet-lookalike</guid>
-    <pubDate>Thu, 17 Dec 2026 05:48:24 GMT</pubDate>
-    <category>Tools</category>
-    <description>Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.</description>
-    <media:thumbnail url="https://mes.fm/img/pet-lookalike-logo.png"/>
   </item>
 </channel>
 </rss>

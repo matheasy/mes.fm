@@ -113,7 +113,7 @@ Notes for AI tools:
 ## Tools
 
 - [Alarm Clock](https://mes.fm/alarm-clock): Free online alarm clock: set up to six labelled alarms, repeat daily, snooze and choose your sound. Rings in your browser. No sign-up.
-- [Brick Builder: Build with Bricks Online in 3D, Free](https://mes.fm/brick-builder): Build with bricks online in 3D, free and without an account. Start from a house, car, dinosaur or bridge, watch it being built, test its strength or smash it.
+- [Brick Builder: Build with Bricks Online in 3D, Free](https://mes.fm/brick-builder): Build with bricks online in 3D, free and without an account. Follow a house, car, cat or dinosaur one glowing brick at a time, test its strength, share it or smash it.
 - [Clock by MES](https://mes.fm/clock): Free online clock: a big digital, analog or both clock for your location or any city, 12 or 24 hour, with colour themes including a red night mode, a full-screen display...
 - [Countdown Timer](https://mes.fm/countdown-timer): Free online countdown timer: type a time or tap a preset, run several labelled timers at once, go full screen and pick your alarm sound.
 - [Countdown to a Date](https://mes.fm/countdown-to-date): Free countdown to a date: the days, hours, minutes and seconds until Christmas, a birthday, wedding, exam or any event, ticking live.
@@ -145,6 +145,7 @@ Notes for AI tools:
 - [MES Bowling](https://mes.fm/bowling): Free 3D bowling game and bowling score calculator for 10-pin, 5-pin, candlepin and duckpin, with a step-by-step guide to scoring strikes and spares.
 - [MES Bridge Builder](https://mes.fm/bridge-builder): Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.
 - [MES Browser Extensions](https://mes.fm/browser): Recommended free browser extensions for Chrome, Brave and Edge: the MES Video Speed Controller, a volume booster, text to speech (read aloud) and a web page archiver,...
+- [MES Bubble Burst](https://mes.fm/bubble-burst): Free bubble shooter with a twist: burst bubbles, earn coins, repaint the board. 250 levels, hearts, blocks and glass looks, a daily board. Works offline.
 - [MES Buddhabrot Explorer](https://mes.fm/buddhabrot): Render the Buddhabrot fractal live in your browser: millions of random Mandelbrot orbits are traced and piled into a glowing seated figure.
 - [MES Bulk Image Converter](https://mes.fm/image-converter): Free bulk image converter: convert PNG to JPG, JPG to PNG or WebP in one go. Drop a whole folder, set the quality and size, and download everything as a ZIP.
 - [MES Caesium Fountain Clock](https://mes.fm/fountain-clock): Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back.
@@ -154,6 +155,7 @@ Notes for AI tools:
 - [MES Chords & Scales](https://mes.fm/chords): Free chord and scale finder with sound: piano, guitar, ukulele and bass, playable shapes, circle of fifths, chords in a key, and a chord namer.
 - [MES Circuit Simulator](https://mes.fm/circuit-simulator): Free circuit simulator for school physics: drag batteries, bulbs, resistors, switches, ammeters and voltmeters onto a grid, watch the charges move, and see every...
 - [MES Click Speed Test](https://mes.fm/click-test): Free CPS test: how many clicks or taps can you do in 1 to 100 seconds? Live clicks per second, speed chart, best scores and the 760-clicks-a-minute record.
+- [MES Clicker](https://mes.fm/clicker): Free clicker game you design yourself: cookies, donuts, key caps, any colours, 26 sounds and tunes. Helpers, offline progress and a 60 second Rush.
 - [MES Compressor](https://mes.fm/compress): Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and...
 - [MES Connect Four](https://mes.fm/connect-four): Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants:...
 - [MES Copy Text](https://mes.fm/copy-text): Free copy and paste notepad: save texts you reuse on boards, copy any with one click. Private, in your browser, with encrypted Hive backups.
@@ -210,6 +212,7 @@ Notes for AI tools:
 - [MES Investment Tracker](https://mes.fm/investment-tracker): Free private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, tax-year realized gains, wallet balances, CSV import. No sign-up.
 - [MES IQ Test](https://mes.fm/iq-test): Free IQ test for fun: 36 fresh puzzles, instant score, every answer explained, leaderboard. No sign-up, no e-mail. Not a clinical test.
 - [MES Iran War Tracker](https://mes.fm/iran-war-tracker): Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.
+- [MES Jet Ski Racing](https://mes.fm/jet-ski-racing): Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.
 - [MES Julia Set Explorer](https://mes.fm/julia-set-explorer): A free Julia set explorer: drag a point on a map of the Mandelbrot set and watch its Julia set change live, type any constant c, walk c around the cardioid, zoom and...
 - [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
 - [MES Keys](https://mes.fm/keys): Free encrypted vault for private keys, recovery phrases and key files. Locked in your browser; keep it on USB, on paper or in your own cloud. Works offline.
@@ -228,6 +231,7 @@ Notes for AI tools:
 - [MES March Madness](https://mes.fm/march-madness): Free March Madness bracket maker: the odds of every pick, a perfect-bracket chance, live scores and win probability, saving, sharing and a leaderboard.
 - [MES Market Cap](https://mes.fm/market-cap): Live ranking of the biggest companies, cryptocurrencies, gold and silver by market cap: list, treemap and an animated race chart since 2010.
 - [MES Market Signals](https://mes.fm/signals): Free market signals dashboard: the Crypto Fear & Greed Index, a stock-market fear & greed reading, Bitcoin and crypto prices, the S&P 500, gold and oil, the fed funds...
+- [MES Math Duel](https://mes.fm/math-duel): Make 24 from four cards. Free math card game with solvable hands only: play alone, race the computer or a friend on one screen, plus a 24 solver.
 - [MES Maxwell's Vortices](https://mes.fm/maxwell-vortices): A free interactive model of magnetism: see a current-carrying wire bend into a loop and become a magnet, a single orbiting charge and the Bohr electron make a magnetic...
 - [MES Metric Tensor Explorer](https://mes.fm/metric-tensor): Free metric tensor calculator for general relativity: pick Schwarzschild, de Sitter, FLRW, a wormhole or type your own metric and get the Christoffel symbols, geodesic...
 - [MES Metronome](https://mes.fm/metronome): Free online metronome, 20 to 300 BPM: tap tempo, time signatures, accents, swing, speed trainer, silent bars and a pendulum you can drag.
@@ -252,6 +256,7 @@ Notes for AI tools:
 - [MES Package Tracker](https://mes.fm/tracking): Universal package tracker: paste or scan any tracking number and open the right carrier's tracking page: USPS, UPS, FedEx, DHL, Royal Mail, Canada Post and 50 more.
 - [MES Party](https://mes.fm/party): Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.
 - [MES Password Breach Check](https://mes.fm/password-check): Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.
+- [MES Password Strength Checker](https://mes.fm/password-strength): Free private password strength checker: time to crack for real attackers, 25 examples, quantum computers explained, and a strong password maker. Nothing is sent.
 - [MES PDF Editor](https://mes.fm/pdf): Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and...
 - [MES Pet & Owner Lookalike](https://mes.fm/pet-lookalike): Do pets look like their owners? Match AI-illustrated owners to their pets, try the eyes-only test from the studies, and score you and your pet. Nothing uploaded.
 - [MES Photo Editor](https://mes.fm/photo): Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves.
@@ -272,6 +277,7 @@ Notes for AI tools:
 - [MES Read Aloud](https://mes.fm/read-aloud): Free MES Read Aloud browser extension for Chrome, Brave and Edge: reads any web page or selected text aloud and highlights the word and sentence being read, right on the...
 - [MES Redshift & Blueshift Simulator](https://mes.fm/redshift-simulator): Free redshift and blueshift simulator: watch light shift near and far from a heavy mass (gravitational redshift, clocks and refractive-index view), moving sources with...
 - [MES Reverse Image Search](https://mes.fm/reverse-image-search): Free reverse image search on Google Lens, Bing, TinEye, Yandex, Baidu, SauceNAO and more at once: paste an image link or upload, drop or paste a picture, search just...
+- [MES Rock Rumble](https://mes.fm/rock-rumble): Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.
 - [MES S&P 500 Tracker](https://mes.fm/sp500): All S&P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.
 - [MES Scanner](https://mes.fm/scan): Free document scanner: scan pages to PDF with your phone or webcam. Auto edges, flatten, remove shadows, black and white, searchable text. Nothing uploaded.
 - [MES School Physics](https://mes.fm/school-physics): School physics by topic, for GCSE, A-Level and high school: a checklist of forces, energy, electricity, waves, light, matter, radioactivity, fields and space, each with...
@@ -575,6 +581,7 @@ Notes for AI tools:
 - [MES Math Q/A 74: What are Lüders bands?](https://mes.fm/math-qa-74-luders-bands): MES Math Q/A 74: what are Lüders bands? Why stretched mild steel yields in one slanted band that creeps along the bar at about 55° while the force stays flat.
 - [MES Math Q/A 75 Stats](https://mes.fm/math-qa-75-stats): MES Math Q/A 75 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
 - [MES Math Q/A 75: What is an Ufer ground?](https://mes.fm/math-qa-75-ufer-ground): MES Math Q/A 75 livestream, Wednesday December 9, 2026 at 10:30 AM Pacific: what is an Ufer ground?
+- [MES Math Q/A 76 Stats](https://mes.fm/math-qa-76-stats): MES Math Q/A 76 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
 - [MES Math Q/A 76: How does a spinning top rise?](https://mes.fm/math-qa-76-spinning-top-rise): MES Math Q/A 76 livestream, Wednesday December 30, 2026 at 10:30 AM PCT: how does a spinning top rise?
 - [MES Math Q/A 7: How are Crop Circles Formed?](https://mes.fm/math-qa-7-crop-circles): MES Math Q/A 7 livestream: How are Crop Circles Formed? Math and physics questions answered live. Mirrored from the Hive blockchain.
 - [MES Math Q/A 8: What are High Frequency Radio Waves?](https://mes.fm/math-qa-8-high-frequency-radio-waves): MES Math Q/A 8 livestream: What are High Frequency Radio Waves? Math and physics questions answered live. Mirrored from the Hive blockchain.
