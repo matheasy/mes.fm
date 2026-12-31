@@ -6,6 +6,7 @@
 // POST {act:"arch", id, hide} hide / show one archived (old FastComments) comment on the site
 const crypto = require('crypto');
 const C = require('./_comments-lib.js');
+const MOVED = require('./_moved.js');
 
 const ID_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 const ARCH_ID = /^[A-Za-z0-9_-]{6,20}$/;
@@ -32,7 +33,7 @@ async function readBody(req) {
   if (!raw) for await (const ch of req) { raw += ch; if (raw.length > 8000) throw new Error('too big'); }
   return JSON.parse(raw || '{}');
 }
-function strip(c) { const o = Object.assign({}, c); delete o.ih; delete o.k; return o; }
+function strip(c) { const o = Object.assign({}, c); delete o.ih; delete o.k; o.pg = MOVED.shown(o.pg); return o; }   // pg = today's address
 
 async function handler(req, res) {
   if (!process.env.UPSTASH_REDIS_REST_URL) return send(res, 503, { error: 'not set up' });
@@ -58,7 +59,7 @@ async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
     if (b.act === 'reply') {
-      const pg = C.norm(b.page);
+      const pg = MOVED.stored(C.norm(b.page));
       if (!C.validPath(pg)) return send(res, 400, { error: 'bad page' });
       const t = C.text(b.t, C.MAX_TEXT, true);
       if (!t || t.length < 2) return send(res, 400, { error: 'type a reply' });
@@ -66,7 +67,7 @@ async function handler(req, res) {
       if (p && !C.PARENT_RE.test(p)) return send(res, 400, { error: 'bad parent' });
       const c = { id: newId(), pg, n: 'MES', t, p, d: now, s: 'ok', r: 0, a: 1 };
       await redis([['SET', 'cmt:c:' + c.id, JSON.stringify(c)], ['ZADD', 'cmt:p:' + pg, now, c.id], ['ZADD', 'cmt:all', now, c.id]]);
-      return send(res, 200, { comment: c });
+      return send(res, 200, { comment: strip(c) });
     }
     const id = String(b.id || '');
     if (!C.ID_RE.test(id)) return send(res, 400, { error: 'bad id' });

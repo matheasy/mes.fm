@@ -138,6 +138,11 @@ async function get(query) { const { req, res } = mk("GET", { query }); await h(r
   eq(ares.statusCode, 200, "admin view answers");
   eq(!!aout && aout.pages.length > 0 && aout.pages.every((x) => x.h.length === 5 && x.avg != null), true, "admin view: stars of every page, also under 5 ratings");
   eq(Array.isArray(aout && aout.log) && aout.log.length === log.length, true, "admin view returns the vote log");
+  // a page that moved (api/_moved.js): votes under the old and the new address are one and the same, shown under the new one
+  await vote("/dyeburst", 5, 901, { headers: { "x-forwarded-for": "9.9.9.1" } }); await vote("/bubble-burst", 5, 902, { headers: { "x-forwarded-for": "9.9.9.2" } });
+  eq((await get({ path: "/bubble-burst" })).body.count, (await get({ path: "/dyeburst" })).body.count, "both addresses answer the same");
+  eq([...hashes.keys()].filter((k) => /burst/.test(k)), ["rt:p:/dyeburst"], "one key, the old one");
+  await admin({ method: "GET", query: {}, headers: {} }, ares); eq(aout.pages.filter((x) => /burst/.test(x.p)).map((x) => [x.p, x.n]), [["/bubble-burst", 2]], "the owner sees the new address");
   console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);
 })();
 

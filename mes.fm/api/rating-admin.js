@@ -13,6 +13,7 @@ async function redis(commands) {
   });
   return res.json();
 }
+const MOVED = require('./_moved.js');
 const r2 = (x) => Math.round(x * 100) / 100;
 
 module.exports = async (req, res) => {
@@ -28,9 +29,9 @@ module.exports = async (req, res) => {
     for (let i = 0; i + 1 < rr.length; i += 2) last[rr[i]] = Number(rr[i + 1]) || 0;
     const pages = paths.map((p, i) => {
       const st = parseHash(got[i] && got[i].result);
-      return { p, n: st.n, h: st.h, avg: st.n ? r2(st.s / st.n) : null, b: r2(bayes(st.n, st.s)), last: last[p] || 0 };
+      return { p: MOVED.shown(p), n: st.n, h: st.h, avg: st.n ? r2(st.s / st.n) : null, b: r2(bayes(st.n, st.s)), last: last[p] || 0 };
     }).filter((x) => x.n > 0).sort((a, b) => b.last - a.last || b.n - a.n);
-    const log = ((lg && lg.result) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+    const log = ((lg && lg.result) || []).map((x) => { try { const v = JSON.parse(x); v.p = MOVED.shown(v.p); return v; } catch (e) { return null; } }).filter(Boolean);
     res.status(200).json({ min: MIN, pages, log });
   } catch (e) {
     res.status(500).json({ error: 'error' });

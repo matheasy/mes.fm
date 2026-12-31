@@ -1,5 +1,6 @@
 const { dayKey, hourKey } = require('./_bucket-keys');
 const SITE = require('./_site.js');
+const MOVED = require('./_moved.js');
 // Other sites MES keeps stats for (api/_site.js): same counters under their own key prefix.
 const OTHER_SITES = { 'www.alpinewestcreative.com': 'awc', 'alpinewestcreative.com': 'awc' };
 
@@ -105,7 +106,7 @@ module.exports = async (req, res) => {
 
   const body = req.body || {};
   let site = String(body.site || '').trim();
-  const path = String(body.path || '/').trim().slice(0, MAX_LEN);
+  let path = String(body.path || '/').trim().slice(0, MAX_LEN);
 
   const other = OTHER_SITES[site.toLowerCase()];
   if ((!SITE_RE.test(site) && !other) || !path.startsWith('/')) {
@@ -133,6 +134,7 @@ module.exports = async (req, res) => {
 
   // one name per other site (apex and www count as the same pages)
   if (other) site = SITE.SITES[other].host;
+  else path = MOVED.stored(path);                                   // a page that moved keeps counting under its first name
   const member = `${site}|${path}`;
   const source = detectSource(body.referrer, site, body.ad);
   const country = detectCountry(req.headers);

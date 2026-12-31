@@ -1,4 +1,4 @@
-/* MES Bubble Burst page (mes.fm/dyeburst; called MES Dyeburst until 2026-12-23, the ids, storage keys and Hive id keep that name). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
+/* MES Bubble Burst page (mes.fm/bubble-burst; mes.fm/dyeburst until 2026-12-30, called MES Dyeburst until 2026-12-23; the API, the ids, storage keys and Hive id keep that name). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
    State in localStorage "mes-dyeburst:v1" (purse, stars, settings, statistics, the running game of each mode).
    Hive: main_js/hive.js signs one custom_json (id "mes_dyeburst") per saved game, /api/dyeburst replays it. On localhost (no /api) an
    in-browser stand-in (localStorage "mes-dyeburst:mock") does that. Debug: window.MESDyeDebug (step(ms) for a hidden pane). */
@@ -9,7 +9,7 @@
 	if (!D || !LV || !root) return;
 	var $ = function (id) { return document.getElementById(id); };
 	var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-	var API = "/api/dyeburst", IMG = "/dyeburst/img/", SITE = "https://mes.fm/dyeburst";
+	var API = "/api/dyeburst", IMG = "/bubble-burst/img/", SITE = "https://mes.fm/bubble-burst";
 	var LS = "mes-dyeburst:v1", COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
 	var view = $("db-view"), stage = $("db-stage"), cv = $("db-cv"), cx = cv.getContext("2d");
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -182,8 +182,8 @@
 	function shareScore() {
 		var g = run.g, lv = run.md === "l", L = LV[run.level - 1], s = lv ? (g.n <= L.s3 ? 3 : g.n <= L.s2 ? 2 : 1) : 0, b = lv ? D.create("l", run.seed, { level: L, coins: 0 }) : g, rows = Math.max(9, D.lowest(b) + 2), H1 = D.cy(rows - 1) + 1.2;
 		MESScoreShare.open({
-			game: "dyeburst", name: "MES Bubble Burst", accent: "#7a3df0", icon: "/dyeburst/img/logo.png", tag: "bubbleburst",
-			url: "https://mes.fm/dyeburst?" + (lv ? "level=" + run.level : "m=" + run.md),
+			game: "dyeburst", name: "MES Bubble Burst", accent: "#7a3df0", icon: "/bubble-burst/img/logo.png", tag: "bubbleburst",
+			url: "https://mes.fm/bubble-burst?" + (lv ? "level=" + run.level : "m=" + run.md),
 			title: lv ? "Level " + run.level + " " + "★★★".slice(0, s) : num(g.sc), sub: lv ? "Cleared with " + plural(g.n, "shot") : run.md === "d" ? "points, daily board " + run.date : "points, endless",
 			stats: [["Points", num(g.sc)], ["Shots", lv ? g.n + " of " + g.lim : g.n], ["Burst", num(g.popped)], ["Fell", num(g.dropped)], ["Biggest shot", g.best]],
 			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Bubble Burst!",

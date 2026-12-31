@@ -27,7 +27,7 @@ TD = re.compile(r'<td class="[^"]*calc-container[^"]*"[^>]*>\s*<a class="calc-li
 
 
 # Pages that moved to a shorter address keep the date their old address was first added.
-RENAMED = {"record": "screen-recorder"}
+RENAMED = {"record": "screen-recorder", "bubble-burst": "dyeburst"}
 
 
 _ADDED = None

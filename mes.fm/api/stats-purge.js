@@ -91,7 +91,7 @@ module.exports = async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
   const site = String(body.site || 'mes.fm');
-  const path = String(body.path || '');
+  const path = require('./_moved.js').stored(String(body.path || ''));
   const re = /^\d{4}-\d{2}-\d{2}$/;
   if (!/^\/[A-Za-z0-9\-_.~/%]{1,150}$/.test(path) || !re.test(body.from || '') || (body.to && !re.test(body.to))) {
     return res.status(400).json({ error: 'need path "/slug" and from "YYYY-MM-DD"' });

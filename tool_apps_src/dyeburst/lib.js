@@ -1,4 +1,4 @@
-/* MES Bubble Burst (mes.fm/dyeburst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
+/* MES Bubble Burst (mes.fm/bubble-burst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
    BYTE-IDENTICAL COPY at mes.fm/api/_dyeburst-lib.js (the leaderboard replays saved games with it): cp after editing, the tests check.
    Deterministic on purpose: only + - * / sqrt and whole numbers (own sine / cosine, own random numbers), so every browser and the server
    get the same game from the same seed and the same list of actions.

@@ -400,15 +400,6 @@
     <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
   </item>
   <item>
-    <title>Bubble Burst</title>
-    <link>https://mes.fm/dyeburst</link>
-    <guid isPermaLink="true">https://mes.fm/dyeburst</guid>
-    <pubDate>Tue, 22 Dec 2026 06:29:39 GMT</pubDate>
-    <category>Tools</category>
-    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 250 levels, hearts, blocks and glass looks, a daily board, endless mode and power-ups.</description>
-    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
-  </item>
-  <item>
     <title>App Store Screenshot Maker</title>
     <link>https://mes.fm/app-screenshots</link>
     <guid isPermaLink="true">https://mes.fm/app-screenshots</guid>
@@ -461,6 +452,15 @@
     <category>Tools</category>
     <description>Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton&#x27;s cradle: build machines from rigid parts and plot every joint force, torque and energy.</description>
     <media:thumbnail url="https://mes.fm/img/multibody-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Droplet</title>
+    <link>https://mes.fm/droplet</link>
+    <guid isPermaLink="true">https://mes.fm/droplet</guid>
+    <pubDate>Mon, 14 Dec 2026 07:22:20 GMT</pubDate>
+    <category>Tools</category>
+    <description>Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.</description>
+    <media:thumbnail url="https://mes.fm/img/droplet-logo.png"/>
   </item>
 </channel>
 </rss>

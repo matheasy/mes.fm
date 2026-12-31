@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-build-www.py -- assemble dyeburst-app/www/ (MES Bubble Burst, fm.mes.dyeburst) from the live page mes.fm/dyeburst/index.html +
-js/dyeburst.js. Keeps the tool block <div class="tu db" id="db">, the page's inline CSS and the script. Web-only parts (site header,
+build-www.py -- assemble dyeburst-app/www/ (MES Bubble Burst, fm.mes.dyeburst) from the live page mes.fm/bubble-burst/index.html +
+js/bubble-burst.js. Keeps the tool block <div class="tu db" id="db">, the page's inline CSS and the script. Web-only parts (site header,
 AdSense, sidebar, comments, track.js, the text under the game) are left out: no ads, no tracking in the app.
 
 The game always fills the screen: levels, modes, sound, leaderboard, statistics and About are in its own menu (the round button top
@@ -16,7 +16,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
 SITE = REPO / "mes.fm"
-SRC = SITE / "dyeburst"
+SRC = SITE / "bubble-burst"
 WWW = APP / "www"
 EXT = "https://mes.fm"
 NAME = "MES Bubble Burst"
@@ -41,7 +41,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#1f2b33;}
 
 ABOUT = ("<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. "
          "Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p>"
-         "<p><a href='%(e)s/dyeburst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='%(e)s/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; "
+         "<p><a href='%(e)s/bubble-burst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='%(e)s/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; "
          "<a href='%(e)s/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='%(e)s/games' target='_blank' rel='noopener'>More MES games</a></p>"
          "<p class='s'>Version %(v)s &middot; Math Easy Solutions, mes.fm</p>")
 
@@ -81,7 +81,7 @@ def extract(html):
     a = html.index('<div class="tu db" id="db"'); b = html.index('<div class="tu-seo">', a)
     tool = html[a:b]
     tool += "</div>" * (len(re.findall(r"<div\b", tool)) - len(re.findall(r"</div>", tool)))
-    return css, tool.replace("/dyeburst/img/", "img/")
+    return css, tool.replace("/bubble-burst/img/", "img/")
 
 
 def main():
@@ -112,9 +112,9 @@ def main():
 </body>
 </html>
 """ % (NAME, css, APP_CSS, tool, repr(about), BOOT, AFTER), encoding="utf-8")
-    js = patch((SRC / "js/dyeburst.js").read_text(encoding="utf-8"), [
+    js = patch((SRC / "js/bubble-burst.js").read_text(encoding="utf-8"), [
         (r'var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || ', 'var MOCK = '),
-        ('var API = "/api/dyeburst", IMG = "/dyeburst/img/"', 'var API = "https://mes.fm/api/dyeburst", IMG = "img/"'),
+        ('var API = "/api/dyeburst", IMG = "/bubble-burst/img/"', 'var API = "https://mes.fm/api/dyeburst", IMG = "img/"'),
     ], "dyeburst.js")
     (WWW / "js/dyeburst.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js/hive.js", WWW / "js/hive.js")

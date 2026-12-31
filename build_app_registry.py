@@ -26,7 +26,7 @@ OUT = SITE / "apps" / "apps.json"
 # pages that belong to an app and stand in no other list (APP_STORE only knows apps that are live in the App Store)
 PAGES = {
     "pct": ["percentagecalculator"], "bmi": ["bmi-calculator-kids"], "notes": ["notes"], "sheets": ["excel"], "docx": ["docx"], "text": ["text"],
-    "brickbuilder": ["brick-builder", "brick-crash-test"], "dyeburst": ["dyeburst"], "avatar": ["avatar"], "landsnip": ["landsnip"],
+    "brickbuilder": ["brick-builder", "brick-crash-test"], "dyeburst": ["bubble-burst"], "avatar": ["avatar"], "landsnip": ["landsnip"],
     "music": ["chords", "metronome", "tuner"],
     "photo": ["photo"], "draw": ["draw"],
     "calendar": ["calendar", "reminder"],

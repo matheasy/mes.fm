@@ -15,6 +15,7 @@
 // IPs are only ever kept as a salted SHA-256 (salt derived from the Redis token, or RATING_SALT if set).
 // No free text is accepted or stored: written feedback goes by the visitor's own email or the contact form.
 const crypto = require('crypto');
+const MOVED = require('./_moved.js');   // a page that moved keeps its votes under its first name
 const PAGES = new Set(require('./_rating-pages.json').p);
 
 const MIN = 5;            // ratings before an average is shown / a page enters "Top rated"
@@ -41,7 +42,7 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const salt = () => process.env.RATING_SALT || sha('mes-rating|' + process.env.UPSTASH_REDIS_REST_TOKEN);
 function clientIp(req) { return String((req.headers['x-forwarded-for'] || '').split(',')[0] || (req.socket && req.socket.remoteAddress) || 'x').trim().slice(0, 64); }
 
-function validPath(p) { return typeof p === 'string' && PATH_RE.test(p) && !p.includes('..') && PAGES.has(p); }
+function validPath(p) { return typeof p === 'string' && PATH_RE.test(p) && !p.includes('..') && PAGES.has(MOVED.shown(p)); }
 
 /** {n, s, h1..h5} hash (Redis HGETALL flat array or object) -> numbers */
 function parseHash(r) {
@@ -76,18 +77,18 @@ module.exports = async (req, res) => {
       const q = req.query || {};
       if (q.top) {
         const [mem, rec] = await redis([['SMEMBERS', 'rt:pages'], ['ZREVRANGE', 'rt:recent', 0, 59, 'WITHSCORES']]);
-        const paths = ((mem && mem.result) || []).filter((p) => PAGES.has(p)).slice(0, 2000);
+        const paths = ((mem && mem.result) || []).filter((p) => PAGES.has(MOVED.shown(p))).slice(0, 2000);
         const got = paths.length ? await redis(paths.map((p) => ['HGETALL', 'rt:p:' + p])) : [];
-        const rows = paths.map((p, i) => Object.assign({ p }, parseHash(got[i] && got[i].result)));
+        const rows = paths.map((p, i) => Object.assign({ p: MOVED.shown(p) }, parseHash(got[i] && got[i].result)));
         const recent = [], rr = (rec && rec.result) || [];
-        for (let i = 0; i + 1 < rr.length; i += 2) if (PAGES.has(rr[i])) recent.push({ p: rr[i], t: Number(rr[i + 1]) || 0 });
+        for (let i = 0; i + 1 < rr.length; i += 2) if (PAGES.has(MOVED.shown(rr[i]))) recent.push({ p: MOVED.shown(rr[i]), t: Number(rr[i + 1]) || 0 });
         res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
         res.status(200).json({ min: MIN, prior: [PRIOR_MEAN, PRIOR_N], pages: rank(rows), recent: recent.slice(0, 40) });
         return;
       }
       const p = String(q.path || '');
       if (!validPath(p)) { res.status(404).json({ error: 'not a rateable page' }); return; }
-      const [row] = await redis([['HGETALL', 'rt:p:' + p]]);
+      const [row] = await redis([['HGETALL', 'rt:p:' + MOVED.stored(p)]]);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
       res.status(200).json(summary(parseHash(row && row.result)));
       return;
@@ -102,7 +103,7 @@ module.exports = async (req, res) => {
     if (typeof body === 'string') { if (body.length > 1024) body = null; else { try { body = JSON.parse(body); } catch (e) { body = null; } } }
     if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 1024) { res.status(400).json({ error: 'bad request' }); return; }
     if (body.hp) { res.status(200).json({ ok: true }); return; }          // honeypot: pretend it worked, store nothing
-    const stars = Number(body.stars), path = body.path, id = String(body.id || '');
+    const stars = Number(body.stars), path = typeof body.path === 'string' ? MOVED.stored(body.path) : body.path, id = String(body.id || '');
     if (typeof body.stars !== 'number' || !Number.isInteger(stars) || stars < 1 || stars > 5) { res.status(400).json({ error: 'stars must be 1 to 5' }); return; }
     if (!validPath(path)) { res.status(400).json({ error: 'not a rateable page' }); return; }
     if (!ID_RE.test(id)) { res.status(400).json({ error: 'bad browser id' }); return; }

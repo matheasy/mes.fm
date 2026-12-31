@@ -22,6 +22,7 @@
 // cmt:dup:<hash> = same-text guard.
 const crypto = require('crypto');
 const C = require('./_comments-lib.js');
+const MOVED = require('./_moved.js');   // a page that moved keeps its comments under its first name
 
 const ORIGINS = /^https:\/\/(www\.)?mes\.fm$/;
 const LIM = { h: 6, d: 25, r: 60 };
@@ -111,7 +112,7 @@ async function handler(req, res) {
       const url = new URL(req.url, 'https://mes.fm');
       const pg = C.norm(url.searchParams.get('page') || '');
       if (!C.validPath(pg)) return send(res, 400, { error: 'bad page' });
-      const out = await list(pg);
+      const out = await list(MOVED.stored(pg));
       if (url.searchParams.get('count')) return send(res, 200, { n: out.comments.length }, 'public, s-maxage=30, stale-while-revalidate=300');
       return send(res, 200, out, 'public, s-maxage=5, stale-while-revalidate=60');
     }
@@ -133,7 +134,8 @@ async function handler(req, res) {
       const v = C.cleanNew(hv ? Object.assign({}, b, { n: '' }) : b);
       if (v.error) return send(res, 400, { error: v.error });
       if (hv) v.c.n = '@' + hv.acct;
-      if (!knownPage(v.c.pg)) return send(res, 400, { error: 'comments are not open on this page' });
+      if (!knownPage(MOVED.shown(v.c.pg))) return send(res, 400, { error: 'comments are not open on this page' });
+      v.c.pg = MOVED.stored(v.c.pg);
       const hour = Math.floor(now / 3600000), day = Math.floor(now / 86400000);
       const dupKey = 'cmt:dup:' + sha(v.c.t.toLowerCase().replace(/\s+/g, ' ')).slice(0, 24);
       const lim = await redis([
@@ -185,7 +187,7 @@ async function handler(req, res) {
       if (!t || t.length < 2) return send(res, 400, { error: 'type a comment' });
       if (C.hasSlur(t)) return send(res, 400, { error: 'that comment has a word we do not allow' });
       c.t = t; c.e = now;
-      if (C.needsLook(t, c.pg) && c.s === 'ok') c.s = 'held';
+      if (C.needsLook(t, MOVED.shown(c.pg)) && c.s === 'ok') c.s = 'held';
       await redis([['SET', 'cmt:c:' + id, JSON.stringify(c)]]);
       return send(res, 200, { comment: C.pub(c), held: c.s !== 'ok' });
     }
