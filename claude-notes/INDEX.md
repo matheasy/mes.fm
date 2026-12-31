@@ -10,6 +10,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ai.md`: Science paper; MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
+- `antigravity-6-rotation-defy-physics.md`: Lost pictures put back; Trick for other pages with dead `ipfs.busy.org` pictures
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Co...
 - `app-screenshots.md`: MES App Store Screenshot Maker; Percentage Calculator
 - `art.md`: Allen Forrest: Art on Hive; Cell Phones and Masks filters
