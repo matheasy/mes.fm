@@ -18,7 +18,8 @@
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	var stars = 0; try { stars = Math.max(0, parseInt(localStorage.getItem("mes-kids:stars") || "0", 10) || 0); } catch (e) {}
 	function saveStars() { try { localStorage.setItem("mes-kids:stars", String(stars)); } catch (e) {} }
-	function cats() { var c = S.cats[mode]; return c && c.length ? c : MODE.def.slice(); }
+	function curSet() { return K.setOf(S, mode); }   // the chosen group on the pages that have the row of group buttons (animals, ABC)
+	function cats() { var st = curSet(); if (st) return st[3]; var c = S.cats[mode]; return c && c.length ? c : MODE.def.slice(); }
 	root.setAttribute("data-theme", S.theme);
 
 	// ---------- pictures ----------
@@ -61,7 +62,7 @@
 	}
 	function picHtml(it) {
 		var p = it.pic;
-		if (it.ph && S.pics === "photo") return '<img class="kd-photo" src="' + esc(it.ph) + '" alt="" decoding="async" draggable="false">';
+		if (it.ph && (S.pics === "photo" || it.photoOnly)) return '<img class="kd-photo" src="' + esc(it.ph) + '" alt="" decoding="async" draggable="false">';
 		if (p.indexOf("svg:") === 0) return shapeSvg(p.slice(4));
 		if (p.indexOf("col:") === 0) return blobSvg(p.slice(4));
 		if (p.indexOf("num:") === 0) return countHtml(it);
@@ -92,7 +93,7 @@
 		return "";
 	}
 	function choiceHtml(it) {
-		if (it.cat === "letters") return '<span style="font-family:var(--kd-font);font-weight:900">' + esc(K.label(it, S.lcase === "both" ? "upper" : S.lcase === "lower" ? "lower" : "upper")) + "</span>";
+		if (it.letter) return '<span style="font-family:var(--kd-font);font-weight:900">' + esc(K.label(it, S.lcase === "both" ? "upper" : S.lcase === "lower" ? "lower" : "upper")) + "</span>";
 		if (it.cat === "numbers") return it.n <= 5 ? countHtml(it) : '<span style="font-family:var(--kd-font);font-weight:900">' + it.n + "</span>";
 		return picHtml(it);
 	}
@@ -235,12 +236,16 @@
 	function dropUrl(key) { if (MINE_URL[key]) { URL.revokeObjectURL(MINE_URL[key]); delete MINE_URL[key]; } }
 	function putClip(key, v) { MINE[key] = v; dropUrl(key); delete MDEL[key]; saveDel(); return mtx("readwrite", function (st) { st.put(v, key); }); }
 	function delClip(key, t) { delete MINE[key]; dropUrl(key); MDEL[key] = t || Date.now(); saveDel(); return mtx("readwrite", function (st) { st.delete(key); }); }
-	function sndShown(it) { return !S.mute && it && it.cat === "animals" && (it.snd || it.sw || !!mineUrl(K.recKey(it.id, "snd"))); }
+	function sndShown(it) { return !S.mute && it && ((it.cat === "animals" && (it.snd || it.sw || !!mineUrl(K.recKey(it.id, "snd")))) || (it.letter && it.snd && S.snd)); }
 	// The full "say this card" sequence; a newer call cancels an older one
 	function sayCard(it, opts) {
 		opts = opts || {};
 		stopAll(); var tk = token;
 		if (K.isStory && K.isStory(it)) { var myPage = mineUrl(K.recKey(it.id, "say")); return myPage ? play(myPage, 1, 70000) : say(K.storyText(it, true), tk); }
+		if (it.letter && it.snd) {   // Animal ABC: "B is for bear", then the bear
+			var ms = mineUrl(K.recKey(it.id, "say"));
+			return (opts.soundOnly ? Promise.resolve() : ms ? play(ms, 1, 70000) : say(K.speakText(it), tk)).then(function () { if (tk === token && S.snd) return play(mineUrl(K.recKey(it.an, "snd")) || K.soundFor(it), 1, 15000); });
+		}
 		var isAnimal = it.cat === "animals", mySay = mineUrl(K.recKey(it.id, "say")), mySnd = isAnimal ? mineUrl(K.recKey(it.id, "snd")) : "";
 		var rec = isAnimal && (S.snd || opts.soundOnly) ? mySnd || (S.snd ? K.soundFor(it) : "") : "";
 		var text = K.speakText(it, { count: S.count, soundWord: false });
@@ -251,7 +256,7 @@
 				if (rec) return play(rec, 1, 15000);
 				if (it.sw && (S.sw || opts.soundOnly)) return say(it.sw + "!", tk);
 			}).then(function () {
-				if (tk !== token || opts.soundOnly || !rec || !S.sw || !it.sw || mySay || mySnd) return;
+				if (tk !== token || opts.soundOnly || opts.board || !rec || !S.sw || !it.sw || mySay || mySnd) return;
 				return say("The " + it.word.toLowerCase() + " says " + it.sw.toLowerCase() + "!", tk);
 			});
 		}
@@ -261,7 +266,7 @@
 	// ---------- deck ----------
 	var pool = [], order = [], idx = 0, play_ = "learn", lastDir = 0;
 	function rebuild(keepId) {
-		pool = K.deck(mode, cats(), { maxNum: S.maxNum });
+		boardIds = null; var st = curSet(); pool = K.deck(mode, cats(), { maxNum: S.maxNum, group: st && st[4] });
 		order = K.orderFor(S, mode) === "order" ? pool.slice() : K.shuffle(pool);
 		idx = keepId && order.indexOf(keepId) >= 0 ? order.indexOf(keepId) : 0;
 	}
@@ -273,9 +278,11 @@
 	function render(speak) {
 		var it = cur(); if (!it) return;
 		paintBg();
-		stage.classList.toggle("kd-qmode", play_ === "quiz" || play_ === "math");
+		stage.classList.toggle("kd-qmode", play_ === "quiz" || play_ === "math" || play_ === "guess" || play_ === "board");
+		stage.classList.toggle("kd-bmode", play_ === "board"); $("kd-board").hidden = play_ !== "board";
+		if (play_ === "board") return renderBoard();
 		if (play_ === "math") return renderMath(speak);
-		if (play_ === "quiz") return renderQuiz(speak);
+		if (play_ === "quiz" || play_ === "guess") return renderQuiz(speak);
 		$("kd-qz").hidden = true; cardEl.hidden = false;
 		picEl.innerHTML = picHtml(it);
 		picEl.setAttribute("aria-label", "Say it again: " + it.word);
@@ -297,8 +304,8 @@
 		if (speak && S.auto && unlocked) sayCard(it);
 		armAdv();
 	}
-	function go(d) { if (play_ === "math") { lastDir = d; render(true); return; } if (!order.length) return; lastDir = d; idx = K.step(idx, d, order.length); if (d > 0 && idx === 0 && K.orderFor(S, mode) === "shuffle") { order = K.reshuffle(pool, order[order.length - 1]); } render(true); }
-	function shuffleNow() { order = K.reshuffle(pool, order[idx]); idx = 0; lastDir = 0; render(true); toast("Shuffled!"); }
+	function go(d) { if (play_ === "board") return; if (play_ === "math") { lastDir = d; render(true); return; } if (!order.length) return; lastDir = d; idx = K.step(idx, d, order.length); if (d > 0 && idx === 0 && K.orderFor(S, mode) === "shuffle") { order = K.reshuffle(pool, order[order.length - 1]); } render(true); }
+	function shuffleNow() { if (play_ === "board") { boardIds = K.reshuffle(boardIds || pool, ""); render(false); toast("Shuffled!"); return; } order = K.reshuffle(pool, order[idx]); idx = 0; lastDir = 0; render(true); toast("Shuffled!"); }
 
 	// silent mode: no voice, no recordings (settings checkbox + the 🔊/🔇 button by Say it again)
 	function muteUi() {
@@ -312,7 +319,27 @@
 	var advT;
 	function armAdv() { clearTimeout(advT); if (S.adv && play_ === "learn" && $("kd-set").hidden) advT = setTimeout(function () { go(1); }, S.adv * 1000); }
 
-	// ---------- quiz ----------
+	// ---------- sound board: every card of the set at once, tap one to hear it ----------
+	var boardSig = "", boardIds = null;   // boardIds = the order after 🔀 Shuffle; until then dog, cat, cow ... first
+	function renderBoard() {
+		cardEl.hidden = true; $("kd-qz").hidden = true; posEl.textContent = "";
+		var ids = boardIds || pool, sig = [ids.join(), S.pics, S.lcase].join("|"), box = $("kd-board");
+		if (sig === boardSig) return; boardSig = sig;
+		box.innerHTML = ids.map(function (id) {
+			var it = K.BY_ID[id], h = picHtml(it).replace('decoding="async"', 'decoding="async" loading="lazy"');
+			return '<button type="button" class="kd-tl2" data-id="' + esc(id) + '" aria-label="' + esc(it.letter ? it.letter.toUpperCase() + ": " + it.ex : it.word) + '"><span class="kd-tl2-p">' + (h.charAt(0) === "<" ? h : '<span class="kd-tl2-e">' + h + "</span>") + "</span>" +
+				(it.letter ? '<b class="kd-tl2-l">' + esc(K.label(it, S.lcase)) + "</b>" : "") + '<span class="kd-tl2-w">' + esc(it.letter ? it.ex : K.label(it, S.lcase)) + "</span></button>";
+		}).join("");
+	}
+	function tapTile(id) {
+		var it = K.BY_ID[id], b = $("kd-board").querySelector('[data-id="' + id + '"]'); if (!it || !b) return;
+		unlock(); idx = Math.max(0, order.indexOf(id)); 
+		[].forEach.call($("kd-board").querySelectorAll(".is-on"), function (x) { x.classList.remove("is-on"); }); void b.offsetWidth; b.classList.add("is-on");
+		var p = sayCard(it, { board: true, soundOnly: it.cat === "animals" && !S.bname }), tk = token;
+		p.then(function () { if (tk === token) b.classList.remove("is-on"); });
+	}
+	$("kd-board").addEventListener("click", function (e) { var b = e.target.closest(".kd-tl2"); if (b && !swiped) tapTile(b.getAttribute("data-id")); });
+	// ---------- quiz ("What's this?") and "Guess the sound" (plays only the recording) ----------
 	var quiz = null;
 	function renderQuiz(speak) {
 		var it = cur();
@@ -327,7 +354,8 @@
 			b.addEventListener("click", function () { pick(b, c); });
 			box.appendChild(b);
 		});
-		$("kd-qq").textContent = "🔊 " + K.findPrompt(it);
+		$("kd-qq").textContent = play_ === "guess" ? "👂 " + K.GUESS : "🔊 " + K.findPrompt(it);
+		if (play_ === "guess" && S.mute) posEl.textContent = "The sound is off: turn it on to play this game."; else
 		posEl.textContent = "";
 		if (speak && unlocked) askAgain();
 	}
@@ -371,7 +399,9 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.setAttribute("aria-selected", String(+b.getAttribute("data-age") === a)); });
 		if (user) { unlock(); lastKey = ""; render(true); }
 	}
-	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token; say(K.findPrompt(it), tk).then(function () { if (tk !== token || it.cat !== "animals" || !S.snd) return; var m = mineUrl(K.recKey(it.id, "snd")); if (m || it.snd) play(m || K.soundFor(it)); }); }
+	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token;
+		if (play_ === "guess") { say(K.GUESS, tk).then(function () { if (tk === token) return play(mineUrl(K.recKey(it.id, "snd")) || K.soundFor(it), 1, 15000); }); return; }
+		say(K.findPrompt(it), tk).then(function () { if (tk !== token || it.cat !== "animals" || !S.snd) return; var m = mineUrl(K.recKey(it.id, "snd")); if (m || it.snd) play(m || K.soundFor(it)); }); }
 	function pick(btn, it) {
 		if (!quiz || quiz.solved) return;
 		unlocked = true;
@@ -379,7 +409,7 @@
 			quiz.solved = true; btn.classList.add("kd-yes");
 			stars++; saveStars(); $("kd-stars").textContent = stars; burst();
 			stopAll(); var tk = token;
-			say(K.praise(it), tk).then(function () { return new Promise(function (r) { setTimeout(r, 500); }); }).then(function () { if (tk === token && play_ === "quiz") go(1); });
+			say(K.praise(it), tk).then(function () { return new Promise(function (r) { setTimeout(r, 500); }); }).then(function () { if (tk === token && (play_ === "quiz" || play_ === "guess")) go(1); });
 		} else {
 			btn.classList.remove("kd-no"); void btn.offsetWidth; btn.classList.add("kd-no");
 			stopAll(); say(K.gentle(it), token);
@@ -409,13 +439,34 @@
 	}
 	function setPlay(p, user) {
 		if (MODE.story) return bibleTab(p, user);
+		if (p === "guess" && !canGuess()) p = "learn";
+		var q = p === "quiz" || p === "guess", bd = p === "board";
 		play_ = p; stopAll(); clearTimeout(advT);
-		$("kd-m-learn").setAttribute("aria-selected", p === "learn"); $("kd-m-quiz").setAttribute("aria-selected", p === "quiz");
-		$("kd-score").hidden = p !== "quiz"; $("kd-stars").textContent = stars;
-		$("kd-say").innerHTML = p === "quiz" ? '<span aria-hidden="true">🔊</span> Ask again' : '<span aria-hidden="true">🔊</span> Say it again';
-		$("kd-shuf").hidden = p === "quiz";
+		["board", "learn", "quiz", "guess"].forEach(function (x) { $("kd-m-" + x).setAttribute("aria-selected", String(x === p)); });
+		if (user && K.SETS[mode]) { S.view[mode] = p; save(); }
+		$("kd-back").hidden = bd; $("kd-fwd").hidden = bd; $("kd-list").hidden = bd; $("kd-say").classList.toggle("kd-off", bd);
+		$("kd-score").hidden = !q; $("kd-stars").textContent = stars;
+		$("kd-say").innerHTML = q ? '<span aria-hidden="true">🔊</span> Ask again' : '<span aria-hidden="true">🔊</span> Say it again';
+		$("kd-shuf").hidden = q || (bd && curSet()[3][0] !== "animals");
+		if (bd) $("kd-snd").hidden = true;
 		if (user) unlock(); render(true);
+		if (bd) startBtn.hidden = true; else startBtn.hidden = false;
 	}
+	function canGuess() { return !!K.SETS[mode] && cats()[0] === "animals"; }
+	// the row of groups (All, Farm, Wild ... / Things, Animals)
+	function setsUi() {
+		var L = K.SETS[mode], box = $("kd-sets"); if (!L) return;
+		box.hidden = false; $("kd-m-board").hidden = false; $("kd-m-guess").hidden = !canGuess();
+		var c = curSet();
+		box.innerHTML = L.map(function (s) { return '<button type="button" data-set="' + s[0] + '" aria-pressed="' + (s === c) + '"><span aria-hidden="true">' + s[2] + "</span> " + esc(s[1]) + "</button>"; }).join("");
+		var on = box.querySelector('[aria-pressed="true"]'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - 40;
+		$("kd-m-board").innerHTML = '<span aria-hidden="true">' + (c[3][0] === "animals" ? "🎹</span> Sound board" : "🔤</span> Alphabet board");
+	}
+	$("kd-sets").addEventListener("click", function (e) {
+		var b = e.target.closest("button"); if (!b) return;
+		S.set[mode] = b.getAttribute("data-set"); save(); rebuild(); setsUi(); setPlay(play_, true);
+		var n = $("kd-sets").querySelector('[aria-pressed="true"]'); if (n) n.focus({ preventScroll: true });
+	});
 
 	// ---------- start: browsers only speak after the first tap ----------
 	var startBtn = document.createElement("button");
@@ -423,7 +474,7 @@
 	startBtn.style.cssText = "position:absolute;left:50%;bottom:2.2em;transform:translateX(-50%);z-index:4;font-size:1.4em;box-shadow:var(--kd-shadow)";
 	stage.appendChild(startBtn);
 	function unlock() { if (unlocked) return; unlocked = true; startBtn.remove(); }
-	startBtn.addEventListener("click", function (e) { e.stopPropagation(); unlock(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); stage.focus({ preventScroll: true }); });
+	startBtn.addEventListener("click", function (e) { e.stopPropagation(); unlock(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); stage.focus({ preventScroll: true }); });
 
 	// ---------- buttons, swipe, keys ----------
 	var swiped = false;
@@ -438,10 +489,11 @@
 	function picsUi() { var b = $("kd-pics"); if (!b) return; var ph = S.pics === "photo"; b.setAttribute("aria-pressed", ph ? "true" : "false"); b.querySelector(".kd-tl").textContent = ph ? "Real photos" : "Cartoon"; b.firstElementChild.textContent = ph ? "📷" : "🐶"; b.hidden = !(MODE.cats.indexOf("numbers") >= 0 || K.ITEMS.some(function (it) { return it.ph && MODE.cats.indexOf(it.cat) >= 0; })); }
 	if ($("kd-pics")) $("kd-pics").addEventListener("click", function () { S.pics = S.pics === "photo" ? "cartoon" : "photo"; save(); picsUi(); render(false); var o = $("kd-o-pics"); if (o) [].forEach.call(o.children, function (c) { c.setAttribute("aria-checked", c.getAttribute("data-v") === S.pics ? "true" : "false"); }); toast(S.pics === "photo" ? "Real photos" : "Cartoon pictures"); });
 	$("kd-mute").addEventListener("click", function () { S.mute = !S.mute; save(); var c = $("kd-o-mute"); if (c) c.checked = S.mute; muteUi(); toast(S.mute ? "Sound off" : "Sound on"); });
-	$("kd-say").addEventListener("click", function () { unlock(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); armAdv(); });
+	$("kd-say").addEventListener("click", function () { unlock(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); armAdv(); });
 	$("kd-qq").addEventListener("click", function () { unlock(); askAgain(); });
 	$("kd-snd").addEventListener("click", function () { unlock(); sayCard(cur(), { soundOnly: true }); armAdv(); });
 	$("kd-m-learn").addEventListener("click", function () { setPlay("learn", true); });
+	["board", "guess"].forEach(function (x) { $("kd-m-" + x).addEventListener("click", function () { setPlay(x, true); }); });
 	$("kd-m-quiz").addEventListener("click", function () { setPlay("quiz", true); });
 	var sx = 0, sy = 0, sid = null;
 	stage.addEventListener("pointerdown", function (e) { sid = e.pointerId; sx = e.clientX; sy = e.clientY; swiped = false; });
@@ -463,7 +515,7 @@
 		var ids = pool.slice(), byCat = {};
 		ids.forEach(function (id) { var it = K.BY_ID[id]; (byCat[it.cat] = byCat[it.cat] || []).push(it); });
 		return Object.keys(byCat).map(function (c) {
-			var a = byCat[c]; if (c !== "letters" && c !== "numbers" && !MODE.story) a.sort(function (x, y) { return x.word.localeCompare(y.word); });
+			var a = byCat[c]; if (c !== "letters" && c !== "anabc" && c !== "numbers" && !MODE.story) a.sort(function (x, y) { return x.word.localeCompare(y.word); });
 			return { cat: c, items: a };
 		});
 	}
@@ -501,11 +553,47 @@
 		var b = e.target.closest(".kd-lst-it"); if (!b) return;
 		var id = b.getAttribute("data-id"), i = order.indexOf(id); if (i < 0) return;
 		closeList(false);
-		if (play_ === "quiz") setPlay("learn");
+		if (play_ === "quiz" || play_ === "guess") setPlay("learn");
 		idx = i; lastDir = 0; render(true); stage.focus({ preventScroll: true });
 	});
 
+	// ---------- print flash cards ----------
+	var prt = $("kd-prt"), P = { what: "all", n: 6, two: "1", pics: "" }, prtBox = null;
+	$("kd-print").hidden = !!MODE.math || !!MODE.story || !!window.Capacitor || !window.print;
+	function cell(c, tag) {
+		if (!c) return '<div class="kp-c kp-c--no"></div>';
+		var it = K.BY_ID[c.id], keep = S.pics, h; S.pics = P.pics; h = picHtml(it); S.pics = keep;
+		var word = it.letter ? '<b class="kp-L">' + esc(it.letter.toUpperCase() + it.letter) + '</b><span class="kp-w">' + esc(it.ex) + "</span>" : it.cat === "numbers" ? '<b class="kp-L">' + it.n + '</b><span class="kp-w">' + esc(K.subLabel(it) || it.nw || "") + "</span>" : '<span class="kp-w kp-w--big">' + esc(K.label(it, S.lcase)) + "</span>";
+		var pic = '<span class="kp-p' + (h.charAt(0) === "<" ? "" : " kp-p--e") + '">' + h + "</span>";
+		return '<div class="kp-c">' + (P.two === "2" ? (c.back ? '<span class="kp-back">' + word + "</span>" : pic) : pic + word) + "</div>";
+	}
+	function prtSheets() { return K.sheets(P.what === "one" && cur() ? [cur().id] : pool.slice(), P.n, P.two === "2"); }
+	function sheetHtml(s) { var g = K.PRINT[P.n]; return '<div class="kp-s kp-n' + P.n + (P.two === "2" ? " kp-two" : "") + '" style="grid-template-columns:repeat(' + g[0] + ",1fr);grid-template-rows:repeat(" + g[1] + ',1fr)">' + s.map(cell).join("") + "</div>"; }
+	function prtUi() {
+		seg2("kd-p-what", "what"); seg2("kd-p-n", "n", true); seg2("kd-p-pics", "pics"); seg2("kd-p-two", "two");
+		var sh = prtSheets(), nc = P.what === "one" ? 1 : pool.length, st = curSet();
+		$("kd-p-note").textContent = (st ? st[1] + ": " : "") + nc + (nc === 1 ? " card, " : " cards, ") + sh.length + (sh.length === 1 ? " page. " : " pages. ") + (P.two === "2" ? "Print on both sides, flipped on the long edge, so each word lands behind its picture." : "Cut along the dashed lines. Thick paper makes better cards.") + (nc > 60 ? " That is a lot of paper: pick fewer categories in the Grown-ups settings first if you like." : "");
+		$("kd-p-prev").innerHTML = sh.slice(0, P.two === "2" ? 2 : 1).map(sheetHtml).join("");
+	}
+	function seg2(id, key, num) { seg(id, P[key], function (v) { P[key] = num ? +v : v; }); var b = $(id); if (!b.__p) { b.__p = 1; b.addEventListener("click", prtUi); } }
+	function openPrt() { stopAll(); clearTimeout(advT); if (!P.pics) P.pics = S.pics; prt.hidden = false; prtUi(); $("kd-prt-x").focus(); }
+	function closePrt() { prt.hidden = true; $("kd-print").focus({ preventScroll: true }); armAdv(); }
+	$("kd-print").addEventListener("click", openPrt); $("kd-prt-x").addEventListener("click", closePrt);
+	prt.addEventListener("click", function (e) { if (e.target === prt) closePrt(); });
+	$("kd-p-go").addEventListener("click", function () {
+		if (!prtBox) { prtBox = document.createElement("div"); prtBox.id = "kd-paper"; document.body.appendChild(prtBox); }
+		prtBox.innerHTML = prtSheets().map(sheetHtml).join("");
+		$("kd-p-note").textContent = "Getting the pictures ready…";
+		var im = [].slice.call(prtBox.querySelectorAll("img"));
+		Promise.race([Promise.all(im.map(function (x) { return x.complete ? 0 : new Promise(function (r) { x.onload = x.onerror = r; }); })), new Promise(function (r) { setTimeout(r, 15000); })]).then(function () {
+			document.documentElement.classList.add("kd-printing"); prtUi();
+			try { window.print(); } catch (e) {}
+		});
+	});
+	window.addEventListener("afterprint", function () { document.documentElement.classList.remove("kd-printing"); if (prtBox) prtBox.innerHTML = ""; });
+
 	document.addEventListener("keydown", function (e) {
+		if (!prt.hidden) { if (e.key === "Escape") { e.preventDefault(); closePrt(); } return; }
 		if (!$("kd-set").hidden) { if (e.key === "Escape") { e.preventDefault(); closeSet(); } return; }
 		if (!lstEl.hidden) { if (e.key === "Escape") { e.preventDefault(); closeList(true); } return; }
 		var t = e.target, tag = t && t.tagName;
@@ -517,11 +605,17 @@
 		if (k === "Escape") { if (kiosk) { e.preventDefault(); hint("Grown-ups: hold ✕ for 2 seconds to leave."); } return; }
 		if (k === "Tab") { if (kiosk) { /* keep focus inside the kiosk */ var f = Array.prototype.slice.call($("kd-wrap").querySelectorAll("button:not([hidden])")).filter(function (b) { return b.offsetParent; }); if (f.length && !$("kd-wrap").contains(document.activeElement)) { e.preventDefault(); f[0].focus(); } } return; }
 		if (e.target && tag === "BUTTON" && (k === "Enter" || k === " ") && !t.classList.contains("kd-stage")) return;   // a focused button handles its own key
+		if (play_ === "board") {   // arrows move from tile to tile, a letter plays its card
+			var bl = [].slice.call($("kd-board").children), at = bl.indexOf(document.activeElement), cols = getComputedStyle($("kd-board")).gridTemplateColumns.split(" ").length, mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k];
+			if (mv) { e.preventDefault(); var to = bl[at < 0 ? 0 : Math.max(0, Math.min(bl.length - 1, at + mv))]; if (to) to.focus(); }
+			else if (k.length === 1 && k !== " ") { var kid = K.keyToId(k, pool); if (kid) { e.preventDefault(); tapTile(kid); } }
+			return;
+		}
 		unlock();
-		if ((play_ === "quiz" || play_ === "math") && /^[1-4]$/.test(k)) { var bs = $("kd-choices").children; if (bs[+k - 1]) bs[+k - 1].click(); e.preventDefault(); return; }
+		if ((play_ === "quiz" || play_ === "guess" || play_ === "math") && /^[1-4]$/.test(k)) { var bs = $("kd-choices").children; if (bs[+k - 1]) bs[+k - 1].click(); e.preventDefault(); return; }
 		if (k === "ArrowRight" || k === "PageDown" || k === "Enter") { e.preventDefault(); go(1); return; }
 		if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); go(-1); return; }
-		if (k === " " || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); return; }
+		if (k === " " || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); return; }
 		if (k.length === 1 && play_ === "math") return;
 		if (k.length === 1) {   // a typed letter / digit jumps to that card; any other key just shows the next card (keyboard bashing is part of the fun)
 			e.preventDefault();
@@ -586,14 +680,14 @@
 	var setEl = $("kd-set");
 	holdBtn($("kd-gear"), openSet);
 	function seg(id, val, cb) {
-		var box = $(id);
+		var box = $(id); box.__cb = cb;
 		Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-v") === String(val))); });
-		if (!box.__w) { box.__w = 1; box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cb(b.getAttribute("data-v")); syncSet(); }); }
+		if (!box.__w) { box.__w = 1; box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; box.__cb(b.getAttribute("data-v")); if (!setEl.hidden) syncSet(); }); }
 	}
 	function chk(id, key, after) { var c = $(id); c.checked = !!S[key]; if (!c.__w) { c.__w = 1; c.addEventListener("change", function () { S[key] = c.checked; save(); if (after) after(); }); } }
 	function syncSet() {
 		var allowed = MODE.cats, on = cats();
-		$("kd-sec-cats").hidden = allowed.length < 2;
+		$("kd-sec-cats").hidden = allowed.length < 2 || !!K.SETS[mode];
 		var box = $("kd-cats"); box.innerHTML = "";
 		allowed.forEach(function (cid) {
 			var c = K.CATS.filter(function (x) { return x.id === cid; })[0];
@@ -608,18 +702,19 @@
 			box.appendChild(b);
 		});
 		$("kd-count").textContent = pool.length + " cards";
-		var hasLetters = on.indexOf("letters") >= 0, hasNum = on.indexOf("numbers") >= 0, hasAnimals = on.indexOf("animals") >= 0;
+		var hasNum = on.indexOf("numbers") >= 0, hasAnimals = on.indexOf("animals") >= 0 || on.indexOf("anabc") >= 0;
+		$("kd-row-bname").hidden = !K.SETS[mode];
 		$("kd-row-num").hidden = !hasNum; $("kd-row-count").hidden = !hasNum; $("kd-sec-snd").hidden = !hasAnimals;
 		$("kd-row-case").hidden = mode === "numbers" || !!MODE.math || !!MODE.story;
 		if (MODE.story) { $("kd-o-order").parentNode.hidden = true; $("kd-o-word").parentNode.hidden = true; $("kd-count").textContent = pool.length / 4 + " stories, " + pool.length + " pages"; }
 		if (MODE.math) { $("kd-row-num").hidden = true; $("kd-row-count").hidden = true; }
 		chk("kd-o-word", "showWord", function () { render(false); });
-		chk("kd-o-count", "count"); chk("kd-o-mute", "mute", muteUi); chk("kd-o-snd", "snd"); chk("kd-o-sw", "sw"); chk("kd-o-auto", "auto");
+		chk("kd-o-count", "count"); chk("kd-o-mute", "mute", muteUi); chk("kd-o-snd", "snd"); chk("kd-o-sw", "sw"); chk("kd-o-bname", "bname"); chk("kd-o-auto", "auto");
 		seg("kd-o-case", S.lcase, function (v) { S.lcase = v; save(); render(false); });
 		seg("kd-o-order", K.orderFor(S, mode), function (v) { S.ord[mode] = v; save(); rebuild(order[idx]); render(false); });
 		seg("kd-o-num", S.maxNum, function (v) { S.maxNum = +v; save(); rebuild(order[idx]); render(false); });
 		seg("kd-o-adv", S.adv, function (v) { S.adv = +v; save(); });
-		seg("kd-o-qn", S.quizN, function (v) { S.quizN = +v; save(); if (play_ === "quiz") render(false); });
+		seg("kd-o-qn", S.quizN, function (v) { S.quizN = +v; save(); if (play_ === "quiz" || play_ === "guess") render(false); });
 		seg("kd-o-pics", S.pics, function (v) { S.pics = v; save(); picsUi(); render(false); });
 		seg("kd-o-theme", S.theme, function (v) { S.theme = v; save(); root.setAttribute("data-theme", v); });
 		seg("kd-o-style", S.style, function (v) { var st = K.STYLES[v]; if (!st) return; S.style = v; S.rate = st.rate; S.pitch = st.pitch; save(); stopAll(); unlock(); say("Hello! Look, a cow. Moo!", token); });
@@ -854,13 +949,17 @@
 	}
 	// ---------- credits ----------
 	var cl = $("kd-credlist");
+	function credit(box, name, s) {
+		var li = document.createElement("li");
+		li.innerHTML = "<b>" + esc(name) + "</b>" + (s[4] ? " (" + esc(s[4]) + ")" : "") + ': <a href="' + esc(s[1]) + '" rel="noopener" target="_blank">' + esc(s[0]) + "</a>, by " + esc(s[2]) + ". Licence: " + esc(s[3]) + ".";
+		box.appendChild(li);
+	}
 	if (cl) {
-		var byS = {}; K.ITEMS.forEach(function (it) { if (it.snd) byS[it.snd] = it; });
+		var byS = {}; K.ITEMS.forEach(function (it) { if (it.snd && it.cat === "animals") byS[it.snd] = it; });
 		Object.keys(K.SOUNDS).forEach(function (k) {
-			var s = K.SOUNDS[k], it = byS[k], li = document.createElement("li");
-			li.innerHTML = "<b>" + esc(it ? it.word : k) + "</b>" + (s[4] ? " (" + esc(s[4]) + ")" : "") + ': <a href="' + esc(s[1]) + '" rel="noopener" target="_blank">' + esc(s[0]) + "</a>, by " + esc(s[2]) + ". Licence: " + esc(s[3]) + ".";
-			cl.appendChild(li);
+			credit(cl, byS[k] ? byS[k].word : k, K.SOUNDS[k]);
 		});
+		Object.keys(K.PHOTO_CREDITS).forEach(function (k) { credit($("kd-photolist"), K.BY_ID["animals:" + k].word, K.PHOTO_CREDITS[k]); });
 		if (mode !== "animals" && !(MODE.cats.indexOf("animals") >= 0)) $("kd-credits").hidden = true;
 	}
 
@@ -870,6 +969,14 @@
 	render(false);
 	muteUi(); picsUi();
 	var q = /[?&]play=quiz\b/.test(location.search);
+	if (K.SETS[mode]) {   // ?set=farm  ?play=board|learn|quiz|guess  ?animal=lion  (ABC: ?letter=b)
+		var sp = new URLSearchParams(location.search), ss = sp.get("set"), pl = sp.get("play"), an = (sp.get("animal") || "").toLowerCase(), lt = (sp.get("letter") || "").toLowerCase();
+		if (ss && K.SETS[mode].some(function (x) { return x[0] === ss; })) S.set[mode] = ss;
+		if (an && K.BY_ID["animals:" + an] && mode === "animals") { S.set.animals = "all"; pl = pl || "learn"; }
+		rebuild(); if (lt) { an = ""; idx = Math.max(0, order.indexOf(K.keyToId(lt, order))); pl = pl || "learn"; }
+		if (an) idx = Math.max(0, order.indexOf("animals:" + an));
+		setsUi(); setPlay(["board", "learn", "quiz", "guess"].indexOf(pl) >= 0 ? pl : S.view[mode] || (mode === "animals" ? "board" : "learn"));
+	}
 	if (MODE.math) {
 		play_ = "math";
 		var am = /[?&]age=([123])\b/.exec(location.search); if (am) S.age = +am[1];
@@ -893,7 +1000,7 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.addEventListener("click", function () { setAge(+b.getAttribute("data-age"), true); }); });
 		setAge(S.age, false);
 		bibleTab(q ? "quiz" : "learn", false);
-	} else if (q) setPlay("quiz");
+	} else if (q && !K.SETS[mode]) setPlay("quiz");
 	if (!synth) hint("This browser can't speak. Pictures and animal recordings still work.");
 	// Offline copies (main_js/offline.js): the "Save pictures and sounds too" button fetches these through the page's service worker.
 	window.MESOfflineFiles = function () {

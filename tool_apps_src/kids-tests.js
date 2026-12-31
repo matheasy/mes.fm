@@ -18,16 +18,39 @@ for (const k in K.SOUNDS) {
 	ok(fs.existsSync(f), "sound file " + k);
 	if (fs.existsSync(f)) { const b = fs.readFileSync(f); ok(b.length > 2000 && b.length < 80000, "sound size " + k + " " + b.length); ok(b[0] === 0x49 || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0), "mp3 header " + k); }
 	ok(/^(Public domain|CC0)$/.test(s[3]), "free licence " + k);
-	ok(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(s[1]), "commons page " + k);
+	ok(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|freesound\.org\/people\/[^/]+\/sounds\/\d+\/)/.test(s[1]), "source page " + k);
 	ok(K.ITEMS.some(i => i.snd === k), "sound used " + k);
 }
 fs.readdirSync(SND).forEach(f => ok(K.SOUNDS[f.replace(/\.mp3$/, "")], "no stray sound file " + f));
-K.ITEMS.forEach(it => { if (it.snd) { ok(K.SOUNDS[it.snd], "snd entry " + it.id); ok(K.soundFor(it) === "/kids/sounds/" + it.snd + ".mp3", "soundFor " + it.id); ok(it.sw, "sound word " + it.id); } });
-ok(K.soundFor(K.BY_ID["animals:cow"]) === "", "cow has no recording");
+K.ITEMS.forEach(it => { if (it.snd) { ok(K.SOUNDS[it.snd], "snd entry " + it.id); ok(K.soundFor(it) === "/kids/sounds/" + it.snd + ".mp3", "soundFor " + it.id); ok(it.sw || it.cat === "anabc", "sound word " + it.id); } });
+ok(K.deck("animals").every(id => K.soundFor(K.BY_ID[id])), "every animal of the page has a real recording");
 
 // decks
 ok(K.deck("animals").every(id => K.hasSound(K.BY_ID[id])), "animal page only has animals with a sound");
-ok(K.deck("animals").length === 33, "33 animals with a sound: " + K.deck("animals").length);
+ok(K.deck("animals").length === 45, "45 animals with a sound: " + K.deck("animals").length);
+const sws = K.deck("animals").map(id => K.BY_ID[id].sw.toLowerCase()); ok(new Set(K.deck("animals").map(id => K.BY_ID[id].snd)).size === 45, "no recording used for two animals");
+// groups: every animal with a sound is in exactly one, and the group decks add up
+const inG = []; for (const g in K.GROUPS) K.GROUPS[g].split(" ").forEach(k => { inG.push(k); ok(K.hasSound(K.BY_ID["animals:" + k] || {}), "group animal has a sound " + k); });
+ok(new Set(inG).size === 45 && inG.length === 45, "every animal in one group");
+ok(K.SETS.animals.filter(s => s[4]).reduce((n, s) => n + K.deck("animals", s[3], { group: s[4] }).length, 0) === 45, "group decks add up");
+// animal alphabet: 26 letters in order, the word starts with its letter (X: ends with it), picture on disk, recording exists
+const AB = K.deck("animals", ["anabc"]).map(id => K.BY_ID[id]);
+ok(AB.map(i => i.letter).join("") === "abcdefghijklmnopqrstuvwxyz", "animal ABC in order");
+AB.forEach(i => { const w = K.BY_ID[i.an].word.toLowerCase(); ok(w.replace(/^(blue|sea) /, "").startsWith(i.ex) && (i.end ? i.ex.endsWith(i.letter) : i.ex[0] === i.letter), "letter fits " + i.id); ok(i.ph && fs.existsSync(path.join(__dirname, "..", "mes.fm", i.ph.split("?")[0])), "photo " + i.id); });
+ok(AB.filter(i => !i.snd).map(i => i.letter).join("") === "ijuvy", "letters without a sound: " + AB.filter(i => !i.snd).map(i => i.letter).join(""));
+ok(K.speakText(K.BY_ID["anabc:b"]) === "B. B is for bear." && K.speakText(K.BY_ID["anabc:x"]) === "X. Fox ends with X.", "animal ABC speech");
+ok(K.keyToId("b", K.deck("abc", ["anabc"])) === "anabc:b" && K.orderFor(K.clean({ set: { animals: "abc" } }), "animals") === "order" && K.orderFor(K.clean({}), "animals") === "shuffle", "animal ABC keys and order");
+ok(K.clean({ set: { animals: "farm", abc: "nope" }, view: { animals: "guess", abc: "x" } }).set.animals === "farm" && !K.clean({ set: { abc: "nope" } }).set.abc && K.clean({ view: { animals: "guess" } }).view.animals === "guess" && !K.clean({ view: { abc: "x" } }).view.abc, "clean set + view");
+// two animals that say the same word are never offered together
+for (let s = 0; s < 400; s++) { const P = K.deck("animals"), id = P[s % 45], c = K.quizChoices(id, P, 4, K.rng(s)); ok(c.filter(x => K.BY_ID[x].sw.toLowerCase() === K.BY_ID[id].sw.toLowerCase()).length === 1, "one right answer " + id); }
+// photos by other people: credited, free licence, on disk
+for (const k in K.PHOTO_CREDITS) { const p = K.PHOTO_CREDITS[k]; ok(/^(CC0|Public domain)$/.test(p[3]) && /^https:\/\/(www\.flickr\.com|www\.inaturalist\.org)\//.test(p[1]) && p[2], "photo credit " + k); ok(fs.existsSync(path.join(__dirname, "../mes.fm/kids/img/animals", k + ".jpg")), "credited photo exists " + k); }
+// printed cards: every card once, and each back lies behind its front when the sheet is flipped on the long edge
+for (const n of [1, 2, 4, 6, 9]) for (const two of [false, true]) {
+	const ids = K.deck("abc"), sh = K.sheets(ids, n, two), g = K.PRINT[n], fr = two ? sh.filter((_, i) => i % 2 === 0) : sh;
+	ok(fr.flat().filter(Boolean).map(c => c.id).join() === ids.join() && sh.every(s => s.length === n), "sheets " + n + two);
+	if (two) fr.forEach((f, i) => { const b = sh[i * 2 + 1]; for (let y = 0; y < g[1]; y++) for (let x = 0; x < g[0]; x++) { const a = f[y * g[0] + x], z = b[y * g[0] + g[0] - 1 - x]; ok((!a && !z) || (a.id === z.id && z.back && !a.back), "back behind front"); } });
+}
 ok(K.deck("abc").length === 26 && K.deck("abc")[0] === "letters:a", "abc deck in order");
 ok(K.deck("numbers", null, { maxNum: 5 }).length === 5 && K.deck("numbers", null, { maxNum: 20 }).length === 20, "numbers capped");
 ok(K.deck("shapes", ["colours"]).every(id => id.startsWith("colours:")), "shapes page colours only");

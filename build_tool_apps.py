@@ -80,7 +80,7 @@ MAT_NAV_MENU = '<li class="navbar__item"><a class="navbar__link" href="/youngs-m
 PAGE3_HEAD = ('<!-- HUB-THEATRE-HEAD --><link rel="stylesheet" href="/main_js/hub-theatre.css?v=1"><script>try{var m=localStorage.getItem("pageMode")||"wide",'
               'c=document.documentElement.classList;if(m==="theatre")c.add("page-theatre");if(m!=="std")c.add("page-wide")}catch(e){}</script><!-- /HUB-THEATRE-HEAD -->')
 # MES Kids (2026-10-29): one source (tool_apps_src/kids, lib = MESKids) for the hub /kids and five activity pages; data-mode on #kd picks the page.
-# Ad-free (no_ads) on purpose: children's pages. Animal recordings = public-domain / CC0 Wikimedia Commons files in mes.fm/kids/sounds (credits in lib.js SOUNDS).
+# Ad-free (no_ads) on purpose: children's pages. Animal recordings = public-domain / CC0 Wikimedia Commons and freesound.org files in mes.fm/kids/sounds (credits in lib.js SOUNDS).
 KIDS_BRAND = dict(slug="kids", title="MES Kids", tag="Talking flashcards, animal sounds, ABC, counting, math and Bible stories.")
 KIDS_PAGES = [("kids-flashcards", "Flashcards"), ("kids-animal-sounds", "Animal Sounds"), ("kids-abc", "ABC"), ("kids-shapes", "Shapes"), ("kids-numbers", "Numbers"), ("kids-math", "Math"), ("kids-bible", "Bible Stories")]
 # Photo tools family (2026-11-14): Photo Editor, Darkroom, Draw, Gallery and Image Converter link each other in the info bar + burger menu.
@@ -99,7 +99,7 @@ def _photo_nav(me):
 KIDS_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm) for sl, nm in KIDS_PAGES)
 KIDS_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm if nm != "Shapes" else "Shapes &amp; Colours") for sl, nm in KIDS_PAGES)
 def _kids(slug, mode, seo, title, page_title, desc, tab, accent, dark, tint):
-    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="15", no_ads=True,
+    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="16", no_ads=True,
              src="kids", js_parts=["bible.js"], vars={"MODE": mode, "BODY": "@hub.html" if mode == "hub" else "@player.html", "SEO": "@seo/%s.html" % seo},
              pre_js=[] if mode == "hub" else ["/main_js/voice-picker.js?v=1"], nav_extra=KIDS_NAV_INFO, menu_extra=KIDS_NAV_MENU,
              head_extra=PAGE3_HEAD)
@@ -1927,11 +1927,11 @@ APPS = {
     "kids-flashcards": _kids("kids-flashcards", "cards", "flashcards", "Kids Flashcards", "Flashcards for Toddlers: Talking Picture Cards (Free, No Ads)",
                   "Free talking flashcards for toddlers: big shuffled picture cards of animals, colours, shapes, food, things, vehicles and body parts that say each word aloud, plus a What's this? picture game. Swipe, kid-proof full screen, no ads.",
                   1, "#c2410c", "#9a3412", "#fff0e0"),
-    "kids-animal-sounds": _kids("kids-animal-sounds", "animals", "animals", "Animal Sounds for Kids", "Animal Sounds for Kids: Real Recordings of 30 Animals (Free, No Ads)",
-                  "Animal sounds for toddlers and kids: big pictures of 33 animals that say their name and play a real recording, from dog, cat and cow to lion, elephant and whale, plus a Who says moo? game. Free, no ads.",
+    "kids-animal-sounds": _kids("kids-animal-sounds", "animals", "animals", "Animal Sounds for Kids", "Animal Sounds for Kids: Tap 45 Real Animal Sounds (Free, No Ads)",
+                  "Animal sounds for toddlers and kids: tap 45 animals on a sound board to hear real recordings, from dog, cow and donkey to lion, elephant and whale. Farm, wild and bird groups, an animal alphabet, guessing games and cards to print. Free, no ads.",
                   2, "#c2410c", "#9a3412", "#fff0e0"),
     "kids-abc": _kids("kids-abc", "abc", "abc", "ABC for Kids", "ABC Flashcards for Toddlers: Talking Alphabet A to Z (Free, No Ads)",
-                  "Talking ABC flashcards for toddlers and preschoolers: every letter A to Z big, with a picture and word (A is for apple), said out loud, plus a Find the letter game. Capitals, small letters or both. Free, no ads.",
+                  "Talking ABC flashcards for toddlers and preschoolers: every letter A to Z big, with a picture and word (A is for apple), said out loud, plus an animal alphabet with real sounds, a Find the letter game and alphabet flash cards to print. Free, no ads.",
                   3, "#c2410c", "#9a3412", "#fff0e0"),
     "kids-shapes": _kids("kids-shapes", "shapes", "shapes", "Shapes and Colours for Kids", "Shapes and Colours for Toddlers: Talking Flashcards (Free, No Ads)",
                   "Learn shapes and colours: big bright talking cards of 12 shapes (circle, square, triangle, star, heart...) and 11 colours, with a Find the shape game for toddlers and preschoolers. Free, no ads, works on tablets.",
