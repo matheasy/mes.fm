@@ -293,6 +293,7 @@
     { "source": "/gradecalculator/midterm-grade-calculator", "destination": "/midterm-grade-calculator", "permanent": true },
     { "source": "/:k(video-thumbnail|thumbnail)", "destination": "/youtube-thumbnail", "permanent": true },
     { "source": "/:k(2d|graphing-calculator-2D|graphing-calculator-2d|graphing-calculator)", "destination": "/2d-graphing-calculator", "permanent": true },
+    { "source": "/:k(level-curves|level-curve|contour-map|contour-plot)", "destination": "/3d-graphing-calculator?ex=level-curves", "permanent": true },
     { "source": "/:k(3d|graphing-calculator-3D|graphing-calculator-3d)", "destination": "/3d-graphing-calculator", "permanent": true },
     { "source": "/:k(3d-modeling|3d-modeler|3d-model|3d-editor|stl-editor|3d-print|3d-printing|blender-online|tinkercad-alternative)", "destination": "/3d-studio", "permanent": true },
     { "source": "/:k(photo-to-3d|image-to-3d|picture-to-3d|photo-to-stl|image-to-stl|lithophane|lithophane-maker|3d-relief|relief-maker)", "destination": "/3d-studio?photo=1", "permanent": true },

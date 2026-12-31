@@ -56,6 +56,7 @@
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
 					<button type="button" id="g3-names" aria-pressed="true" hidden></button>
 					<button type="button" id="g3-grid" title="Show the grid on the xy plane" aria-pressed="true">Grid</button>
+					<button type="button" id="g3-lv" title="Level curves: the curves f(x, y) = k on the floor, lifted up to the surface" aria-pressed="false">Level curves</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
@@ -73,6 +74,7 @@
 					<button type="button" class="g3-help2" id="g3-help2" title="How to use it, and keyboard shortcuts (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
+					<div class="g3-lvbar" id="g3-lvbar" role="group" aria-label="Level curves" hidden><button type="button" id="g3-lvplay"></button><label title="From the floor up to the surface"><span>Lift</span><input type="range" id="g3-lf" min="0" max="100" step="1"></label><output id="g3-lfv" for="g3-lf"></output><label title="About how many level curves"><span>Curves</span><input type="range" id="g3-lc" min="2" max="20" step="1"></label><output id="g3-lcv" for="g3-lc"></output><button type="button" id="g3-lvx" title="Take the level curves away" aria-label="Take the level curves away">&#10005;</button></div>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How many grid lines the surfaces have, each way"><span>Lines</span><input type="range" id="g3-gn" min="4" max="60" step="2"></label><output id="g3-gnv" for="g3-gn"></output><label title="How dark the grid lines are (how light in dark mode)"><span>Line strength</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>
 					<div class="g3-pinlab" id="g3-pinlab" hidden></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>

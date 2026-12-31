@@ -434,6 +434,27 @@ var G3 = (function () {
 	}
 	/** samples each way for a grid with N lines: near n and a multiple of N, so the lines are evenly spaced */
 	function evenly(n, N) { return N * Math.max(1, Math.round(n / N)); }
+	/** round heights between lo and hi for about n level curves (the ends themselves are left out: a peak is a point, not a curve) */
+	function levelsOf(lo, hi, n) {
+		var w = hi - lo, best = null; if (!(w > 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)))) return [];
+		var p = Math.pow(10, Math.floor(Math.log10(w / n)) - 1);
+		[1, 2, 2.5, 5].forEach(function (m) { [1, 10, 100].forEach(function (q) {
+			var st = m * q * p, L = []; if (w / st > 200) return; for (var i = Math.ceil((lo + w * 1e-4) / st); i * st < hi - w * 1e-4; i++) L.push(i ? +(i * st).toPrecision(12) : 0);
+			if (!best || Math.abs(L.length - n) < Math.abs(best.length - n)) best = L;
+		}); });
+		return best;
+	}
+	/** where a triangle mesh is at the height w: [x, y, x, y, ...], two points a piece */
+	function cutAt(pos, idx, w) {
+		var out = [];
+		for (var t = 0; t < idx.length; t += 3) {
+			var A = idx[t] * 3, B = idx[t + 1] * 3, C = idx[t + 2] * 3, a = pos[A + 2] < w, b = pos[B + 2] < w, c = pos[C + 2] < w; if (a === b && b === c) continue;
+			var e = [[A, B], [B, C], [C, A]], s = [];
+			for (var q = 0; q < 3; q++) { var P = e[q][0], Q = e[q][1], u = pos[P + 2], v = pos[Q + 2]; if ((u < w) === (v < w)) continue; var f = (w - u) / (v - u); s.push(pos[P] + (pos[Q] - pos[P]) * f, pos[P + 1] + (pos[Q + 1] - pos[P + 1]) * f); }
+			if (s.length === 4 && s.every(isFinite)) out.push(s[0], s[1], s[2], s[3]);
+		}
+		return out;
+	}
 	/** grid lines of any triangle mesh: where it meets the planes that part the region into N slices along x, y and z. Returns [x, y, z, x, y, z, ...], two points a piece */
 	function sliceLines(pos, idx, lo, hi, N) {
 		var out = [], p = [0, 0, 0];
@@ -564,7 +585,7 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], gn: [20, 4, 60], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], mk: [1, 0, 1], ms: [26, 10, 120], mx: [100, 0, 100], my: [0, 0, 100], mc: [''], mt: [''], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], gn: [20, 4, 60], lv: [0, 0, 1], lc: [8, 2, 20], lf: [100, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], mk: [1, 0, 1], ms: [26, 10, 120], mx: [100, 0, 100], my: [0, 0, 100], mc: [''], mt: [''], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
@@ -670,7 +691,7 @@ var G3 = (function () {
 		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
 		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
 	}
-	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, shareTracks: shareTracks, snapTo: snapTo, fitZ: fitZ, STYLE: STYLE, evenly: evenly, sliceLines: sliceLines, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, shareTracks: shareTracks, snapTo: snapTo, fitZ: fitZ, STYLE: STYLE, evenly: evenly, sliceLines: sliceLines, levelsOf: levelsOf, cutAt: cutAt, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

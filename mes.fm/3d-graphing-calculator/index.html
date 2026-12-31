@@ -603,6 +603,12 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* full screen shows the picture alone: its own ? */
 	#g3 .g3-help2 {display:none;} #g3 .g3-stage:fullscreen .g3-help2 {display:block;position:absolute;right:14px;bottom:14px;z-index:3;width:40px;height:40px;padding:0;border:1px solid #c5cbd5;border-radius:50%;background:#fff;color:#1f2733;font:800 18px/1 system-ui,sans-serif;cursor:pointer;opacity:0.75;} #g3 .g3-stage:fullscreen .g3-help2:hover, #g3 .g3-stage:fullscreen .g3-help2:focus-visible {opacity:1;}
 	html body.dark-mode #g3 .g3-stage:fullscreen .g3-help2 {background:#2b2d34;color:#eceff4;border-color:#555964;}
+	/* level curves: play, lift, how many */
+	#g3 .g3-lvbar {position:absolute;left:0.6em;top:0.6em;z-index:2;display:flex;align-items:center;gap:0.45em;padding:0.2em 0.4em;border:1px solid var(--pl);border-radius:1.2em;background:var(--pb);color:var(--pi);font-size:0.88em;opacity:0.95;max-width:calc(100% - 1.2em);box-sizing:border-box;}
+	#g3 .g3-lvbar[hidden] {display:none;} #g3 .g3-lvbar label {display:flex;align-items:center;gap:0.4em;margin:0;font-weight:400;color:var(--pi);min-width:0;} #g3 .g3-lvbar span, #g3 .g3-lvbar output {color:var(--pi);font-variant-numeric:tabular-nums;} #g3 .g3-lvbar output {min-width:2.6em;} #g3 .g3-lvbar #g3-lcv {min-width:1.4em;}
+	#g3 .g3-lvbar input {width:7.5em;min-width:0;margin:0;accent-color:var(--accent);cursor:pointer;} #g3 .g3-lvbar #g3-lc {width:5em;} #g3 .g3-lvbar button {border:0;background:none;color:var(--pm);font-size:1em;width:2.1em;height:2.1em;padding:0;border-radius:50%;cursor:pointer;flex:0 0 auto;} #g3 .g3-lvbar button:hover {background:var(--ps);} #g3 .g3-lvbar #g3-lvplay {background:var(--accent);color:#fff;} html body.dark-mode #g3 .g3-lvbar #g3-lvplay {color:#0b1416;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-lvbar {top:3.2em;gap:0.3em;} #g3 .g3-lvbar input {width:auto;flex:1 1 5em;height:28px;} #g3 .g3-lvbar label {flex:1 1 auto;} #g3 .g3-lvbar button {width:38px;height:38px;}}
+	#g3 .g3-lvk {text-shadow:0 0 3px var(--pb),0 0 3px var(--pb),0 0 2px var(--pb);}
 
 
 	@media print {
@@ -1043,6 +1049,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
 					<button type="button" id="g3-names" aria-pressed="true" hidden></button>
 					<button type="button" id="g3-grid" title="Show the grid on the xy plane" aria-pressed="true">Grid</button>
+					<button type="button" id="g3-lv" title="Level curves: the curves f(x, y) = k on the floor, lifted up to the surface" aria-pressed="false">Level curves</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
@@ -1060,6 +1067,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="g3-help2" id="g3-help2" title="How to use it, and keyboard shortcuts (?)" aria-label="How to use it, and keyboard shortcuts">?</button>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
+					<div class="g3-lvbar" id="g3-lvbar" role="group" aria-label="Level curves" hidden><button type="button" id="g3-lvplay"></button><label title="From the floor up to the surface"><span>Lift</span><input type="range" id="g3-lf" min="0" max="100" step="1"></label><output id="g3-lfv" for="g3-lf"></output><label title="About how many level curves"><span>Curves</span><input type="range" id="g3-lc" min="2" max="20" step="1"></label><output id="g3-lcv" for="g3-lc"></output><button type="button" id="g3-lvx" title="Take the level curves away" aria-label="Take the level curves away">&#10005;</button></div>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How many grid lines the surfaces have, each way"><span>Lines</span><input type="range" id="g3-gn" min="4" max="60" step="2"></label><output id="g3-gnv" for="g3-gn"></output><label title="How dark the grid lines are (how light in dark mode)"><span>Line strength</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>
 					<div class="g3-pinlab" id="g3-pinlab" hidden></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
@@ -1182,7 +1190,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/main_js/graph-mark.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/graph-help.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=20" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/main_js/graph-mark.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/graph-help.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=21" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

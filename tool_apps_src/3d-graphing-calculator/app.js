@@ -12,6 +12,7 @@
 	// [name, rows (text or [text, style]), optional box [x0,x1,y0,y1,z0,z1]]
 	var EXAMPLES = [
 		['Paraboloid', [['z = (x^2 + y^2)/4 - 3', 'h']]],
+		['Level curves lifted to a hill', ['z = 20 + 28 e^(-(x^2 + y^2)/5)'], [-4, 4, -4, 4, 0, 50], null, { lv: 1, lf: 0, lc: 6 }],
 		['Saddle', ['z = (x^2 - y^2)/5']],
 		['Ripple (sinc)', [['z = 4 sin(2sqrt(x^2 + y^2))/(2sqrt(x^2 + y^2))', 'h']]],
 		['Wave with sliders', ['a = 1', 'b = 0', 'z = 2sin(a x + b) cos(a y)']],
@@ -261,6 +262,7 @@
 		e[1].forEach(function (t) { if (Array.isArray(t)) addRow(t[0], null, true, t[1]); else addRow(t); });
 		dom = cloneDom(DEF_DOM); homeDom = null; if (e[2]) setDomArr(e[2]);
 		if (e[3]) Object.keys(e[3]).forEach(function (n) { var q = e[3][n]; pmeta[n] = { min: q[0], max: q[1], step: q[2], play: false }; });
+		lvPlay = !!e[4] && !calm(); if (e[4] || St.lv) St = G3.styleOf(Object.assign({}, St, { lv: 0, lf: 100 }, e[4], lvPlay ? null : { lf: 100 }));
 		shownParams = '';
 		deg = false; setDeg();   // the examples are written in radians (π ranges)
 		activeId = rows[rows.length - 1].id; renderRows(); renderDom(); domChanged(); homeView(); changed();
@@ -603,11 +605,11 @@
 	var blend = null, blendOld = true, sortedAt = '';
 	function buildBlend() {
 		blendOld = false; sortedAt = ''; if (blend) { disposeObj(blend.mesh); blend = null; }
-		var parts = [], nv = 0, ni = 0; rows.forEach(function (r) { if (r.show && r.obj && isSurf(r) && opOf(r) < 0.99) r.obj.children.forEach(function (c) { if (c.userData.pick && c.geometry.index && c.geometry.index.count) { parts.push([r, c.geometry]); nv += c.geometry.attributes.position.count; ni += c.geometry.index.count; } }); });
+		var parts = [], nv = 0, ni = 0; rows.forEach(function (r) { if (r.show && r.obj && isSurf(r) && drawOp(r) < 0.99) r.obj.children.forEach(function (c) { if (c.userData.pick && c.geometry.index && c.geometry.index.count) { parts.push([r, c.geometry]); nv += c.geometry.attributes.position.count; ni += c.geometry.index.count; } }); });
 		if (!ni) return;
-		var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 4), src = new Uint32Array(ni), mid = new Float32Array(ni), v = 0, k = 0, c = new T.Color();
+		var ranges = [], pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 4), src = new Uint32Array(ni), mid = new Float32Array(ni), v = 0, k = 0, c = new T.Color();
 		parts.forEach(function (a) {
-			var r = a[0], g = a[1], n = g.attributes.position.count, h = r.style === 'h' ? g.attributes.color.array : null, ix = g.index.array, op = opOf(r); c.set(r.color);
+			var r = a[0], g = a[1], n = g.attributes.position.count, h = r.style === 'h' ? g.attributes.color.array : null, ix = g.index.array, op = drawOp(r); c.set(r.color); ranges.push([r, v, n, op]);
 			pos.set(g.attributes.position.array, v * 3); nor.set(g.attributes.normal.array, v * 3);
 			for (var i = 0; i < n; i++) { var q = (v + i) * 4; col[q] = h ? h[i * 3] : c.r; col[q + 1] = h ? h[i * 3 + 1] : c.g; col[q + 2] = h ? h[i * 3 + 2] : c.b; col[q + 3] = op; }
 			for (i = 0; i < ix.length; i++) src[k++] = ix[i] + v; v += n;
@@ -615,7 +617,7 @@
 		for (var t = 0; t < ni; t += 3) for (var x = 0; x < 3; x++) mid[t + x] = (pos[src[t] * 3 + x] + pos[src[t + 1] * 3 + x] + pos[src[t + 2] * 3 + x]) / 3;
 		var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 4)); geo.setIndex(new T.BufferAttribute(new Uint32Array(src), 1));
 		var m = new T.Mesh(geo, new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, forceSinglePass: true, transparent: true, depthWrite: false, clippingPlanes: clips, shininess: 35, specular: 0x262626 })); m.frustumCulled = false; scene.add(m);
-		blend = { mesh: m, src: src, mid: mid, d: new Float32Array(ni / 3), at: new Uint32Array(65537) };
+		blend = { mesh: m, src: src, mid: mid, d: new Float32Array(ni / 3), at: new Uint32Array(65537), ranges: ranges }; fadeSurface();
 	}
 	function sortBlend() {
 		if (blendOld) buildBlend(); if (!blend) return; var p = camera.position, key = p.x.toFixed(3) + p.y.toFixed(3) + p.z.toFixed(3); if (key === sortedAt) return; sortedAt = key;
@@ -625,6 +627,63 @@
 		for (i = 1; i < 65537; i++) at[i] += at[i - 1];
 		for (i = 0; i < n; i++) { var o = at[d[i]]++ * 3, s = i * 3; out[o] = src[s]; out[o + 1] = src[s + 1]; out[o + 2] = src[s + 2]; }
 		attr.needsUpdate = true;
+	}
+	/* ----- level curves of the first surface z = f(x, y): on the floor, and lifted to their height (St.lf = 0 to 100). The surface fades in at the end of the way ----- */
+	var lvl = null, lvPlay = false, LVDIR = []; for (var li = 0; li < 32; li++) LVDIR.push([Math.cos(li * Math.PI / 16), Math.sin(li * Math.PI / 16)]);
+	function lvRow() { return rows.filter(function (r) { return r.show && !r.err && r.desc && r.desc.kind === 'surface' && r.desc.axis === 'z'; })[0]; }
+	function fadeOf(r) { return St.lv && St.lf < 100 && r === lvRow() ? Math.max(0, (St.lf - 55) / 45) : 1; }
+	function drawOp(r) { return fadeOf(r) < 1 ? Math.min(0.98, opOf(r)) : opOf(r); }   // a fading one is see-through for a moment
+	function fadeSurface() {
+		if (!blend) return; var a = blend.mesh.geometry.attributes.color, ch = false;
+		blend.ranges.forEach(function (g) { var v = g[3] * fadeOf(g[0]), i = g[1]; if (Math.abs(a.array[i * 4 + 3] - v) < 1e-4) return; for (var e = i + g[2]; i < e; i++) a.array[i * 4 + 3] = v; ch = true; }); if (ch) a.needsUpdate = true;
+	}
+	/* flat curves as thin four-sided rods: lines of WebGL are one pixel wide */
+	function rods(seg, rad) {
+		var n = seg.length / 4, pos = new Float32Array(n * 24), ix = new Uint32Array(n * 24), p = 0, k = 0;
+		for (var i = 0; i < n; i++) {
+			var x = seg[i * 4], y = seg[i * 4 + 1], X = seg[i * 4 + 2], Y = seg[i * 4 + 3], l = Math.hypot(X - x, Y - y) || 1, ux = (X - x) / l * rad, uy = (Y - y) / l * rad, b = p / 3; x -= ux * 0.4; y -= uy * 0.4; X += ux * 0.4; Y += uy * 0.4;
+			[[x, y], [X, Y]].forEach(function (e) { [[-uy, ux, 0], [0, 0, rad], [uy, -ux, 0], [0, 0, -rad]].forEach(function (o) { pos[p++] = e[0] + o[0]; pos[p++] = e[1] + o[1]; pos[p++] = o[2]; }); });
+			for (var s = 0; s < 4; s++) { var t = (s + 1) % 4; ix[k++] = b + s; ix[k++] = b + t; ix[k++] = b + 4 + s; ix[k++] = b + t; ix[k++] = b + 4 + t; ix[k++] = b + 4 + s; }
+		}
+		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); return g;
+	}
+	function buildLevels() {
+		if (!T) return; if (lvl) { disposeObj(lvl.grp); lvl = null; } labels = labels.filter(function (l) { if (l.lv) l.el.remove(); return !l.lv; }); var r = St.lv ? lvRow() : null, m = r && r.obj && r.obj.children.filter(function (c) { return c.userData.pick; })[0]; lvPaint(); if (!m || !m.geometry.index) return;
+		var pos = m.geometry.attributes.position.array, ix = m.geometry.index.array, lo = Infinity, hi = -Infinity, rad = 0.004 * S * (0.6 + 0.4 * St.cw), dk = isDark();
+		for (var i = 0; i < ix.length; i++) { var z = pos[ix[i] * 3 + 2]; if (z < lo) lo = z; if (z > hi) hi = z; } if (!(hi >= lo)) return;
+		var zl = lo / L.kz + L.cz, zh = hi / L.kz + L.cz, w = dom.z[1] - dom.z[0], onZero = dom.z[0] <= 0 && dom.z[1] >= 0 && zl >= -1e-6 * w;   // the xy plane, or the bottom of the region when the surface goes below it
+		lvl = { grp: new T.Group(), row: r, floor: onZero ? sz(0) : -L.hz, items: [], drops: null };
+		G3.levelsOf(Math.max(zl, dom.z[0]), Math.min(zh, dom.z[1]), St.lc).forEach(function (k, nr, all) {
+			var seg = G3.cutAt(pos, ix, sz(k)); if (!seg.length) return; var g = rods(seg, rad), c = new T.Color(), h = heightColors([0, 0, sz(k)]); c.setRGB(h[0], h[1], h[2]); if (r.style === 'h') c.lerp(new T.Color(dk ? '#ffffff' : '#000000'), 0.45); else if (!dk) c.multiplyScalar(0.72); else c.lerp(new T.Color('#ffffff'), 0.25);
+			var low = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })), top = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })), far = [], a = [Infinity, 0], b = [-Infinity, 0];
+			low.position.z = lvl.floor; lvl.grp.add(low); lvl.grp.add(top);
+			for (var q = 0; q < seg.length; q += 2) { var x = seg[q], y = seg[q + 1]; if (y < a[0]) a = [y, x]; if (y > b[0]) b = [y, x]; for (var n = 0; n < 32; n++) { var v = LVDIR[n][0] * x + LVDIR[n][1] * y; if (!far[n] || v > far[n][2]) far[n] = [x, y, v]; } }
+			lvl.items.push({ k: k, z: sz(k), top: top, ends: [[a[1], a[0]], [b[1], b[0]]] });
+			var el = document.createElement('span'), l = { el: el, lv: true, color: '#' + c.getHexString(), font: '700 ' + Math.max(12, St.fs + 1) + 'px ' + SANS, fn: function () {   // on the side of the camera, each a bit further round
+				var q = Math.round((Math.atan2(camera.position.y, camera.position.x) + (all.length > 1 ? nr / (all.length - 1) - 0.5 : 0) * 2.4) * 16 / Math.PI), p = far[((q % 32) + 32) % 32]; return [p[0], p[1], lvl ? lvl.floor : 0]; } }; el.className = 'g3-label g3-lvk'; el.textContent = 'k = ' + G3.fmtn(k); dress(l); labelBox.appendChild(el); l.w = el.offsetWidth; l.h = Math.max(12, St.fs + 1); labels.push(l);
+		});
+		scene.add(lvl.grp); liftTo(); lvPaint();
+	}
+	/* puts the curves where St.lf says */
+	function liftTo() {
+		if (!lvl) return; var t = St.lf / 100, d = [], F = lvl.floor; if (lvl.drops) { disposeObj(lvl.drops); lvl.drops = null; }
+		lvl.items.forEach(function (o) { var z = F + (o.z - F) * t; o.top.position.z = z; o.top.visible = t > 0; o.ends.forEach(function (e) { d.push(e[0], e[1], F, e[0], e[1], z); }); });
+		if (t > 0 && d.length) { var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(d), 3)); lvl.drops = new T.LineSegments(g, new T.LineDashedMaterial({ color: new T.Color(isDark() ? '#c9ced8' : '#4a5160'), dashSize: 0.02 * S, gapSize: 0.015 * S })); lvl.drops.computeLineDistances(); lvl.grp.add(lvl.drops); }
+	}
+	function setLift(v) {
+		var was = St.lf < 100; St = G3.styleOf(Object.assign({}, St, { lf: v })); liftTo(); var r = lvRow();
+		if (was !== St.lf < 100) rows.forEach(function (q) { restyle(q, true); }); else { fadeSurface(); if (r && r.obj) r.obj.children.forEach(function (c) { if (c.userData.wire) c.material.opacity = lineOp(opOf(r)) * fadeOf(r); }); }
+		lvPaint(); requestRender();
+	}
+	function lvPaint() {
+		var on = !!St.lv; $('g3-lv').setAttribute('aria-pressed', String(on)); $('g3-lvbar').hidden = !on; $('g3-lf').value = St.lf; $('g3-lfv').textContent = Math.round(St.lf) + '%'; $('g3-lc').value = St.lc; $('g3-lcv').textContent = lvl ? lvl.items.length : 0;
+		var b = $('g3-lvplay'); if (b.dataset.on !== String(lvPlay)) { b.dataset.on = String(lvPlay); b.textContent = lvPlay ? '❚❚' : '▶'; b.title = lvPlay ? 'Stop' : 'Lift the curves up to the surface'; b.setAttribute('aria-label', b.title); }
+	}
+	function calm() { return !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+	function playLift() { lvPlay = !lvPlay; if (lvPlay && St.lf >= 100) setLift(0); lvPaint(); if (!lvPlay) saveSoon(); requestRender(); }
+	function setLv(on) {
+		if (on && !lvRow()) { toast('Level curves need a surface such as z = x^2 + y^2.'); return; }
+		lvPlay = !!on && !calm(); St = G3.styleOf(Object.assign({}, St, { lv: on ? 1 : 0, lf: lvPlay ? 0 : 100 })); rows.forEach(function (r) { restyle(r, true); }); buildLevels(); fmtPaint(); requestRender(); saveSoon();
 	}
 	/* where the label of a surface hangs: its highest point inside the box, the one nearest the middle when there are more */
 	function topOf(g) {
@@ -636,9 +695,9 @@
 	function restyle(r, quiet) {
 		if (!T) return;
 		if (!r.obj) { if (r.show && r.desc && !r.err && !quiet) scheduleBuild(false); return; }
-		r.obj.visible = r.show; var op = opOf(r);
+		r.obj.visible = r.show; var op = drawOp(r);
 		r.obj.children.forEach(function (c) {
-			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = lineOp(op); return; }
+			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = lineOp(opOf(r)) * fadeOf(r); return; }
 			if (c.userData.pick) {
 				var height = r.style === 'h';
 				if (c.material.vertexColors !== height) { c.material.vertexColors = height; c.material.needsUpdate = true; }
@@ -664,7 +723,7 @@
 		var live = {};
 		rows.forEach(function (r) { live[r.id] = 1; buildRow(r, busy); });
 		plotGroup.children.slice().forEach(function (g) { var keep = rows.some(function (r) { return r.obj === g; }); if (!keep) disposeObj(g); });
-		blendOld = true; syncLabels(); trPaint(); if ($('g3-probe').open) pinPaint(); requestRender();
+		buildLevels(); blendOld = true; syncLabels(); trPaint(); if ($('g3-probe').open) pinPaint(); requestRender();
 	}
 
 	/* ----- box, grid, axes, labels ----- */
@@ -749,6 +808,7 @@
 		}
 		if (St.ti) { var tl = document.createElement('span'), tf = Math.max(17, St.fs + 7); tl.className = 'g3-label'; tl.textContent = St.ti; var t0 = { el: tl, at: function () { return [W / 2, tf * 0.95]; }, color: c.ink, font: '700 ' + tf + 'px ' + SANS }; dress(t0); labelBox.appendChild(tl); labels.push(t0); }
 		syncLabels(); requestRender();
+		buildLevels();
 	}
 	var pointLabels = [];
 	var onLabel = null, SANS = 'system-ui, -apple-system, sans-serif', asked = {};
@@ -774,7 +834,7 @@
 		var cp = camera.position, side = { xs: cp.x < 0 ? -1 : 1, ys: cp.y < 0 ? -1 : 1, zc: [1, 1] }, best = Infinity;
 		// z labels: the vertical box edge that is furthest left on screen
 		[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { tmpV.set(c[0] * L.hx, c[1] * L.hy, 0).project(camera); if (tmpV.x < best) { best = tmpV.x; side.zc = c; } });
-		var put = [];
+		var put = [], ks = [];
 		pointLabels.forEach(function (l) {
 			var r = l.r; tmpV.copy(r.top).project(camera); if (tmpV.z > 1 || tmpV.z < -1) { l.el.style.visibility = 'hidden'; return; } l.el.style.visibility = '';
 			var x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H, own = r.lx != null, u = Math.min(W, H) / 100; l.ax = x; l.ay = y;
@@ -796,6 +856,7 @@
 				var reach = Math.min(l.w / 2 / Math.max(0.001, Math.abs(dx)), l.h / 2 / Math.max(0.001, Math.abs(dy))) + 5 + Math.max(0, 0.12 * fat * per - back);
 				x += dx * reach; y += dy * reach;
 			}
+			if (l.lv) { if (ks.some(function (q) { return Math.abs(q.sx - x) < (q.w + l.w) / 2 + 2 && Math.abs(q.sy - y) < (q.h + l.h) / 2; })) { l.el.style.visibility = 'hidden'; return; } ks.push(l); }
 			l.el.style.visibility = '';
 			l.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
 			l.sx = x; l.sy = y;
@@ -839,9 +900,10 @@
 			cam.tx = f[3] + (t[3] - f[3]) * e; cam.ty = f[4] + (t[4] - f[4]) * e; cam.tz = f[5] + (t[5] - f[5]) * e;
 			if (k >= 1) { if (tween.fit) cam.dist = 0; tween = null; cam.theta = ((cam.theta % 360) + 360) % 360; }
 		}
+		if (lvPlay) { setLift(Math.min(100, St.lf + dt * 26)); if (St.lf >= 100) { lvPlay = false; lvPaint(); fmtPaint(); saveSoon(); } }
 		if (opts.spin && !dragging) cam.theta = (cam.theta + dt * 18) % 360;
 		draw();
-		if (tween || opts.spin) requestRender(); else lastFrame = 0;
+		if (tween || opts.spin || lvPlay) requestRender(); else lastFrame = 0;
 	}
 	function draw() { updateCamera(); sortBlend(); renderer.render(scene, camera); placeLabels(); pinPlace(); }
 
@@ -973,6 +1035,9 @@
 	$('g3-spin').addEventListener('click', function () { opts.spin = !opts.spin; paintToggles(); requestRender(); });
 	$('g3-box').addEventListener('click', function () { opts.box = !opts.box; paintToggles(); buildHelpers(); saveSoon(); });
 	$('g3-grid').addEventListener('click', function () { opts.grid = !opts.grid; paintToggles(); buildHelpers(); saveSoon(); });
+	$('g3-lv').addEventListener('click', function () { setLv(!St.lv); }); $('g3-lvx').addEventListener('click', function () { setLv(false); }); $('g3-lvplay').addEventListener('click', playLift);
+	$('g3-lf').addEventListener('input', function () { lvPlay = false; setLift(+this.value); fmtPaint(); saveSoon(); });
+	$('g3-lc').addEventListener('input', function () { St = G3.styleOf(Object.assign({}, St, { lc: +this.value })); buildLevels(); fmtPaint(); requestRender(); saveSoon(); });
 	function setDeg() { M.deg = deg; $('g3-deg').textContent = deg ? 'Deg' : 'Rad'; $('g3-deg').setAttribute('aria-pressed', String(deg)); }
 	$('g3-deg').addEventListener('click', function () { deg = !deg; setDeg(); changed(); });
 	/* ---------- panels over the graph: Picture, Share, My graphs (one at a time, inside what fills the window) ---------- */
@@ -1068,14 +1133,14 @@
 	function setMark(o, done) { St = G3.styleOf(Object.assign({}, St, o)); if (done !== false) { fmtPaint(); saveSoon(); } }
 	if (window.MESColors) MESColors.attach(panel, 'input[data-k=mc]', { home: layoutEl, first: ['#e11d48'].concat(G3.PALETTE) });
 	/* Format: how the whole graph looks */
-	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu', 'an', 'mk', 'mt', 'ms', 'mx', 'my', 'mc'];   // WORDS: what a look leaves as it is
+	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu', 'an', 'lv', 'lc', 'lf', 'mk', 'mt', 'ms', 'mx', 'my', 'mc'];   // WORDS: what a look leaves as it is
 	function sl(k, name, st) { var d = G3.STYLE[k]; return '<label class="g3-sl">' + name + '<input type="range" data-k="' + k + '" min="' + d[1] + '" max="' + d[2] + '" step="' + st + '"><output></output></label>'; }
 	function ck(k, name) { return '<label class="g3-ck"><input type="checkbox" data-k="' + k + '"> ' + name + '</label>'; }
 	function tx(k, name, ph) { return '<label class="g3-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
 	function sw(k, name) { return '<label class="g3-ck"><input type="checkbox" data-opt="' + k + '"> ' + name + '</label>'; }
 	$('g3-fmt').onclick = function () {
 		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
-			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + sl('gn', 'Number of lines', 2) + sl('gl', 'Line strength', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep these sliders on the graph</label>' + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
+			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + sl('gn', 'Number of lines', 2) + sl('gl', 'Line strength', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep these sliders on the graph</label>' + sl('cw', 'Curves', 0.25) + '<h4>Level curves</h4><label class="g3-ck"><input type="checkbox" data-k="lv"> Show</label>' + sl('lc', 'How many', 1) + sl('lf', 'Lift', 1) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
 			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
 			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') + '<label class="g3-ck"><input type="checkbox" data-pin="1"> &ldquo;Value at a point&rdquo; in the list</label>' +
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
@@ -1088,7 +1153,7 @@
 	function fmtPaint() {
 		if (picText) picText.paint();
 		trPaint(); if (openP !== 'fmt') return;
-		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') picText.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
+		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') picText.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl|lf)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
 		['xn', 'yn', 'zn'].forEach(function (k, i) { panel.querySelector('[data-k=' + k + ']').placeholder = St.an && autoN ? autoN[i] : 'xyz'[i]; });
 		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
@@ -1102,7 +1167,7 @@
 		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
 		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
-		if (i.dataset.k === 'tr') setTr(+i.value); else if (/^g[ln]$/.test(i.dataset.k)) setLines(i.dataset.k, +i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
+		if (i.dataset.k === 'lv') setLv(i.checked); else if (i.dataset.k === 'lf') { lvPlay = false; setLift(+i.value); fmtPaint(); saveSoon(); } else if (i.dataset.k === 'tr') setTr(+i.value); else if (/^g[ln]$/.test(i.dataset.k)) setLines(i.dataset.k, +i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
@@ -1320,7 +1385,7 @@
 	function view3(v) { return function () { document.querySelector('.g3-toolbar [data-view=' + v + ']').click(); }; }
 	function out(f) { return function () { if (document.fullscreenElement === stage) document.exitFullscreen().then(function () { setTimeout(f, 60); }); else f(); }; }   // full screen is the picture alone: panels need the page
 	if (window.MESHelp) MESHelp.make({ store: 'mes-graph3d:keys', name: 'the 3D graph', buttons: [$('g3-help'), $('g3-help2')], home: function () { return document.fullscreenElement || layoutEl; }, onopen: closePanel,
-		how: ['<b>Type an equation</b> such as z = x^2 - y^2, or pick one under Examples. <b>+ Add</b> puts another one on the same graph.', '<b>Look around:</b> drag the graph to turn it, scroll to come closer.', '<b>Read a point:</b> click the surface. Its x, y and z show under "Value at a point".', '<b>Show more or less of the surface</b> with the bars under "Graphed region".', '<b>Change how it looks:</b> the &#9881; beside an equation is for that one, <b>Format</b> is for the whole graph.', '<b>Keep or share it:</b> Picture, Share link and My graphs.'],
+		how: ['<b>Type an equation</b> such as z = x^2 - y^2, or pick one under Examples. <b>+ Add</b> puts another one on the same graph.', '<b>Look around:</b> drag the graph to turn it, scroll to come closer.', '<b>Read a point:</b> click the surface. Its x, y and z show under "Value at a point".', '<b>Show more or less of the surface</b> with the bars under "Graphed region".', '<b>Level curves</b> draws the curves f(x, y) = k on the floor and lifts them up to the surface.', '<b>Change how it looks:</b> the &#9881; beside an equation is for that one, <b>Format</b> is for the whole graph.', '<b>Keep or share it:</b> Picture, Share link and My graphs.'],
 		mouse: function () { var a = 'come closer or go further away', b = 'show more or less of the surface'; return [['Drag', 'turn the graph'], ['Right-drag', 'move the picture'], ['Scroll', rz ? b : a], ['Shift + scroll', rz ? a : b], ['Shift + hold wheel, drag', 'slide the surface through the region'], ['Alt + drag', 'the same, without a wheel'], ['Click', 'keep a point of the surface'], ['One finger', 'turn the graph'], ['Two fingers', 'move and zoom']]; },
 		swap: { text: function () { return rz ? 'Make scrolling come closer instead' : 'Make scrolling change the region instead'; }, run: function () { setRz(!rz); } },
 		acts: [
@@ -1328,7 +1393,7 @@
 		['top', 'From above', 'View', ['1'], view3('top')], ['front', 'From the front', 'View', ['2'], view3('front')], ['side', 'From the side', 'View', ['3'], view3('side')], ['iso', 'Isometric', 'View', ['4'], view3('iso')], ['spin', 'Spin on or off', 'View', ['R'], hit('g3-spin')],
 		['win', 'Fill the window', 'View', ['W'], out(hit('g3-win'))], ['full', 'Full screen', 'View', ['F'], hit('g3-full')],
 		['add', 'New equation', 'Equations', ['N'], out(function () { if ($('g3-sidebtn').offsetParent) $('g3-sidebtn').click(); $('g3-add').click(); })], ['list', 'Show or hide the equations list', 'Equations', ['L'], out(function () { $($('g3-sidebtn').offsetParent ? 'g3-sidebtn' : 'g3-hide').click(); })],
-		['box', 'Box or axes', 'Graph', ['B'], hit('g3-box')], ['grid', 'Grid on the floor', 'Graph', ['G'], hit('g3-grid')], ['deg', 'Degrees or radians', 'Graph', ['D'], hit('g3-deg')], ['text', 'Show or hide your text on the picture', 'Graph', ['T'], function () { setMark({ mk: St.mk ? 0 : 1 }); }],
+		['box', 'Box or axes', 'Graph', ['B'], hit('g3-box')], ['grid', 'Grid on the floor', 'Graph', ['G'], hit('g3-grid')], ['lv', 'Level curves', 'Graph', ['C'], hit('g3-lv')], ['lift', 'Lift the level curves, or stop', 'Graph', ['V'], function () { if (St.lv) playLift(); else setLv(true); }], ['deg', 'Degrees or radians', 'Graph', ['D'], hit('g3-deg')], ['text', 'Show or hide your text on the picture', 'Graph', ['T'], function () { setMark({ mk: St.mk ? 0 : 1 }); }],
 		['fmt', 'Format', 'Panels', ['O'], out(hit('g3-fmt'))], ['mine', 'My graphs', 'Panels', ['M'], out(hit('g3-mine'))], ['png', 'Picture', 'Panels', ['P'], out(hit('g3-png'))], ['link', 'Share link', 'Panels', ['K'], out(hit('g3-link'))], ['help', 'This list', 'Panels', ['?'], null]],
 		fixed: [['Arrow keys', 'turn the graph (click it first)'], ['Ctrl+Z', 'undo'], ['Ctrl+Y', 'redo'], ['Esc', 'close a panel, then leave the filled window']] });
 
@@ -1343,7 +1408,7 @@
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
 	trPaint(); pinPrefs(); saveNow();
-	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, get pin() { return pin; }, zoom: zoomBy, pinAt: pinAt, get style() { return St; }, get labels() { return pointLabels; }, get blend() { return blend; }, sort: function () { sortedAt = ''; sortBlend(); }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
+	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, get pin() { return pin; }, lift: setLift, get levels() { return lvl; }, zoom: zoomBy, pinAt: pinAt, get style() { return St; }, get labels() { return pointLabels; }, get blend() { return blend; }, sort: function () { sortedAt = ''; sortBlend(); }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
 	// three.js is only fetched once the page is interactive
 	(window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(boot, { timeout: 700 });
 })();
