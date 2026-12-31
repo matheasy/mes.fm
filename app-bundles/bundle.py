@@ -295,6 +295,7 @@ class Bundle:
         inline = [next(x for x in re.findall(r"<script(?![^>]*(?:src=|json))[^>]*>(.*?)</script>", src, flags=re.S) if t in x) for t in P.get("inline", [])]
         maps = re.findall(r'<script type="importmap">.*?</script>', src, flags=re.S)
         body = re.sub(r"<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", body, flags=re.S)
+        body = re.sub(r"<!-- (MES-CODE(?:-LINK)?) -->.*?<!-- /\1 -->", "", body, flags=re.S)     # "Download the code" is for the web page only
         body = re.sub(r"<script\b.*?</script>", "", body, flags=re.S)
         for c in ['<div class="mes-deskcard"', '<div class="mes-apppill"', '<div class="mes-bottom-ad"', '<div id="comments-button"', '<div id="comments-box"', '<div id="fastcomments'] + P.get("cut", []):
             if c in P.get("cut", []) and c not in body:

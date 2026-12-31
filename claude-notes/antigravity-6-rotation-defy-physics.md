@@ -1,0 +1,4 @@
+# antigravity-6-rotation-defy-physics
+
+- **Lost pictures put back** (2026-12-30, /edits d17824358aa4): 84 of the Hive post's pictures (`ipfs.busy.org` links, 86 places) no longer load through `images.hive.blog`. They are now page-local, `img/a6-01.webp` ... `a6-84.webp`, made from the owner's Word file (EMF pictures = one bitmap record each, some pictures cropped or turned in Word). A rebuild from Hive before the post itself is corrected brings the dead links back.
+- **Trick for other pages with dead `ipfs.busy.org` pictures:** `https://images.ecency.com/0x0/<old link>` still serves the originals (all 84 here). `images.hive.blog` and `steemitimages.com` answer "upstream_error" for them, public IPFS gateways answer 429. Still dead on 2026-12-30: 15 on `messcience-1-powerball-gyroscope`, 1 on `911truth-4-judy-wood-litmus-test`, 1 on `experiments-19-gyroscope-inverted-pendulum`.

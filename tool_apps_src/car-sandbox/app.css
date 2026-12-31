@@ -538,3 +538,17 @@
 	/* touch: pop-ups start under the picture's button rows (on an upright phone the rows wrap and the pop-up covered the button that opened it) */
 	.cs-has-touch .cs-pop {top:var(--cs-spt, 3.3em);max-height:calc(100% - var(--cs-spt, 3.3em) - 0.5em);}
 	.cs-has-touch .cs-pop .cs-prow > select {min-width:0;flex:0 1 auto;}
+
+	/* forklift: height, load and the two lift buttons */
+	.cs-fork {position:absolute;left:50%;bottom:0.7em;transform:translateX(-50%);display:flex;align-items:center;gap:0.5em;padding:0.35em 0.45em;border-radius:0.9em;background:rgba(12,16,24,0.72);z-index:2;}
+	.cs-fork[hidden] {display:none;}
+	.cs-fork span {min-width:12.5em;text-align:center;color:#fff;line-height:1.25;} .cs-fork b {display:block;color:#fff;font-size:1.05em;} .cs-fork b i {font-style:normal;color:#ffd23f;font-variant-numeric:tabular-nums;} .cs-fork small {display:block;color:#dbe2ec;font-size:0.82em;}
+	.cs-fork button {width:3em;height:2.7em;border-radius:0.6em;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.12);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:none;} .cs-fork button.on {background:#f2a900;color:#1a1a1a;} .cs-fork kbd {margin-left:0.3em;font:inherit;font-size:0.8em;color:inherit;opacity:0.85;background:none;border:0;padding:0;}
+	.cs-fork.cs-forktip {background:rgba(160,30,30,0.88);}
+	.cs-replaying .cs-fork, .cs-editing .cs-fork {display:none !important;}
+	.cs-has-touch .cs-fork button {display:none;} .cs-has-touch .cs-fork {pointer-events:none;bottom:auto;top:5.2em;padding:0.25em 0.7em;font-size:0.85em;} .cs-has-touch .cs-fork span {min-width:0;}
+	.cs-touch .cs-tfork {display:none;} .cs-forkon .cs-touch .cs-tfork {display:flex;} .cs-forkon .cs-touch #cs-t-boost, .cs-forkon .cs-touch #cs-t-hb {display:none;}
+	.cs-touch .cs-tfork button {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;width:3.7em;height:3.7em;background:rgba(242,169,0,0.62);border-color:rgba(255,236,179,0.9);color:#fff;font-family:inherit;} .cs-touch .cs-tfork small {font-size:0.55em;color:#fff;} .cs-touch .cs-tfork button.on {background:#f2a900;}
+	.cs-help:not([hidden]) ~ .cs-fork {display:none;}
+	/* an upright phone: the height sign goes above the buttons, and Reset (also in the bar on top) makes room so Gas isn't cut off */
+	@media (max-width:560px) and (orientation:portrait) { .cs-has-touch .cs-fork {top:auto;bottom:11.6em;} .cs-forkon .cs-touch #cs-t-reset {display:none;} .cs-forkon .cs-touch .cs-tfork button {width:3.3em;} }

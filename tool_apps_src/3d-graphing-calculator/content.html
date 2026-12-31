@@ -23,24 +23,29 @@
 				</div>
 				<div id="g3-params" class="g3-params"></div>
 				<details class="g3-probe" id="g3-probe">
-					<summary>Value at a point</summary>
+					<summary>Value at a point <button type="button" id="g3-phide" title="Take this part away (Format brings it back)">Hide</button></summary>
+					<label class="g3-ck"><input type="checkbox" id="g3-pclick"> Click a surface to set the point</label>
 					<label class="g3-pr"><b>x</b><input type="range" id="g3-px" min="0" max="1000" step="1" value="650" aria-label="x of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pxn" aria-label="x value"></label>
 					<label class="g3-pr"><b>y</b><input type="range" id="g3-py" min="0" max="1000" step="1" value="650" aria-label="y of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pyn" aria-label="y value"></label>
 					<div id="g3-pout" class="g3-pout"></div>
 				</details>
 				<div class="g3-domain" id="g3-domain">
-					<h3>Box</h3>
-					<div class="g3-dom-row"><b>x</b><input type="text" inputmode="decimal" data-ax="x" data-i="0" aria-label="x from"><span>to</span><input type="text" inputmode="decimal" data-ax="x" data-i="1" aria-label="x to"></div>
-					<div class="g3-dom-row"><b>y</b><input type="text" inputmode="decimal" data-ax="y" data-i="0" aria-label="y from"><span>to</span><input type="text" inputmode="decimal" data-ax="y" data-i="1" aria-label="y to"></div>
-					<div class="g3-dom-row"><b>z</b><input type="text" inputmode="decimal" data-ax="z" data-i="0" aria-label="z from"><span>to</span><input type="text" inputmode="decimal" data-ax="z" data-i="1" aria-label="z to"></div>
-					<button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-reset">Reset to −5 … 5</button>
-					<p class="tu-note">Surfaces are cut off at the box. Implicit surfaces are searched for inside it.</p>
+					<h3>Graphed region</h3>
+					<div class="g3-size"><b>Size</b><button type="button" id="g3-smaller" aria-label="Smaller region">&minus;</button><input type="range" id="g3-size" min="0" max="1000" step="1" aria-label="Size of the region"><button type="button" id="g3-bigger" aria-label="Bigger region">+</button><output id="g3-sizev" for="g3-size"></output></div>
+					<div class="g3-dom-row"><b>x</b><input type="text" inputmode="text" data-ax="x" data-i="0" aria-label="x from"><div class="g3-dual" data-ax="x"><i></i><button type="button" role="slider" data-i="0" aria-label="x from"></button><button type="button" role="slider" data-i="1" aria-label="x to"></button></div><input type="text" inputmode="text" data-ax="x" data-i="1" aria-label="x to"></div>
+					<div class="g3-dom-row"><b>y</b><input type="text" inputmode="text" data-ax="y" data-i="0" aria-label="y from"><div class="g3-dual" data-ax="y"><i></i><button type="button" role="slider" data-i="0" aria-label="y from"></button><button type="button" role="slider" data-i="1" aria-label="y to"></button></div><input type="text" inputmode="text" data-ax="y" data-i="1" aria-label="y to"></div>
+					<div class="g3-dom-row"><b>z</b><input type="text" inputmode="text" data-ax="z" data-i="0" aria-label="z from"><div class="g3-dual" data-ax="z"><i></i><button type="button" role="slider" data-i="0" aria-label="z from"></button><button type="button" role="slider" data-i="1" aria-label="z to"></button></div><input type="text" inputmode="text" data-ax="z" data-i="1" aria-label="z to"></div>
+					<label class="g3-ck"><input type="checkbox" id="g3-rz"> Zooming the graph grows or shrinks the region</label>
+					<div class="g3-dom-acts"><button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-fit" title="Choose z so that the surfaces fit">Fit z to the surface</button> <button type="button" class="tu-btn tu-btn--ghost g3-dom-reset" id="g3-dom-reset">Reset to −5 … 5</button></div>
+					<p class="tu-note">Drag the ends of a bar, or its middle to move it. Surfaces are cut off at the edge of the region.</p>
 				</div>
 			</div>
 			<div class="g3-main">
 				<div class="g3-toolbar" role="toolbar" aria-label="Graph controls">
 					<button type="button" id="g3-sidebtn" class="g3-sidebtn" title="Show the equations list again">&#9776; Show equations</button>
 					<button type="button" id="g3-home" title="Reset the view" aria-label="Reset view">⌂</button>
+					<button type="button" id="g3-zout" title="Zoom out" aria-label="Zoom out">&minus;</button><button type="button" id="g3-zin" title="Zoom in" aria-label="Zoom in">+</button>
+					<button type="button" id="g3-rzb" aria-pressed="true"></button>
 					<button type="button" data-view="top" title="Look down from above">Top</button>
 					<button type="button" data-view="front" title="Look from the front (along y)">Front</button>
 					<button type="button" data-view="side" title="Look from the side (along x)">Side</button>
@@ -64,11 +69,12 @@
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
 					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move this slider (double-click: back to the corner)" aria-label="Move the transparency slider: drag it, or use the arrow keys">&#10303;</button><label>Transparency <input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv"></output><button type="button" id="g3-trx" title="Hide this slider (Format shows it again)" aria-label="Hide the transparency slider">&#10005;</button></div>
+					<div class="g3-pinlab" id="g3-pinlab" hidden></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
 				<div class="g3-panel" id="g3-panel" role="dialog" hidden></div>
-				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; point at a surface (on a phone: tap it) to read its (x, y, z).</p>
+				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom (<b>Zoom: region</b> shows more or less of the graph, <b>Zoom: view</b> only moves you closer) &middot; point at a surface to read its (x, y, z), click or tap it to keep the point.</p>
 			</div>
 			<div class="g3-vgrip" id="g3-vgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag up or down to resize (double-click: normal size)" aria-label="Height of the graph"></div>
 		</div>

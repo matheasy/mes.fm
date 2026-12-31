@@ -10,6 +10,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ai.md`: Science paper; MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
+- `antigravity-6-rotation-defy-physics.md`: Lost pictures put back; Trick for other pages with dead `ipfs.busy.org` pictures
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Co...
 - `app-screenshots.md`: MES App Store Screenshot Maker; Percentage Calculator
 - `art.md`: Allen Forrest: Art on Hive; Cell Phones and Masks filters
@@ -28,13 +29,13 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit; BMI Tracker; App 1.3 (8), iPhone and Android, 2026-12-29
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brave-setup.md`: MES Setup for Brave
-- `brick-builder.md`: MES Brick Builder; First row "Start with"; Android app 1.1 (code 2), 2026-12-29
+- `brick-builder.md`: MES Brick Builder; First row "Start with"; Android app 1.1 (code 2), 2026-12-29; Guided build, mirror, move, My builds, share box
 - `bridge-builder.md`: My bridges, phone buttons
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots; Dark Mode is in the store
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
 - `calendar.md`: Calendar; MES Calendar, the app; Today is a holiday, dark mode
-- `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
+- `car-sandbox.md`: Car Sandbox: forklift, toy animals, birds; MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
 - `chords.md`: Chords & Scales
@@ -94,7 +95,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first; App 1.3 (5), iPhone and Android, 2026-12-29
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
-- `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right sit on the equations list; 2D:...
+- `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; 3D: graphed region and point; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right ...
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters; Search titles + answers for real queries
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator
@@ -208,6 +209,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-add-tool-page-controls.md`: `add_tool_page_controls.py`
 - `script-brand-header-names.md`: `brand_header_names.py`
 - `script-build-all-apps.md`: `build_all_apps.py`
+- `script-build-code-zips.md`: Download the code of a simulator; Copyright text = the "License / usage" part of README.md, read from th; `hf32-simulator`
 - `script-build-comments-archive.md`: `build_comments_archive.py`
 - `script-build-hive-mirrors.md`: `build_hive_mirrors.py`
 - `script-build-links-page.md`: `build_links_page.py`

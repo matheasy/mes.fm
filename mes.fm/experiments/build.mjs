@@ -51,6 +51,13 @@ const PAGES = [
     tileOnly: true,
   },
   {
+    // Tile only: the tool page (tool_apps_src/gyroscope-simulator); icon = img/gyroscope-simulator-icon.jpg, the same art as its tile on /science.
+    slug: "gyroscope-simulator",
+    tileLabel: "Gyroscope Simulator",
+    iconVersion: 1,
+    tileOnly: true,
+  },
+  {
     slug: "experiments-draft",
     sectionId: "experiments-draft",
     tileLabel: "Draft Experiments",

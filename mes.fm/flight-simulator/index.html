@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -846,6 +848,20 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-has-touch .cs-pop {top:var(--cs-spt, 3.3em);max-height:calc(100% - var(--cs-spt, 3.3em) - 0.5em);}
 	.cs-has-touch .cs-pop .cs-prow > select {min-width:0;flex:0 1 auto;}
 
+	/* forklift: height, load and the two lift buttons */
+	.cs-fork {position:absolute;left:50%;bottom:0.7em;transform:translateX(-50%);display:flex;align-items:center;gap:0.5em;padding:0.35em 0.45em;border-radius:0.9em;background:rgba(12,16,24,0.72);z-index:2;}
+	.cs-fork[hidden] {display:none;}
+	.cs-fork span {min-width:12.5em;text-align:center;color:#fff;line-height:1.25;} .cs-fork b {display:block;color:#fff;font-size:1.05em;} .cs-fork b i {font-style:normal;color:#ffd23f;font-variant-numeric:tabular-nums;} .cs-fork small {display:block;color:#dbe2ec;font-size:0.82em;}
+	.cs-fork button {width:3em;height:2.7em;border-radius:0.6em;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.12);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:none;} .cs-fork button.on {background:#f2a900;color:#1a1a1a;} .cs-fork kbd {margin-left:0.3em;font:inherit;font-size:0.8em;color:inherit;opacity:0.85;background:none;border:0;padding:0;}
+	.cs-fork.cs-forktip {background:rgba(160,30,30,0.88);}
+	.cs-replaying .cs-fork, .cs-editing .cs-fork {display:none !important;}
+	.cs-has-touch .cs-fork button {display:none;} .cs-has-touch .cs-fork {pointer-events:none;bottom:auto;top:5.2em;padding:0.25em 0.7em;font-size:0.85em;} .cs-has-touch .cs-fork span {min-width:0;}
+	.cs-touch .cs-tfork {display:none;} .cs-forkon .cs-touch .cs-tfork {display:flex;} .cs-forkon .cs-touch #cs-t-boost, .cs-forkon .cs-touch #cs-t-hb {display:none;}
+	.cs-touch .cs-tfork button {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;width:3.7em;height:3.7em;background:rgba(242,169,0,0.62);border-color:rgba(255,236,179,0.9);color:#fff;font-family:inherit;} .cs-touch .cs-tfork small {font-size:0.55em;color:#fff;} .cs-touch .cs-tfork button.on {background:#f2a900;}
+	.cs-help:not([hidden]) ~ .cs-fork {display:none;}
+	/* an upright phone: the height sign goes above the buttons, and Reset (also in the bar on top) makes room so Gas isn't cut off */
+	@media (max-width:560px) and (orientation:portrait) { .cs-has-touch .cs-fork {top:auto;bottom:11.6em;} .cs-forkon .cs-touch #cs-t-reset {display:none;} .cs-forkon .cs-touch .cs-tfork button {width:3.3em;} }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -1061,6 +1077,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .cs-ppop .cs-ptog[aria-pressed="true"]{border-color:#ef4f10}
 	body.dark-mode #cs-planebtn[aria-expanded="true"]{color:#e5e5e5}
 	body.dark-mode .cs-popx{border:1px solid rgba(51,51,51,0.35);background:#3f4c64}
+	body.dark-mode .cs-fork b i{color:#ffd95c}
+	body.dark-mode .cs-fork button{border:1px solid rgba(51,51,51,0.35);background:rgba(26,26,26,0.12)}
+	body.dark-mode .cs-fork button.on{color:#e5e5e5}
+	body.dark-mode .cs-touch .cs-tfork button{border-color:rgba(127,95,0,0.90)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1489,6 +1509,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<ul>
 						<li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys · <kbd>S</kbd> at a stop = reverse</li>
 						<li><kbd>Space</kbd> handbrake (drift) · <kbd>Shift</kbd> boost</li>
+						<li>Forklift: <kbd>E</kbd> forks up · <kbd>Q</kbd> forks down. Put them all the way down, drive under a load, then lift</li>
 						<li><kbd>R</kbd> back on your wheels · <kbd>X</kbd> 🔧 repair · <kbd>T</kbd> ⟲ restart at the start · <kbd>C</kbd> camera · <kbd>Tab</kbd> drive another car</li>
 						<li>Laps are timed on the track: cross the chequered line, keep to the track, sector times show how you compare with your best, and a see-through ghost car drives your best lap</li>
 						<li>Flip or roll in the air and land on your wheels for a stunt</li>
@@ -1524,6 +1545,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-edmain"><canvas id="cs-edc" aria-label="Map of the world, top view"></canvas><div class="cs-edside" id="cs-edside"></div></div>
 					<div class="cs-edhint" id="cs-edhint"></div>
 				</div>
+				<div class="cs-fork" id="cs-fork" hidden role="group" aria-label="Forks">
+					<button type="button" id="cs-forkdn" title="Forks down (Q)" aria-label="Forks down">▼<kbd>Q</kbd></button>
+					<span><b>Forks <i id="cs-forkh"></i></b><small id="cs-forkl"></small></span>
+					<button type="button" id="cs-forkup" title="Forks up (E)" aria-label="Forks up">▲<kbd>E</kbd></button>
+				</div>
 				<div class="cs-touch" id="cs-touch" hidden>
 					<div class="cs-tfly" id="cs-tfly">
 						<div class="cs-stick" id="cs-stick" aria-label="Control stick: drag to turn and climb"><i id="cs-knob"></i><span class="cs-sk cs-sk-u">climb</span><span class="cs-sk cs-sk-d">dive</span><span class="cs-sk cs-sk-l">◀</span><span class="cs-sk cs-sk-r">▶</span></div>
@@ -1536,7 +1562,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						</div>
 					</div>
 					<div class="cs-tl"><button type="button" id="cs-t-left" aria-label="Steer left">◀</button><button type="button" id="cs-t-right" aria-label="Steer right">▶</button></div>
-					<div class="cs-tr"><button type="button" id="cs-t-launch" class="cs-t-launch" aria-label="Launch" hidden>🚀<small>Launch</small></button><div class="cs-tcol"><button type="button" id="cs-t-reset" class="cs-t-sm cs-t-reset" aria-label="Reset: put the car back on its wheels">↺<small>Reset</small></button><button type="button" id="cs-t-boost" class="cs-t-sm" aria-label="Boost">⚡<small>Boost</small></button><button type="button" id="cs-t-hb" class="cs-t-sm" aria-label="Handbrake">HB<small>Drift</small></button></div><button type="button" id="cs-t-brake" class="cs-pedal" aria-label="Brake or reverse"><span class="cs-parr">▼</span><b>BRAKE</b><small>hold = reverse</small></button><button type="button" id="cs-t-gas" class="cs-pedal" aria-label="Gas: accelerate"><span class="cs-parr">▲</span><b>GAS</b></button></div>
+					<div class="cs-tr"><div class="cs-tcol cs-tfork"><button type="button" id="cs-t-fku" aria-label="Forks up">▲<small>Forks</small></button><button type="button" id="cs-t-fkd" aria-label="Forks down">▼<small>Forks</small></button></div><button type="button" id="cs-t-launch" class="cs-t-launch" aria-label="Launch" hidden>🚀<small>Launch</small></button><div class="cs-tcol"><button type="button" id="cs-t-reset" class="cs-t-sm cs-t-reset" aria-label="Reset: put the car back on its wheels">↺<small>Reset</small></button><button type="button" id="cs-t-boost" class="cs-t-sm" aria-label="Boost">⚡<small>Boost</small></button><button type="button" id="cs-t-hb" class="cs-t-sm" aria-label="Handbrake">HB<small>Drift</small></button></div><button type="button" id="cs-t-brake" class="cs-pedal" aria-label="Brake or reverse"><span class="cs-parr">▼</span><b>BRAKE</b><small>hold = reverse</small></button><button type="button" id="cs-t-gas" class="cs-pedal" aria-label="Gas: accelerate"><span class="cs-parr">▲</span><b>GAS</b></button></div>
 				</div>
 			</div>
 			<div class="cs-panel">
@@ -1557,7 +1583,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="cs-card cs-mscard">
 					<div class="cs-ch">🏆 Missions <span class="cs-gname" id="cs-mscardn"></span></div>
 					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-msopen>🏆 Open the missions</button></div>
-					<p class="tu-note">19 missions in three chapters: a sprint on the oval, a bread delivery, a coin hunt, a barn fire, a police chase, a country rally, a mine rescue, an airport taxi run and a stunt show; then in the air a first flight, an airport hop, a helicopter mountain rescue, an engine failure, an airliner trip round the world, the sound barrier in a fighter and a dogfight; and coin hunts and jumps on the Moon, Mars and Ceres. Faster times, softer landings and more tricks win up to 3 stars each, and stars open the next chapter. T starts a mission again.</p>
+					<p class="tu-note">20 missions in three chapters: a sprint on the oval, a forklift shift in the warehouse yard, a bread delivery, a coin hunt, a barn fire, a police chase, a country rally, a mine rescue, an airport taxi run and a stunt show; then in the air a first flight, an airport hop, a helicopter mountain rescue, an engine failure, an airliner trip round the world, the sound barrier in a fighter and a dogfight; and coin hunts and jumps on the Moon, Mars and Ceres. Faster times, softer landings and more tricks win up to 3 stars each, and stars open the next chapter. T starts a mission again.</p>
 				</div>
 				<div class="cs-card" id="cs-pcard">
 					<div class="cs-ch">✈ Fly a plane <span class="cs-gname" id="cs-pname"></span></div>
@@ -1667,7 +1693,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Can I play with friends?</dt>
 				<dd>Yes. Press 🌐 Online, make a room and send your friends the link. Up to 8 people fly together; the host can start a ring race or a dogfight for everyone. Each browser talks straight to the others (WebRTC), so some strict school or work networks block it.</dd>
 				<dt>Can I drive a car too?</dt>
-				<dd>Yes: this is <a href="/car-sandbox">MES Car Sandbox</a> starting in the plane. Press J or "Back to a car" to drive 19 vehicles, jump ramps, loop the loop and crash into things.</dd>
+				<dd>Yes: this is <a href="/car-sandbox">MES Car Sandbox</a> starting in the plane. Press J or "Back to a car" to drive 20 vehicles, jump ramps, loop the loop and crash into things.</dd>
 				<dt>Is anything saved or uploaded?</dt>
 				<dd>Only your settings, records and ghosts, in your own browser. Nothing is uploaded.</dd>
 			</dl>
@@ -1740,7 +1766,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/car-sandbox/js/car-sandbox.js?v=32" defer></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=33" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

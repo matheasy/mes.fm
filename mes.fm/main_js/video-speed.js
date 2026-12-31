@@ -33,7 +33,10 @@
 
     function apply(b) {
         var p = player(b.box); b.p = p;
-        b.bar.hidden = !p;
+        link(b);
+        // a player we can't control (Odysee, Rumble ...) keeps the size buttons and the link, without the speed part
+        b.bar.hidden = !p && !b.box.querySelector("iframe");
+        b.bar.classList.toggle("no-speed", !p);
         ctl(b);
         if (!p) return;
         if (p.kind === "video") {
@@ -81,18 +84,16 @@
         btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     }
 
-    /* View switch (2026-12-12): Default | Wide | Theater + Fill window for every .video-embed, like the main player's own buttons.
-       Wide / Theater set body.video-wide / body.video-theater (aside.css then drops the sidebar below the content, as the page's own
-       buttons do); Theater also makes the player as wide as the window. A player that already has the page's own Wide / Theater
-       buttons only gets Fill window here. Fill window = the player covers the browser window (Esc or Close leaves). */
+    /* View switch (2026-12-12, one row for every player since 2026-12-30): Standard | Wide | Theatre + Fill window + the "View on ..." link,
+       all in the bar UNDER the .video-embed, so nothing of ours lies on YouTube's own buttons (settings gear, captions, title). The page's
+       own Wide / Theater pills and badge on the picture are hidden once this bar is there (they stay as the fallback if this file fails).
+       Wide / Theatre set body.video-wide / body.video-theater (aside.css then drops the sidebar below the content); Theatre also makes the
+       player as wide as the window. Fill window = the player covers the browser window (Esc or Close leaves); a YouTube player then keeps
+       this bar as a strip under the picture. */
     var views = [];
-    function ownToggles(box) { return !!box.querySelector(".theater-toggle-btn"); }
     function bodyModes() {
         var w = false, t = false;
         views.forEach(function (v) { if (v.mode === "wide") w = true; if (v.mode === "theater") t = true; });
-        var pw = document.getElementById("wideToggle"), pt = document.getElementById("theaterToggle");
-        if (pw && pw.getAttribute("aria-pressed") === "true") w = true;
-        if (pt && pt.getAttribute("aria-pressed") === "true") t = true;
         document.body.classList.toggle("video-wide", w);
         document.body.classList.toggle("video-theater", t);
         setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 300);
@@ -100,6 +101,7 @@
     function paintView(v) {
         if (v.seg) [].forEach.call(v.seg.querySelectorAll("[data-m]"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-m") === v.mode ? "true" : "false"); });
         v.box.classList.toggle("mes-vtheatre", v.mode === "theater");
+        v.box.classList.toggle("theater-mode", v.mode === "theater");   // video-chapters.js reads this one
     }
     function setView(v, m) {
         views.forEach(function (o) { if (o !== v && o.mode !== "default") { o.mode = "default"; paintView(o); } });
@@ -111,7 +113,10 @@
         if (on && filled && filled !== v) setFill(filled, false);
         v.box.classList.toggle("mes-vfill", on);
         var cb = v.box.__mesvsBar && v.box.__mesvsBar.c, own = !!(cb && !cb.bar.hidden);
-        v.box.classList.toggle("mes-vfill-own", on && own);
+        var vb = v.box.__mesvsBar, yt = !own && !!(vb && vb.p && vb.p.kind === "yt");
+        v.box.classList.toggle("mes-vfill-own", on && (own || yt));
+        v.box.classList.toggle("mes-vfill-yt", on && yt);
+        if (vb) vb.bar.classList.toggle("mes-vspeed--fill", on && yt);
         if (cb) { cb.bar.classList.toggle("mes-vctl--fill", on && own); if (cb.z) { resetZoom(cb); } }
         document.documentElement.classList.toggle("mes-vfill-on", on);
         v.fill.textContent = on ? "✕ Close" : "⤢ Fill window";
@@ -120,16 +125,19 @@
         try { window.dispatchEvent(new Event("resize")); } catch (e) {}
         if (!on) try { v.box.scrollIntoView({ block: "center" }); } catch (e) {}
     }
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && filled && !document.fullscreenElement) { e.preventDefault(); setFill(filled, false); } });
+    document.addEventListener("keydown", function (e) { 
+        if (e.key !== "Escape" || document.fullscreenElement) return;
+        if (filled) { e.preventDefault(); setFill(filled, false); return; }
+        views.forEach(function (v) { if (v.mode !== "default") setView(v, "default"); });
+    });
     function viewCtl(box, bar) {
         var wrap = document.createElement("span"); wrap.className = "mes-vview"; wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", "Player size");
         var v = { box: box, mode: "default", seg: null, fill: null };
-        if (!ownToggles(box)) {
-            var seg = document.createElement("span"); seg.className = "mes-vspeed__g";
-            seg.innerHTML = '<button type="button" data-m="default" title="Normal size">Default</button><button type="button" data-m="wide" title="The page\'s full width (the sidebar moves below)">Wide</button><button type="button" data-m="theater" title="As wide as the browser window">Theater</button>';
-            seg.addEventListener("click", function (e) { var x = e.target.closest("[data-m]"); if (x) setView(v, x.getAttribute("data-m") === v.mode ? "default" : x.getAttribute("data-m")); });
-            v.seg = seg; wrap.appendChild(seg);
-        }
+        var seg = document.createElement("span"); seg.className = "mes-vspeed__g";
+        seg.innerHTML = '<button type="button" data-m="default" title="Normal size">Standard</button><button type="button" data-m="wide" title="The page\'s full width (the sidebar moves below)">Wide</button><button type="button" data-m="theater" title="As wide as the window">Theatre</button>';
+        seg.addEventListener("click", function (e) { var x = e.target.closest("[data-m]"); if (x) setView(v, x.getAttribute("data-m") === v.mode ? "default" : x.getAttribute("data-m")); });
+        v.seg = seg; wrap.appendChild(seg);
+        box.classList.add("mes-vbarred");
         var fb = document.createElement("button"); fb.type = "button"; fb.className = "mes-vfill-b"; fb.setAttribute("data-mes-fill", ""); fb.textContent = "⤢ Fill window";
         fb.title = "Cover the browser window with the video (Esc closes)";
         fb.addEventListener("click", function () { setFill(v, !box.classList.contains("mes-vfill")); });
@@ -139,6 +147,15 @@
         box.appendChild(x);
         bar.insertBefore(wrap, bar.firstChild);
         views.push(v); paintView(v);
+    }
+    /* the page's "View on 3Speak / YouTube" badge, as a link in the bar (the page's script may change the badge later) */
+    function link(b) {
+        var a = b.box.querySelector("a.video-badge");
+        if (!a) { if (b.src) b.src.hidden = true; return; }
+        if (!b.src) { b.src = document.createElement("a"); b.src.className = "mes-vsrc"; b.src.target = "_blank"; b.src.rel = "noopener"; b.bar.appendChild(b.src); }
+        b.src.hidden = false;
+        if (b.src.href !== a.href) b.src.href = a.href;
+        if (b.src.textContent !== a.textContent) b.src.textContent = a.textContent;
     }
 
     /* Controls under the picture + zoom (2026-12-12): our own <video> players (3Speak, files) get a control bar BELOW the video
@@ -298,15 +315,23 @@
             "body.dark .mes-vspeed .mes-vspeed__v,body.dark-mode .mes-vspeed .mes-vspeed__v{border-color:#3a4252}" +
             ".mes-vspeed{flex-wrap:wrap;row-gap:.45em}" +
             ".mes-vview{display:inline-flex;align-items:center;gap:.4em;margin-right:auto}" +
-            ".mes-vspeed.has-spfb .mes-vview{margin-right:0}" +
+            ".mes-vspeed.has-spfb .mes-spfb{flex:1 1 100%;order:-1;margin:0}body.video-theater{overflow-x:clip}" +
             ".mes-vview .mes-vspeed__g button{min-width:0;font-weight:600}" +
             ".mes-vview .mes-vspeed__g button+button{border-left:1px solid #c9ced6}" +
             ".mes-vview .mes-vspeed__g button[aria-pressed=true]{background:#2563eb;color:#fff}" +
+            ".video-embed.mes-vbarred .theater-toggle-btn,.video-embed.mes-vbarred .video-badge{display:none!important}" +
+            ".mes-vspeed .mes-vsrc{order:9;font-size:.92em;font-weight:600;color:#1d4ed8;text-decoration:none;white-space:nowrap}.mes-vspeed .mes-vsrc:hover{text-decoration:underline}.mes-vspeed .mes-vsrc[hidden]{display:none}" +
+            "body.dark .mes-vspeed .mes-vsrc,body.dark-mode .mes-vspeed .mes-vsrc{color:#93c5fd}" +
+            ".mes-vspeed.no-speed .mes-vspeed__lab,.mes-vspeed.no-speed>.mes-vspeed__g{display:none}" +
+            ".mes-vspeed.mes-vspeed--fill{position:fixed;left:0;right:0;bottom:0;min-height:48px;margin:0;padding:4px 10px;box-sizing:border-box;flex-wrap:nowrap;overflow-x:auto;background:#0f141b;color:#e6e9ef;z-index:2147483001}" +
+            ".mes-vspeed.mes-vspeed--fill .mes-spfb,.mes-vspeed.mes-vspeed--fill .mes-vsrc,.mes-vspeed.mes-vspeed--fill .mes-vview .mes-vspeed__g{display:none}" +
+            ".mes-vspeed.mes-vspeed--fill .mes-vview .mes-vfill-b{border-color:#60a5fa;color:#93c5fd}" +
+            ".video-embed.mes-vfill-yt .mes-vfill-x{display:none!important}" +
             ".mes-vview button{white-space:nowrap;flex:0 0 auto}" +
             ".mes-vview .mes-vfill-b{border:1px solid #2563eb;border-radius:999px;color:#1d4ed8;padding:0 .85em;height:2.1em;font-weight:700}" +
             "body.dark .mes-vview .mes-vspeed__g button+button,body.dark-mode .mes-vview .mes-vspeed__g button+button{border-color:#3a4252}" +
             "body.dark .mes-vview .mes-vfill-b,body.dark-mode .mes-vview .mes-vfill-b{border-color:#60a5fa;color:#93c5fd}" +
-            ".video-embed.mes-vtheatre{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-top:0;height:min(85vh,56.25vw);border-radius:0;background:#000}" +
+            ".video-embed.mes-vtheatre{left:0;width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-top:0;height:min(85vh,56.25vw);border-radius:0;background:#000}" +
             ".video-embed.mes-vtheatre video{object-fit:contain}" +
             ".video-embed.mes-vfill{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;padding:0!important;margin:0!important;border-radius:0!important;background:#000!important;transition:none!important;left:0!important}" +
             ".video-embed.mes-vfill video,.video-embed.mes-vfill iframe{object-fit:contain}" +
@@ -359,7 +384,7 @@
         bars.push(b);
         apply(b);
         // the 3Speak player swaps itself for the YouTube embed when it fails: re-bind
-        new MutationObserver(function () { var p = player(box); if (!b.p || !p || p.el !== b.p.el) apply(b); }).observe(box, { childList: true, subtree: true });
+        new MutationObserver(function () { var p = player(box); if ((p && p.el) !== (b.p && b.p.el)) apply(b); else link(b); }).observe(box, { childList: true, subtree: true });
     }
 
     // YouTube answers with infoDelivery: put our speed back when it plays at another one (it starts at 1× after a fresh load)

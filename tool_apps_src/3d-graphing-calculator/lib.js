@@ -593,7 +593,41 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	/* ----- the graphed region (the box) ----- */
+	/** v with n significant digits, without the noise of a sum of decimals */
+	function sig(v, n) { return v === 0 || !isFinite(v) ? 0 : +v.toPrecision(n || 4); }
+	/** the region k times as wide around its own middle; the ratio of its sides stays. Null when it would be too small or too big to draw */
+	function scaleDom(d, k) {
+		var o = {}, ok = true;
+		['x', 'y', 'z'].forEach(function (a) {
+			var c = (d[a][0] + d[a][1]) / 2, h = (d[a][1] - d[a][0]) / 2 * k; if (!(h > 5e-5 && h < 5e6)) ok = false;
+			if (Math.abs(c) < h * 1e-6) c = 0; var q = Math.pow(10, Math.floor(Math.log10(h)) - 2), R = function (v) { return +(Math.round(v / q) * q).toPrecision(12); };
+			o[a] = [R(c - h), R(c + h)]; if (!(o[a][0] < o[a][1])) ok = false;
+		});
+		return ok ? o : null;
+	}
+	/** half of the widest side: what the Size slider shows */
+	function halfOf(d) { return Math.max(d.x[1] - d.x[0], d.y[1] - d.y[0], d.z[1] - d.z[0]) / 2; }
+	/** the ends of an axis' slider: room to grow on both sides, round zero unless the region is far from it */
+	function trackOf(lo, hi) {
+		var c = (lo + hi) / 2, w = hi - lo, M; if (Math.abs(c) > w * 1.5) return [sig(c - 1.5 * w, 3), sig(c + 1.5 * w, 3)];
+		M = Math.max(Math.abs(lo), Math.abs(hi)) * 1.6; var p = Math.pow(10, Math.floor(Math.log10(M))), m = M / p; M = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : m <= 8 ? 8 : 10) * p; return [-M, M];
+	}
+	/** z from ... to that shows the surfaces z = f(x, y) over the x and y of the region, or null. A few spikes (1/x) don't count. */
+	function fitZ(ds, d) {
+		var zs = [], N = 48;
+		ds.forEach(function (q) {
+			if (!q || q.kind !== 'surface' || q.axis !== 'z') return;
+			for (var i = 0; i <= N; i++) for (var j = 0; j <= N; j++) { var x = d.x[0] + (d.x[1] - d.x[0]) * i / N, y = d.y[0] + (d.y[1] - d.y[0]) * j / N, v; try { v = q.f(x, y, 0, 0, 0, 0); } catch (e) { v = NaN; } if (isFinite(v) && !(q.cond && !q.cond(x, y, v))) zs.push(v); }
+		});
+		if (!zs.length) return null; zs.sort(function (a, b) { return a - b; });
+		var at = function (t) { return zs[Math.round((zs.length - 1) * t)]; }, lo = zs[0], hi = zs[zs.length - 1], a = at(0.04), b = at(0.96);
+		if (hi - lo > 8 * Math.max(b - a, 1e-9) && b > a) { lo = a - (b - a) * 0.1; hi = b + (b - a) * 0.1; }
+		if (hi - lo < 1e-9) { var u = Math.max(1, Math.abs(lo) / 2); lo -= u; hi += u; }
+		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
+		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
+	}
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

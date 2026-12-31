@@ -57,6 +57,9 @@
 		van: { name: "Delivery van", mass: 2400, l: 5.4, w: 2.0, h: 0.95, cab: [1.0, 0.78, -0.08], wr: 0.36, ww: 0.26, wx: 0.86, wf: 1.75, wb: -1.75, ry: -0.2, rest: 0.34, k: 30, drive: "rwd", F: 3300, vmax: 44, cdA: 2.1, grip: 2.0, steer: 0.5, color: "#f4f4f4" },
 		ambulance: { name: "Ambulance", mass: 3300, l: 5.9, w: 2.1, h: 1.0, cab: [1.15, 0.8, -0.08], wr: 0.38, ww: 0.28, wx: 0.9, wf: 1.95, wb: -1.9, ry: -0.22, rest: 0.36, k: 30, drive: "rwd", F: 3800, vmax: 46, cdA: 2.4, grip: 2.0, steer: 0.5, color: "#f7f7f2", siren: "ems", livery: "ems" },
 		fire: { name: "Fire truck", mass: 13000, l: 9.6, w: 2.5, h: 1.1, cab: [1.3, 0.86, -0.05], wr: 0.52, ww: 0.36, wx: 1.05, wf: 3.4, wb: -3.0, ry: -0.42, rest: 0.4, k: 34, drive: "rwd", F: 19000, vmax: 33, cdA: 7, grip: 2.0, steer: 0.48, color: "#c8102e", siren: "fire", ladder: true },
+		/* forklift: drives on the front wheels, steers with the back ones (steerRear), cz = the counterweight pulls the centre of mass back, vst = speed (m/s) at which it steers half as far.
+		   fork: max = lift height, up / down = m/s, z0 .. z0 + len = where the prongs are, x = half their spread */
+		forklift: { name: "Forklift", mass: 3600, l: 2.2, w: 1.15, h: 0.7, cab: null, fork: { max: 3.2, up: 0.75, down: 0.95, z0: 1.3, len: 1.15, x: 0.3, low: -0.06 }, cz: -0.3, steerRear: true, wr: 0.33, ww: 0.24, wx: 0.5, wf: 0.72, wb: -0.68, ry: -0.15, rest: 0.16, k: 60, drive: "fwd", F: 5200, vmax: 7, cdA: 1.8, grip: 2.2, steer: 0.85, vst: 2.6, color: "#f2a900" },
 		kart: { name: "Go-kart", mass: 160, l: 1.8, w: 1.25, h: 0.25, cab: null, kart: true, wr: 0.15, ww: 0.18, wx: 0.58, wf: 0.6, wb: -0.6, ry: -0.05, rest: 0.12, k: 60, drive: "rwd", F: 520, vmax: 28, cdA: 0.5, grip: 2.6, steer: 0.55, color: "#16a34a" }
 	};
 	/* side profiles for the closed cars (drawn by extruding them across the car's width): z from the rear (-0.5) to the front (+0.5) of the length,
@@ -76,9 +79,9 @@
 	C.STYLE = { sports: "coupe", suv: "suv", truck: "pickup", bus: "bus", monster: "suv", sedan: "sedan", hatch: "hatch", police: "sedan", taxi: "sedan", muscle: "muscle", rally: "hatch", limo: "limo", van: "van", ambulance: "van", fire: "fire" };
 	/* how the car menu groups them */
 	C.CAR_GROUPS = [["Everyday cars", ["sedan", "hatch", "taxi", "suv", "truck", "van", "limo"]], ["Fast cars", ["sports", "muscle", "rally", "race", "kart"]],
-		["Big and emergency", ["police", "ambulance", "fire", "bus", "monster"]], ["Off-road and space", ["buggy", "rover"]]];
+		["Big and emergency", ["police", "ambulance", "fire", "bus", "monster", "forklift"]], ["Off-road and space", ["buggy", "rover"]]];
 	/* new cars go at the END of this list: online play sends a car as its index here */
-	C.CAR_ORDER = ["sports", "suv", "truck", "bus", "monster", "buggy", "rover", "kart", "sedan", "hatch", "police", "taxi", "muscle", "rally", "race", "limo", "van", "ambulance", "fire"];
+	C.CAR_ORDER = ["sports", "suv", "truck", "bus", "monster", "buggy", "rover", "kart", "sedan", "hatch", "police", "taxi", "muscle", "rally", "race", "limo", "van", "ambulance", "fire", "forklift"];
 
 	/* ---------- aircraft ----------
 	   A plane is a "car" with fly: {...}: the same Rapier vehicle controller carries it on its wheels (two main wheels + a twin nose wheel,
@@ -650,13 +653,22 @@
 		melon: { name: "Watermelon", icon: "🍉", shape: "ball", size: [0.22], mass: 7, color: "#2f8f3a", breaks: 7 },
 		glass: { name: "Glass pane", icon: "🪟", shape: "box", size: [2.4, 1.8, 0.06], mass: 30, color: "#9fd3ff", breaks: 4, glass: true },
 		pin: { name: "Giant bowling pin", icon: "🎳", shape: "pin", size: [0.4, 2.0], mass: 30, color: "#fafafa", breaks: 11, frag: { t: "chunk", n: 3, d: [0.36, 0.65, 0.36] }, snd: "crash", bits: ["#fafafa", "#d62828", "#e8dcc8"] },
-		domino: { name: "Domino", icon: "🁢", shape: "box", size: [1.2, 2.4, 0.3], mass: 60, color: "#f1f1f1", breaks: 6.5, spinK: 1.2, frag: { t: "chunk", n: 3, d: [1.15, 0.8, 0.28] }, snd: "crash", bits: ["#f1f1f1", "#cfcfcf", "#222"] }
+		domino: { name: "Domino", icon: "🁢", shape: "box", size: [1.2, 2.4, 0.3], mass: 60, color: "#f1f1f1", breaks: 6.5, spinK: 1.2, frag: { t: "chunk", n: 3, d: [1.15, 0.8, 0.28] }, snd: "crash", bits: ["#f1f1f1", "#cfcfcf", "#222"] },
+		pallet: { name: "Pallet", icon: "🪵", shape: "box", size: [1.2, 0.15, 1.1], mass: 22, color: "#c79a5b" },
+		/* shape "multi" = several boxes: cols = [half x, half y, half z, x, y, z], measured from the middle of the whole thing */
+		shelf: { name: "Warehouse rack", icon: "🗄️", shape: "multi", size: [3.4, 3.0, 1.2], mass: 2600, color: "#1d5fae",
+			cols: [[1.7, 0.05, 0.6, 0, -0.35, 0], [1.7, 0.05, 0.6, 0, 1.4, 0], [0.05, 1.5, 0.6, -1.65, 0, 0], [0.05, 1.5, 0.6, 1.65, 0, 0]] },
+		dino: { name: "Toy T. rex", icon: "🦖", shape: "multi", size: [1.3, 3.2, 4.2], mass: 320, color: "#4c9a3f",
+			cols: [[0.55, 0.65, 0.4, 0, -0.95, 0], [0.5, 0.5, 1.0, 0, 0.1, 0.05], [0.2, 0.2, 0.75, 0, 0.1, -1.7], [0.36, 0.42, 0.65, 0, 1.15, 1.15]] },
+		duck: { name: "Giant rubber duck", icon: "🦆", shape: "multi", size: [2.0, 2.4, 2.4], mass: 60, color: "#ffd21f", bounce: 0.55,
+			cols: [[0.85, 0.6, 1.0, 0, -0.6, 0], [0.5, 0.5, 0.5, 0, 0.6, 0.35]] }
 	};
-	C.OBJ_ORDER = ["crate", "bigcrate", "barrel", "ball", "bigball", "cone", "tyre", "boulder", "melon", "glass", "pin"];
+	C.OBJ_ORDER = ["crate", "bigcrate", "barrel", "ball", "bigball", "cone", "tyre", "boulder", "melon", "glass", "pin", "pallet", "shelf", "dino", "duck"];
 	/* group layouts, relative to a base point; the base faces +z (rows go across x) */
 	C.LAYOUTS = {
 		pyramid: { name: "Crate pyramid", icon: "🔼" }, wall: { name: "Brick wall", icon: "🧱" }, dominoes: { name: "Domino run", icon: "🁢" },
-		pins: { name: "Bowling pins", icon: "🎳" }, cones: { name: "Cone slalom", icon: "🚧" }, rain: { name: "Rain of random stuff", icon: "🌧️" }
+		pins: { name: "Bowling pins", icon: "🎳" }, cones: { name: "Cone slalom", icon: "🚧" }, rain: { name: "Rain of random stuff", icon: "🌧️" },
+		yard: { name: "Forklift yard", icon: "🏗️" }, zoo: { name: "Toy dinosaurs and ducks", icon: "🦖" }
 	};
 	C.layout = function (kind, rnd) {
 		var out = [], i, j;
@@ -665,9 +677,29 @@
 		else if (kind === "dominoes") { for (i = 0; i < 24; i++) { var a = i / 23 * Math.PI * 1.2; out.push({ k: "domino", x: Math.sin(a) * 14 - 0, y: 1.2, z: 14 - Math.cos(a) * 14 + i * 0.2, yaw: a }); } }
 		else if (kind === "pins") { for (j = 0; j < 4; j++) for (i = 0; i <= j; i++) out.push({ k: "pin", x: (i - j / 2) * 1.3, y: 1.0, z: j * 1.15 }); }
 		else if (kind === "cones") { for (i = 0; i < 10; i++) out.push({ k: "cone", x: (i % 2 ? 1 : -1) * 2.2, y: 0.4, z: i * 6 }); }
-		else if (kind === "rain") { rnd = rnd || Math.random; for (i = 0; i < 24; i++) out.push({ k: C.OBJ_ORDER[Math.floor(rnd() * C.OBJ_ORDER.length)], x: (rnd() * 2 - 1) * 10, y: 14 + rnd() * 16, z: (rnd() * 2 - 1) * 10 }); }
+		else if (kind === "rain") { rnd = rnd || Math.random; for (i = 0; i < 24; i++) out.push({ k: C.OBJ_ORDER.filter(function (q) { return q !== "shelf"; })[Math.floor(rnd() * (C.OBJ_ORDER.length - 1))], x: (rnd() * 2 - 1) * 10, y: 14 + rnd() * 16, z: (rnd() * 2 - 1) * 10 }); }
+		else if (kind === "yard") { /* loaded pallets in a row, a stack of empty ones, a rack behind them with room on two shelves */
+			var put = function (x, z, load) { out.push({ k: "pallet", x: x, y: 0.075, z: z }); (load || []).forEach(function (q) { out.push({ k: q[0], x: x + (q[1] || 0), y: 0.15 + q[2], z: z + (q[3] || 0) }); }); };
+			put(-4.8, 0, [["crate", 0, 0.5]]); put(-1.6, 0, [["crate", 0, 0.5], ["crate", 0, 1.51]]); put(1.6, 0, [["barrel", 0, 0.6]]);
+			put(4.8, 0, [["melon", -0.3, 0.22, -0.25], ["melon", 0.3, 0.22, -0.25], ["melon", -0.3, 0.22, 0.25], ["melon", 0.3, 0.22, 0.25]]);
+			for (i = 0; i < 3; i++) out.push({ k: "pallet", x: 8, y: 0.075 + i * 0.152, z: 0 });
+			out.push({ k: "shelf", x: -2, y: 1.5, z: 9 }); out.push({ k: "shelf", x: 2, y: 1.5, z: 9 });
+		}
+		else if (kind === "zoo") { for (i = 0; i < 3; i++) out.push({ k: "dino", x: (i - 1) * 5, y: 1.6, z: 5, yaw: Math.PI + (i - 1) * 0.35 }); for (i = 0; i < 4; i++) out.push({ k: "duck", x: (i - 1.5) * 3.4, y: 1.2, z: 0, yaw: Math.PI + (i - 1.5) * 0.2 }); }
 		return out;
 	};
+
+	/* ---------- the forklift's forks ----------
+	   one tick of the lift: want = +1 up, -1 down, 0 hold. st = {h: height (m), v: speed (m/s), tilt (rad)}; the speed builds up and dies away in about
+	   a fifth of a second so a load doesn't hop. low (just under the ground line) = the prongs lie on the ground and things can be driven over. */
+	C.forkStep = function (st, F, want, dt) {
+		var t = want > 0 ? F.up : want < 0 ? -F.down : 0; st.v += (t - st.v) * Math.min(1, dt * 9); if (!want && Math.abs(st.v) < 0.01) st.v = 0;
+		st.h += st.v * dt; if (st.h >= F.max) { st.h = F.max; st.v = Math.min(0, st.v); } if (st.h <= F.low) { st.h = F.low; st.v = Math.max(0, st.v); }
+		st.tilt += ((st.h > 0.12 ? 0.06 : 0) - st.tilt) * Math.min(1, dt * 3); /* tips a little up, so the load leans on the mast */
+		st.on = st.h > F.low + 0.001 || st.v > 0; return st;
+	};
+	/* heaviest load (kg) with its middle d metres in front of the front axle before the back wheels leave the ground */
+	C.forkLimit = function (c, d) { return d > 0 ? c.mass * (c.wf - c.cz) / d : Infinity; };
 
 	/* ---------- angles + computer drivers ---------- */
 	C.wrap = function (a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
@@ -917,7 +949,7 @@
 	   Events (names, chat, room settings, race start, laps) are small JSON objects on a second, reliable channel. Star layout:
 	   joiners connect only to the host, who passes every packet / event on to the others. */
 	C.NET = { V: 1, ABC: "abcdefghjkmnpqrstuvwxyz23456789", HZ: 15, DELAY: 120, MAXP: 8, EXTRA: 250, STALE: 8000, LEN: 68 };
-	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(["plane", "jet"], C.CAR_ORDER.slice(8, 19), C.PLANE_ORDER.slice(2), C.CAR_ORDER.slice(19), C.HELI_ORDER); /* keep old indexes stable: new types only ever go on the end */
+	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(["plane", "jet"], C.CAR_ORDER.slice(8, 19), C.PLANE_ORDER.slice(2), C.HELI_ORDER, C.CAR_ORDER.slice(19)); /* keep old indexes stable: new types only ever go on the end */
 	C.netCodeOk = function (s) { return typeof s === "string" && /^[a-hj-km-np-z2-9]{6}$/.test(s); };
 	C.netPeerOk = function (s) { return typeof s === "string" && /^[A-Za-z0-9]{12}$/.test(s); };
 	C.netCode = function (rnd) { rnd = rnd || Math.random; var s = ""; for (var i = 0; i < 6; i++) s += C.NET.ABC[Math.floor(rnd() * C.NET.ABC.length) % C.NET.ABC.length]; return s; };
@@ -1431,6 +1463,8 @@
 		{ id: "rescue", ch: "road", icon: "🚑", name: "Mine rescue", car: "ambulance", world: "earth", start: "track", desc: "A miner is hurt at the old mine. Bring them to the hospital, and drive smoothly.",
 			steps: [{ t: "stop", at: "mine", wait: 3, say: "Lifting the patient in…", label: "Get to the old mine" }, { t: "stop", at: "hospital", wait: 2, say: "Safe at the hospital!", label: "Drive to the hospital" }],
 			fragile: 3.6, limit: 210, stars: { time: [80, 108] } },
+		{ id: "forklift", ch: "road", icon: "🏗️", name: "Warehouse shift", car: "forklift", world: "earth", start: { at: { x: -100, z: -70, yaw: Math.PI / 2 } }, desc: "Three loaded pallets have to go to the blue circle. Drive the forks under a pallet, lift it (E), carry it over and set it down (Q).",
+			cargo: [[-88, -70, Math.PI / 2, [["crate", 0.5]]], [-88, -78, Math.PI / 2, [["crate", 0.5], ["crate", 1.51]]], [-88, -62, Math.PI / 2, [["crate", 0.5]]]], steps: [{ t: "cargo", n: 3, x: -66, z: -70, r: 5, label: "Bring the pallets to the blue circle" }], limit: 330, stars: { time: [130, 190] } },
 		{ id: "shuttle", ch: "road", icon: "🚕", name: "Airport shuttle", car: "taxi", world: "earth", start: "track", desc: "Pick up a passenger in the village and get them to Mountain Airport before the flight leaves.",
 			steps: [{ t: "stop", at: "village", wait: 1.5, say: "Passenger on board", label: "Pick up the passenger in the village" }, { t: "stop", at: "apron", wait: 1.5, say: "Made the flight!", label: "Drive to Mountain Airport (north)" }],
 			limit: 220, stars: { time: [78, 104] } },
@@ -1488,7 +1522,7 @@
 		} else (m.steps || []).forEach(function (s0) {
 			var s = Object.assign({}, s0), at = s.at ? C.PLACES[s.at] : null;
 			if (at) { s.x = at[0]; s.z = at[1]; s.name = at[2]; }
-			if (s.t === "go" || s.t === "stop") { s.y = H(s.x, s.z) + (s.h || 0); s.ground = !s.h; s.r = s.r || (s.t === "stop" ? 10 : 13); }
+			if (s.t === "go" || s.t === "stop" || s.t === "cargo") { s.y = H(s.x, s.z) + (s.h || 0); s.ground = !s.h; s.r = s.r || (s.t === "stop" ? 10 : 13); }
 			if (s.t === "land") { var R = s.rw === "airport" ? C.AIRPORT : C.RUNWAY; s.R = R; s.x = R.x; s.z = R.z; s.y = 0; s.label = s.label || "Land on the " + (R.big ? R.name : "runway") + " and stop"; }
 			steps.push(s);
 		});
@@ -1552,6 +1586,9 @@
 					st.wait = inside ? st.wait + (s.dt || 0) : 0;
 					if (inside && st.wait > 0 && !g._said) { g._said = true; ev.push({ t: "say", say: g.say }); }
 					hit = st.wait >= (g.wait || 1);
+				} else if (g.t === "cargo") { /* s.cargo = how many loads stand in the circle, off the forks */
+					var had = st.n; st.n = Math.min(g.n, s.cargo || 0); if (st.n > had) ev.push({ t: "cargo", n: st.n, of: g.n });
+					st.wait = st.n >= g.n ? st.wait + (s.dt || 0) : 0; hit = st.wait >= 0.4;
 				} else if (g.t === "speed") hit = (s.V || 0) >= g.v;
 				else if (g.t === "land") {
 					if (s.touch) {
@@ -1592,6 +1629,7 @@
 		if (m.goals) return m.goals.map(function (g) { return (st.goals[g.k] ? "✓ " : "○ ") + g.label; }).join("  ");
 		if (m.dogfight) return "Kills: " + (st.kills || 0);
 		var g = plan.steps[st.i]; if (!g) return "";
+		if (g.t === "cargo") return g.label + ": " + st.n + " / " + g.n;
 		return g.label || (g.t === "stop" ? "Stop at " + (g.name || "the marker") : "Go");
 	};
 	/* saved progress: {id: {s: stars, t: best time, d: day}}; chapter unlocks need stars */

@@ -46,8 +46,7 @@ CSS = r"""
     .post-body { overflow-wrap: anywhere; }
     .post-body img { max-width: 100%; height: auto; display: block; margin: 1em auto; border-radius: 6px; }
     .post-body blockquote { margin: -0.4em auto 1.2em; text-align: center; font-style: italic; opacity: 0.85; border: 0; padding: 0; }
-    .gt-yt { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 1em 0; }
-    .gt-yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 6px; }
+    .gt-yt { margin: 1em 0; }
     .gt-partof { margin: 0.4em 0 1em; padding: 0.55em 0.9em; border-left: 4px solid #277bb6; background: rgba(39,123,182,0.08); border-radius: 0 6px 6px 0; }
     body.dark .gt-partof { border-left-color: #6cb6f5; background: rgba(108,182,245,0.08); }
     .gt-qs { list-style: none; padding: 0; margin: 0.6em 0 1.2em; counter-reset: q; }
@@ -99,9 +98,11 @@ def render(md):
         vid = yt_id(m.group(1))
         return f"\n@@YT:{vid}@@\n" if vid else m.group(0)
     md = re.sub(r"^[ \t]*(https?://(?:www\.)?(?:youtu\.be|youtube\.com)/\S+)[ \t]*$", yt_line, md, flags=re.M)
+    # the Hive post embeds another video under this sentence; the owner's correction (/edits beefc081c050)
+    md = re.sub(r"(against its own spin direction, even to oppose magnetic attraction\.\s+)@@YT:0zGCXrUFiSM@@", r"\1@@YT:36ehfM6eHEY@@", md)
     body = md_to_html(md)
     body = re.sub(r"<p>@@YT:([\w-]{11})@@</p>", lambda m:
-                  f'<div class="gt-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{m.group(1)}" '
+                  f'<div class="video-embed gt-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/{m.group(1)}" '
                   'title="YouTube video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
                   'allowfullscreen></iframe></div>', body)
     if "@@YT" in body:
@@ -313,7 +314,7 @@ GAL_JS = r"""    // gt-gal: each gallery's column switch, remembered in this bro
     })();
 """
 
-YT_CLS = 'class="gt-yt"'
+YT_CLS = 'class="video-embed gt-yt"'
 
 if __name__ == "__main__":
     out, toc = build()

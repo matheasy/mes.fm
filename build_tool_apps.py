@@ -254,7 +254,7 @@ APPS = {
     "3d-graphing-calculator": dict(title="MES 3D Graphing Calculator", page_title="3D Graphing Calculator",
                                    tag="Plot surfaces in 3D and rotate them", accent="#6a3fc4", dark="#4c2a94", tint="#ece6fa",
                                    desc="Free online 3D graphing calculator: plot surfaces z = f(x, y), equations in x, y and z like spheres and tori, parametric curves and surfaces, with sliders. Rotate, zoom, colour by height, share a link or save a PNG.",
-                                   js_v="10", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1"]),
+                                   js_v="11", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1"]),
     # days between two dates: own lib.js (DC, date maths) + the calendar's holiday engine (MESCal) via lib_from. Real page at the keyword URL; /days etc. redirect (mes.fm/vercel.json).
     # Ovulation / period / due date: one source (tool_apps_src/ovulation-calculator: lib.js = MESCycle, app.js, app.css, content.html with {{VIEWS}} / {{SEO}}),
     # three pages; tests: node tool_apps_src/ovulation-calculator-tests.js. Dates live only in localStorage mes-cycle:v1 (shared by the three pages).
@@ -1026,20 +1026,20 @@ APPS = {
     # half pipe, loose objects, computer cars, dents) on Earth / Moon / Mars / Ceres / Jupiter-g worlds with a gravity slider. lib.js = MESCar (tests tool_apps_src/car-sandbox-tests.js).
     "car-sandbox": dict(title="MES Car Sandbox", page_title="3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics",
                             tag="Drive anywhere. Crash anything. Change gravity.", accent="#d9480f", dark="#a63a0b", tint="#ffe8d9",
-                            desc="A free 3D driving sandbox with real physics: drive 19 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane, a stunt jet, a fighter jet, an airliner or a helicopter, play 19 missions with stars (races, deliveries, a police chase, rescues, landings, stunts), jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's.",
+                            desc="A free 3D driving sandbox with real physics: drive 20 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover, a working forklift ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane, a stunt jet, a fighter jet, an airliner or a helicopter, play 20 missions with stars (races, deliveries, a police chase, rescues, landings, stunts), jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's.",
                             meta_desc="Free 3D car sandbox with real physics: drive on a test track, the Moon, Mars or Ceres, crash into cars and objects, jump ramps and change gravity.",
                             # manifest + apple-mobile-web-app-capable: on iPhone (no Fullscreen API) Add to Home Screen opens it with no Safari bars.
                             head_extra='<link rel="manifest" href="/car-sandbox/manifest.webmanifest"><meta name="theme-color" content="#d9480f">'
                                        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                                        '<meta name="apple-mobile-web-app-title" content="Car Sandbox"><link rel="apple-touch-icon" href="/car-sandbox/img/logo.png">',
-                            js_v="32", vars={"START": "", "SEO": "@seo/car-sandbox.html"}),
+                            js_v="33", vars={"START": "", "SEO": "@seo/car-sandbox.html"}),
     # MES Flight Simulator (2026-12-11): Car Sandbox's own source + script started in the plane (data-start="plane" on #cs: light plane on the runway,
     # the Fly box with ring courses + dogfight open). Own title / text (seo/flight-simulator.html) / art. Rebuild with car-sandbox, bump js_v on both.
     "flight-simulator": dict(title="MES Flight Simulator", page_title="Free Flight Simulator Online: Fly a Plane, Race Rings and Dogfight",
                             tag="Take off, race the rings, win the dogfight.", accent="#1d6fb8", dark="#155a96", tint="#e2effb",
                             desc="A free 3D flight simulator in your browser: take off in a light plane, a stunt jet, a fighter jet or an airliner, play missions with stars, fly over mountains, forests and a race track, race through ring courses, dogfight computer planes or friends online, and switch between easy flying and realistic controls with stalls, flaps and landings.",
                             meta_desc="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.",
-                            share_img="flight-simulator/img/share.jpg", src="car-sandbox", js_path="car-sandbox/js/car-sandbox.js", js_v="32", vars={"START": "plane", "SEO": "@seo/flight-simulator.html"},
+                            share_img="flight-simulator/img/share.jpg", src="car-sandbox", js_path="car-sandbox/js/car-sandbox.js", js_v="33", vars={"START": "plane", "SEO": "@seo/flight-simulator.html"},
                             head_extra='<meta name="theme-color" content="#1d6fb8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                                        '<meta name="apple-mobile-web-app-title" content="Flight Simulator"><link rel="apple-touch-icon" href="/flight-simulator/img/logo.png">'),
     "double-pendulum": dict(title="MES Double Pendulum", page_title="Double Pendulum Simulator: Chaos and the Butterfly Effect",
@@ -2115,14 +2115,14 @@ APPS = {
     # MES Brick Builder (2026-11-10): 3D building-brick simulator with example builds, bridges and a simple strength test. lib = MESBrick (tests: node tool_apps_src/brick-builder-tests.js), examples in templates.js
     "brick-builder": dict(title="MES Brick Builder", page_title="Brick Builder: Build with 3D Bricks Online, Free", doc_title="Brick Builder: Build with Bricks Online in 3D, Free | MES", faq_ld=True,
                       tag="Build with virtual bricks in 3D. Test how strong your bridge is.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
-                      desc="Free virtual brick builder in your browser: stack bricks, plates, slopes, arches and wheels in 3D, start from 25+ example builds for kids (house, car, airplane, dinosaur, train, castle) and engineering (beam, arch and cantilever bridges, crane, corbel arch), follow them step by step, put weights on your build and find its breaking load, then take the parts list or an STL file. No sign-up, nothing to install.",
-                      meta_desc="Build with bricks online in 3D, free and without an account. Start from a house, car, dinosaur or bridge, watch it being built, test its strength or smash it.",
-                      js_v="7", js_parts=["templates.js", "crash.js"], vars={"START": "", "SEO": "@seo/builder.html"}, nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/brick-crash-test'>Crash test</a></li>", menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/brick-crash-test\">Brick Crash Test</a></li>"),
+                      desc="Stack bricks in 3D, or follow a ready-made house, car, cat or dinosaur one glowing brick at a time. Then test how strong it is, share it or smash it. Free, no sign-up, nothing to install.",
+                      meta_desc="Build with bricks online in 3D, free and without an account. Follow a house, car, cat or dinosaur one glowing brick at a time, test its strength, share it or smash it.",
+                      js_v="8", js_parts=["templates.js", "crash.js"], vars={"START": "", "SEO": "@seo/builder.html"}, nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/brick-crash-test'>Crash test</a></li>", menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/brick-crash-test\">Brick Crash Test</a></li>"),
     "brick-crash-test": dict(title="MES Brick Crash Test", page_title="Brick Crash Test: Smash Your Brick Builds with a Truck, Wrecking Ball or Drop (Free 3D Simulator)", doc_title="Brick Crash Simulator: Smash Brick Builds in 3D, Free | MES", faq_ld=True,
                       tag="Build a car, pick a speed, smash it into a wall.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                       desc="Free 3D smash simulator for brick builds: ram your house or castle with a truck, swing a wrecking ball, drop it from high up or crash a brick car into a wall. Watch in slow motion which studs let go and how many pieces fly off.",
                       meta_desc="Crash test your brick builds in 3D: smash a car into a concrete wall, brick wall or another car at any speed and see in slow motion which studs let go.",
-                      src="brick-builder", js_path="brick-builder/js/brick-builder.js", js_v="7", js_parts=["templates.js", "crash.js"], vars={"START": "crash", "SEO": "@seo/crash.html"},
+                      src="brick-builder", js_path="brick-builder/js/brick-builder.js", js_v="8", js_parts=["templates.js", "crash.js"], vars={"START": "crash", "SEO": "@seo/crash.html"},
                       brand=dict(slug="brick-builder", title="MES Brick Builder", tag="Build with virtual bricks in 3D."), tab=1, nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/brick-crash-test'>Crash test</a></li>", menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/brick-crash-test\">Brick Crash Test</a></li>"),
     "video": dict(title="MES Video Editor", page_title="Free Online Video Editor: Cut, Join, Add Titles, Clean Up Sound",
                        tag="Cut, join, add titles, clean up the sound. No upload.", accent="#be123c", dark="#9f1239", tint="#fde4ea",
@@ -3202,6 +3202,12 @@ def run_followups(slugs):
     r = subprocess.run([sys.executable, str(ROOT / "add_cross_links.py"), "--apply"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print("!! add_cross_links.py failed: run it by hand\n" + r.stderr[-1500:])
+    from build_code_zips import SLUGS as CODE_SLUGS
+    zips = [k for k in slugs if k in CODE_SLUGS]
+    if zips:                             # the "Download the code" zip + box of the physics simulators
+        r = subprocess.run([sys.executable, str(ROOT / "build_code_zips.py"), "--only=" + ",".join(zips), "--apply"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            print("!! build_code_zips.py failed: run it by hand\n" + r.stderr[-1500:])
     for k, pg in zip(slugs, pages):      # pages for secrets: no foreign or inline code (after every script that adds some)
         if APPS[k].get("secure"):
             from harden_page import harden

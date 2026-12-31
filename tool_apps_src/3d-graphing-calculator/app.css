@@ -37,9 +37,8 @@
 	.g3-param .g3-lim input {width:4.2em;padding:0.1em 0.25em;font-size:1em;border:1px solid #cfd5dd;border-radius:0.25em;background:#fff;color:#222;}
 	.g3-play[aria-pressed="true"] {color:var(--accent);}
 	.g3-domain {border-top:1px solid #eceff3;margin-top:0.6em;}
-	.g3-dom-row {display:grid;grid-template-columns:1.4em 1fr auto 1fr;gap:0.4em;align-items:center;margin:0.3em 0;font-size:0.92em;}
+	.g3-dom-row {display:grid;grid-template-columns:1.2em 4.6em 1fr 4.6em;gap:0.5em;align-items:center;margin:0.35em 0;font-size:0.92em;}
 	.g3-dom-row b {font-family:ui-monospace,Menlo,monospace;}
-	.g3-dom-row span {color:#778;font-size:0.9em;}
 	.g3-dom-row input {width:100%;min-width:0;padding:0.25em 0.35em;border:1px solid #b9c1cc;border-radius:0.3em;background:#fff;color:#222;font-family:ui-monospace,Menlo,monospace;}
 	.g3-dom-row input.is-err {border-color:#b3261e;}
 	.g3-dom-reset {margin-top:0.3em;padding:0.3em 0.7em;font-size:0.85em;}
@@ -270,3 +269,17 @@
 	@media print {#g3 .g3-vgrip {display:none;}}
 	#g3 .g3-lh {display:none;position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;color:inherit !important;background:currentColor;border:1.5px solid #fff;cursor:nwse-resize;touch-action:none;} #g3 .g3-lh::after {content:"";position:absolute;inset:-5px;}
 	@media (hover:hover) {#g3 .g3-lh {display:block;opacity:0;}} #g3 .g3-label--eq:hover .g3-lh, #g3 .g3-label--eq.is-on .g3-lh {display:block;opacity:1;} #g3 .g3-label--eq.is-on {box-shadow:0 0 0 1.5px currentColor;} @media (pointer:coarse) {#g3 .g3-lh::after {inset:-14px;}}
+
+	/* The graphed region: Size slider, a bar with two ends per axis */
+	#g3 .g3-size {display:grid;grid-template-columns:auto 2em 1fr 2em 4em;gap:0.4em;align-items:center;margin:0.35em 0 0.6em;} #g3 .g3-size b {font-size:0.95em;} #g3 .g3-size input {width:100%;min-width:0;margin:0;accent-color:var(--accent);} #g3 .g3-size output {font-variant-numeric:tabular-nums;color:#1f2733;text-align:right;}
+	#g3 .g3-size button {height:2em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#1f2733;font-size:1em;line-height:1;cursor:pointer;padding:0;}
+	#g3 .g3-dual {position:relative;height:28px;margin:0 9px;cursor:pointer;touch-action:pan-y;} #g3 .g3-dual::before {content:'';position:absolute;left:-9px;right:-9px;top:11px;height:6px;border-radius:3px;background:#d5dae1;}
+	#g3 .g3-dual i {position:absolute;top:9px;height:10px;border-radius:5px;background:var(--accent);opacity:0.75;cursor:grab;} #g3 .g3-dual i:active {cursor:grabbing;}
+	#g3 .g3-dual button {position:absolute;top:5px;width:18px;height:18px;margin-left:-9px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,0.35);cursor:ew-resize;touch-action:none;} #g3 .g3-dual button:focus-visible {outline:3px solid #60a5fa;outline-offset:1px;}
+	#g3 .g3-domain .g3-ck, #g3 .g3-probe .g3-ck {display:flex;gap:0.45em;align-items:center;margin:0.5em 0;font-weight:400;font-size:0.93em;color:#1f2733;} #g3 .g3-dom-acts {display:flex;flex-wrap:wrap;gap:0.4em;}
+	#g3 .g3-probe[hidden] {display:none;} #g3 #g3-phide {float:right;padding:0.15em 0.7em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#1f2733;font-size:0.85em;font-weight:400;cursor:pointer;}
+	#g3 .g3-pinlab {position:absolute;left:0;top:0;padding:0.1em 0.5em;border-radius:0.3em;background:rgba(17,24,39,0.88);color:#fff;font:600 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;pointer-events:none;z-index:1;} #g3 .g3-pinlab[hidden] {display:none;}
+	html body.dark-mode #g3.tu .g3-size output, html body.dark-mode #g3.tu .g3-size b, html body.dark-mode #g3.tu .g3-domain .g3-ck, html body.dark-mode #g3.tu .g3-probe .g3-ck {color:#eceff4;} html body.dark-mode #g3.tu .g3-size button, html body.dark-mode #g3.tu #g3-phide {background:#22252b;color:#eceff4;border-color:#4a5363;}
+	html body.dark-mode #g3.tu .g3-dual::before {background:#454c58;} html body.dark-mode #g3.tu .g3-dual i, html body.dark-mode #g3.tu .g3-dual button {background:#a78bdf;} html body.dark-mode #g3.tu .g3-dual button {border-color:#1a1a1a;} html body.dark-mode #g3.tu .g3-pinlab {background:rgba(240,242,246,0.93);color:#14161b;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-size {grid-template-columns:auto 40px 1fr 40px 4em;} #g3 .g3-size button, #g3 .g3-size input {height:40px;} #g3 .g3-dual {height:44px;} #g3 .g3-dual::before {top:19px;} #g3 .g3-dual i {top:15px;height:14px;} #g3 .g3-dual button {top:9px;width:26px;height:26px;margin-left:-13px;} #g3 #g3-phide {min-height:40px;margin-top:-0.5em;}}
+	@media (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-dom-row {grid-template-columns:0.9em 3.3em 1fr 3.3em;gap:0.3em;} body.g3-win #g3 .g3-dom-row input {padding-left:0.25em;padding-right:0.25em;} body.g3-win #g3 .g3-size {grid-template-columns:auto 34px 1fr 34px auto;gap:0.3em;}}

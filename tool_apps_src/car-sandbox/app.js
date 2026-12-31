@@ -133,6 +133,7 @@
 		if (skyGroup) scene.remove(skyGroup); skyGroup = null; skyRef = null;
 		cars.forEach(function (c) { scene.remove(c.group); }); objs.forEach(function (o) { scene.remove(o.mesh); }); netWorldCleared();
 		cars = []; objs = []; statics = []; pieceBodies = []; ovalBodies = []; lampPoles = []; lampInst = null; treeList = []; treeInst = null; terChunks = []; debris.forEach(function (d) { scene.remove(d.mesh); }); debris = []; lapPath = null; mmBg = null; parts.clear(); lampMat = null; groundMat = trackMat = null; envMats = []; envKey = ""; clouds = null; if (heads && heads.group.parent) heads.group.parent.remove(heads.group); replayStop(true); recFrames = [];
+		if (birds) { scene.remove(birds.g); birds = null; }
 		if (phys) { phys.free(); phys = null; }
 	}
 
@@ -354,7 +355,7 @@
 		buildBeyond(n, s, k, TX[1], tint);
 		/* physics */
 		var body = phys.createRigidBody(RAPIER.RigidBodyDesc.fixed());
-		phys.createCollider(RAPIER.ColliderDesc.heightfield(n, n, groundH, { x: s, y: 1, z: s }).setFriction(W.track ? 1.0 : 0.85).setRestitution(0.05), body);
+		phys.createCollider(RAPIER.ColliderDesc.heightfield(n, n, groundH, { x: s, y: 1, z: s }).setFriction(W.track ? 1.0 : 0.85).setRestitution(0.05).setCollisionGroups(GROUND_GROUP), body);
 		if (W.track) buildTrack();
 	}
 	/* The ground is drawn as a grid of chunks, each with 3 levels of detail (every grid point, every 2nd, every 4th): near the camera
@@ -950,6 +951,7 @@
 		var body;
 		if (P) { body = profileBody(d, P, paint, glass, g); }
 		else if (d.f1) body = raceBody(d, paint, g);
+		else if (d.fork) body = forkliftBody(d, paint, g);
 		else body = new THREE.Mesh(shapeBox(new THREE.BoxGeometry(d.w, d.h, d.l, 6, 3, 12), function (v) { if (Math.abs(v.x) > hw * 0.99 && v.y > 0) v.x *= 0.95; if (Math.abs(v.z) > hl * 0.99) v.x *= 0.96; }), paint);
 		body.castShadow = true; body.receiveShadow = true; g.add(body); dents.push(body);
 		if (d.bed) { [-1, 1].forEach(function (s) { var rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, d.l * 0.42), paint); rail.position.set(s * (hw - 0.04), hh + 0.17, -d.l * 0.27); g.add(rail); }); }
@@ -993,9 +995,136 @@
 		flame.rotation.x = -Math.PI / 2; flame.position.set(0, -hh * 0.3, -hl - 0.45); flame.visible = false; g.add(flame);
 		dents.forEach(function (m) { m.userData.orig = m.geometry.attributes.position.array.slice(); });
 		wheels.forEach(function (w) { mergeStatic(w.spin); });
+		var fork = d.fork ? forkMast(d, g) : null;
 		mergeStatic(g, dents.concat([flame], driverParts));
 		var ck = buildCockpit(d, P, glass, g, driverParts);
-		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, siren: siren, ck: ck };
+		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, siren: siren, ck: ck, fork: fork };
+	}
+	/* ---------- forklift: a yellow body with a counterweight at the back, an open cab with a roof of bars ---------- */
+	function forkliftBody(d, paint, g) {
+		var hh = d.h / 2, hw = d.w / 2, dark = mat("#22262c", { roughness: 0.7 }), grey = mat("#9aa3ad", { metalness: 0.6, roughness: 0.35 });
+		function box(w, h, l, m, x, y, z, rx) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); if (rx) b.rotation.x = rx; b.castShadow = true; g.add(b); return b; }
+		function bar(a, b, r) { var v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), o = new THREE.Mesh(new THREE.BoxGeometry(r, v.length(), r), grey); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); o.castShadow = true; g.add(o); }
+		/* counterweight: rounded at the back, taller than the front */
+		var body = new THREE.Mesh(shapeBox(new THREE.BoxGeometry(d.w, d.h + 0.3, d.l * 0.94, 8, 6, 14), function (v) {
+			var k = (v.z + d.l * 0.47) / (d.l * 0.94), top = v.y > 0; if (top) v.y *= k < 0.34 ? 1.15 : k < 0.5 ? 1.15 - (k - 0.34) * 5 : 0.35;
+			if (k < 0.2) { v.x *= 0.86 + k * 0.7; if (top) v.y *= 0.86 + k * 0.7; }
+		}), paint); body.position.y = 0.02;
+		box(d.w + 0.01, 0.1, d.l * 0.7, dark, 0, -hh + 0.08, 0.05); /* skirt */
+		box(0.62, 0.34, 0.62, dark, 0, hh - 0.12, -0.3); box(0.5, 0.12, 0.5, dark, 0, hh + 0.1, -0.28); box(0.5, 0.55, 0.12, dark, 0, hh + 0.36, -0.56, -0.15); /* seat */
+		box(d.w * 0.86, 0.5, 0.1, paint, 0, hh - 0.02, 0.82, -0.18); box(0.05, 0.5, 0.05, dark, 0, hh + 0.12, 0.6, -0.5); /* dash, steering column */
+		var sw = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 8, 20), dark); sw.position.set(0, hh + 0.36, 0.46); sw.rotation.x = 1.0; g.add(sw);
+		[-1, 1].forEach(function (s) { bar([s * hw * 0.88, hh * 0.3, 0.86], [s * hw * 0.8, hh + 1.28, 0.5], 0.07); bar([s * hw * 0.84, hh + 0.05, -0.86], [s * hw * 0.8, hh + 1.28, -0.62], 0.07); bar([s * hw * 0.8, hh + 1.3, 0.54], [s * hw * 0.8, hh + 1.3, -0.66], 0.07); });
+		for (var i = 0; i < 7; i++) box(d.w * 0.82, 0.035, 0.05, grey, 0, hh + 1.32, -0.62 + i * 0.185);
+		var lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.11, 12), new THREE.MeshStandardMaterial({ color: 0xff8a00, emissive: 0xff7a00, emissiveIntensity: 1.6 })); lamp.position.set(0, hh + 1.4, -0.55); g.add(lamp);
+		return body;
+	}
+	/* the mast: outer rails fixed to the truck, inner rails that rise half as fast, and the carriage with the two prongs */
+	function forkMast(d, g) {
+		var F = d.fork, gy = -(d.wr + d.rest - d.ry) + 0.06, dark = mat("#22262c", { roughness: 0.55, metalness: 0.3 }), steel = mat("#aab2bb", { metalness: 0.75, roughness: 0.3 });
+		function box(p, w, h, l, m, x, y, z) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); b.castShadow = true; p.add(b); return b; }
+		[-1, 1].forEach(function (s) { box(g, 0.09, 2.0, 0.13, dark, s * 0.36, gy + 1.05, 1.14); }); box(g, 0.8, 0.09, 0.1, dark, 0, gy + 2.03, 1.12); box(g, 0.8, 0.09, 0.1, dark, 0, gy + 0.3, 1.1);
+		var mid = new THREE.Group(), car = new THREE.Group(); g.add(mid, car);
+		[-1, 1].forEach(function (s) { box(mid, 0.07, 1.9, 0.1, steel, s * 0.27, gy + 1.05, 1.16); }); box(mid, 0.6, 0.07, 0.09, steel, 0, gy + 1.96, 1.16); box(mid, 0.09, 1.8, 0.09, steel, 0, gy + 0.95, 1.1);
+		/* carriage: origin at the foot of the backrest */
+		var W0 = 0.94; [0.06, 0.36].forEach(function (y) { box(car, W0, 0.1, 0.06, dark, 0, y, -0.02); }); for (var i = 0; i < 5; i++) box(car, 0.04, 0.72, 0.04, steel, -W0 / 2 + 0.03 + i * (W0 - 0.06) / 4, 0.42, -0.01); box(car, W0, 0.04, 0.05, steel, 0, 0.79, -0.01);
+		[-1, 1].forEach(function (s) {
+			box(car, 0.12, 0.5, 0.05, steel, s * F.x, 0.22, 0.03);
+			var pg = shapeBox(new THREE.BoxGeometry(0.13, 0.05, F.len, 1, 1, 4), function (v) { if (v.z > F.len * 0.45) { v.x *= 0.6; if (v.y < 0) v.y = 0.01; } }), pr = new THREE.Mesh(pg, steel); pr.position.set(s * F.x, 0, F.len / 2); pr.castShadow = true; car.add(pr);
+		});
+		mergeStatic(mid); mergeStatic(car);
+		var out = { car: car, mid: mid, y0: -(d.wr + d.rest - d.ry) + 0.1, z0: F.z0 }; forkPose(out, 0.22, 0); return out;
+	}
+	function forkPose(f, h, tilt) { h = Math.max(-0.05, h); f.car.position.set(0, f.y0 + h, f.z0); f.car.rotation.x = -tilt; f.mid.position.y = Math.max(0, h) / 2; }
+	/* the forks as solid parts of the truck's own body: whatever they lift really weighs on it (too much = the back wheels come up) */
+	function forkColliders(c) {
+		var F = c.d.fork, mk = function (hx, hy, hz, fr) { return phys.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setDensity(0).setFriction(fr).setRestitution(0).setCollisionGroups(FORK_GROUP), c.body); };
+		c.fk = { h: 0.22, v: 0, tilt: 0, on: true, want: 0, load: 0, y0: -(c.d.wr + c.d.rest - c.d.ry) + 0.1, pr: [-1, 1].map(function (s) { var q = mk(0.065, 0.025, F.len / 2, 0.9); q._x = s * F.x; return q; }), back: mk(0.47, 0.4, 0.03, 0.4) };
+		phys.createCollider(RAPIER.ColliderDesc.cuboid(c.d.w * 0.42, 0.62, 0.6).setTranslation(0, c.d.h / 2 + 0.66, -0.06).setDensity(0).setFriction(0.4), c.body); /* cab roof and posts */
+		forkPlace(c);
+	}
+	function forkPlace(c) {
+		/* the prongs are solid while they rise or carry; empty and still they slide into whatever is in front (a real pallet has slots for them) */
+		var K = c.fk, F = c.d.fork, sol = K.on && (K.v > 0 || (K.n > 0 && !K.free)), y = K.y0 + K.h, sn = Math.sin(K.tilt), cs = Math.cos(K.tilt), q = { x: Math.sin(-K.tilt / 2), y: 0, z: 0, w: Math.cos(K.tilt / 2) };
+		K.pr.forEach(function (p) { p.setTranslationWrtParent({ x: p._x, y: y + sn * F.len / 2, z: F.z0 + cs * F.len / 2 }); p.setRotationWrtParent(q); if (p.isEnabled() !== sol) p.setEnabled(sol); });
+		K.back.setTranslationWrtParent({ x: 0, y: y + 0.4 * cs, z: F.z0 - 0.03 - 0.4 * sn }); K.back.setRotationWrtParent(q);
+	}
+	/* what is on the forks: things whose middle is over the prongs (their mass, kg) */
+	function forkLoads(c) {
+		var K = c.fk, F = c.d.fork, t = c.body.translation(), r = c.body.rotation(), qi = tmpQ.set(r.x, r.y, r.z, r.w).invert(), v = tmpV, out = [];
+		if (K.h < 0.02) return out;
+		function look(o, m, reach) { var p = o.body.translation(); if (Math.abs(p.x - t.x) + Math.abs(p.z - t.z) > 8) return; v.set(p.x - t.x, p.y - t.y, p.z - t.z).applyQuaternion(qi); var up = v.y - (K.y0 + K.h); if (Math.abs(v.x) < 0.95 && v.z > F.z0 - 0.1 && v.z < F.z0 + F.len + reach && up > -0.05 && up < 4) out.push({ o: o, m: m, x: v.x, z: v.z, up: up }); }
+		objs.forEach(function (o) { if (o.kind !== "shelf") look(o, o.def.mass, 0.3); }); cars.forEach(function (o) { if (o !== c) look(o, o.d.mass, 0.6); });
+		/* only while the prongs really touch something: a pallet left on a shelf above them is not carried */
+		var touch = out.some(function (q) { var b = q.o.body; for (var i = 0; i < b.numColliders(); i++) { var hit = false, col = b.collider(i); K.pr.forEach(function (p) { phys.contactPair(p, col, function (m) { if (m.numContacts()) hit = true; }); }); if (hit) return true; } return false; });
+		K.gap = touch ? 0 : (K.gap || 0) + 1;
+		return !K.free && (touch || (K.gap < 4 && K.n)) ? out : [];
+	}
+	function forkTick(c, want, dt) {
+		var K = c.fk; K.want = want; C.forkStep(K, c.d.fork, want, dt);
+		/* set down on a shelf, a stack or the ground: the forks go on down, the load does not, so let go of it */
+		if (K.v > 0) { K.free = false; K.rest = 0; }
+		else if (K.v < -0.3 && K.base && K.n) { K.rest = K.base.o.body.isValid() && K.base.o.body.linvel().y > c.body.linvel().y - 0.12 ? (K.rest || 0) + dt : 0; if (K.rest > 0.045) { K.free = true; K.n = 0; K.load = 0; K.items = []; } }
+		forkPlace(c);
+		/* a helping hand: what lies on the forks moves along with them, so a stack doesn't slide off in every bend (a crash still throws it off) */
+		if (K.items && K.items.length && K.h > 0.05 && !K.tip) {
+			var cv = c.body.linvel(), cw = c.body.angvel(), ct = c.body.translation(), g = Math.min(1, dt * 9), sx = 0, sz = 0;
+			/* picked up crooked: while it rises the load slides to the middle of the prongs and close to the mast */
+			if (K.v > 0 && K.base) { var F = c.d.fork, f = fwdOf(c), lx = Math.max(-0.7, Math.min(0.7, -K.base.x * 4)), lz = K.base.z > F.z0 + 0.7 ? -0.6 : 0; sx = f.z * lx + f.x * lz; sz = -f.x * lx + f.z * lz; }
+			K.items.forEach(function (o) { var b = o.body; if (!b.isValid()) return; var p = b.translation(), v = b.linvel(), w = b.angvel(), rx = p.x - ct.x, rz = p.z - ct.z, ex = cv.x + cw.y * rz + sx - v.x, ez = cv.z - cw.y * rx + sz - v.z; if (Math.hypot(ex, ez) > 4) return; b.setLinvel({ x: v.x + ex * g, y: v.y, z: v.z + ez * g }, true); b.setAngvel({ x: w.x + (cw.x - w.x) * g, y: w.y + (cw.y - w.y) * g, z: w.z + (cw.z - w.z) * g }, true); });
+		}
+		K.t = (K.t || 0) - dt; if (K.t > 0) return; K.t = 0.1;
+		var L = forkLoads(c); K.load = L.reduce(function (a, q) { return a + q.m; }, 0); K.n = L.length; K.items = L.map(function (q) { return q.o; }); K.base = L.reduce(function (a, q) { return !q.o.def ? a : !a || q.up < a.up ? q : a; }, null);
+		if (K.v) L.forEach(function (q) { q.o.body.wakeUp(); }); if (want > 0 && K.h < 0.1) objs.forEach(function (o) { if (dist2(o.body.translation(), c.body.translation()) < 25) o.body.wakeUp(); });
+		/* too heavy: the back wheels are off the ground while something is on the forks */
+		K.tip = K.load > 0 && !c.veh.wheelIsInContact(2) && !c.veh.wheelIsInContact(3) && (c.veh.wheelIsInContact(0) || c.veh.wheelIsInContact(1));
+	}
+	var FORK_GROUP = 0xffff << 16 | 0xfffd, GROUND_GROUP = 0x0002 << 16 | 0xffff; /* the forks pass through the ground (hills, bumps), everything else is solid */
+	function forkUi() {
+		var c = cars[player], on = !!(c && c.fk && !edOpen); if (root.classList.contains("cs-forkon") !== on) { root.classList.toggle("cs-forkon", on); $("cs-fork").hidden = !on; } if (!on) return;
+		var K = c.fk, h = Math.max(0, K.h), kg = Math.round(K.load), im = S.units === "mph";
+		$("cs-forkh").textContent = im ? (h * 3.28084).toFixed(1) + " ft" : h.toFixed(1) + " m";
+		$("cs-forkl").textContent = K.tip ? "Too heavy! Lower it" : kg ? (im ? Math.round(kg * 2.20462) + " lb" : kg + " kg") + " on the forks" : K.h <= c.d.fork.low + 0.01 ? "Down: drive under something" : "Empty";
+		$("cs-fork").classList.toggle("cs-forktip", !!K.tip);
+	}
+
+	/* ---------- a flock of birds on the grass (Earth): they peck about, and fly up when something drives at them or hoots ---------- */
+	var birds = null;
+	function birdSpot(far) { var c = cars[player], t = c.body.translation(), v = c.body.linvel(), a = Math.hypot(v.x, v.z) > 3 ? Math.atan2(v.x, v.z) : yawOfBody(c), i; for (i = 0; i < 12; i++) { var b = a + (Math.random() - 0.5) * (1.1 + i * 0.4), d = (far ? 70 : 34) + Math.random() * 40, x = t.x + Math.sin(b) * d, z = t.z + Math.cos(b) * d; if (Math.abs(x) < ter.size / 2 - 60 && Math.abs(z) < ter.size / 2 - 60 && groundBelow(x, z) - hAt(x, z) < 0.05) return { x: x, z: z }; } return { x: t.x + 40, z: t.z + 40 }; }
+	function birdsBuild() {
+		var n = 18, body = new THREE.SphereGeometry(0.13, 8, 6).scale(0.8, 0.8, 1.5), wing = new THREE.BufferGeometry();
+		wing.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0.13, 0.46, 0, -0.02, 0, 0, -0.14, 0, 0, 0.13, 0, 0, -0.14, 0.46, 0, -0.02], 3)); wing.computeVertexNormals();
+		var hd = new THREE.SphereGeometry(0.075, 7, 5).translate(0, 0.1, 0.19), bk = new THREE.ConeGeometry(0.025, 0.11, 5).rotateX(Math.PI / 2).translate(0, 0.09, 0.29), tl = new THREE.BoxGeometry(0.1, 0.02, 0.2).translate(0, 0.02, -0.26);
+		var g = new THREE.Group(), im = function (geo, m, k) { var q = new THREE.InstancedMesh(geo, m, n * (k || 1)); q.frustumCulled = false; q.castShadow = true; g.add(q); return q; };
+		var white = new THREE.MeshLambertMaterial({ color: 0xffffff }), b = { g: g, n: n, a: [], bodies: im(body, white), heads: im(hd, white), beaks: im(bk, new THREE.MeshLambertMaterial({ color: 0xf08c00 })), tails: im(tl, white), wings: im(wing, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 2), up: false, t: 0, m: new THREE.Matrix4(), m2: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3(1, 1, 1), scared: 0 };
+		var cols = ["#f4f4f4", "#e3e6ea", "#8a8f98", "#5c4a3a", "#2f3338"], cc = new THREE.Color();
+		for (var i = 0; i < n; i++) { cc.set(cols[i % cols.length]); [b.bodies, b.heads, b.tails].forEach(function (q) { q.setColorAt(i, cc); }); b.wings.setColorAt(i, cc); b.wings.setColorAt(i + n, cc); b.a.push({ x: 0, y: 0, z: 0, yaw: Math.random() * 6.3, ph: Math.random() * 6.3, ox: (Math.random() - 0.5) * 11, oz: (Math.random() - 0.5) * 11, k: 0.8 + Math.random() * 0.4 }); }
+		scene.add(g); birds = b; birdsLand(birdSpot(false), true);
+	}
+	function birdsLand(sp, now) { birds.sp = sp; birds.a.forEach(function (p) { p.hx = sp.x + p.ox; p.hz = sp.z + p.oz; if (now) { p.x = p.hx; p.z = p.hz; p.y = hAt(p.x, p.z); } }); if (now) birds.up = false; }
+	function birdsScare() { if (!birds || !birds.g.visible || birds.up) return; birds.up = true; birds.t = 0; birds.away = 7 + Math.random() * 4; birds.a.forEach(function (p) { p.dl = Math.random() * 0.5; p.vy = 3 + Math.random() * 2; }); if (S.sound) sfx("flap", 0.6); }
+	function birdsStep(dt) {
+		var want = !!(W && W.track && W.planet !== "jupiter" && S.world === "earth" && ter && cars[player] && wx().p !== "rain" && dayK > 0.25 && Math.abs(gravity - 9.81) < 4);
+		if (!birds) { if (!want) return; birdsBuild(); } if (birds.g.parent !== scene) scene.add(birds.g); birds.g.visible = want; if (!want) return;
+		var B = birds, c = cars[player], t = c.body.translation(), i; B.t += dt;
+		if (!B.up) {
+			for (i = 0; i < cars.length; i++) { var ct = cars[i].body.translation(), lv = cars[i].body.linvel(), dd = Math.hypot(ct.x - B.sp.x, ct.z - B.sp.z), sp = Math.hypot(lv.x, lv.z); if (Math.abs(ct.y - hAt(B.sp.x, B.sp.z)) < 25 && dd < 11 + Math.min(14, sp * 0.7) && sp > 1.2) { birdsScare(); break; } }
+			if (Math.hypot(t.x - B.sp.x, t.z - B.sp.z) > 190) birdsLand(birdSpot(true), true);
+		} else if (B.away && B.t > B.away) { B.away = 0; birdsLand(birdSpot(true), false); }
+		var down = 0;
+		B.a.forEach(function (p, k) {
+			var gy = hAt(p.x, p.z), flap = 0, pit = 0, fold = !B.up;
+			if (B.up && B.t > (p.dl || 0)) {
+				var tx, tz, ty; if (B.away) { var an = B.t * 0.75 + k * 0.35, R = 16 + (k % 5) * 3; tx = B.sp.x + Math.sin(an) * R; tz = B.sp.z + Math.cos(an) * R; ty = gy + 9 + (k % 4) * 1.6 + Math.sin(B.t + k) * 0.8; } else { tx = p.hx; tz = p.hz; ty = hAt(tx, tz) + Math.min(9, Math.hypot(tx - p.x, tz - p.z) * 0.35); }
+				var dx = tx - p.x, dz = tz - p.z, dl = Math.hypot(dx, dz), v = Math.min(11, 1.5 + dl * 1.2); if (dl > 0.05) { var wy = Math.atan2(dx, dz); p.yaw += C.wrap(wy - p.yaw) * Math.min(1, dt * 4); p.x += dx / dl * Math.min(dl, v * dt); p.z += dz / dl * Math.min(dl, v * dt); }
+				p.y += Math.max(-3.5 * dt, Math.min(5 * dt, ty - p.y)); if (p.y < gy) p.y = gy; flap = Math.sin(B.t * 19 * p.k + p.ph) * 0.95; pit = B.away ? -0.15 : 0.1;
+				if (!B.away && dl < 0.15 && p.y - gy < 0.08) { p.y = gy; down++; fold = true; }
+			} else { p.y = gy; if (!B.up) { var w = Math.sin(simT * 0.9 * p.k + p.ph); pit = w > 0.45 ? 0.75 * Math.abs(Math.sin(simT * 5 + p.ph)) : 0; if (w < -0.93) p.yaw += dt * 2.2; } }
+			B.q.setFromEuler(B.e.set(pit, p.yaw, 0, "YXZ")); B.m.compose(B.v.set(p.x, p.y + 0.16, p.z), B.q, B.s); [B.bodies, B.heads, B.beaks, B.tails].forEach(function (m) { m.setMatrixAt(k, B.m); });
+			[1, -1].forEach(function (sd, w) { B.m2.makeRotationZ(sd * (fold ? -1.25 : flap)); if (sd < 0) { B.m2.makeRotationZ(-(fold ? -1.25 : flap)); B.m2.scale(B.v.set(-1, 1, 1)); } B.m2.setPosition(sd * 0.08, 0.05, 0.02); B.m2.premultiply(B.m); B.wings.setMatrixAt(k + w * B.n, B.m2); });
+		});
+		if (B.up && !B.away && down === B.n) { B.up = false; }
+		B.g.children.forEach(function (m) { m.instanceMatrix.needsUpdate = true; });
 	}
 	/* shiny car paint with a clear coat that reflects the sky (envMats get the sky picture whenever it changes) */
 	var envMats = [], carEnv = null, envKey = "", pmrem = null, envScene = null;
@@ -1158,7 +1287,7 @@
 			/* mirror and the passenger seat */
 			var mir = box(0.22, 0.065, 0.03, M.trim, 0, yt - 0.09, zt - 0.12); var mf = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.05), envMat(new THREE.MeshStandardMaterial({ color: 0x9fb4c8, metalness: 1, roughness: 0.05 }))); mf.position.z = -0.017; mf.rotation.y = Math.PI; mir.add(mf);
 			if (!big || d.key === "fire") { box(0.5, 0.62, 0.14, M.seat, -xs, ye - 0.42, ze - 0.2); box(0.26, 0.2, 0.12, M.seat, -xs, ye - 0.0, ze - 0.24); box(0.5, 0.12, 0.5, M.seat, -xs, ye - 0.72, ze + 0.05); }
-		} else if (d.f1 || d.kart || d.cage || d.rover) {
+		} else if (d.f1 || d.kart || d.cage || d.rover || d.fork) {
 			/* open cars: sit where the helmet is, a small wheel in front */
 			var hh = d.h / 2, hp = d.f1 ? [0, hh + 0.22, -0.32] : d.kart ? [0, hh + 0.58, -0.16] : [d.rover ? 0.45 : 0, hh + 0.78, -0.2];
 			out.eye = hp; out.down = d.f1 ? 0.1 : 0.16; out.fov = 74;
@@ -1459,7 +1588,7 @@
 		if (pose.y != null) y0 = pose.y;
 		/* planes: centre of mass on the body origin, almost no built-in damping (the air does it, and on the Moon nothing does) */
 		var body = phys.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pose.x, y0, pose.z).setRotation(q)
-			.setAdditionalMassProperties(d.mass, { x: 0, y: A ? 0 : -d.h * 0.45, z: 0 }, { x: I[0], y: I[1], z: I[2] }, { x: 0, y: 0, z: 0, w: 1 }).setCcdEnabled(true).setCanSleep(false).setAngularDamping(A ? 0.05 : 0.4).setLinearDamping(A ? 0 : 0.02));
+			.setAdditionalMassProperties(d.mass, { x: 0, y: A ? 0 : -d.h * 0.45, z: d.cz || 0 }, { x: I[0], y: I[1], z: I[2] }, { x: 0, y: 0, z: 0, w: 1 }).setCcdEnabled(true).setCanSleep(false).setAngularDamping(A ? 0.05 : 0.4).setLinearDamping(A ? 0 : 0.02));
 		if (pose.v) body.setLinvel({ x: Math.sin(pose.yaw) * pose.v, y: 0, z: Math.cos(pose.yaw) * pose.v }, true);
 		if (A) { /* fuselage, wing, tailplane */
 			A.cols.forEach(function (b) { phys.createCollider(RAPIER.ColliderDesc.cuboid(b[0], b[1], b[2]).setTranslation(0, b[3], b[4]).setDensity(0).setFriction(0.4).setRestitution(0.1), body); });
@@ -1476,10 +1605,10 @@
 			veh.setWheelMaxSuspensionTravel(i, d.rest * 1.2); veh.setWheelFrictionSlip(i, gripOf(d)); veh.setWheelSideFrictionStiffness(i, 1.0);
 		});
 		d.key = type; var vis = makeCarMesh(d, color); scene.add(vis.group);
-		var car = { type: type, d: d, body: body, veh: veh, group: vis.group, wheels: vis.wheels, dents: vis.dents, flame: vis.flame, paint: vis.paint, lightF: vis.lightF, lightR: vis.lightR, color: color, surf: vis.surf || null, siren: vis.siren || null, ck: vis.ck || null,
+		var car = { type: type, d: d, body: body, veh: veh, group: vis.group, wheels: vis.wheels, dents: vis.dents, flame: vis.flame, paint: vis.paint, lightF: vis.lightF, lightR: vis.lightR, color: color, surf: vis.surf || null, siren: vis.siren || null, ck: vis.ck || null, forkVis: vis.fork || null,
 			fly: A ? { thr: pose.thr || 0, flap: pose.y != null ? 0 : 1, elev: 0, ail: 0, rud: 0, brk: 0, o: null, air: pose.y != null, airT: 0, t0: simT, x0: pose.x, z0: pose.z, lastVy: 0, maxAgl: 0, dead: false } : null,
 			ai: !isPlayer, lane: (cars.length % 3) - 1, steer: 0, in: { th: 0, br: 0, st: 0, hb: 0, boost: 0 }, damage: 0, lastV: null, gS: 1, gPeak: 0, air: null, upsideT: 0, stuckT: 0, revT: 0, smokeT: 0, id: cars.length, born: simT };
-		setSuspForce(car);
+		setSuspForce(car); if (d.fork) forkColliders(car);
 		return car;
 	}
 	function gripOf(d) { return d.grip > 1.6 ? d.grip / 2.3 : d.grip; } /* the table holds old-style numbers for some cars; real tyres are mu ~ 1 */
@@ -1552,6 +1681,8 @@
 		else if (def.shape === "tyre") { geo = new THREE.TorusGeometry(s[0] * 0.72, s[0] * 0.3, 10, 24); }
 		else if (def.shape === "rock") geo = new THREE.DodecahedronGeometry(s[0], 1);
 		else if (def.shape === "pin") geo = new THREE.LatheGeometry(pinProfile(s[0], s[1]).map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 16);
+		if (def.shape === "multi") return multiMesh(def);
+		if (def === C.OBJECTS.pallet) return palletMesh(def);
 		var m;
 		if (def === C.OBJECTS.ball) m = new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, function (g) { ["#e63946", "#f1faee", "#ffbe0b", "#3a86ff", "#f1faee", "#06d6a0"].forEach(function (c, i) { g.fillStyle = c; g.fillRect(i * 128 / 6, 0, 128 / 6 + 1, 64); }); }), roughness: 0.5 });
 		else if (def === C.OBJECTS.melon) m = new THREE.MeshStandardMaterial({ map: canvasTex(64, 32, function (g) { g.fillStyle = "#2f8f3a"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#16511f"; for (var i = 0; i < 8; i++) g.fillRect(i * 8, 0, 3, 32); }), roughness: 0.6 });
@@ -1565,11 +1696,45 @@
 		if (def === C.OBJECTS.pin) { var band = new THREE.Mesh(new THREE.CylinderGeometry(s[0] * 0.56, s[0] * 0.56, 0.1, 16), mat("#d62828")); band.position.y = s[1] * 0.66; mesh.add(band); }
 		return mesh;
 	}
+	function palletMesh(def) {
+		var s = def.size, g = new THREE.Group(), w = mat("#c79a5b", { roughness: 0.9 }), w2 = mat("#a87c42", { roughness: 0.9 });
+		function box(x, y, z, a, b, c, m) { var q = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); }
+		for (var i = 0; i < 6; i++) box(0, s[1] / 2 - 0.0125, -s[2] / 2 + 0.08 + i * (s[2] - 0.16) / 5, s[0], 0.025, 0.14, i % 2 ? w : w2);
+		[-1, 0, 1].forEach(function (k) { box(k * (s[0] / 2 - 0.05), -0.01, 0, 0.1, 0.1, s[2], w2); box(k * (s[0] / 2 - 0.05), -s[1] / 2 + 0.01, 0, 0.12, 0.02, s[2], w); });
+		mergeStatic(g); return g;
+	}
+	/* rack, toy dinosaur, rubber duck: drawn from simple shapes around the same middle as their collision boxes */
+	function multiMesh(def) {
+		var g = new THREE.Group(), O = C.OBJECTS, add = function (geo, m, x, y, z, sx, sy, sz, rx, rz) { var q = new THREE.Mesh(geo, m); q.position.set(x, y, z); if (sx) q.scale.set(sx, sy, sz); if (rx) q.rotation.x = rx; if (rz) q.rotation.z = rz; q.castShadow = q.receiveShadow = true; g.add(q); return q; }, ball = new THREE.SphereGeometry(1, 20, 14), white = mat("#ffffff"), black = mat("#15171a", { roughness: 0.3 });
+		if (def === O.shelf) {
+			var blue = mat("#1d5fae", { metalness: 0.4, roughness: 0.45 }), or = mat("#f07818", { metalness: 0.3, roughness: 0.5 }), wood = mat("#b98f58", { roughness: 0.9 }), box = function (a, b, c, m, x, y, z, rz, rx) { add(new THREE.BoxGeometry(a, b, c), m, x, y, z, 0, 0, 0, rx, rz); };
+			[-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) { box(0.09, 3, 0.09, blue, sx * 1.65, 0, sz * 0.55); }); for (var i = 0; i < 4; i++) box(0.04, 0.04, 1.28, blue, sx * 1.65, -1.05 + i * 0.7, 0, 0, i % 2 ? 0.55 : -0.55); });
+			[-0.35, 1.4].forEach(function (y) { [-1, 1].forEach(function (sz) { box(3.3, 0.12, 0.06, or, 0, y - 0.01, sz * 0.57); }); box(3.2, 0.04, 1.08, wood, 0, y + 0.03, 0); });
+		} else if (def === O.dino) {
+			var gr = mat("#4c9a3f", { roughness: 0.75 }), be = mat("#cfe08a", { roughness: 0.8 }), dk = mat("#2f6b2a", { roughness: 0.8 });
+			add(ball, gr, 0, 0.1, 0.05, 0.56, 0.6, 1.0, -0.25); add(ball, be, 0, -0.05, 0.18, 0.47, 0.5, 0.82, -0.25); /* body, belly */
+			for (var i = 0; i < 6; i++) { var k = i / 5; add(ball, gr, 0, 0.1 - k * 0.06 + k * k * 0.22, -0.75 - k * 1.55, 0.36 - k * 0.27, 0.36 - k * 0.27, 0.42 - k * 0.12); } /* tail */
+			add(ball, gr, 0, 0.7, 0.72, 0.34, 0.6, 0.38, 0.55); add(ball, gr, 0, 1.22, 0.98, 0.37, 0.36, 0.48); add(ball, gr, 0, 1.16, 1.42, 0.27, 0.21, 0.44); add(ball, be, 0, 0.93, 1.3, 0.24, 0.1, 0.44, 0.18); /* neck, head, jaws */
+			[-1, 1].forEach(function (s) {
+				add(ball, white, s * 0.26, 1.38, 1.2, 0.1, 0.11, 0.1); add(ball, black, s * 0.31, 1.39, 1.27, 0.055, 0.065, 0.05);
+				for (var j = 0; j < 5; j++) add(new THREE.ConeGeometry(0.035, 0.11, 6), white, s * 0.19, 1.0, 1.2 + j * 0.13, 0, 0, 0, Math.PI);
+				add(ball, gr, s * 0.38, -0.55, -0.05, 0.24, 0.5, 0.34, 0.25); add(ball, gr, s * 0.38, -1.05, -0.02, 0.15, 0.42, 0.17, -0.2); add(ball, dk, s * 0.38, -1.48, 0.17, 0.2, 0.12, 0.34); /* legs */
+				add(ball, gr, s * 0.42, 0.38, 0.95, 0.09, 0.09, 0.24, 0.5); add(ball, dk, s * 0.42, 0.26, 1.15, 0.06, 0.06, 0.1);
+			});
+			for (i = 0; i < 9; i++) add(new THREE.ConeGeometry(0.09, 0.22, 4), dk, 0, 0.72 - i * 0.055 + (i > 6 ? 0.06 : 0), 0.35 - i * 0.24, 0, 0, 0, -0.4);
+		} else {
+			var ye = mat("#ffd21f", { roughness: 0.35 }), og = mat("#f27c0e", { roughness: 0.4 });
+			add(ball, ye, 0, -0.55, 0, 0.92, 0.66, 1.1); add(ball, ye, 0, 0.6, 0.35, 0.56, 0.58, 0.56); add(new THREE.ConeGeometry(0.36, 0.7, 14), ye, 0, -0.18, -0.98, 0, 0, 0, -0.7);
+			add(ball, og, 0, 0.5, 0.95, 0.3, 0.08, 0.3); add(ball, og, 0, 0.41, 0.88, 0.25, 0.06, 0.24);
+			[-1, 1].forEach(function (s) { add(ball, ye, s * 0.82, -0.42, -0.1, 0.2, 0.36, 0.62, 0.25); add(ball, white, s * 0.27, 0.78, 0.78, 0.13, 0.15, 0.1); add(ball, black, s * 0.29, 0.79, 0.86, 0.07, 0.09, 0.05); });
+		}
+		mergeStatic(g); return g;
+	}
 	function pinProfile(r, h) { return [[0, 0], [r * 0.55, 0], [r * 0.85, h * 0.18], [r, h * 0.36], [r * 0.8, h * 0.55], [r * 0.45, h * 0.68], [r * 0.5, h * 0.82], [r * 0.45, h * 0.94], [0, h]]; }
 	function spawnObj(kind, x, y, z, yaw) {
 		var def = kind === "brick" ? brickDef : C.OBJECTS[kind]; if (!def) return null;
 		if (objs.length >= 360) { var old = objs.shift(); phys.removeRigidBody(old.body); scene.remove(old.mesh); }
-		var body = phys.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z).setRotation(qYaw(yaw || 0)).setCcdEnabled(def.mass < 10).setAngularDamping(0.15).setLinearDamping(0.01));
+		var body = phys.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z).setRotation(qYaw(yaw || 0)).setCcdEnabled(def.mass < 10 || (def.shape === "box" && Math.min.apply(null, def.size) < 0.3)).setAngularDamping(0.15).setLinearDamping(0.01));
 		var s = def.size, cd;
 		if (def.shape === "box") cd = RAPIER.ColliderDesc.cuboid(s[0] / 2, s[1] / 2, s[2] / 2);
 		else if (def.shape === "cyl") cd = RAPIER.ColliderDesc.cylinder(s[1] / 2, s[0]);
@@ -1578,10 +1743,9 @@
 		else if (def.shape === "tyre") cd = RAPIER.ColliderDesc.cylinder(s[0] * 0.3, s[0]).setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 });
 		else if (def.shape === "rock") { var r = Math.random, pts = []; for (var i = 0; i < 14; i++) { var u = r() * 2 - 1, a = r() * 6.283, q = Math.sqrt(1 - u * u); pts.push(Math.cos(a) * q * s[0], u * s[0] * 0.8, Math.sin(a) * q * s[0]); } cd = RAPIER.ColliderDesc.convexHull(new Float32Array(pts)); }
 		else if (def.shape === "pin") { var pp = []; pinProfile(s[0], s[1]).forEach(function (p) { for (var k = 0; k < 8; k++) pp.push(Math.cos(k * 0.785) * p[0], p[1] - s[1] / 2, Math.sin(k * 0.785) * p[0]); }); cd = RAPIER.ColliderDesc.convexHull(new Float32Array(pp)); }
-		cd.setMass(def.mass).setFriction(0.7).setRestitution(def.bounce || 0.2);
-		var col = phys.createCollider(cd, body);
+		if (def.shape === "multi") { var vol = 0; def.cols.forEach(function (b) { vol += b[0] * b[1] * b[2]; }); def.cols.forEach(function (b) { phys.createCollider(RAPIER.ColliderDesc.cuboid(b[0], b[1], b[2]).setTranslation(b[3], b[4], b[5]).setMass(def.mass * b[0] * b[1] * b[2] / vol).setFriction(0.7).setRestitution(def.bounce || 0.1), body); }); }
+		else { cd.setMass(def.mass).setFriction(0.7).setRestitution(def === C.OBJECTS.pallet ? 0 : def.bounce || 0.2); phys.createCollider(cd, body); }
 		var mesh = objMesh(def);
-		void col;
 		if (def.shape === "pin") mesh.geometry.translate(0, -s[1] / 2, 0);
 		if (def.shape === "tyre") mesh.rotation.set(0, 0, 0);
 		scene.add(mesh);
@@ -1653,14 +1817,14 @@
 	};
 
 	/* ===================== input ===================== */
-	var keys = {}, touch = { th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0, pit: 0, rol: 0, rudl: 0, rudr: 0, fbrk: 0, fire: 0 }, kbActive = false;
+	var keys = {}, touch = { th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0, pit: 0, rol: 0, rudl: 0, rudr: 0, fbrk: 0, fire: 0, fku: 0, fkd: 0 }, kbActive = false;
 	function inField(e) { var t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable); }
 	function driving() { return kbActive || view.classList.contains("mes-pfill") || !!document.fullscreenElement; }
 	document.addEventListener("keydown", function (e) {
 		if (edOpen && phys) { edKey(e); return; }
 		if (inField(e) || !phys) return;
 		if (e.key === "Enter" && NET && NET.live && !e.repeat) { e.preventDefault(); netChatOpen(); return; }
-		var k = e.key.toLowerCase(), flying = !!(cars[player] && cars[player].d.fly), drive = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].indexOf(k) >= 0 || (flying && ["q", "e", "z", "i", "control", "+", "=", "-", "pageup", "pagedown"].indexOf(k) >= 0);
+		var k = e.key.toLowerCase(), flying = !!(cars[player] && cars[player].d.fly), drive = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].indexOf(k) >= 0 || (flying && ["q", "e", "z", "i", "control", "+", "=", "-", "pageup", "pagedown"].indexOf(k) >= 0) || (!!(cars[player] && cars[player].fk) && ["q", "e", "pageup", "pagedown"].indexOf(k) >= 0);
 		if (!driving()) { if (drive && stageVisible() && !e.ctrlKey && !e.metaKey && document.activeElement === document.body && k !== " ") { /* allow driving without clicking first if the picture is mostly on screen */ kbActive = true; } else return; }
 		if (drive) e.preventDefault();
 		if (e.repeat && !drive) return;
@@ -1759,7 +1923,7 @@
 			thr.addEventListener("pointerup", function () { tid = null; }); thr.addEventListener("pointercancel", function () { tid = null; });
 			thr.addEventListener("keydown", function (e) { var c = cars[player]; if (!c || !c.fly) return; var k = easyActive() ? "spd" : "thr"; if (c.fly[k] == null) c.fly[k] = 0.15; if (e.key === "ArrowUp") c.fly[k] = Math.min(1, c.fly[k] + 0.1); else if (e.key === "ArrowDown") c.fly[k] = Math.max(0, c.fly[k] - 0.1); else return; e.preventDefault(); e.stopPropagation(); updatePlaneHud(c); });
 		}
-		[["cs-t-rudl", "rudl"], ["cs-t-rudr", "rudr"], ["cs-t-fbrk", "fbrk"]].forEach(function (p) {
+		[["cs-t-rudl", "rudl"], ["cs-t-rudr", "rudr"], ["cs-t-fbrk", "fbrk"], ["cs-t-fku", "fku"], ["cs-t-fkd", "fkd"], ["cs-forkup", "fku"], ["cs-forkdn", "fkd"]].forEach(function (p) {
 			var el = $(p[0]); if (!el) return;
 			var on = function (e) { e.preventDefault(); touch[p[1]] = 1; el.classList.add("on"); try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } }, off = function () { touch[p[1]] = 0; el.classList.remove("on"); };
 			el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off); el.addEventListener("pointercancel", off); el.addEventListener("lostpointercapture", off); el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
@@ -1796,7 +1960,8 @@
 			var xb = gp.buttons[2] && gp.buttons[2].pressed; if (xb && !gpFlap) flapPress = true; gpFlap = xb;
 		}
 		var fire = !!(keys.i || keys[" "] || touch.fire || (gp && ((gp.buttons[1] && gp.buttons[1].pressed) || (dfOn() && gp.buttons[0] && gp.buttons[0].pressed))));
-		return { fire: fire, th: th, br: br, st: st, hb: hb, boost: boost, pit: Math.max(-1, Math.min(1, pit)), rol: Math.max(-1, Math.min(1, rol)), yaw: yaw, thrD: thrD, brk: brk };
+		var fork = (keys.e || keys.pageup || touch.fku ? 1 : 0) - (keys.q || keys.pagedown || touch.fkd ? 1 : 0); if (gp && !fork) fork = (gp.buttons[5] && gp.buttons[5].pressed ? 1 : 0) - (gp.buttons[4] && gp.buttons[4].pressed ? 1 : 0);
+		return { fork: fork, fire: fire, th: th, br: br, st: st, hb: hb, boost: boost, pit: Math.max(-1, Math.min(1, pit)), rol: Math.max(-1, Math.min(1, rol)), yaw: yaw, thrD: thrD, brk: brk };
 	}
 	var gpFlap = false;
 
@@ -2012,9 +2177,10 @@
 	function driveCar(c, inp, dt) {
 		if (c.d.fly) { flyPlane(c, inp, dt); return; }
 		var d = c.d, v = c.veh.currentVehicleSpeed(), dmg = c.damage / 100;
-		var maxSt = d.steer / (1 + Math.abs(v) / 22);
-		c.steer += (inp.st * maxSt - c.steer) * Math.min(1, dt * (inp.st ? 7 : 9));
-		c.veh.setWheelSteering(0, c.steer); c.veh.setWheelSteering(1, c.steer);
+		var maxSt = d.steer / (1 + Math.abs(v) / (d.vst || 22));
+		c.steer += (inp.st * maxSt - c.steer) * Math.min(1, dt * (d.vst ? 5 : inp.st ? 7 : 9));
+		if (d.steerRear) { c.veh.setWheelSteering(2, -c.steer); c.veh.setWheelSteering(3, -c.steer); } else { c.veh.setWheelSteering(0, c.steer); c.veh.setWheelSteering(1, c.steer); }
+		if (c.fk) forkTick(c, inp.fork || 0, dt);
 		var DR = C.DRIVE[S.drive] || C.DRIVE.real;
 		var grip = gripOf(d) * wx().grip * DR.grip, drive = d.drive === "awd" ? [0, 1, 2, 3] : d.drive === "fwd" ? [0, 1] : [2, 3], i;
 		var eng = [0, 0, 0, 0];
@@ -2052,8 +2218,9 @@
 	function recordFrame() {
 		var f = { t: simT, cars: [], objs: {} };
 		cars.forEach(function (c) {
-			var t = c.body.translation(), r = c.body.rotation(), a = new Float32Array(19); a[0] = t.x; a[1] = t.y; a[2] = t.z; a[3] = r.x; a[4] = r.y; a[5] = r.z; a[6] = r.w;
+			var t = c.body.translation(), r = c.body.rotation(), a = new Float32Array(21); a[0] = t.x; a[1] = t.y; a[2] = t.z; a[3] = r.x; a[4] = r.y; a[5] = r.z; a[6] = r.w;
 			for (var i = 0; i < 4; i++) { var sl = c.veh.wheelSuspensionLength(i), cp = c.veh.wheelChassisConnectionPointCs(i); a[7 + i * 3] = cp && sl != null ? cp.y - sl : c.d.ry - c.d.rest; a[8 + i * 3] = c.veh.wheelSteering(i) || 0; a[9 + i * 3] = c.veh.wheelRotation(i) || 0; }
+			if (c.fk) { a[19] = c.fk.h; a[20] = c.fk.tilt; }
 			f.cars.push([c, a]);
 		});
 		objs.forEach(function (o) { var t = o.body.translation(), r = o.body.rotation(); f.objs[o.id] = [o, new Float32Array([t.x, t.y, t.z, r.x, r.y, r.z, r.w])]; });
@@ -2087,6 +2254,7 @@
 			setQ(c.group.quaternion, a, bb, 3, k);
 			for (var i = 0; i < 4; i++) { var w = c.wheels[i]; w.piv.position.y = a[7 + i * 3] + (bb[7 + i * 3] - a[7 + i * 3]) * k; w.piv.rotation.y = a[8 + i * 3]; w.spin.rotation.x = a[9 + i * 3] + (bb[9 + i * 3] - a[9 + i * 3]) * k; }
 		});
+		A.cars.forEach(function (e) { if (e[0].forkVis) forkPose(e[0].forkVis, e[1][19], e[1][20]); });
 		cars.forEach(function (c) { c.group.visible = seen.has(c); });
 		objs.forEach(function (o) {
 			var e = A.objs[o.id]; if (!e) { o.mesh.visible = false; return; }
@@ -2245,6 +2413,8 @@
 			var lv = o.body.linvel();
 			if (o.def.breaks && o.lastV) { var dv = Math.hypot(lv.x - o.lastV.x, lv.y - o.lastV.y - gy * dt, lv.z - o.lastV.z); if (o.def.frag) { /* a car pushes a crate over a few hundredths of a second: judge wood by the velocity change over the last 0.15 s (free fall changes it only ~1.5 m/s in that time) */ var hh = o.hist || (o.hist = []), av = o.def.spinK ? o.body.angvel() : null; hh.push({ t: simT, x: lv.x, y: lv.y, z: lv.z, a: av ? { x: av.x, y: av.y, z: av.z } : null }); while (hh.length > 2 && simT - hh[1].t >= 0.15) hh.shift(); var h0 = hh[0]; dv = Math.hypot(lv.x - h0.x, lv.y - h0.y, lv.z - h0.z); if (av && h0.a) dv = Math.max(dv, Math.hypot(av.x - h0.a.x, av.y - h0.a.y, av.z - h0.a.z) * o.def.spinK); /* a tall slab is knocked over, not shoved: count how fast its ends were jolted */ if (simT - o.bornT > 1.2) o.dvMax = Math.max(o.dvMax || 0, dv); } if (dv > o.def.breaks && simT - o.bornT > (o.def.frag ? 1.2 : 0.4)) { o.broken = true; } }
 			o.lastV = { x: lv.x, y: lv.y, z: lv.z };
+			/* a thin thing (pallet, plank) can slip through the ground between two steps: its middle is never under the terrain, so put it back on top */
+			if (lv.y < -0.5) { var op = o.body.translation(), gh = hAt(op.x, op.z); if (op.y < gh - 0.01 && op.y > gh - 60) { o.body.setTranslation({ x: op.x, y: gh + Math.min.apply(null, o.def.size) / 2 + 0.01, z: op.z }, true); o.body.setLinvel({ x: lv.x * 0.6, y: 0, z: lv.z * 0.6 }, true); o.lastV = null; o.hist = null; } }
 		});
 		for (var i = objs.length - 1; i >= 0; i--) if (objs[i].broken) breakObj(objs[i], i);
 		if (subLast && Math.round(simT * 60) % 2 === 0) recordFrame();
@@ -2496,6 +2666,7 @@
 		src.connect(f); f.connect(g); g.connect(eng.master); src.start(now); src.stop(now + dur + 0.05);
 	}
 	function horn() {
+		birdsScare();
 		initAudio(); if (!ac) return; var now = ac.currentTime;
 		[392, 494].forEach(function (fq) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = fq; g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.12, now + 0.02); g.gain.setValueAtTime(0.12, now + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45); o.connect(g); g.connect(eng.master); o.start(now); o.stop(now + 0.5); });
 		if (!W.rho) toast("No air on " + W.name.replace(/ \(.*/, "") + ": nobody outside your car hears the horn");
@@ -3271,6 +3442,7 @@
 		var st = m.start, d = C.CARS[m.car];
 		if (st && st.air) return { x: st.air.x, z: st.air.z, yaw: st.air.yaw, y: Math.max(st.air.y, hAt(st.air.x, st.air.z) + 40), v: st.air.v, thr: 0.6 };
 		if (st === "air") { var p0 = planeStart(m.car), A = d.fly, vs = C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0); return { x: p0.x + 300, z: p0.z, yaw: p0.yaw, y: hAt(p0.x + 300, p0.z) + 220, v: vs * 1.6, thr: 0.8 }; }
+		if (st && st.at) return { x: st.at.x, z: st.at.z, yaw: st.at.yaw };
 		if (st === "runway" || d.fly) return planeStart(m.car);
 		return startPose(0);
 	}
@@ -3302,6 +3474,9 @@
 			MS.df = true; dfStartSolo(); Object.assign(S, keep); save();
 		}
 		msBuild(); root.classList.add("cs-mson"); $("cs-ms").hidden = false; hudFit();
+		if (m.cargo) { /* the loads: [x, z, turn, height, what is on the pallet ...] */
+			MS.cargo = []; MS.pal = []; m.cargo.forEach(function (q) { var gy = groundBelow(q[0], q[1]) + 0.01, k = q[2]; [["pallet", 0.075]].concat(q[3]).forEach(function (e, i) { var o = spawnObj(e[0], q[0], gy + (i ? 0.15 : 0) + e[1], q[1], k); MS.cargo.push(o); if (!i) MS.pal.push(o); }); });
+		}
 		initAudio(); msUi(); updateHud(true); msButtons();
 		if (nc.fly) setPEasy(S.pEasy !== false, true);
 		var best = MP.p[m.id];
@@ -3311,6 +3486,7 @@
 	function msAbort() { if (!MS) return; var was = MS; MS = null; msClean(was); }
 	function msClean(was) {
 		root.classList.remove("cs-mson"); $("cs-ms").hidden = true; msHide(); msButtons();
+		if (was.cargo) objs = objs.filter(function (o) { if (was.cargo.indexOf(o) < 0) return true; phys.removeRigidBody(o.body); scene.remove(o.mesh); return false; });
 		if (was.flee) { var i = cars.indexOf(was.flee); if (i >= 0) { removeCar(was.flee); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); } }
 		var me = cars[player]; if (me) me.noEngine = false;
 		if (was.df && DF) dfStop(false, true);
@@ -3319,6 +3495,11 @@
 	function msFlash(msg, kind, ms) { var el = $("cs-msmsg"); el.textContent = msg; el.className = "cs-rgmsg show cs-rg" + (kind || "ok"); clearTimeout(msFlash.t); msFlash.t = setTimeout(function () { el.classList.remove("show"); }, ms || 1300); }
 	function msButtons() { root.querySelectorAll("[data-msopen]").forEach(function (b) { b.classList.toggle("cs-on", !!MS); }); }
 	/* one physics step */
+	/* how many pallets stand inside the circle, off the forks and not still sliding */
+	function msCargoIn(c) {
+		var g = MS.plan.steps[MS.st.i], held = c.fk && c.fk.h > 0.02 && c.fk.items || []; if (!g) return 0;
+		return MS.pal.filter(function (o) { var p = o.body.translation(), v = o.body.linvel(); return objs.indexOf(o) >= 0 && held.indexOf(o) < 0 && Math.hypot(p.x - g.x, p.z - g.z) < g.r && p.y - hAt(p.x, p.z) < 0.6 && Math.hypot(v.x, v.y, v.z) < 0.25; }).length;
+	}
 	function msStep(dt) {
 		var c = cars[player]; if (!c) return;
 		if (c.type !== MS.m.car) { msStop(true); toast("Mission ended: you changed vehicle"); return; }
@@ -3334,13 +3515,14 @@
 		if (pp && Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) pp = null; /* flew round the map edge */
 		var ft = MS.flee ? MS.flee.body.translation() : null;
 		var s = { t: simT, dt: dt, p: p, pp: pp, v: Math.hypot(lv.x, lv.y, lv.z), V: c.fly && c.fly.o ? c.fly.o.V : Math.hypot(lv.x, lv.y, lv.z), ground: !!c.anyContact, agl: c.d.fly ? planeAgl(c, t) : 0,
-			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
+			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, cargo: MS.pal ? msCargoIn(c) : 0, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
 		MS.touch = MS.air = null;
 		var ev = C.missionStep(MS.st, MS.m, MS.plan, s);
 		ev.forEach(function (e) {
 			if (e.t === "step") { sfx("ring", 0.8); msFlash(e.say || "✓", "ok"); if (MSV) MSV.at = -1; }
 			else if (e.t === "say") msFlash(e.say, "bull", 1600);
 			else if (e.t === "coin") { sfx("pop", 1); msFlash("🪙 " + e.n + " / " + MS.plan.coins.length, "bull", 900); }
+			else if (e.t === "cargo") { sfx("ring", 0.8); msFlash("📦 " + e.n + " / " + e.of, "bull", 1200); }
 			else if (e.t === "goal") { sfx("pop", 1); msFlash("✓ " + e.label, "bull", 1600); }
 			else if (e.t === "touch" && !e.on) msFlash("Not on the runway: go round and try again", "miss", 2200);
 			else if (e.t === "done") msEnd(true);
@@ -3386,7 +3568,7 @@
 		$("cs-msclock").textContent = MS.df ? "" : "⏱ " + C.fmtLap(el);
 		$("cs-msleft").textContent = MS.df ? "" : left < 30 ? "⚠ " + Math.ceil(left) + " s left" : "limit " + C.fmtLap(m.limit);
 		$("cs-msleft").classList.toggle("cs-mswarn", left < 30);
-		var frac = MS.plan.coins ? st.n / MS.plan.coins.length : m.chase ? Math.min(1, st.near / m.chase.need) : m.goals ? st.n / m.goals.length : MS.plan.steps.length ? st.i / MS.plan.steps.length : 0;
+		var frac = MS.plan.coins ? st.n / MS.plan.coins.length : m.chase ? Math.min(1, st.near / m.chase.need) : m.goals ? st.n / m.goals.length : gs && gs.t === "cargo" ? st.n / gs.n : MS.plan.steps.length ? st.i / MS.plan.steps.length : 0;
 		$("cs-msbarf").style.width = Math.round(frac * 100) + "%";
 		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && stp.t === "stop" && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
 	}
@@ -3399,7 +3581,11 @@
 		var g = MS.plan.steps[MS.st.i]; if (!g) return null;
 		if (g.t === "land") { var R = g.R, end = R.x - R.len / 2, fw = fwdOf(c); if (fw.x < 0) end = R.x + R.len / 2; return { x: end + (fw.x < 0 ? -60 : 60), y: hAt(end, R.z) + 2, z: R.z, r: R.w / 2, col: "#6dff8a" }; }
 		if (g.t === "speed") return null;
-		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" ? "#4fd8ff" : "#ffd23f" };
+		if (g.t === "cargo" && !(c.fk && c.fk.h > 0.05 && c.fk.items && c.fk.items.some(function (o) { return MS.pal.indexOf(o) >= 0; }))) { /* empty forks: the nearest pallet that still has to go */
+			var bo = null, bb = 1e9; MS.pal.forEach(function (o) { var p = o.body.translation(); if (Math.hypot(p.x - g.x, p.z - g.z) < g.r) return; var dd = Math.hypot(p.x - t.x, p.z - t.z); if (dd < bb) { bb = dd; bo = p; } });
+			if (bo) return { x: bo.x, y: bo.y + 0.6, z: bo.z, r: 1.1, col: "#ffd23f" };
+		}
+		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" || g.t === "cargo" ? "#4fd8ff" : "#ffd23f" };
 	}
 	/* brackets round the target, or an arrow on the screen edge (the dogfight HUD canvas, like the rings) */
 	function msHud() {
@@ -3460,8 +3646,8 @@
 				V.gate.visible = V.gglow.visible = true;
 				[V.gate, V.gglow].forEach(function (o, k) { o.position.set(g.x, g.y, g.z); o.quaternion.setFromUnitVectors(V.z, V.v.set(g.nx || 1, 0, g.nz || 0)); o.scale.setScalar(g.r * (k ? 1 + pul * 0.05 : 1)); });
 				V.gglow.material.opacity = 0.2 + 0.2 * pul;
-			} else if (g.t === "go" || g.t === "stop") {
-				var cc = g.t === "stop" ? 0x4fd8ff : 0xffd23f;
+			} else if (g.t === "go" || g.t === "stop" || g.t === "cargo") {
+				var cc = g.t !== "go" ? 0x4fd8ff : 0xffd23f;
 				V.col.visible = V.disc.visible = true; V.col.material.color.setHex(cc); V.disc.material.color.setHex(cc);
 				V.col.position.set(g.x, g.y - 1, g.z); V.col.scale.set(g.r, 1, g.r); V.col.material.opacity = 0.14 + 0.12 * pul;
 				V.disc.position.set(g.x, hAt(g.x, g.z) + 0.15, g.z); V.disc.scale.setScalar(g.r);
@@ -3704,9 +3890,9 @@
 			if (gFlip > 0) { gFlip -= dt; if (gFlip <= 0) { gFlip = 0; setGravity(gravity); toast("Gravity is back"); } }
 		}
 		parts.step(paused ? 0 : dt * S.speed);
-		syncMeshes(); updateCamera(dt);
+		birdsStep(paused ? 0 : dt * S.speed); syncMeshes(); updateCamera(dt);
 		if (cars[player] && cars[player].fly && S.show.info !== false) drawHorizon(cars[player]);
-		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); if (RG) rgUi(); if (MS) msUi(); }
+		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); forkUi(); if (DF) dfUi(); if (RG) rgUi(); if (MS) msUi(); }
 		if (cars[player]) engineSound(cars[player]);
 	}
 	/* Physics runs in fixed 1/60 s ticks but frames come at the screen's rate (120 Hz on ProMotion screens, and rAF timing wobbles),
@@ -3733,6 +3919,7 @@
 				if (sl == null || !cp) continue;
 				w.piv.position.set(cp.x, cp.y - sl, cp.z); w.piv.rotation.y = c.veh.wheelSteering(i) || 0; w.spin.rotation.x = c.veh.wheelRotation(i) || 0;
 			}
+			if (c.fk) forkPose(c.forkVis, c.fk.h, c.fk.tilt);
 			if (c.surf && c.surf.rotor && c.fly) { /* helicopter: main rotor ~6.5 turns a second at full rpm, tail rotor ~5x faster; a blur disc when fast */
 				var rp = c.fly.rpm || 0, rz = paused ? 0 : frameDt; c.surf.rotor.rotation.y -= rp * 40 * rz; c.surf.trotor.rotation.x += rp * 150 * rz;
 				var bl = rp > 0.6; c.surf.disc.material.opacity = bl ? 0.18 : 0; c.surf.tdisc.material.opacity = bl ? 0.25 : 0; c.surf.blades.forEach(function (b) { b.visible = !bl || rp < 0.9; });
@@ -4642,6 +4829,7 @@
 			var g = R.vis.group, d = R.d; g.visible = true; g.position.set(s.p[0], s.p[1], s.p[2]); g.quaternion.set(s.q[0], s.q[1], s.q[2], s.q[3]);
 			var wxf = d.wxf != null ? d.wxf : d.wx, cp = [[wxf, d.wf], [-wxf, d.wf], [d.wx, d.wb], [-d.wx, d.wb]];
 			for (var i = 0; i < 4; i++) { var w = R.vis.wheels[i]; if (!w || !s.w[i]) continue; w.piv.position.set(cp[i][0], s.w[i][0], cp[i][1]); w.piv.rotation.y = s.w[i][1]; w.spin.rotation.x = s.w[i][2]; }
+			if (R.vis.fork) forkPose(R.vis.fork, s.thr * d.fork.max, s.thr > 0.04 ? 0.06 : 0);
 			if (R.vis.flame) R.vis.flame.visible = !!s.boost;
 			if (R.vis.lightR) R.vis.lightR.emissiveIntensity = s.brake ? 3.2 : (dayK < 0.45 ? 1.1 : 0.5);
 			if (R.vis.lightF) R.vis.lightF.emissiveIntensity = dayK < 0.45 ? 5 : 1.2;
@@ -4669,7 +4857,7 @@
 		var c = cars[player]; if (!c) return;
 		var t = c.body.translation(), r = c.body.rotation(), lv = c.body.linvel(), w = [];
 		for (var i = 0; i < 4; i++) { var sl = c.veh.wheelSuspensionLength(i), cp = c.veh.wheelChassisConnectionPointCs(i); w.push([cp && sl != null ? cp.y - sl : c.d.ry - c.d.rest, c.veh.wheelSteering(i) || 0, c.veh.wheelRotation(i) || 0]); }
-		var b = C.netEncode({ slot: NET.slot, seq: NET.seq++, t: performance.now() - NET.t0, type: c.type, brake: !!(c.in && (c.in.br > 0 || c.in.hb)), boost: !!(c.in && c.in.boost && c.in.th > 0), air: !!(c.fly && c.fly.air), fire: !!c.gunFiring, down: !!c.dfDown, thr: c.fly ? c.fly.thr : (c.in ? c.in.th : 0), flap: c.fly ? c.fly.flap : 0, p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [lv.x, lv.y, lv.z], w: w });
+		var b = C.netEncode({ slot: NET.slot, seq: NET.seq++, t: performance.now() - NET.t0, type: c.type, brake: !!(c.in && (c.in.br > 0 || c.in.hb)), boost: !!(c.in && c.in.boost && c.in.th > 0), air: !!(c.fly && c.fly.air), fire: !!c.gunFiring, down: !!c.dfDown, thr: c.fk ? Math.max(0, c.fk.h) / c.d.fork.max : c.fly ? c.fly.thr : (c.in ? c.in.th : 0), flap: c.fly ? c.fly.flap : 0, p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [lv.x, lv.y, lv.z], w: w });
 		links().forEach(function (L) { if (L.open && (!NET.host || L.hello)) sendS(L, b); });
 		/* tell the others when my car or paint changes */
 		if (c.type !== NET.myCar || c.color !== NET.myColor) {
@@ -4847,7 +5035,7 @@
 		run: function (sec, inp) { var saved = touch; touch = Object.assign({ th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0 }, inp || {}); for (var i = 0; i < sec * 60; i++) advance(1 / 60); touch = saved; render(); return this.state(); },
 		/* let the computer drive the player's car (testing the lap timer): MESCarSandbox.auto(seconds) */
 		auto: function (sec) { var a = S.ai; S.ai = "cruise"; autoPilot = true; for (var i = 0; i < sec * 60; i++) advance(1 / 60); autoPilot = false; S.ai = a; render(); return { laps: lap.laps, last: lap.last, best: REC.laps[lapKey()], hud: $("cs-lapnow").textContent + " | " + $("cs-lapbest").textContent, toast: $("cs-toast").textContent }; },
-		car: function () { return cars[player]; }, replay: function () { replayStart(); return replay ? { len: replay.len, frames: replay.frames.length } : null; }, replayStep: function (sec) { for (var i = 0; i < sec * 60; i++) advance(1 / 60); render(); return replay ? replay.t : null; }, night: setNight, weather: setWeather, tod: function (h) { setTod(h); return { day: dayK, sun: sunLight.intensity, hemi: hemi.intensity }; }, ghostShown: function () { return !!(ghostMesh && ghostMesh.visible); },
+		car: function () { return cars[player]; }, spawnAt: spawnObj, layout: spawnLayout, birds: function () { return birds; }, scare: birdsScare, fork: function () { var c = cars[player], K = c && c.fk; return K ? { h: +K.h.toFixed(2), load: K.load, n: K.n, tip: !!K.tip, on: K.on } : null; }, below: groundBelow, raise: function (x, z) { return groundBelow(x, z) - hAt(x, z); }, replay: function () { replayStart(); return replay ? { len: replay.len, frames: replay.frames.length } : null; }, replayStep: function (sec) { for (var i = 0; i < sec * 60; i++) advance(1 / 60); render(); return replay ? replay.t : null; }, night: setNight, weather: setWeather, tod: function (h) { setTod(h); return { day: dayK, sun: sunLight.intensity, hemi: hemi.intensity }; }, ghostShown: function () { return !!(ghostMesh && ghostMesh.visible); },
 		/* planes: fly("plane" | "jet"), airStart(), plane() = its state, setThr(0..1), flap(n); run(sec, {pit, rol, rudl, rudr, fbrk}) flies it */
 		/* missions: msStart(id), ms() = what is going on, msList() = open the list, msProgress() = saved stars */
 		msStart: function (id) { msStart(id); return this.ms(); }, ms: function () { return MS ? { id: MS.m.id, i: MS.st.i, n: MS.st.n, near: MS.st.near, t: C.missionTime(MS.st), goal: C.missionGoalText(MS.m, MS.plan, MS.st), go: MS.goAt, done: MS.st.done, fail: MS.st.fail, step: MS.plan.steps[MS.st.i] || null } : { last: MS_LAST, res: !$("cs-msres").hidden && $("cs-msrest").textContent }; },
