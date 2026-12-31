@@ -354,7 +354,7 @@ SECTIONS = [
       R('War with Iran', 'https://x.com/MathEasySolns/status/1717628655034306592', 'X thread.'),
       R('Shooters hearing voices', 'https://x.com/MathEasySolns/status/1668341949697515520', 'X thread.'),
       R('Crop Circles playlist', YT + 'PLai3U8-WIK0E1tEkmKt1E-8rlSzzpcb8y'),
-      R('EyesIsWatchin', 'https://www.bitchute.com/channel/LzzSQpmQ4HUK/', 'BitChute channel.'),
+      R('EyesIsWatchin', 'https://mes.fm/eyesiswatchin', 'Every episode in a searchable list.'),
       R("Methyl's Top Documentaries", 'https://t.me/methylstopdocumentaries', 'Telegram channel.'),
     ]),
     ('MES Truth', [

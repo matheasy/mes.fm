@@ -183,6 +183,29 @@ const PAGES = [
     description:
       "Every Space Shuttle Columbia disaster video of February 1, 2003 in one searchable list: CNN, MSNBC, CBS, NBC, ABC, Fox and NASA TV coverage, local stations and amateur footage of the breakup. Filter by network and sort by length.",
   },
+  {
+    // mes.fm/eyesiswatchin: every video of the EyesIsWatchin channel on BitChute (snapshot eyesiswatchin-videos.json from
+    // `python3 update_bitchute_list.py --apply`; titles, dates, lengths, views and links only, nothing re-hosted). Not a /math tile: linked from
+    // /conspiracy. noAds: the titles include subjects AdSense calls sensitive, so the page loads no ads. No live top-up (BitChute has no CORS).
+    slug: "eyesiswatchin",
+    sectionId: "eyesVideos",
+    noTile: true,
+    noAds: true,
+    tileLabel: "EyesIsWatchin: All Podcast Episodes",
+    brand: {
+      name: "EyesIsWatchin",
+      home: "/eyesiswatchin",
+      logo: "https://mes.fm/img/eyesiswatchin-logo.png",
+      favicon: "https://mes.fm/img/eyesiswatchin-logo.png",
+      ogImage: "https://mes.fm/img/eyesiswatchin-logo-big.jpg",
+      tagline: "Every podcast episode in one searchable list.",
+      crumbs: [["/conspiracy", "Conspiracy"]],
+      nav: [["/eyesiswatchin", "EyesIsWatchin"], ["/conspiracy", "Conspiracy"]],
+      titleSuffix: "MES",
+    },
+    description:
+      "Every video on the EyesIsWatchin podcast's BitChute channel in one list. Search by word or episode number, pick a topic, and sort by date, views or length. Each one opens on BitChute. The titles and opinions are EyesIsWatchin's own, not MES's.",
+  },
   // Tile only (no page written): MES math tools, shown as small square-logo links in the "Calculators & Tools" section under the tiles (img/<logo>); img/<slug>-icon.jpg (900x600 share-image crops) is kept for use as big tiles.
   { slug: "latex", href: "/latex", logo: "latex-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "LaTeX Render" },
   { slug: "symbols", href: "/symbols", logo: "symbols-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "Math Symbols Copier" },
@@ -673,6 +696,58 @@ SECTIONS.push({
   ],
 });
 
+// ---------------------------------------------------------------------------
+// mes.fm/eyesiswatchin: the EyesIsWatchin channel on BitChute (eyesiswatchin-videos.json, newest first). Topics are title tests; a title names
+// three or four subjects, so most videos carry several.
+// ---------------------------------------------------------------------------
+const EYES_CATEGORIES = [
+  { id: "health", label: "Health & Vaccines", test: (t) => /p(?:l)?andemic|virus|viral|variant|covid|fogvid|flu\b|h5n1|vaccin|\bvax|airvax|mrna|pcr|hanta|measles|monkeypox|polio|nipah|marburg|malaria|disease x|pharma|pfizer|fda\b|cdc\b|\bwho\b (?:treaty|pandemic|propaganda)|tylenol|cancer|germ theory|terrain|german new medicine|spike protein|bioweapon|contagio|mask mandate|lockdown|fauci|seed oil|raw milk|gut health|exercise|sunlight|sads\b|died suddenly|myocarditis|stroke|coincitis|medical|excess deaths|collapsing|pneumonia|zombie|kraken|pirola|eris\b|arcturus|omicron|medicine|miracle cure|fungal|mosquito|chikungunya|alpha-gal|spars|winter|endemic|isolation|lethal batches|sterilization|genome|nexspike|warp speed|\bmaid\b|lobotomy|pineal|microplastic|mercury|poison|dioxin/i.test(t) },
+  { id: "digital", label: "Digital ID & Surveillance", test: (t) => /digital|biometric|surveillance|palantir|social credit|qr code|passport|real id|flock|spyware|smart (?:cit|wall)|smartcit|15 minute|censor|speech|police state|pre-crime|minority report|bill c-63|control grid|beast (?:grid|machine|system)|checkpoint|technocra|techno-police|tiktok|x app|internet|smartdust|smart dust|social media/i.test(t) },
+  { id: "tech", label: "AI, 5G & Nanotech", test: (t) => /\bai\b|a\.i|ai's|artificial|robot|neural|transhuman|nano|graphene|crispr|gene edit|genetic|synthetic|5g|6g|emf\b|mind control|mind hack|brain|virtual reality|machine|cyborg|tesla bot|stargate|singularity|darpa|designer babies|cloned|lab grown|wombs|hivemind|slaughterbots|bio-?hack|bioengineer|microchip|elon|musk|cern/i.test(t) },
+  { id: "money", label: "Money & Collapse", test: (t) => /cbdc|bank|dollar|fiat|financial|econom|inflation|fedcoin|fednow|brics|crypto|depression|market crash|ubi\b|trillion|great reset|blackrock|rothschild|rockefeller|debt|collapse|famine|food|shortage|supply chain|layoff|culling|wef\b|davos|klaus|schwab|carbon tax|laundering|esg/i.test(t) },
+  { id: "war", label: "War & Geopolitics", test: (t) => /\bwars?\b|warfare|ww3|iran|israel|gaza|palestin|zion|syria|ukraine|russia|moscow|china|chinese|venezuela|maduro|hormuz|nuclear|armageddon|militar|regime|terror|nord stream|invasion|epic fury|hasbara|balfour|martial law|civil unrest|riots|revolt|protest|uprising/i.test(t) },
+  { id: "psyop", label: "False Flags & Psy-Ops", test: (t) => /false flag|psy[- ]?(?:op|slop)|psyop|propaganda|media|msm\b|mockingbird|silent weapon|scripted|script\b|staged|theat(?:er|re)|spectacle|distraction|predictive programming|mk ultra|project artichoke|trauma|division|divide|deception|cia\b|jfk|9\/11|kirk|shooting|hoax|puppet|shill|honeypot|espionage/i.test(t) },
+  { id: "epstein", label: "Epstein & Blackmail", test: (t) => /epstein|ghislaine|wexner|blackmail|diddy|diddler|pedo|trafficking|missing kids|sound of freedom|human safari/i.test(t) },
+  { id: "weather", label: "Weather & Climate", test: (t) => /climate|weather|haarp|geo-?engineer|hurricane|earthquake|tectonic|fires?\b|burn|maui|jasper|floods|dew\b|dews\b|directe?d? energy|energy weapon|skies|spraying|sun-dimming|aerosol|cooling|warming|eclipse|cop28|water|drought|grid blackout|blackout|energy/i.test(t) },
+  { id: "occult", label: "Occult & Prophecy", test: (t) => /occult|satan|moloch|baal|illuminati|antichrist|prophec|end times|mark of the beast|666|crowley|moonchild|ritual|saturn|ishtar|demonic|biblical|messiah|apocalypse|marina abra|pope|snake eyes|judas|grammys|venom|snake/i.test(t) },
+  { id: "ufo", label: "UFOs & Aliens", test: (t) => /ufo|alien|blue beam|high ?jump|tr3b|comet/i.test(t) },
+  { id: "politics", label: "Trump & US Politics", test: (t) => /trump|biden|congress|elections?|democra|don’s|don's|fema|border|texas|d\.c\.|gun control|warp speed|charlie kirk|puppet politic/i.test(t) },
+  { id: "canada", label: "Canada & UK", test: (t) => /canada|trudeau|trucker|bonnie henry|bill c-63|jasper|north american|lapu lapu|poppy|\buk\b|carbon tax/i.test(t) },
+  { id: "depop", label: "Depopulation & NWO", test: (t) => /depopulation|population|birthrate|extinction|extermination|die-off|great dying|nwo|new world order|global (?:govern|communis|technocra|land)|one world|world government|agenda 2030|2030 agenda|ia2030|georgia guidestones|deagle|genocide|great narrative|globalist|great awakening/i.test(t) },
+];
+const EYES_VIDEOS = JSON.parse(readFileSync(join(__dirname, "eyesiswatchin-videos.json"), "utf8"));
+const fmtDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+SECTIONS.push({
+  id: "eyesVideos",
+  thumbAlt: true,
+  title: "EyesIsWatchin: All Podcast Episodes",
+  compactList: true,
+  sortable: true,
+  big: true,
+  filter: [...EYES_CATEGORIES, ...(EYES_VIDEOS.some((v) => !EYES_CATEGORIES.some((c) => c.test(v.title))) ? [{ id: "other", label: "Everything else" }] : [])],
+  filterPlaceholder: `Search all ${EYES_VIDEOS.length.toLocaleString("en-US")} videos\u2026`,
+  items: [
+    { href: "https://www.bitchute.com/channel/LzzSQpmQ4HUK/", title: "EyesIsWatchin on BitChute", standalone: true },
+    { href: "https://www.bitchute.com/channel/eyesiswatchinclips/", title: "Clips channel", standalone: true },
+    { href: "https://rumble.com/user/EyesIsWatchin", title: "Rumble", standalone: true },
+    { href: "https://x.com/EyesIsWatchin_", title: "X", standalone: true },
+    { href: "https://t.me/EyesIsWatchin", title: "Telegram", standalone: true },
+    ...EYES_VIDEOS.map((v, i) => {
+      const cats = EYES_CATEGORIES.filter((c) => c.test(v.title)).map((c) => c.id);
+      const href = `https://www.bitchute.com/video/${v.id}/`;
+      return {
+        href,
+        links: [{ label: "BitChute", href }],
+        title: v.title,
+        image: `https://static-3.bitchute.com/live/cover_images/LzzSQpmQ4HUK/${v.id}_640x360.jpg`,
+        listThumb: true,
+        meta: `${fmtDay(v.date)} \u00b7 ${fmtDuration(v.dur)} \u00b7 ${fmtViews(v.views)}`,
+        sortKeys: { i, v: v.views, d: v.dur },
+        cats: (cats.length ? cats : ["other"]).join(" "),
+      };
+    }),
+  ],
+});
 
 const FILTER_CSS = `/* Search box + category chips (same look as the chips on mes.fm/calculators). */
 .ls-filter { margin: 0 0 1em; }
@@ -2824,6 +2899,14 @@ ${page.sectionId === "mathYoutube" ? YT_TOPUP_HTML + "\n" + '<script src="/main_
 `;
 }
 
+/* noAds pages: take the deferred AdSense loader out (hub-theatre.js then marks the side bar data-no-ads by itself). */
+function stripAds(html, page) {
+  if (!page.noAds) return html;
+  const out = html.replace(/<!-- ADSENSE-DEFERRED:[\s\S]*?<\/script>\n/, "");
+  if (/adsbygoogle|googlesyndication/.test(out)) throw new Error(`${page.slug}: an AdSense loader is still in the page`);
+  return out;
+}
+
 async function main() {
   console.log(`Resolving link metadata for ${SECTIONS.flatMap((s) => s.items).length} items ...`);
   const meta = await resolveAllMeta(SECTIONS);
@@ -2836,7 +2919,7 @@ async function main() {
     if (page.ownBuild || page.tileOnly) continue; // generated by its own build.mjs (see PAGES)
     mkdirSync(page.outDir, { recursive: true });
     const outPath = join(page.outDir, "index.html");
-    writeFileSync(outPath, addImageLazyLoading(buildPage(meta, page)), "utf8");
+    writeFileSync(outPath, stripAds(addImageLazyLoading(buildPage(meta, page)), page), "utf8");
     console.log(`Wrote ${outPath}`);
   }
 }

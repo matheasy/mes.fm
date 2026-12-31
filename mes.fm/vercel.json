@@ -705,6 +705,7 @@
     { "source": "/:k(experiments-draft-playlist|experiment-draft)", "destination": "https://www.youtube.com/playlist?list=PLai3U8-WIK0FfZ_7hUuyO7xN8lp5oaDiu", "permanent": true },
     { "source": "/math-youtube", "destination": "/youtube", "permanent": true },
     { "source": "/:k(mestruth-youtube|youtube-truth|mestruth)", "destination": "/youtube-mestruth", "permanent": true },
+    { "source": "/:k(eyes-is-watchin|eyesiswatching|eyesiswatchin-videos|eyes-bitchute)", "destination": "/eyesiswatchin", "permanent": true },
     { "source": "/911truth-videos", "destination": "https://1drv.ms/u/s!As32ynv0LoaIh6USengFq-fY-nVmKQ?e=vIO31l", "permanent": true },
     { "source": "/911truth-odysee", "destination": "https://odysee.com/$/playlist/a4981c9731bec068847fd370b593769304b0b181", "permanent": true },
     { "source": "/:k(speech-extension|readaloud|read-aloud-extension|text-to-speech-extension|tts-extension)", "destination": "/read-aloud", "permanent": true },
