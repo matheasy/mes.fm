@@ -15,9 +15,10 @@
 		{ id: 'nuclear', name: 'Nuclear weapons', re: /\b(nuclear (test|weapon|strike|attack|war|detonation|launch)|nuke\b|nukes\b|atomic bomb)/i },
 		{ id: 'nato', name: 'Russia, NATO and Europe', re: /\b(nato|article 5|greenland|denmark)\b|\brussian?\b[^?]*\b(invade|clash|military action|missile|drone impact|attack)|\b(us|u\.s\.|united states) x russia\b/i },
 		{ id: 'asia', name: 'China, Taiwan and Asia', re: /\b(taiwan|north korea|south korea)\b|\bchina x (japan|philippines|india|taiwan)\b|\b(us|u\.s\.) x china\b/i },
-		{ id: 'mideast', name: 'Iran and the Middle East', re: /\b(iran|israel x turkey)\b/i }
+		{ id: 'mideast', name: 'Iran and the Middle East', re: /\b(iran|israel x turkey)\b/i },
+		{ id: 'americas', name: 'Cuba and Latin America', re: /\b(cuba|venezuela|colombia|mexico|panama)\b/i }
 	];
-	W.SKIP = /\b(election|elections|nominee|nomination|premier|president of|out as|out before|impeach|deal|agreement|accord|talks|diplomatic|meeting|meet|visit|visits|summit|ceasefire|cease-fire|truce|peace|enrich\w*|uranium|stockpile|reactor|license|npt|iaea|recogni[sz]e|join|joins|leave|leaves|withdraw|dissolve|ambassador|peacekeeping|airspace|leader|regime|tariff|sanction|inflation|oil|hormuz|blockade of iran|iranian blockade|ai\b|chip|bitcoin|recapture|blames?|number of)\b/i;
+	W.SKIP = /\b(resolution|congress|election|elections|nominee|nomination|premier|president of|out as|out before|impeach|deal|agreement|accord|talks|diplomatic|meeting|meet|visit|visits|summit|ceasefire|cease-fire|truce|peace|enrich\w*|uranium|stockpile|reactor|license|npt|iaea|recogni[sz]e|join|joins|leave|leaves|withdraw|dissolve|ambassador|peacekeeping|airspace|leader|regime|tariff|sanction|inflation|oil|hormuz|blockade of iran|iranian blockade|ai\b|chip|bitcoin|recapture|blames?|number of)\b/i;
 	// a question we show must also be about force being used
 	W.FORCE = /\b(war|invade|invades|invasion|clash|military action|attack|strike|missile|drone impact|nuclear test|nuke|nukes|blockade|blockades|article 5|declare|fighting)\b/i;
 	W.groupOf = function (title) {
@@ -111,6 +112,15 @@
 		[1618, "Thirty Years' War", 1], [1688, "Nine Years' War", 1], [1701, 'War of the Spanish Succession', 1], [1740, 'War of the Austrian Succession', 1],
 		[1756, "Seven Years' War", 1], [1792, 'French Revolutionary and Napoleonic Wars', 1], [1914, 'First World War', 0], [1939, 'Second World War', 0]
 	];
+	// This year's attacks by one of the big powers on another country, shown beside "Today's tension" for the visitor to weigh. They do NOT change
+	// a number by themselves: the model counts world wars only, and how much an event matters is the visitor's judgement.
+	// [date, what happened, source name, source URL], newest first; keep to what the source says and who says it.
+	W.EVENTS = [
+		['2026-12-28', 'The US bombed a naval shipyard in Havana, Cuba. President Trump said 32 bombs were dropped on a drone and missile site; Cuba said one person was hurt, denied having such weapons and cut diplomatic ties. Russia and China condemned the strike; no military reply by either was reported in the first two days.', 'Al Jazeera', 'https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know'],
+		['2026-02-28', 'The US and Israel began the 2026 war on Iran.', 'Al Jazeera', 'https://www.aljazeera.com/news/2026/3/6/cost-to-us-for-war-on-iran-is-3-7bn-in-first-100-hours-says-think-tank'],
+		['2026-01-03', 'The US struck Venezuela and captured President Nicolás Maduro.', 'Defense News', 'https://www.defensenews.com/pentagon/2026/01/03/us-strikes-venezuela-says-nicolas-maduro-has-been-captured/']
+	];
+	W.EVENTS_CHECKED = '2026-12-30';
 	W.HORIZONS = [1, 5, 10, 25];
 	// settings: all whole numbers, so a set of settings is a short code and the same settings always give the same code.
 	//   y0 = first year of the history counted, def = 0 world wars only / 1 broad, nuc = nuclear-age factor %, ten = today's tension %,

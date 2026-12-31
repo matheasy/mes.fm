@@ -296,7 +296,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play 4972597202172610188; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner; Inline add box
-- `world-war-odds.md`: MES World War Odds
+- `world-war-odds.md`: MES World War Odds; Cuba
 - `x.md`: MES X Archive
 - `youtube-audio.md`: MES YouTube Audio Analyzer; Tempo, key, spectrogram first; MES Loudness for Mac and Windows; MES Loudness for Android 1.1 (code 5), 2026-12-29
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?; Drag the charts, sliders, picture

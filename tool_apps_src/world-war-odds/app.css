@@ -68,6 +68,7 @@
 	#ww .ww-costs {list-style:none;margin:0;padding:0;}
 	#ww .ww-costs li {padding:.45em 0;border-bottom:1px solid var(--ww-line);font-size:.92em;line-height:1.45;}
 	#ww .ww-costs li:last-child {border-bottom:0;}
+	#ww .ww-ev {margin:.5em 0 0;} #ww .ww-ev summary {cursor:pointer;font-weight:bold;color:var(--ww-txt);}
 	#ww .ww-cd {color:var(--ww-mut);font-size:.9em;}
 	#ww .ww-upd {font-size:.85em;color:var(--ww-mut);}
 	#ww a {color:var(--ww-acc);}

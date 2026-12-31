@@ -377,6 +377,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ww .ww-costs {list-style:none;margin:0;padding:0;}
 	#ww .ww-costs li {padding:.45em 0;border-bottom:1px solid var(--ww-line);font-size:.92em;line-height:1.45;}
 	#ww .ww-costs li:last-child {border-bottom:0;}
+	#ww .ww-ev {margin:.5em 0 0;} #ww .ww-ev summary {cursor:pointer;font-weight:bold;color:var(--ww-txt);}
 	#ww .ww-cd {color:var(--ww-mut);font-size:.9em;}
 	#ww .ww-upd {font-size:.85em;color:var(--ww-mut);}
 	#ww a {color:var(--ww-acc);}
@@ -875,6 +876,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<p class="tu-note">Blends the model&rsquo;s yearly rate with the rate implied by a Polymarket world-war question. <span id="ww-mktn"></span></p>
 				</div>
 			</div>
+			<details class="ww-ev" open><summary>2026 strikes to weigh when you set today&rsquo;s tension</summary><ul class="ww-costs" id="ww-events"></ul><p class="tu-note">These do not move the numbers by themselves. The model counts world wars only; if you think an event makes one more likely, drag &ldquo;Today&rsquo;s tension&rdquo; up. Checked <span id="ww-evchk"></span>.</p></details>
 			<details class="ww-how"><summary>How these numbers are worked out</summary><ol class="ww-steps" id="ww-steps2"></ol><p class="tu-note">Chance within T years = 1 &minus; e<sup>&minus;H</sup>, where H is the yearly rate added up over T years (a Poisson model: each year carries the same small chance unless you set a change over time). It assumes world wars start at random at that rate; history gives very few examples, so small changes to the settings move the numbers a lot.</p></details>
 			<p><button type="button" class="tu-btn tu-btn--ghost" id="ww-reset">&#8634; Back to the suggested settings</button></p>
 
@@ -957,7 +959,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	</div>
 		<div class="tu-seo">
 			<h2>What are the chances of a world war? What the prediction markets are paying</h2>
-			<p>MES World War Odds puts the prediction-market questions closest to a much wider war on one free page: a <strong>Chinese invasion or blockade of Taiwan</strong>, a <strong>NATO&ndash;Russia</strong> or <strong>US&ndash;Russia military clash</strong>, Russia attacking a NATO or EU country, NATO's <strong>Article 5</strong>, <strong>nuclear tests</strong> and new nuclear states, a <strong>US&ndash;China clash</strong>, the Korean peninsula and the US and Iran. Next to them: the <strong>Doomsday Clock</strong> since 1947, the published estimates of what the 2026 Iran war has cost the US, and a calculator for putting the numbers together with your own judgement.</p>
+			<p>MES World War Odds puts the prediction-market questions closest to a much wider war on one free page: a <strong>Chinese invasion or blockade of Taiwan</strong>, a <strong>US invasion of Cuba</strong>, a <strong>NATO&ndash;Russia</strong> or <strong>US&ndash;Russia military clash</strong>, Russia attacking a NATO or EU country, NATO's <strong>Article 5</strong>, <strong>nuclear tests</strong> and new nuclear states, a <strong>US&ndash;China clash</strong>, the Korean peninsula and the US and Iran. Next to them: the <strong>Doomsday Clock</strong> since 1947, the published estimates of what the 2026 Iran war has cost the US, and a calculator for putting the numbers together with your own judgement.</p>
 			<h3>Where the numbers come from</h3>
 			<p>Every percentage is the price traders on <a href="https://polymarket.com/" rel="noopener">Polymarket</a> pay for a &ldquo;Yes&rdquo; share, which pays $1 if the event happens. A price of 4 cents is shown as 4%. We do not change, average or adjust these numbers. The page reads them again every few minutes and links each question to its page on Polymarket, where its exact rules are written out. Kalshi, the other large US prediction market, had no questions on these topics when the page was made.</p>
 			<h3>Is there a &ldquo;World War 3&rdquo; market?</h3>
@@ -1044,7 +1046,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/world-war-odds/js/world-war-odds.js?v=2" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/world-war-odds/js/world-war-odds.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
