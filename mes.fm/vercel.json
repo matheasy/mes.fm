@@ -192,6 +192,7 @@
     { "source": "/:k(hand-rankings|poker-hands|starting-hands)", "destination": "/poker?tab=ranks", "permanent": true },
     { "source": "/:k(tictactoe|tic-tac-to|tic-tak-toe|tictactoe-game|noughts-and-crosses|noughts-crosses|xo|x-and-o|ttt|ultimate-tic-tac-toe|gomoku|five-in-a-row|drop-four|qubic|3d-tic-tac-toe|notakto|order-and-chaos|misere-tic-tac-toe)", "destination": "/tic-tac-toe", "permanent": true },
     { "source": "/:k(mines|mine-sweeper|minesweeper-online|minesweeper-game)", "destination": "/minesweeper", "permanent": true },
+    { "source": "/:k(make-24|make24|24-game|24-card-game|24-solver|24-game-solver|math-card-game|mathduel|math-cards)", "destination": "/math-duel", "permanent": true },
     { "source": "/:k(klondike|klondike-solitaire|patience|solitaire-game|solitaire-online|play-solitaire|free-solitaire|card-solitaire|freecell|free-cell|freecell-solitaire|freecell-online|offline-solitaire|solitaire-offline)", "destination": "/solitaire", "permanent": true },
     { "source": "/:k(spider|spider-solitaire-online|spider-online|spider-game|spider-card-game|play-spider-solitaire|free-spider-solitaire)", "destination": "/spider-solitaire", "permanent": true },
     { "source": "/:k(connect4|connect-4|connectfour|four-in-a-row|4-in-a-row|connect-four-game|c4)", "destination": "/connect-four", "permanent": true },

@@ -1,0 +1,310 @@
+[
+ {
+  "kind": "number",
+  "n": 1,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-01"
+ },
+ {
+  "kind": "number",
+  "n": 2,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-02"
+ },
+ {
+  "kind": "number",
+  "n": 3,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-03"
+ },
+ {
+  "kind": "number",
+  "n": 4,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-04"
+ },
+ {
+  "kind": "number",
+  "n": 5,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-05"
+ },
+ {
+  "kind": "number",
+  "n": 6,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-06"
+ },
+ {
+  "kind": "number",
+  "n": 7,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-07"
+ },
+ {
+  "kind": "number",
+  "n": 8,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-08"
+ },
+ {
+  "kind": "number",
+  "n": 9,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-09"
+ },
+ {
+  "kind": "number",
+  "n": 10,
+  "colour": "blue",
+  "copies": 1,
+  "file": "blue-10"
+ },
+ {
+  "kind": "number",
+  "n": 1,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-01"
+ },
+ {
+  "kind": "number",
+  "n": 2,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-02"
+ },
+ {
+  "kind": "number",
+  "n": 3,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-03"
+ },
+ {
+  "kind": "number",
+  "n": 4,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-04"
+ },
+ {
+  "kind": "number",
+  "n": 5,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-05"
+ },
+ {
+  "kind": "number",
+  "n": 6,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-06"
+ },
+ {
+  "kind": "number",
+  "n": 7,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-07"
+ },
+ {
+  "kind": "number",
+  "n": 8,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-08"
+ },
+ {
+  "kind": "number",
+  "n": 9,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-09"
+ },
+ {
+  "kind": "number",
+  "n": 10,
+  "colour": "red",
+  "copies": 1,
+  "file": "red-10"
+ },
+ {
+  "kind": "number",
+  "n": 1,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-01"
+ },
+ {
+  "kind": "number",
+  "n": 2,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-02"
+ },
+ {
+  "kind": "number",
+  "n": 3,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-03"
+ },
+ {
+  "kind": "number",
+  "n": 4,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-04"
+ },
+ {
+  "kind": "number",
+  "n": 5,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-05"
+ },
+ {
+  "kind": "number",
+  "n": 6,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-06"
+ },
+ {
+  "kind": "number",
+  "n": 7,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-07"
+ },
+ {
+  "kind": "number",
+  "n": 8,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-08"
+ },
+ {
+  "kind": "number",
+  "n": 9,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-09"
+ },
+ {
+  "kind": "number",
+  "n": 10,
+  "colour": "green",
+  "copies": 1,
+  "file": "green-10"
+ },
+ {
+  "kind": "number",
+  "n": 1,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-01"
+ },
+ {
+  "kind": "number",
+  "n": 2,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-02"
+ },
+ {
+  "kind": "number",
+  "n": 3,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-03"
+ },
+ {
+  "kind": "number",
+  "n": 4,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-04"
+ },
+ {
+  "kind": "number",
+  "n": 5,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-05"
+ },
+ {
+  "kind": "number",
+  "n": 6,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-06"
+ },
+ {
+  "kind": "number",
+  "n": 7,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-07"
+ },
+ {
+  "kind": "number",
+  "n": 8,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-08"
+ },
+ {
+  "kind": "number",
+  "n": 9,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-09"
+ },
+ {
+  "kind": "number",
+  "n": 10,
+  "colour": "orange",
+  "copies": 1,
+  "file": "orange-10"
+ },
+ {
+  "kind": "special",
+  "sp": "sq",
+  "copies": 4,
+  "file": "special-square"
+ },
+ {
+  "kind": "special",
+  "sp": "rt",
+  "copies": 4,
+  "file": "special-root"
+ },
+ {
+  "kind": "special",
+  "sp": "pw",
+  "copies": 4,
+  "file": "special-power"
+ },
+ {
+  "kind": "rules",
+  "copies": 1,
+  "file": "rules-1"
+ },
+ {
+  "kind": "rules",
+  "copies": 1,
+  "file": "rules-2-powers"
+ }
+]

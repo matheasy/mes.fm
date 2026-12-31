@@ -1,0 +1,60 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu md" id="md">
+		<div class="md-tabs" role="tablist" aria-label="Math Duel sections">
+			<button type="button" class="md-tab" role="tab" data-t="play" aria-selected="true" aria-controls="md-p-play">Play</button><button type="button" class="md-tab" role="tab" data-t="solve" aria-selected="false" aria-controls="md-p-solve" tabindex="-1">Solver</button><button type="button" class="md-tab" role="tab" data-t="rules" aria-selected="false" aria-controls="md-p-rules" tabindex="-1">Rules</button>
+		</div>
+
+		<section id="md-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card md-game" id="md-game">
+				<div class="md-top">
+					<div class="md-seg" id="md-mode" role="group" aria-label="Who plays"><button type="button" data-v="solo">Alone</button><button type="button" data-v="daily">Daily 5</button><button type="button" data-v="cpu">Computer</button><button type="button" data-v="two">2 players</button></div>
+					<div class="md-seg" id="md-level" role="group" aria-label="Level"></div>
+					<div class="md-seg" id="md-skill" role="group" aria-label="How fast the computer is" hidden></div>
+					<label class="md-chk" id="md-facebox" hidden><input type="checkbox" id="md-face"> Sit face to face</label>
+					<span class="md-bar" id="md-bar"></span>
+				</div>
+				<p class="md-note" id="md-lnote"></p>
+
+				<div class="md-table" id="md-table">
+					<button type="button" class="md-buzz md-buzz--2" id="md-b2" hidden><span class="md-bn">Player 2</span> <b id="md-s2">0</b> <span class="md-bh">I have it! <kbd>L</kbd></span></button>
+					<div class="md-score" id="md-score"></div>
+					<div class="md-race" id="md-race" hidden><i id="md-racebar"></i><span id="md-racetext"></span></div>
+					<div class="md-board" id="md-board">
+						<div class="md-cards" id="md-cards" role="group" aria-label="Your cards"></div>
+						<div class="md-ops" id="md-ops" role="group" aria-label="Operations"></div>
+						<p class="md-status" id="md-status" role="status" aria-live="polite"></p>
+						<div class="md-act" id="md-act"></div>
+					</div>
+					<button type="button" class="md-buzz md-buzz--1" id="md-b1" hidden><span class="md-bn">Player 1</span> <b id="md-s1">0</b> <span class="md-bh">I have it! <kbd>A</kbd></span></button>
+				</div>
+			</div>
+			<p class="tu-note">Tap a card, an operation, then another card. The two become one. Keep going until one card is left and it says 24. Keys: <kbd>1</kbd>&ndash;<kbd>4</kbd> cards, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>P</kbd> special card, <kbd>U</kbd> undo, <kbd>R</kbd> start again, <kbd>H</kbd> hint, <kbd>N</kbd> next hand.</p>
+			<div class="tu-card" id="md-best"></div>
+		</section>
+
+		<section id="md-p-solve" role="tabpanel" aria-label="Solver" hidden>
+			<div class="tu-card">
+				<h2 class="md-h">Can these four cards make 24?</h2>
+				<p class="tu-note">For checking a hand of real cards. Any numbers from 0 to 99.</p>
+				<div class="md-srow" id="md-srow"><input class="tu-input" inputmode="numeric" maxlength="2" aria-label="First card" value="3"><input class="tu-input" inputmode="numeric" maxlength="2" aria-label="Second card" value="3"><input class="tu-input" inputmode="numeric" maxlength="2" aria-label="Third card" value="8"><input class="tu-input" inputmode="numeric" maxlength="2" aria-label="Fourth card" value="8"></div>
+				<div class="md-seg" id="md-ssp" role="group" aria-label="Special card"><button type="button" data-v="" aria-pressed="true">No special</button><button type="button" data-v="sq" aria-pressed="false">x²</button><button type="button" data-v="rt" aria-pressed="false">√x</button><button type="button" data-v="pw" aria-pressed="false">xʸ</button></div>
+				<div id="md-sout" aria-live="polite"></div>
+			</div>
+		</section>
+
+		<section id="md-p-rules" role="tabpanel" aria-label="Rules" hidden>
+			<div class="tu-card md-rules">
+				<h2 class="md-h">How to play</h2>
+				<p>Four number cards are turned up. Use <strong>each card exactly once</strong> with + &minus; &times; &divide; and brackets to make <strong>24</strong>. The first player to see a way takes the hand. First to five hands wins.</p>
+				<p class="md-ex"><b>2 &nbsp; 3 &nbsp; 4 &nbsp; 6</b> &rarr; 2 &times; 3 = 6, 6 &times; 4 = 24 &hellip; but the 6 is left over. Try again: 6 &times; 4 = 24, 3 &minus; 2 = 1, 24 &times; 1 = <strong>24</strong> &#10003;</p>
+				<h3>Special cards (Powers level)</h3>
+				<ul class="md-sps"><li><b class="md-mini">x²</b> <span><strong>Square</strong> one number: 5 becomes 25.</span></li><li><b class="md-mini">√x</b> <span><strong>Root</strong> of one number, if it comes out exactly: 9 becomes 3.</span></li><li><b class="md-mini">xʸ</b> <span><strong>Power</strong>: raise one number to another. 2 and 5 become 2⁵ = 32.</span></li></ul>
+				<p>One special card is turned up beside the four numbers. It must be used once, at any point, also on a result you made along the way.</p>
+				<h3>Two players on one screen</h3>
+				<p>Look at the cards. The first to see a way presses their button (<kbd>A</kbd> or <kbd>L</kbd>) and has 45 seconds to play it. If they don&rsquo;t make it, the other player gets 45 seconds. &ldquo;Sit face to face&rdquo; turns the board toward whoever pressed.</p>
+				<h3>With real cards</h3>
+				<p>Take the ace (1) to 10 from an ordinary pack: that is the Normal level. A random hand of real cards can be impossible (149 of the 715 different hands are). When everyone gives up, type it into the <button type="button" class="md-link" id="md-gosolve">Solver</button> to see who missed what.</p>
+			</div>
+		</section>
+	</div>
+{{SEO}}

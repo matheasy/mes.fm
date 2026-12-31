@@ -2319,6 +2319,13 @@ APPS = {
                 tag="Play backgammon, learn the odds.", accent="#7c2d12", dark="#5c210d", tint="#fbeadf",
                 desc="Play backgammon free in your browser against the computer at three levels, with legal-move hints, the doubling cube, undo, a pip count, the odds of every roll and your win / loss statistics kept on your device.",
                 js_v="5"),
+    # MES Math Duel (2026-12-30, mes.fm/math-duel; /edits 9548e7d92f0f): make 24 from four cards, four levels (Powers = a square / root / power card),
+    # alone, daily five, against the computer, two players on one screen, solver. lib.js = MESDuel, tests math-duel-tests.js. Printed deck: print/math-duel/.
+    "math-duel": dict(title="MES Math Duel", page_title="Make 24 Card Game: Play Math Duel Free, Alone, Against the Computer or 2 Players",
+                tag="Four cards. Make 24. Be first.", accent="#6d28d9", dark="#4c1d95", tint="#ede7fb",
+                desc="Free make 24 math card game: use four number cards with plus, minus, times and divide to make 24. Every hand can be solved. Four levels, with square, root and power cards, five daily hands, a computer opponent, two players on one screen and a solver for real cards.",
+                meta_desc="Make 24 from four cards. Free math card game with solvable hands only: play alone, race the computer or a friend on one screen, plus a 24 solver.",
+                js_v="1", pre_js=["/main_js/panel-view.js"], vars={"SEO": "@seo/en.html"}, faq_ld=True),
     "tic-tac-toe": dict(title="MES Tic-Tac-Toe", page_title="Tic-Tac-Toe: Play Free Against the Computer, a Friend or Online",
                 tag="Fifteen ways to play noughts and crosses.", accent="#0b6e99", dark="#08557a", tint="#ddf0f9",
                 desc="Play tic-tac-toe free against the computer at three levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with 15 variants: classic, misère, wild, numerical, 4 × 4, gomoku, drop four, ultimate tic-tac-toe, 3D Qubic, Notakto, Order & Chaos and your own board size.",

@@ -132,6 +132,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `march-madness.md`: MES March Madness
 - `market-cap.md`: MES Market Cap
 - `materials.md`: MES Mechanics of Materials; Materials figures; Materials; Bending tab + Bending Stress Calculator; Tensile unload / reload cycles; Voids & Ductile Fracture Simulator
+- `math-duel.md`: MES Math Duel; Printed deck
 - `matrix-calculator.md`: Matrix Calculator
 - `merch.md`: MES merch shop; Google Merchant Center (owner's decision, 2026-12-29): leave it alone
 - `metric-tensor.md`: Metric Tensor Explorer
