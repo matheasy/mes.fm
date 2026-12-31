@@ -209,7 +209,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-brand-header-names.md`: `brand_header_names.py`
 - `script-build-all-apps.md`: `build_all_apps.py`
 - `script-build-comments-archive.md`: `build_comments_archive.py`
-- `script-build-hive-mirrors.md`: `build_hive_mirrors.py`
+- `script-build-hive-mirrors.md`: `build_hive_mirrors.py`; Dead pictures are page-local; Raw `#` in old thumbnail addresses
 - `script-build-links-page.md`: `build_links_page.py`
 - `script-build-llms-txt.md`: `build_llms_txt.py`
 - `script-build-math-article-mirrors.md`: `build_math_article_mirrors.py`
