@@ -297,7 +297,8 @@
         "6833587418": "polls", "6833587925": "timer", "6836608312": "copytext", "6836920574": "dimvolume", "6837411404": "audio",
         "6840862916": "pdf", "6841189194": "car", "6845909584": "blocks", "6846637645": "storage", "6847478686": "gpscamera", "6847975052": "bible",
         "6841188586": "kids", "6835241493": "openlimits", "6850480337": "gallery", "6846637539": "scan", "6847472156": "freekick",
-        "6851357290": "landsnip", "6851374973": "avatar", "6850784010": "dyeburst", "6851542052": "notes", "6851543192": "docx", "6851542766": "text", "6851872045": "calendar", "6851825191": "music", "6851840033": "video", "6851834817": "photo", "6851835165": "draw", "6851836183": "simulators", "6851895119": "calculators" };
+        "6851357290": "landsnip", "6851374973": "avatar", "6850784010": "dyeburst", "6851542052": "notes", "6851543192": "docx", "6851542766": "text", "6851872045": "calendar", "6851825191": "music", "6851840033": "video", "6851834817": "photo", "6851835165": "draw", "6851836183": "simulators", "6851895119": "calculators",
+        "6851991569": "typing", "6851990039": "converter", "6851929877": "math", "6851984021": "weather", "6851990111": "sky", "6851988764": "tools" };
     function androidMenu() {
         if (/^\/mobile-apps(\.html)?\/?$/.test(location.pathname)) return;
         var key = (document.querySelector("#android-testers-banner[data-mes-tester]") || { getAttribute: function () { return ""; } }).getAttribute("data-mes-tester");
@@ -305,7 +306,7 @@
         if (!key && ios.length) { var m = (ios[0].getAttribute("href") || "").match(/id(\d{6,})/); key = m && ANDROID_BY_IOS[m[1]]; }
         if (!key) {                                                     // Android-only apps (no iPhone item, no tester note on the page)
             var pth = location.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "");
-            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/landsnip": "landsnip", "/notes": "notes", "/excel": "sheets", "/docx": "docx", "/text": "text", "/video": "video", "/chords": "music", "/metronome": "music", "/tuner": "music", "/brick-crash-test": "brickbuilder", "/watch": "gallery", "/photo": "photo", "/draw": "draw", "/calendar": "calendar", "/reminder": "calendar" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
+            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/landsnip": "landsnip", "/notes": "notes", "/excel": "sheets", "/docx": "docx", "/text": "text", "/video": "video", "/chords": "music", "/metronome": "music", "/tuner": "music", "/brick-crash-test": "brickbuilder", "/watch": "gallery", "/photo": "photo", "/draw": "draw", "/calendar": "calendar", "/reminder": "calendar", "/weather": "weather" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
         }
         if (!key || document.querySelector("li[data-mandroid]")) return;
         var href = "/mobile-apps#android-" + key, tip = "Ready on Android: 2 taps to install (Google Play lists new apps after 12 installs)";
