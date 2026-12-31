@@ -210,7 +210,7 @@ const PAGES = [
   { slug: "latex", href: "/latex", logo: "latex-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "LaTeX Render" },
   { slug: "symbols", href: "/symbols", logo: "symbols-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "Math Symbols Copier" },
   { slug: "2d-graphing-calculator", href: "/2d-graphing-calculator", logo: "graphing-calculator-2d-logo.png?v=3", iconVersion: 1, tileOnly: true, tileLabel: "2D Graphing Calculator" },
-  { slug: "3d-graphing-calculator", href: "/3d-graphing-calculator", logo: "graphing-calculator-3d-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "3D Graphing Calculator" },
+  { slug: "3d-graphing-calculator", href: "/3d-graphing-calculator", logo: "graphing-calculator-3d-logo.png?v=2", iconVersion: 1, tileOnly: true, tileLabel: "3D Graphing Calculator" },
   { slug: "cas-calculator", href: "/cas-calculator", logo: "cas-calculator-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "CAS Calculator" },
   { slug: "calculator", href: "/calculator", logo: "calculator-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "Calculator" },
   { slug: "derivative-calculator", href: "/derivative-calculator", logo: "derivative-calculator-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "Derivative Calculator" },
