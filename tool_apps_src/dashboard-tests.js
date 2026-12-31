@@ -93,6 +93,13 @@ t('Pixagram: coins received, private memos, pictures', () => {
   const p = D.pixPosts({ result: [{ author: 'mes', permlink: 'a', body: 'x ![t](https://i.test/1.png) y', json_metadata: { image: 'data:image/svg+xml;base64,AAAA' }, payout: 0.3, is_paidout: false }, { author: 'mes', permlink: 'b', body: 'none', json_metadata: '' }] });
   assert.strictEqual(p[0].thumb, 'https://i.test/1.png'); assert.strictEqual(p[1].thumb, null); assert.strictEqual(p[0].url, 'https://pixagram.com/@mes/a');
 });
+t('Pixagram opens the post that started a thread, not a reply', () => {
+  const r = { url: '/portal-130022/@rex/hf-32-emergency-matus-wa-1798557918844#@matias/re-matus-re-rex-hf32-response-20261229-2008-my9wovgl', author: 'matias', permlink: 're-matus-re-rex-hf32-response-20261229-2008-my9wovgl', body: 'hi' };
+  assert.strictEqual(D.pixRoot(r), 'https://pixagram.com/portal-130022/@rex/hf-32-emergency-matus-wa-1798557918844');
+  const x = D.pixReplies({ result: [r] })[0]; assert.strictEqual(x.url, D.pixRoot(r)); assert.strictEqual(x.alt, 'https://pixtopia.net/p/matias/' + r.permlink);
+  assert.strictEqual(D.pixRoot(null), null); assert.strictEqual(D.pixRoot({ url: 'nonsense' }), null);
+  D.pixReplies(J('pix-replies-mes.json')).forEach((y) => assert.ok(/^https:\/\/pixagram\.com\/[a-z0-9-]+\/@[a-z0-9.-]+\/[a-z0-9-]+$/.test(y.url), y.url));
+});
 t('Pixa posts on both sites', () => {
   assert.strictEqual(D.pixtopia('https://pixagram.com/@matus/re-rex-hf32-response-20261229-2008'), 'https://pixtopia.net/p/matus/re-rex-hf32-response-20261229-2008');
   assert.strictEqual(D.pixtopia('https://pixagram.com/@mes'), 'https://pixtopia.net/u/mes');
@@ -188,6 +195,7 @@ function fakeFetch(opts) {
       const name = { 'bridge.get_profile': 'profile-', 'condenser_api.get_accounts': 'accounts-', 'bridge.account_notifications': 'notifs-', 'condenser_api.get_account_history': 'transfers-' }[j.method];
       if (name) return ok(F('pix-' + name + a + '.json'));
       if (j.method === 'condenser_api.get_dynamic_global_properties') return ok(F('pix-dgp.json'));
+      if (j.method === 'bridge.get_post') return ok(JSON.stringify({ result: { url: '/portal-9/@root/the-thread#@' + p.author + '/' + p.permlink } }));
       if (j.method === 'bridge.get_account_posts') return ok(F('pix-' + (p.sort === 'replies' ? 'replies-' : 'posts-') + a + '.json'));
     }
     if (/hive|deathwing/.test(u.hostname)) {
@@ -224,11 +232,11 @@ function res() { const r = { code: 0, headers: {}, body: null }; r.setHeader = (
     t('build: Pixagram inbox, wallet and coins', () => {
       const s = by['pixagram:mes'], m = by['pixagram:mathiew'];
       assert.ok(s.stats.followers >= 15 && m.stats.followers >= 84);
-      assert.ok(s.inbox.some((x) => x.kind === 'comment' && /^https:\/\/pixagram\.com\/@/.test(x.url)) && s.inbox.some((x) => x.kind === 'follow') && !s.inbox.some((x) => x.kind === 'reply'));
+      assert.ok(s.inbox.some((x) => x.kind === 'comment' && /^https:\/\/pixagram\.com\/[a-z0-9-]+\/@/.test(x.url)) && s.inbox.some((x) => x.kind === 'follow') && !s.inbox.some((x) => x.kind === 'reply'));
       assert.strictEqual(s.inbox.filter((x) => x.kind === 'transfer').length, 2); assert.ok(m.inbox.some((x) => x.kind === 'reblog'));
       assert.ok(!m.inbox.some((x) => x.kind === 'transfer'), 'coins mathiew sent are not in the inbox');
       assert.ok(s.extra.pixWallet.power > 0 && s.extra.pendingPxs >= 0 && s.extra.unread === undefined);
-      assert.ok(s.uploads.length && s.uploads.every((v) => v.cur === 'PXS' && /^https:\/\/pixagram\.com\/@/.test(v.url) && !/^data:/.test(v.thumb)));
+      assert.ok(s.uploads.length && s.uploads.every((v) => v.cur === 'PXS' && /^https:\/\/pixagram\.com\/[a-z0-9-]+\/@/.test(v.url) && !/^data:/.test(v.thumb)));
       assert.ok(!/peakd\.com\/@|data:image/.test(JSON.stringify([s, m])), 'no Hive links, no data pictures');
       assert.ok(/Private messages are not here/.test(s.notes[0]));
     });

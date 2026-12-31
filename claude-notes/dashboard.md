@@ -18,3 +18,7 @@
   `/api/v1/post/<id>/comments?sort=newest_first&all_comments=true` (nested replies; link = post + `/comment/<id>`). Trap: a browser-like User-Agent gets a
   Cloudflare 403, a plain client name is let in, so this adapter sends its own. Comments are read for the newest 6 of the 15 newest posts that have any. Real
   comments are not kept as fixtures (public repo). Not checked: whether Vercel's addresses are let in too; if not, the card says "failed" and the rest works.
+- **Pixagram opens threads, not replies** (2026-12-30, /edits 1bd745b2e61b, js_v 10). Its address needs community + author + permlink of the post that started the
+  thread (`/portal-130022/@rex/hf-32-...`); `/@matias/re-matus-...` does not open. `D.pixRoot(p)` makes it from the `url` the bridge gives with every post and reply
+  (`/portal/@root/slug#@me/my-reply`). Mentions and reblogs only name the reply, so the adapter asks `bridge.get_post` for up to 12 it does not know yet. `alt` on an
+  inbox item = the reply itself on pixtopia.net.

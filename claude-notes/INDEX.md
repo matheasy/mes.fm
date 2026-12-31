@@ -54,7 +54,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `curling.md`: MES Curling Simulator; `lib.js`; `app.js`
 - `darkroom.md`: MES Darkroom
-- `dashboard.md`: MES Dashboard; Pixagram; Pixtopia + Substack
+- `dashboard.md`: MES Dashboard; Pixagram; Pixtopia + Substack; Pixagram opens threads, not replies
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
