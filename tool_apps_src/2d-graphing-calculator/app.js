@@ -135,7 +135,7 @@
 		var box = $('gc-rows'); box.innerHTML = '';
 		rows.forEach(function (r) {
 			var el = document.createElement('div'); el.className = 'gc-row' + (r.id === activeId ? ' is-active' : ''); el.dataset.id = r.id;
-			el.innerHTML = '<input type="color" class="gc-color" aria-label="Colour" value="' + r.color + '">' +
+			el.innerHTML = '<input type="color" class="gc-color" aria-label="Colour" aria-haspopup="dialog" title="Colour" value="' + r.color + '">' +
 				'<div class="gc-rowmain"><textarea class="gc-in" rows="1" wrap="soft" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="y = x^2  or: graph a circle with radius 3" aria-label="Expression"></textarea><div class="gc-msg"></div></div>' +
 				'<button type="button" class="gc-ibtn gc-opts" aria-label="Settings of this equation" aria-expanded="' + (optOpen === r.id) + '" title="Settings: label on the graph, thickness, dashes, axis names"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.6 2.9 1.7.7L18.8 4l2.8 2.8-1.6 2.5.7 1.7L23 11.5v1l-2.3.6-.7 1.7 1.6 2.4-2.8 2.8-2.5-1.6-1.7.7L14 22h-4l-.6-2.9-1.7-.7L5.2 20l-2.8-2.8L4 14.7l-.7-1.7L1 12.5v-1l2.3-.6.7-1.7L2.4 6.8 5.2 4l2.5 1.6 1.7-.7zM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg></button>' +
 				'<button type="button" class="gc-ibtn gc-eye" aria-label="Show or hide" aria-pressed="' + r.show + '" title="Show / hide">◉</button>' +
@@ -161,6 +161,7 @@
 	function setActive(id) { activeId = id; Array.prototype.forEach.call($('gc-rows').children, function (el) { el.classList.toggle('is-active', +el.dataset.id === id); }); scheduleKeys(); }
 	function askRow(r) { try { return window.MESAsk && /[a-z]{3,}/i.test(r.text) ? MESAsk.graph(/^(graph|plot|draw|sketch|show)\b/i.test(r.text) ? r.text : 'graph ' + r.text, 2) : null; } catch (e) { return null; } }
 	var boxRows = $('gc-rows');
+	if (window.MESColors) MESColors.attach(boxRows, '.gc-color', { home: layoutEl, first: GC.PALETTE });
 	boxRows.addEventListener('input', function (e) {
 		var el = e.target.closest('.gc-row'); if (!el) return; var r = rowById(el.dataset.id);
 		if (e.target.classList.contains('gc-in')) { if (/[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/[\r\n]+/g, ' '); autosize(e.target); r.text = e.target.value; changed(); }
