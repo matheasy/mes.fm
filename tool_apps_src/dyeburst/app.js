@@ -158,16 +158,17 @@
 		var g = run.g, L = LV[run.level - 1], undo = g.over !== "win" && g.hist.length && g.hist[g.hist.length - 1].coins >= D.COST.undo;
 		if (run.demo) { run.demo = null; ov('<h3>That is one way to do it</h3><p>' + g.n + " shots, and not one coin spent.</p><div class=\"db-bs\">" + btn("retry", "▶︎ Now you", 1) + btn("menu", "☰ Levels") + "</div>"); return; }
 		if (run.md === "l" && g.over === "win") {
-			var s = g.n <= L.s3 ? 3 : g.n <= L.s2 ? 2 : 1, was = S.stars[run.level] || 0, more = run.level < LV.length;
+			var s = g.n <= L.s3 ? 3 : g.n <= L.s2 ? 2 : 1, was = S.stars[run.level] || 0, more = run.level < LV.length, gift = STAR * Math.max(0, s - was) + (!was && run.level % 10 === 0 ? TENTH : 0);
+			if (gift) { S.purse += gift; g.coins = S.purse; S.st.coins += gift; }
 			S.stars[run.level] = Math.max(was, s); if (!S.best[run.level] || g.n < S.best[run.level]) S.best[run.level] = g.n;
 			if (more) S.lvl = run.level + 1;
 			snd("win"); if (!S.calm) for (var i = 0; i < 5; i++) burstAt(4 + i * 3.5, 6 + (i % 2) * 4, 1 + i, 16);
 			ov('<div class="db-stars" role="img" aria-label="' + plural(s, "star") + '">' + "★★★".slice(0, s) + "<i>" + "★★★".slice(s) + "</i></div><h3>Level " + run.level + ' done</h3><div class="db-res"><span><b>' + num(g.sc) + "</b> points</span><span><b>" + g.n + "</b> of " + g.lim + " shots</span></div>" +
-				(s < 3 ? '<p class="s">Three stars: ' + L.s3 + " shots or fewer.</p>" : "") + (more ? "" : "<p>You have cleared the last level. Well played!</p>") + '<div class="db-bs">' + (more ? btn("next", "Next level ▶︎", 1) : "") + btn("retry", "↺ Again", !more) + btn("menu", "☰ Levels") + shareBtn() + "</div>");
+				(gift ? '<p class="db-gift">＋' + gift + " coins" + " for " + (s > was ? plural(s - was, "new star") : "") + (!was && run.level % 10 === 0 ? " and level " + run.level : "") + "</p>" : "") + (s < 3 ? '<p class="s">Three stars: ' + L.s3 + " shots or fewer.</p>" : "") + (more ? "" : "<p>You have cleared the last level. Well played!</p>") + '<div class="db-bs">' + (more ? btn("next", "Next level ▶︎", 1) : "") + btn("retry", "↺ Again", !more) + btn("menu", "☰ Levels") + shareBtn() + "</div>");
 		} else if (run.md === "l") {
 			snd("lose");
 			ov("<h3>" + (g.over === "shots" ? "Out of bubbles" : "The bubbles reached the line") + "</h3><p>" + plural(D.left(g), "coloured bubble") + " left. You have " + plural(g.coins, "coin") + '.</p><div class="db-bs">' +
-				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "Show me") + btn("menu", "☰ Levels") + "</div>");
+				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (g.over === "shots" && g.coins >= D.COST.more10 ? btn("more10", "＋10 bubbles (" + D.COST.more10 + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "Show me") + btn("menu", "☰ Levels") + "</div>");
 		} else {
 			pay(); snd(g.over === "done" ? "win" : "lose");
 			ov("<h3>" + (run.md === "d" ? "Daily board " + esc(run.date) : "Endless") + (run.paid.rec ? " · new best!" : "") + '</h3><p style="font-size:1.8em;font-weight:700;margin:.1em 0">' + num(g.sc) + ' <small style="font-size:.55em">points</small></p><p class="s">' + plural(g.n, "shot") + ", " + num(g.popped) + " burst, " + num(g.dropped) + " fell, biggest shot " + g.best + "." +
@@ -213,16 +214,24 @@
 	}
 	function closeOv() { if (ovEl.hidden) return; ovEl.hidden = true; ovEl.innerHTML = ""; try { (lastFocus && document.contains(lastFocus) && stage.contains(lastFocus) ? lastFocus : stage).focus({ preventScroll: true }); } catch (e) { /* fine */ } dirty = true; }
 	function open(i) { return S.any || i === 1 || (run.md === "l" && i === run.level) || !!S.stars[i - 1] || !!S.stars[i]; }
-	function menu() {
-		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
+	/* 250 levels are shown fifty at a time; "s" = the finished ones that still miss a star */
+	var CH = 50, chap = 0, STAR = 5, TENTH = 30;
+	function firstOpen() { for (var i = 1; i <= LV.length; i++) if (!S.stars[i]) return i; return LV.length; }
+	function menu(keep) {
+		keep = keep === 1; if (!keep) chap = Math.floor(((run.md === "l" ? run.level : firstOpen()) - 1) / CH);
+		var go = firstOpen(), list = [], n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
 		var h = "<h3>MES Bubble Burst</h3><div class=\"db-modes\">" +
 			'<button type="button" data-o="d">Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
 			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
 			'<button type="button" data-o="z">Relax<small>No limits</small></button><button type="button" data-o="look">Bubble look<small>Paper, hearts, blocks, neon...</small></button></div>' +
-			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
-		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
+			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p>" + (S.stars[go] || run.md === "l" && run.level === go ? "" : '<div class="db-bs">' + btn("goon", "▶︎ Go on with level " + go, 1) + "</div>") + '<div class="db-chs" role="group" aria-label="Which levels">';
+		for (i = 0; i * CH < LV.length; i++) h += '<button type="button" class="db-ch" data-o="ch:' + i + '" aria-pressed="' + (chap === i) + '">' + (i * CH + 1) + "–" + Math.min(LV.length, (i + 1) * CH) + "</button>";
+		h += '<button type="button" class="db-ch" data-o="ch:s" aria-pressed="' + (chap === "s") + '">Stars to win</button></div><div class="db-lvs">';
+		for (i = 1; i <= LV.length; i++) if (chap === "s" ? S.stars[i] && S.stars[i] < 3 : Math.floor((i - 1) / CH) === chap) list.push(i);
+		if (!list.length) h += '<p style="grid-column:1/-1;margin:.3em 0">' + (n ? "Three stars on every level you have finished. Well played!" : "Finish a level first.") + "</p>";
+		list.forEach(function (i) { h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>"; });
 		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "Show me level " + run.level) : "") + btn("snd", S.snd ? "Sound: on" : "Sound: off") + btn("sym", S.sym ? "◆ Signs on" : "◇ Signs off") + btn("look", "Bubble look") + btn("any", S.any ? "Any level: on" : "Any level: off") + btn("full", S.full ? "Whole aim line: on" : "Whole aim line: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "Leaderboard") + btn("stats", "Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
-		ov(h, 1);
+		ov(h, 1); if (keep) { var pr = ovEl.querySelector('.db-ch[aria-pressed="true"]'); if (pr) pr.focus({ preventScroll: true }); ovEl.scrollTop = Math.max(0, ovEl.querySelector(".db-chs").offsetTop - 60); return; }
 		var cur = ovEl.querySelector(".db-lv.now"); if (cur && cur.scrollIntoView && ovEl.scrollHeight > ovEl.clientHeight) ovEl.scrollTop = Math.max(0, cur.offsetTop - ovEl.clientHeight / 2);
 	}
 	function how() {
@@ -243,6 +252,9 @@
 		else if (o === "retry" || o === "fresh") again();
 		else if (o === "demo") start("l", { level: run.level, demo: 1 });
 		else if (o === "more") doAct(A.more);
+		else if (o === "more10") doAct(A.more10);
+		else if (o === "goon") start("l", { level: firstOpen() });
+		else if (/^ch:/.test(o)) { chap = o.slice(3) === "s" ? "s" : +o.slice(3); menu(1); }
 		else if (o === "undo") doAct(A.undo);
 		else if (o === "d" || o === "e" || o === "z") start(o);
 		else if (o === "snd") { sound(); menu(); }
@@ -275,7 +287,7 @@
 		var name = run.md === "l" ? "Level " + run.level : run.md === "d" ? "Daily board" : run.md === "e" ? "Endless" : "Relax";
 		var sub = run.demo ? "Showing a solution" : g.lim ? plural(Math.max(0, g.lim - g.n), "shot") + " left" : plural(g.n, "shot");
 		if (g.press && !run.demo) sub += " · ceiling in " + (g.press - g.n % g.press);
-		$("db-hname").textContent = name; $("db-hsub").textContent = sub; $("db-hscore").textContent = num(g.sc);
+		$("db-hname").textContent = name; $("db-hsub").textContent = sub; $("db-hsub").classList.toggle("low", !!(g.lim && !run.demo && !g.over && g.lim - g.n <= 5)); $("db-hscore").textContent = num(g.sc);
 		$("db-hst").textContent = g.streak > 1 ? "streak ×" + g.streak : "points";
 		var c = $("db-hcoins"), t = num(g.coins); if (c.textContent !== t) { c.textContent = t; var box = $("db-hcoin"); box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); }
 	}

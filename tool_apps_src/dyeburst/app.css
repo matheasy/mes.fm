@@ -89,6 +89,8 @@
 	#db .db-lvs {display:grid;grid-template-columns:repeat(auto-fill, minmax(52px, 1fr));gap:6px;}
 	#db .db-lv {cursor:pointer;border-radius:10px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);min-height:50px;padding:4px 2px;font-weight:700;font-size:1em;line-height:1.15;}
 	#db .db-lv i {display:block;font-style:normal;font-size:12px;letter-spacing:1px;color:var(--dbs-gold);min-height:14px;}
+	#db .db-chs {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;} #db .db-ch {flex:1 1 auto;cursor:pointer;border-radius:999px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);min-height:40px;padding:4px 12px;font-weight:700;font-size:0.9em;white-space:nowrap;} #db .db-ch[aria-pressed="true"] {outline:3px solid var(--dbs-gold);outline-offset:-1px;}
+	#db .db-gift {color:var(--dbs-gold);font-weight:700;margin:0.3em 0;} #db #db-hsub.low {font-weight:800;color:var(--dbs-gold);}
 	#db .db-lv.now {outline:3px solid var(--dbs-gold);outline-offset:-1px;}
 	#db .db-lv[aria-disabled="true"] {opacity:0.38;cursor:default;}
 	#db .db-bs {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}

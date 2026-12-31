@@ -1,5 +1,5 @@
 /* Makes tool_apps_src/dyeburst/levels.js: node tool_apps_src/dyeburst/make-levels.js [--apply]
-   100 levels = pattern + colours + extras (table below), every row filled from wall to wall (a gap in the pattern becomes background bubbles); a beam search plays each one with its own fixed bubble order and no coins.
+   250 levels = pattern + colours + extras (table below), every row filled from wall to wall (a gap in the pattern becomes background bubbles); a beam search plays each one with its own fixed bubble order and no coins.
    sol = that solution; shots / 3-star and 2-star limits come from its length. After a rule change in lib.js run it again. */
 const fs = require('fs'), path = require('path');
 const D = require('./lib.js');
@@ -26,6 +26,26 @@ const P = {
   islands: (r, x, y, o) => r > 1 && Math.abs(Math.sin((x + 1) * 4.7)) < 0.42 ? -1 : (Math.floor((x + 1) * 1.99) * 2 + Math.floor(r / 2)) % o.nc,
   smile: (r, x, y, o) => { const d = Math.hypot(x, (y - 0.5) * 1.9); if (r === 0) return 2; if (d > 1.02) return -1; if (Math.hypot(Math.abs(x) - 0.38, (y - 0.32) * 1.8) < 0.2) return 1; if (y > 0.6 && d > 0.45 && d < 0.8) return 1; return 0; },
 };
+const PN = Object.keys(P);                                             // the patterns of levels 1-100: their order is part of those levels
+/* patterns of 2026-12-30, for levels 101-250 */
+Object.assign(P, {
+  spiral: (r, x, y, o) => { const X = x * 5, Y = (y - 0.5) * o.rows * 0.87, a = Math.atan2(Y, X) / Math.PI / 2 + 0.5; return Math.floor((Math.hypot(X, Y) / 1.9 + a) * 1.0001 + 9) % o.nc; },
+  blocks: (r, x, y, o) => (Math.floor((x + 1) * 5 / 3) + Math.floor(r / 3) * 2) % o.nc,
+  snake: (r, x, y, o) => { const b = Math.floor(r / 3), t = r % 3; return t < 2 ? b % o.nc : (b % 2 ? x < -0.6 : x > 0.6) ? b % o.nc : -1; },
+  castle: (r, x, y, o) => { const Y = 1 - y; if (Y > 0.75) return Math.floor((x + 1) * 5) % 2 ? -1 : 0; if (Y < 0.35 && Math.abs(x) < 0.25) return 1; return (Math.floor(r / 2) + (Math.abs(x) > 0.6 ? 1 : 0)) % (o.nc - 1) + 1; },
+  flower: (r, x, y, o) => { const X = x * 1.2, Y = (y - 0.45) * 2.2, d = Math.hypot(X, Y), a = Math.atan2(Y, X); if (d < 0.32) return 1; return d < 0.72 + 0.34 * Math.cos(a * 5) ? 0 : -1; },
+  cat: (r, x, y, o) => { const X = Math.abs(x); if (y < 0.3) return X > 0.35 && X < 0.8 && y > (Math.abs(X - 0.58) - 0.02) ? 0 : -1; if (Math.hypot(X - 0.36, (y - 0.52) * 1.5) < 0.16) return 1; if (X < 0.14 && y > 0.62 && y < 0.76) return 2; return Math.hypot(x * 0.95, (y - 0.62) * 1.9) < 0.92 ? 0 : -1; },
+  stairs: (r, x, y, o) => (Math.floor((x + 1) * 2.4) + Math.floor(r / 2)) % o.nc,
+  frames: (r, x, y, o) => Math.floor(Math.max(Math.abs(x) * 5, Math.abs(y - 0.5) * o.rows * 0.85) / 1.6) % o.nc,
+  twins: (r, x, y, o) => Math.floor(Math.hypot((Math.abs(x) - 0.5) * 5, (y - 0.45) * o.rows * 0.87) / 1.45) % o.nc,
+  rain: (r, x, y, o) => { const c = Math.floor((x + 1) * 5); return (c + Math.floor((r + (c % 3) * 2) / 4) * 2) % o.nc; },
+  fish: (r, x, y, o) => { const Y = (y - 0.5) * 2; if (x > 0.45) return Math.abs(Y) < (x - 0.35) * 1.5 ? 1 : -1; if (Math.hypot(x + 0.55, Y + 0.2) < 0.16) return 2; return Math.hypot((x + 0.2) * 1.45, Y * 1.15) < 1 ? (Math.floor((x + 1) * 4) % 2 ? 0 : 3) % o.nc : -1; },
+  star: (r, x, y, o) => { const Y = (y - 0.52) * 2.1, d = Math.hypot(x, Y), a = Math.atan2(x, -Y), t = Math.abs(((a / (Math.PI * 0.4)) % 1 + 1) % 1 - 0.5) * 2; return d < 0.42 + 0.62 * t * t ? (d < 0.36 ? 1 : 0) : -1; },
+  tree: (r, x, y, o) => y > 0.85 ? (Math.abs(x) < 0.22 ? 2 : -1) : Math.abs(x) < 0.18 + ((y * 3.2) % 1) * 0.55 + y * 0.25 ? (Math.floor(y * 3.2) % 2 ? 1 : 0) : -1,
+  moon: (r, x, y, o) => { const Y = (y - 0.5) * 2; return Math.hypot(x, Y) < 1 && Math.hypot(x - 0.42, Y + 0.1) > 0.75 ? 0 : (Math.hypot(x - 0.45, Y) < 0.2 ? 1 : -1); },
+  plaid: (r, x, y, o) => { const c = Math.floor((x + 1) * 5.4); return c % 4 < 2 ? Math.floor(c / 4) % o.nc : (Math.floor(r / 2) + 2) % o.nc; },
+  butterfly: (r, x, y, o) => { const X = Math.abs(x), Y = (y - 0.5) * 2; if (X < 0.12) return 2; if (Math.hypot(X - 0.55, Y + 0.42) < 0.46) return Math.hypot(X - 0.6, Y + 0.45) < 0.2 ? 1 : 0; return Math.hypot(X - 0.45, Y - 0.48) < 0.36 ? 1 : -1; },
+});
 /* [pattern, colours, rows, extras: k columns, t band height, ice / purse / stone chances in %, press = the ceiling comes down every N shots] */
 const T = [
   ['bands', 3, 4, { t: 2 }], ['columns', 3, 4, { k: 5 }], ['triangle', 3, 6], ['mirror', 3, 5], ['vee', 3, 6, { purse: 6 }], ['diamond', 3, 7], ['slant', 3, 5, { purse: 5 }], ['heart', 3, 8], ['columns', 4, 6, { k: 6 }], ['arch', 4, 7, { purse: 5 }],
@@ -36,9 +56,17 @@ const T = [
   ['hourglass', 6, 9, { ice: 14, press: 12 }], ['slant', 6, 9, { ice: 12, stone: 5 }], ['pillars', 6, 9, { press: 12, purse: 5 }], ['waves', 6, 9, { ice: 14, stone: 5 }], ['mirror', 7, 9, { purse: 5 }], ['cross', 6, 9, { ice: 14, stone: 6 }], ['cells', 7, 9, { ice: 10 }], ['islands', 7, 9, { ice: 10, press: 13 }], ['rings', 7, 9, { stone: 6, ice: 8 }], ['cells', 7, 9, { ice: 12, stone: 5, press: 14, purse: 4 }],
 ];
 /* levels 61-100: every pattern again, six and seven colours, everything mixed */
-Object.keys(P).concat(Object.keys(P), Object.keys(P)).slice(0, 40).forEach((pat, i) => T.push([pat, i % 3 ? 7 : 6, 9, [{ ice: 12, stone: 5 }, { press: 13, purse: 5 }, { ice: 14, purse: 4 }, { stone: 8, purse: 4 }, { ice: 10, stone: 4, press: 14, purse: 4 }][i % 5]]));
+PN.concat(PN, PN).slice(0, 40).forEach((pat, i) => T.push([pat, i % 3 ? 7 : 6, 9, [{ ice: 12, stone: 5 }, { press: 13, purse: 5 }, { ice: 14, purse: 4 }, { stone: 8, purse: 4 }, { ice: 10, stone: 4, press: 14, purse: 4 }][i % 5]]));
 /* deeper boards than the pattern table says: +1 row for the first ten levels, +2 after that (a sinking ceiling needs room) */
 T.forEach((t, i) => { const ex = t[3] || {}; t[2] = Math.min(ex.press ? 9 : 11, t[2] + (i < 10 ? 1 : 2)); });
+/* levels 101-250: the new patterns first, then new and old by turns. In every ten the boards get longer, with a breather in the middle and a big one at the end */
+const NEW = Object.keys(P).filter((k) => !PN.includes(k)), OLD = PN.filter((k) => !/^(heart|smile)$/.test(k)), FIRST = T.length;
+for (let i = 0; i < 150; i++) {
+  const ten = i % 10, pat = i < 32 || i % 2 === 0 ? NEW[(i < 32 ? i : i / 2 + (i % 32 ? 0 : 1)) % NEW.length] : OLD[((i * 7) % OLD.length + OLD.length) % OLD.length];
+  const nc = ten === 4 ? 5 : ten === 9 || i % 3 === 2 ? 7 : 6, m = Math.floor(i / 50);
+  T.push([pat, nc, ten === 4 ? 9 : 11, [{ purse: 5 }, { ice: 12 + 2 * m }, { stone: 6 + m }, { ice: 8, stone: 4 }, { purse: 8 }, { press: 14 - m, purse: 4 }, { ice: 16 + 2 * m, purse: 4 }, { stone: 8 + m, purse: 3 }, { ice: 10, press: 14 - m, purse: 3 }, { ice: 12, stone: 5 + m, purse: 5 }][ten]]);
+  if (T[T.length - 1][3].press) T[T.length - 1][2] = 9;
+}
 function rng(seed) { let s = D.hash(seed) | 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /* noise = the chance in % that a bubble takes another of the level's colours: more noise = more shots needed */
@@ -77,8 +105,8 @@ function solve(L, id, width, maxShots) {
   return null;
 }
 function make(i) {
-  /* the target: 9 shots for level 1 up to about 39 for level 100 */
-  const want = Math.round(9 + i * 0.3);
+  /* the target: 9 shots for level 1 up to about 39 for level 100; from 101 on 26 to 42 within every ten */
+  const want = i < FIRST ? Math.round(9 + i * 0.3) : [27, 29, 31, 33, 22, 34, 36, 37, 38, 42][i % 10];
   let L, s, bestOff = 99;
   for (let v = 0; v < 12; v++) {
     const l2 = build(i, 12 + v * 5, v), s2 = solve(l2, i + 1, 24, 70);
@@ -88,8 +116,8 @@ function make(i) {
     if (off <= 1) break;
   }
   if (!s) return { i, err: 1 };
-  const spare = 2 - 0.5 * i / 99;                                      // plenty of bubbles at first, tighter later
-  const shots = Math.ceil(s.n * spare) + 5;
+  const spare = i < FIRST ? 2 - 0.5 * i / 99 : 1.6 - 0.15 * (i - FIRST) / 149;                                      // plenty of bubbles at first, tighter later
+  const shots = Math.min(i < FIRST ? 999 : 90, Math.ceil(s.n * spare) + 5);
   return { i, want, n: s.n, L: { map: L.map, nc: L.nc, press: L.press, shots, s3: s.n + 2 + Math.round((shots - s.n) * 0.2), s2: s.n + Math.round((shots - s.n) * 0.65), sol: D.encode(s.sol) } };
 }
 const W = require('worker_threads');
