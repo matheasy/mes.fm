@@ -221,7 +221,8 @@ async function buildPage(post) {
   const title = post.title;
   const { markdown: withVideos, videos } = await embed3SpeakLinks(post.body);
   const preprocessed = embedYoutubeLinks(withVideos);
-  const bodyHtml = marked.parse(preprocessed);
+  // a raw "#" in an old thumbnail's file name cuts the address there (broken picture): %23
+  const bodyHtml = marked.parse(preprocessed).replace(/(https:\/\/cdn\.steemitimages\.com\/\w+\/)#/g, "$1%23");
   const publishedDate = formatDate(post.created);
   const buildDate = new Date().toLocaleDateString("en-US", {
     year: "numeric",
