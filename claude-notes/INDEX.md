@@ -109,7 +109,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
 - `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first
-- `hubs.md`: MES Science sections; PizzaGate hub; Debunking the "Debunkers" mirror; MES Experiments hub; MES Anti-Gravity hub; MES Free Energy hub + cross-hub tiles; Cross-hub tiles trimmed; MH370 Posts; Hub pages: Standard | Wide | Theatre, Wide default, sidebar in Standar; YouTube hubs; MES Truth YouTube; Filt...
+- `hubs.md`: MES Science sections; PizzaGate hub; Debunking the "Debunkers" mirror; MES Experiments hub; MES Anti-Gravity hub; MES Free Energy hub + cross-hub tiles; Cross-hub tiles trimmed; MH370 Posts; Hub pages: Standard | Wide | Theatre, Wide default, sidebar in Standar; YouTube hubs; EyesIsWatchin; MES Trut...
 - `hutchison-effect-simulator.md`: Hutchison Effect Simulator; Hutchison Effect Simulator round 2
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
@@ -121,7 +121,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
 - `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (own...
-- `kids.md`: No update notice on purpose; MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
+- `kids.md`: Sound board, animal groups, Animal ABC, Guess the sound, printed cards; No update notice on purpose; MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `landsnip.md`: 1.1.1; MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Editor rework; Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
@@ -132,6 +132,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `march-madness.md`: MES March Madness
 - `market-cap.md`: MES Market Cap
 - `materials.md`: MES Mechanics of Materials; Materials figures; Materials; Bending tab + Bending Stress Calculator; Tensile unload / reload cycles; Voids & Ductile Fracture Simulator
+- `math-duel.md`: MES Math Duel; Printed deck
 - `matrix-calculator.md`: Matrix Calculator
 - `merch.md`: MES merch shop; Google Merchant Center (owner's decision, 2026-12-29): leave it alone
 - `metric-tensor.md`: Metric Tensor Explorer
@@ -159,7 +160,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art
 - `paste.md`: MES Paste; My pastes as tiles; Speed first
 - `pdf.md`: Opens where you were; Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its o...
-- `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
+- `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; Add 13% page, both directi...
 - `photo-draw-apps.md`: Draw 1.0.1 for phones, 1.0.2 for computers; Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
 - `pick-strip.md`: Order and delete what was picked
@@ -268,7 +269,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play 4975761589567270745; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today; Names never overlap
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits; Spider Solitaire card
-- `sp500.md`: MES S&P 500 Tracker; Fill window made clear
+- `sp500.md`: MES S&P 500 Tracker; Fill window made clear; Weights and one line per company
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak; Wide by default
@@ -281,7 +282,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; Checked on 29 December 2026; `next`; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
 - `telegram.md`: MES Telegram Archive
-- `terms.md`: Terms of Use, DRAFT
+- `terms.md`: Terms of Use
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar
@@ -298,7 +299,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play 4972597202172610188; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner; Inline add box
-- `world-war-odds.md`: MES World War Odds
+- `world-war-odds.md`: MES World War Odds; Cuba
 - `x.md`: MES X Archive
 - `youtube-audio.md`: MES YouTube Audio Analyzer; Tempo, key, spectrogram first; MES Loudness for Mac and Windows; MES Loudness for Android 1.1 (code 5), 2026-12-29
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?; Drag the charts, sliders, picture

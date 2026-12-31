@@ -80,7 +80,7 @@ MAT_NAV_MENU = '<li class="navbar__item"><a class="navbar__link" href="/youngs-m
 PAGE3_HEAD = ('<!-- HUB-THEATRE-HEAD --><link rel="stylesheet" href="/main_js/hub-theatre.css?v=1"><script>try{var m=localStorage.getItem("pageMode")||"wide",'
               'c=document.documentElement.classList;if(m==="theatre")c.add("page-theatre");if(m!=="std")c.add("page-wide")}catch(e){}</script><!-- /HUB-THEATRE-HEAD -->')
 # MES Kids (2026-10-29): one source (tool_apps_src/kids, lib = MESKids) for the hub /kids and five activity pages; data-mode on #kd picks the page.
-# Ad-free (no_ads) on purpose: children's pages. Animal recordings = public-domain / CC0 Wikimedia Commons files in mes.fm/kids/sounds (credits in lib.js SOUNDS).
+# Ad-free (no_ads) on purpose: children's pages. Animal recordings = public-domain / CC0 Wikimedia Commons and freesound.org files in mes.fm/kids/sounds (credits in lib.js SOUNDS).
 KIDS_BRAND = dict(slug="kids", title="MES Kids", tag="Talking flashcards, animal sounds, ABC, counting, math and Bible stories.")
 KIDS_PAGES = [("kids-flashcards", "Flashcards"), ("kids-animal-sounds", "Animal Sounds"), ("kids-abc", "ABC"), ("kids-shapes", "Shapes"), ("kids-numbers", "Numbers"), ("kids-math", "Math"), ("kids-bible", "Bible Stories")]
 # Photo tools family (2026-11-14): Photo Editor, Darkroom, Draw, Gallery and Image Converter link each other in the info bar + burger menu.
@@ -99,7 +99,7 @@ def _photo_nav(me):
 KIDS_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm) for sl, nm in KIDS_PAGES)
 KIDS_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm if nm != "Shapes" else "Shapes &amp; Colours") for sl, nm in KIDS_PAGES)
 def _kids(slug, mode, seo, title, page_title, desc, tab, accent, dark, tint):
-    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="15", no_ads=True,
+    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="16", no_ads=True,
              src="kids", js_parts=["bible.js"], vars={"MODE": mode, "BODY": "@hub.html" if mode == "hub" else "@player.html", "SEO": "@seo/%s.html" % seo},
              pre_js=[] if mode == "hub" else ["/main_js/voice-picker.js?v=1"], nav_extra=KIDS_NAV_INFO, menu_extra=KIDS_NAV_MENU,
              head_extra=PAGE3_HEAD)
@@ -565,7 +565,7 @@ APPS = {
                     tag="What traders pay on Taiwan, NATO and Russia, nuclear weapons and other big-power clashes.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
                     desc="Free world war odds page: the prediction markets' own prices on a Chinese invasion or blockade of Taiwan, NATO and Russia, US clashes with Russia or China, nuclear tests and other questions closest to a world war, a calculator to combine them with your own judgement, the Doomsday Clock since 1947 and what the Iran war has cost. Readings, not forecasts.",
                     meta_desc="World War 3 odds from prediction markets: Taiwan, NATO and Russia, nuclear tests, US-China clashes, a calculator to combine them, and the Doomsday Clock.",
-                    js_v="2", lib_from=["signals"], js_parts=["model.js"], vars={"SEO": "@seo/en.html"}, pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", own_look=True), tab=1,
+                    js_v="3", lib_from=["signals"], js_parts=["model.js"], vars={"SEO": "@seo/en.html"}, pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", own_look=True), tab=1,
                     share_img="world-war-odds/img/share.jpg", nav_extra=SIG_NAV_INFO, menu_extra=SIG_NAV_MENU),
     # MES Iran War Tracker (2026-12-10, mes.fm/iran-war-tracker): strike map (hand-entered, dated, each with its source: data.js), Strait of Hormuz
     # transits (IMF PortWatch), energy damage + oil / gas prices, US cost estimates (MESSig.WAR_COSTS via lib_from signals), prediction markets,
@@ -645,7 +645,7 @@ APPS = {
                   tag="Every company in the index: price, history, and how it did against the S&amp;P 500.", accent="#1b4f8f", dark="#123763", tint="#e1ecf9",
                   desc="Free S&amp;P 500 tracker: every company of the index with price, price history, market cap, P/E, dividend, risk and changes from 1 day to 10 years, each compared with the index. Sortable table with your own columns, heat map, tiles, sectors, comparison chart, favourites and lists you can share, export or save encrypted to Hive. Information only, not advice.",
                   meta_desc="All S&amp;P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.",
-                  js_v="3", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
+                  js_v="4", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
@@ -1935,11 +1935,11 @@ APPS = {
     "kids-flashcards": _kids("kids-flashcards", "cards", "flashcards", "Kids Flashcards", "Flashcards for Toddlers: Talking Picture Cards (Free, No Ads)",
                   "Free talking flashcards for toddlers: big shuffled picture cards of animals, colours, shapes, food, things, vehicles and body parts that say each word aloud, plus a What's this? picture game. Swipe, kid-proof full screen, no ads.",
                   1, "#c2410c", "#9a3412", "#fff0e0"),
-    "kids-animal-sounds": _kids("kids-animal-sounds", "animals", "animals", "Animal Sounds for Kids", "Animal Sounds for Kids: Real Recordings of 30 Animals (Free, No Ads)",
-                  "Animal sounds for toddlers and kids: big pictures of 33 animals that say their name and play a real recording, from dog, cat and cow to lion, elephant and whale, plus a Who says moo? game. Free, no ads.",
+    "kids-animal-sounds": _kids("kids-animal-sounds", "animals", "animals", "Animal Sounds for Kids", "Animal Sounds for Kids: Tap 45 Real Animal Sounds (Free, No Ads)",
+                  "Animal sounds for toddlers and kids: tap 45 animals on a sound board to hear real recordings, from dog, cow and donkey to lion, elephant and whale. Farm, wild and bird groups, an animal alphabet, guessing games and cards to print. Free, no ads.",
                   2, "#c2410c", "#9a3412", "#fff0e0"),
     "kids-abc": _kids("kids-abc", "abc", "abc", "ABC for Kids", "ABC Flashcards for Toddlers: Talking Alphabet A to Z (Free, No Ads)",
-                  "Talking ABC flashcards for toddlers and preschoolers: every letter A to Z big, with a picture and word (A is for apple), said out loud, plus a Find the letter game. Capitals, small letters or both. Free, no ads.",
+                  "Talking ABC flashcards for toddlers and preschoolers: every letter A to Z big, with a picture and word (A is for apple), said out loud, plus an animal alphabet with real sounds, a Find the letter game and alphabet flash cards to print. Free, no ads.",
                   3, "#c2410c", "#9a3412", "#fff0e0"),
     "kids-shapes": _kids("kids-shapes", "shapes", "shapes", "Shapes and Colours for Kids", "Shapes and Colours for Toddlers: Talking Flashcards (Free, No Ads)",
                   "Learn shapes and colours: big bright talking cards of 12 shapes (circle, square, triangle, star, heart...) and 11 colours, with a Find the shape game for toddlers and preschoolers. Free, no ads, works on tablets.",
@@ -2327,6 +2327,13 @@ APPS = {
                 tag="Play backgammon, learn the odds.", accent="#7c2d12", dark="#5c210d", tint="#fbeadf",
                 desc="Play backgammon free in your browser against the computer at three levels, with legal-move hints, the doubling cube, undo, a pip count, the odds of every roll and your win / loss statistics kept on your device.",
                 js_v="5"),
+    # MES Math Duel (2026-12-30, mes.fm/math-duel; /edits 9548e7d92f0f): make 24 from four cards, four levels (Powers = a square / root / power card),
+    # alone, daily five, against the computer, two players on one screen, solver. lib.js = MESDuel, tests math-duel-tests.js. Printed deck: print/math-duel/.
+    "math-duel": dict(title="MES Math Duel", page_title="Make 24 Card Game: Play Math Duel Free, Alone, Against the Computer or 2 Players",
+                tag="Four cards. Make 24. Be first.", accent="#6d28d9", dark="#4c1d95", tint="#ede7fb",
+                desc="Free make 24 math card game: use four number cards with plus, minus, times and divide to make 24. Every hand can be solved. Four levels, with square, root and power cards, five daily hands, a computer opponent, two players on one screen and a solver for real cards.",
+                meta_desc="Make 24 from four cards. Free math card game with solvable hands only: play alone, race the computer or a friend on one screen, plus a 24 solver.",
+                js_v="1", pre_js=["/main_js/panel-view.js"], vars={"SEO": "@seo/en.html"}, faq_ld=True),
     "tic-tac-toe": dict(title="MES Tic-Tac-Toe", page_title="Tic-Tac-Toe: Play Free Against the Computer, a Friend or Online",
                 tag="Fifteen ways to play noughts and crosses.", accent="#0b6e99", dark="#08557a", tint="#ddf0f9",
                 desc="Play tic-tac-toe free against the computer at three levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with 15 variants: classic, misère, wild, numerical, 4 × 4, gomoku, drop four, ultimate tic-tac-toe, 3D Qubic, Notakto, Order & Chaos and your own board size.",

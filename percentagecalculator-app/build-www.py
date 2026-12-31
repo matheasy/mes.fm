@@ -78,7 +78,7 @@ LANG_JS = ('<script>try{sessionStorage.setItem("mes-pc-app:started","1");}catch(
 HEAD_REDIRECT = ('<script>try{var _l=localStorage.getItem("mes-pc-app:lang");'
                  'if(_l&&_l!=="index.html"&&/^[a-zA-Z-]+\\.html$/.test(_l)&&!sessionStorage.getItem("mes-pc-app:started"))location.replace(_l);}catch(e){}</script>')
 
-ROOT_LINKS = ("contact", "privacy-policy", "calculators.html", "tools.html", "calculators", "tools",
+ROOT_LINKS = ("contact", "privacy-policy", "terms", "calculators.html", "tools.html", "calculators", "tools",
               "mobile-apps.html", "links", "donate.html")
 
 # every real external link is already marked target="_blank" by the rules
@@ -267,7 +267,7 @@ def clean(html: str, page_name: str) -> str:
                   r'[^<]*</a>(?:<span class="footer__separator"> \| </span>)?',
                   "", html)
     # the Contact / Privacy row now ends on a dangling separator
-    html = re.sub(r'(Privacy Policy</a>)<span class="footer__separator"> \| '
+    html = re.sub(r'((?:Privacy Policy|Terms of Use)</a>)<span class="footer__separator"> \| '
                   r'</span>(\s*<div class="footer__text--extra-info">)',
                   r"\1\2", html)
 

@@ -165,7 +165,7 @@ CALC_SITES = {"gradecalculator": "grade", "percentagecalculator": "percentage", 
 CALC_SITES.update({s: "gpa" for s in ("calculadora-gpa", "calculateur-gpa", "calculadora-gpa-pt", "gpa-jisuanqi", "gpa-calculator-hindi")})
 CALC_SITES.update({s: "bmi" for s in ("calculadora-imc", "calculadora-imc-pt", "kalkulator-bmi", "calcul-imc", "bmi-rechner", "calcolo-bmi",
                                       "vucut-kitle-indeksi", "tinh-chi-so-bmi", "kalkulator-bmi-pl", "hasibat-kutlat-al-jism", "bmi-calculator-hindi")})   # the BMI Calculator in other languages
-SITE_PAGES = {"", "contact", "donate", "privacy-policy", "calculators", "tools", "mobile-apps"}
+SITE_PAGES = {"", "contact", "donate", "privacy-policy", "terms", "calculators", "tools", "mobile-apps"}
 MATH_RE = re.compile(r"^(math|problems-plus-.*|cubic-formula.*|quadratic-formula.*|cube-root-unity|vectors?|vector-functions.*|"
                      r"sequences-series|spherical-harmonics|projectile-hits-target)$")
 PART_OF = [("Math Q/A", "math-qa"), ("Cubic Formula", "math"), ("Vector Functions", "math"), ("9/11", "911"), ("Hutchison", "hutchison"),

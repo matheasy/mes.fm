@@ -1,8 +1,10 @@
 		<div class="kd-wrap" id="kd-wrap">
 			<div class="kd-top">
 				<div class="kd-modes" id="kd-modes" role="tablist" aria-label="Activity">
+					<button type="button" role="tab" id="kd-m-board" data-play="board" aria-selected="false" hidden><span aria-hidden="true">🎹</span> Sound board</button>
 					<button type="button" role="tab" id="kd-m-learn" data-play="learn" aria-selected="true"><span aria-hidden="true">📖</span> Look &amp; listen</button>
 					<button type="button" role="tab" id="kd-m-quiz" data-play="quiz" aria-selected="false"><span aria-hidden="true">❓</span> What's this?</button>
+					<button type="button" role="tab" id="kd-m-guess" data-play="guess" aria-selected="false" hidden><span aria-hidden="true">👂</span> Guess the sound</button>
 				</div>
 				<div class="kd-modes kd-ages" id="kd-ages" role="tablist" aria-label="Age" hidden>
 					<button type="button" role="tab" data-age="1" aria-selected="false"><span aria-hidden="true">👶</span> Ages 2-3</button>
@@ -19,6 +21,7 @@
 					<button type="button" class="kd-hold kd-exit" id="kd-exit" title="Hold for 2 seconds to leave" aria-label="Leave: hold for 2 seconds" hidden><span class="kd-ring" aria-hidden="true"></span><span aria-hidden="true">✕</span><span class="kd-tl">Hold to leave</span></button>
 				</div>
 			</div>
+			<div class="kd-sets" id="kd-sets" role="group" aria-label="Which cards" hidden></div>
 			<div class="kd-stage" id="kd-stage" tabindex="0" aria-label="Flash card. Swipe or use the arrow keys for the next card, tap the picture to hear it again.">
 				<button type="button" class="kd-side kd-side--prev" id="kd-prev" aria-label="Back"><span aria-hidden="true">◀</span></button>
 				<div class="kd-card" id="kd-card" aria-live="polite">
@@ -26,6 +29,7 @@
 					<div class="kd-word" id="kd-word"></div>
 					<div class="kd-sub" id="kd-sub"></div>
 				</div>
+				<div class="kd-board" id="kd-board" hidden></div>
 				<div class="kd-quiz" id="kd-qz" hidden>
 					<button type="button" class="kd-qq" id="kd-qq" title="Hear it again"></button>
 					<div class="kd-mq" id="kd-mq" aria-hidden="true" hidden></div>
@@ -41,6 +45,7 @@
 				<button type="button" class="kd-big kd-big--snd" id="kd-snd" hidden><span aria-hidden="true">🐾</span> Animal sound</button>
 				<button type="button" class="kd-big" id="kd-shuf"><span aria-hidden="true">🔀</span> Shuffle</button>
 				<button type="button" class="kd-big" id="kd-list"><span aria-hidden="true">📋</span> All cards</button>
+				<button type="button" class="kd-big" id="kd-print"><span aria-hidden="true">🖨</span> Print cards</button>
 				<button type="button" class="kd-big kd-big--go" id="kd-fwd">Next <span aria-hidden="true">▶</span></button>
 			</div>
 			<p class="kd-hint" id="kd-hint" role="status"></p>
@@ -50,6 +55,19 @@
 					<div class="kd-set-head"><h2 id="kd-lst-h">All cards</h2><button type="button" class="kd-x" id="kd-lst-x" aria-label="Close the list">✕</button></div>
 					<div class="kd-lst-bar"><input type="search" id="kd-lst-q" placeholder="Search, e.g. bear" autocomplete="off" aria-label="Search the cards"><span class="kd-small" id="kd-lst-n"></span></div>
 					<div class="kd-lst-grid" id="kd-lst-grid"></div>
+				</div>
+			</div>
+
+			<div class="kd-set" id="kd-prt" role="dialog" aria-modal="true" aria-labelledby="kd-prt-h" hidden>
+				<div class="kd-set-in">
+					<div class="kd-set-head"><h2 id="kd-prt-h">🖨 Print flash cards</h2><button type="button" class="kd-x" id="kd-prt-x" aria-label="Close">✕</button></div>
+					<div class="kd-row"><span>Cards</span><div class="kd-seg" id="kd-p-what" role="radiogroup" aria-label="Which cards to print"><button type="button" data-v="all" role="radio">All of them</button><button type="button" data-v="one" role="radio">Only this card</button></div></div>
+					<div class="kd-row"><span>Cards on a page</span><div class="kd-seg" id="kd-p-n" role="radiogroup" aria-label="Cards on a page"><button type="button" data-v="1" role="radio">1</button><button type="button" data-v="2" role="radio">2</button><button type="button" data-v="4" role="radio">4</button><button type="button" data-v="6" role="radio">6</button><button type="button" data-v="9" role="radio">9</button></div></div>
+					<div class="kd-row"><span>Pictures</span><div class="kd-seg" id="kd-p-pics" role="radiogroup" aria-label="Pictures"><button type="button" data-v="photo" role="radio">📷 Real photos</button><button type="button" data-v="cartoon" role="radio">🐶 Cartoon</button></div></div>
+					<div class="kd-row"><span>Sides</span><div class="kd-seg" id="kd-p-two" role="radiogroup" aria-label="One or two sides"><button type="button" data-v="1" role="radio">Picture and word together</button><button type="button" data-v="2" role="radio">Word on the back</button></div></div>
+					<p class="kd-small" id="kd-p-note"></p>
+					<div class="kd-prev" id="kd-p-prev" aria-hidden="true"></div>
+					<div class="kd-set-foot"><button type="button" class="kd-big kd-big--go" id="kd-p-go"><span aria-hidden="true">🖨</span> Print</button></div>
 				</div>
 			</div>
 
@@ -97,6 +115,7 @@
 						<h3>Animal sounds</h3>
 						<label class="kd-chk"><input type="checkbox" id="kd-o-snd"> Play real animal recordings</label>
 						<label class="kd-chk"><input type="checkbox" id="kd-o-sw"> Say what the animal says ("The cow says moo!")</label>
+						<label class="kd-chk" id="kd-row-bname"><input type="checkbox" id="kd-o-bname"> Sound board: say the animal's name before its sound</label>
 					</div>
 					<div class="kd-sec">
 						<h3>Voice</h3>
@@ -137,7 +156,9 @@
 			</div>
 		</div>
 		<details class="kd-credits" id="kd-credits">
-			<summary>Animal sound credits (public domain and CC0 recordings)</summary>
-			<p class="kd-small">Every recording is from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> and is in the public domain or under CC0, so it is free for anyone to use. We trimmed each one to a few seconds and evened out the volume. Animals without a free recording (cow, tiger, mouse) say their sound with the voice instead.</p>
+			<summary>Animal sound and photo credits (public domain and CC0)</summary>
+			<p class="kd-small">Every recording is from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> or freesound.org and is in the public domain or under CC0, so it is free for anyone to use. We trimmed each one to a few seconds and evened out the volume.</p>
 			<ol id="kd-credlist"></ol>
+			<p class="kd-small">Photos by other people, also in the public domain or under CC0. The other photos on the cards were made for MES with AI tools.</p>
+			<ol id="kd-photolist"></ol>
 		</details>

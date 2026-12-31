@@ -43,7 +43,7 @@ SKIP_DIRS = {
 # Shared nav/footer destinations that only ever exist at a site's root.
 SHARED_TARGETS = (
     "calculators", "tools", "mobile-apps", "links",
-    "contact", "privacy-policy", "donate",
+    "contact", "privacy-policy", "terms", "donate",
 )
 
 # HTTrack's mirror landing page at the repo root -- not deployed anywhere.

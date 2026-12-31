@@ -173,6 +173,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("age-calculator", "Age Calculator"),   # 2026-10-23
     ("poker", "Poker"),   # 2026-10-23
     ("backgammon", "Backgammon"),   # 2026-10-23
+    ("math-duel", "Math Duel"),   # 2026-12-30
     ("tic-tac-toe", "Tic-Tac-Toe"),   # 2026-11-06
     ("minesweeper", "Minesweeper"),   # 2026-11-07
     ("solitaire", "Solitaire"),   # 2026-11-25

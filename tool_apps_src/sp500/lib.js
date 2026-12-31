@@ -18,6 +18,28 @@
 		}); return out;
 	}
 
+	/* ---------- weights: State Street's daily holdings file of its SPY fund, which holds the index ---------- */
+	/* sst, sheet = the two XML texts of the .xlsx. Gives {day, w: {SYM: % of the fund}} or null when the file does not look like it did */
+	function parseHoldings(sst, sheet) {
+		var S = (String(sst).match(/<si>[\s\S]*?<\/si>/g) || []).map(function (x) { return x.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim(); }), day = null, col = null, w = {}, n = 0;
+		(String(sheet).match(/<row [\s\S]*?<\/row>/g) || []).forEach(function (row) {
+			var c = {}; (row.match(/<c [^>]*>[\s\S]*?<\/c>/g) || []).forEach(function (x) { var k = x.match(/ r="([A-Z]+)\d+"/), v = x.match(/<v>([^<]*)<\/v>/); if (k && v) c[k[1]] = / t="s"/.test(x) ? S[+v[1]] : v[1]; });
+			if (!day) Object.keys(c).forEach(function (k) { var m = String(c[k]).match(/^As of (\d{1,2})-([A-Z][a-z]{2})-(\d{4})$/), i = m ? "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2]) / 3 : -1; if (i >= 0) day = m[3] + "-" + ("0" + (i + 1)).slice(-2) + "-" + ("0" + m[1]).slice(-2); });
+			if (!col) { var a = {}; Object.keys(c).forEach(function (k) { a[c[k]] = k; }); if (a.Ticker && a.Weight) col = a; return; }
+			var s = String(c[col.Ticker] || "").replace(".", "-"), v = parseFloat(c[col.Weight]); if (/^[A-Z][A-Z-]{0,6}$/.test(s) && v > 0 && v < 50) { w[s] = r(v, 4); n++; }
+		});
+		var tot = Object.keys(w).reduce(function (t, k) { return t + w[k]; }, 0); return day && n > 450 && tot > 95 && tot < 103 ? { day: day, w: w } : null;
+	}
+	/* one line per company: share classes of the same company (same SEC number) become one line that keeps the numbers of the class with the most weight and adds the weights up */
+	function merge(rows) {
+		var G = {}, out = []; rows.forEach(function (o) { var k = o.cik || o.s; if (G[k]) G[k].push(o); else { G[k] = [o]; out.push(G[k]); } });
+		return out.map(function (g) {
+			if (g.length < 2) return g[0]; g = g.slice().sort(function (a, b) { return (b.wi || 0) - (a.wi || 0); });
+			var o = Object.assign({}, g[0]), add = function (k) { return g.every(function (x) { return ok(x[k]); }) ? g.reduce(function (t, x) { return t + x[k]; }, 0) : null; };
+			o.n = o.n.replace(/\s*\(Class [A-Z]\)\s*$/, ""); o.wi = r(add("wi"), 4); o.wt = add("wt"); o.all = g.map(function (x) { return x.s; }); return o;
+		});
+	}
+
 	/* ---------- Yahoo's answers ---------- */
 	function dateOf(t, off) { return new Date((t + (off || 0)) * 1000).toISOString().slice(0, 10); }
 	/* spark: {SYM: {meta, d: [dates], c: [closes]}} ; days without a close are left out */
@@ -81,20 +103,21 @@
 	var COLS = {
 		p: ["Price", "n", "Price", "The last price in US dollars."], d1: ["1D", "c", "1 day"], w1: ["1W", "c", "1 week"], m1: ["1M", "c", "1 month"], m3: ["3M", "c", "3 months"], m6: ["6M", "c", "6 months"], ytd: ["YTD", "c", "This year (since the last close of last year)"], y1: ["1Y", "c", "1 year"], y3: ["3Y", "c", "3 years"], y5: ["5Y", "c", "5 years"], y10: ["10Y", "c", "10 years"],
 		sp: ["52 weeks", "s", "Price over the last 52 weeks, with the S&P 500 as the thin line"],
+		wi: ["Weight", "w", "Weight in the index", "How much of the index this company is. If you put $100 into an S&P 500 fund, a weight of 5% means $5 goes into this company. Taken from the holdings of the SPY fund."],
 		mc: ["Market cap", "b", "Market cap", "Price times number of shares. For companies with two share classes (Alphabet, Fox, News Corp) Yahoo gives nearly the same total for both."], pe: ["P/E", "x", "Price / earnings", "Price divided by the profit per share of the last 12 months. Empty when there was a loss."], fpe: ["Fwd P/E", "x", "Forward price / earnings", "The same with the profit analysts expect: a guess about the future."], eps: ["EPS", "n", "Earnings per share", "Profit per share over the last 12 months."], pb: ["P/B", "x", "Price / book value"], dy: ["Div. yield", "p", "Dividend yield", "Yearly dividend divided by the price."], ed: ["Next report", "d", "Next earnings report", "A star means the date is an estimate."],
 		oh: ["From high", "c", "Below the 52-week high"], hi: ["52w high", "n", "Highest price of 52 weeks"], lo: ["52w low", "n", "Lowest price of 52 weeks"], m50: ["vs 50d", "c", "Compared with its 50-day average"], m200: ["vs 200d", "c", "Compared with its 200-day average"],
 		vo: ["Volatility", "p", "Volatility", "How much the price jumps: yearly standard deviation of the daily changes of the last year."], be: ["Beta", "x", "Beta", "How strongly it moved with the S&P 500 in the last year: 1 = the same, 2 = twice as much."], dd: ["Worst fall", "c", "Worst fall in a year", "The biggest fall from a high to a later low in the last year, closing prices."],
 		v: ["Volume", "i", "Shares traded on the last day"], av: ["Avg volume", "i", "Average daily volume, 3 months"],
 		sec: ["Sector", "t", "Sector"], sub: ["Industry", "t", "Industry"], hq: ["Headquarters", "t", "Headquarters"], add: ["Added", "d", "Added to the index"], f: ["Founded", "t", "Founded"], cik: ["SEC", "l", "Company filings at the US SEC"]
 	};
-	var SETS = [["over", "Overview", ["p", "d1", "ytd", "y1", "mc", "pe", "dy", "sp"]], ["perf", "Performance", ["p", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "y10"]], ["val", "Value", ["p", "mc", "pe", "fpe", "eps", "pb", "dy", "ed"]], ["risk", "Risk and trend", ["p", "oh", "hi", "lo", "m50", "m200", "vo", "be", "dd", "v", "av"]], ["info", "Company", ["sec", "sub", "hq", "add", "f", "cik"]]];
+	var SETS = [["over", "Overview", ["wi", "p", "d1", "ytd", "y1", "mc", "pe", "dy", "sp"]], ["perf", "Performance", ["p", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "y10"]], ["val", "Value", ["p", "wi", "mc", "pe", "fpe", "eps", "pb", "dy", "ed"]], ["risk", "Risk and trend", ["p", "oh", "hi", "lo", "m50", "m200", "vo", "be", "dd", "v", "av"]], ["info", "Company", ["sec", "sub", "hq", "add", "f", "cik"]]];
 	/* the number of a column; rel = changes minus the index's change (percentage points) */
 	function val(o, k, rel, idx) { var v = k === "oh" ? (ok(o.p) && ok(o.hi) ? r((o.p / o.hi - 1) * 100) : null) : o[k]; if (v == null || v === "") return null; if (rel && RET[k] && idx) return ok(idx[k]) ? r(v - idx[k]) : null; return v; }
 	function sortRows(rows, k, dir, get) { return rows.map(function (o, i) { return [get(o, k), i, o]; }).sort(function (a, b) { var x = a[0], y = b[0]; if (x == null || y == null) return (x == null) - (y == null) || a[1] - b[1]; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a[1] - b[1]; }).map(function (x) { return x[2]; }); }
 	/* a group of companies against the index: plain average, how many did better, how many rose */
 	function group(rows, k, idx) { var v = rows.map(function (o) { return o[k]; }).filter(ok), i = idx[k]; return { n: rows.length, have: v.length, avg: r(mean(v)), idx: i, up: v.filter(function (x) { return x > 0; }).length, down: v.filter(function (x) { return x < 0; }).length, beat: ok(i) ? v.filter(function (x) { return x > i; }).length : null }; }
-	/* change of a sector weighted by what each company was worth at the START of the period (value now / (1 + change)) */
-	function capAvg(rows, k) { var a = 0, b = 0; rows.forEach(function (o) { if (!ok(o[k]) || !ok(o.mc) || o[k] <= -100) return; var w = o.mc / (1 + o[k] / 100); a += w * o[k]; b += w; }); return b ? r(a / b) : null; }
+	/* change of a sector weighted by what each company was worth at the START of the period (value now / (1 + change)). wt = market cap shared out over the share classes, so Alphabet counts once */
+	function capAvg(rows, k) { var a = 0, b = 0; rows.forEach(function (o) { var m = ok(o.wt) ? o.wt : o.mc; if (!ok(o[k]) || !ok(m) || o[k] <= -100) return; var w = m / (1 + o[k] / 100); a += w * o[k]; b += w; }); return b ? r(a / b) : null; }
 	function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 	function find(o, q) { var h = norm(o.s + " " + o.s.replace("-", ".") + " " + o.n + " " + o.sec + " " + o.sub + " " + o.hq); return norm(q).split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) >= 0; }); }
 	/* values from any first point on: % since the start, or against the index */
@@ -126,5 +149,5 @@
 	function typed(t) { return syms(String(t).split(/[\s,;|]+/)); }
 	function csv(head, rows) { var q = function (v) { if (v == null) return ""; if (typeof v === "number") return String(v); v = String(v); if (/^[=+@\-\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return [head].concat(rows).map(function (r) { return r.map(q).join(","); }).join("\r\n"); }
 
-	return { IDX: IDX, ok: ok, r: r, parseList: parseList, parseSpark: parseSpark, parseFund: parseFund, shift: shift, at: at, starts: starts, chg: chg, metrics: metrics, longs: longs, closeDates: closeDates, cut: cut, CHART: CHART, weeks: weeks, build: build, align: align, RANGES: RANGES, SYM: SYM, PER: PER, RET: RET, COLS: COLS, SETS: SETS, val: val, sortRows: sortRows, group: group, capAvg: capAvg, find: find, norm: norm, grow: grow, against: against, squarify: squarify, syms: syms, cleanLists: cleanLists, mergeLists: mergeLists, encList: encList, decList: decList, typed: typed, csv: csv };
+	return { IDX: IDX, ok: ok, r: r, parseList: parseList, parseSpark: parseSpark, parseFund: parseFund, parseHoldings: parseHoldings, merge: merge, shift: shift, at: at, starts: starts, chg: chg, metrics: metrics, longs: longs, closeDates: closeDates, cut: cut, CHART: CHART, weeks: weeks, build: build, align: align, RANGES: RANGES, SYM: SYM, PER: PER, RET: RET, COLS: COLS, SETS: SETS, val: val, sortRows: sortRows, group: group, capAvg: capAvg, find: find, norm: norm, grow: grow, against: against, squarify: squarify, syms: syms, cleanLists: cleanLists, mergeLists: mergeLists, encList: encList, decList: decList, typed: typed, csv: csv };
 }));

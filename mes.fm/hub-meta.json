@@ -811,6 +811,11 @@
 "updated":"2026-12-24",
 "type":"Collection"
 },
+"/math-duel":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
+"type":"Game"
+},
 "/matrix-calculator":{
 "added":"2026-10-19",
 "updated":"2026-12-04",

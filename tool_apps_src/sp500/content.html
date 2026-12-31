@@ -27,13 +27,14 @@
 				<div id="sp-p-table">
 					<div class="sp-bar sp-sub">
 						<div class="sp-chips" id="sp-sets" role="group" aria-label="Columns"></div>
-						<span class="sp-right"><span class="tu-note" id="sp-count"></span><button type="button" class="sp-btn" id="sp-csv">&#x2B07; CSV</button></span>
+						<span class="sp-right"><span class="tu-note" id="sp-count"></span><label class="sp-lab sp-tick" title="Alphabet (Google), Fox and News Corp have two kinds of shares in the index"><input type="checkbox" id="sp-one"> One line per company</label><button type="button" class="sp-btn" id="sp-csv">&#x2B07; CSV</button></span>
 					</div>
 					<div class="sp-pick" id="sp-pick" hidden></div>
 					<div class="sp-twrap" id="sp-twrap"><table class="sp-table" id="sp-table"><thead></thead><tbody></tbody></table></div>
+					<p class="tu-note" id="sp-tnote"></p>
 				</div>
 				<div id="sp-p-map" hidden>
-					<div class="sp-bar sp-sub"><div class="sp-legend" id="sp-legend"></div><span class="sp-right"><label class="sp-lab">Size <select id="sp-size" data-native><option value="mc">market cap</option><option value="eq">all the same</option></select></label><label class="sp-lab">Colours <select id="sp-cb" data-native><option value="rg">green and red</option><option value="bo">blue and orange</option></select></label></span></div>
+					<div class="sp-bar sp-sub"><div class="sp-legend" id="sp-legend"></div><span class="sp-right"><label class="sp-lab">Size <select id="sp-size" data-native><option value="mc">market cap</option><option value="wi">weight in the index</option><option value="eq">all the same</option></select></label><label class="sp-lab">Colours <select id="sp-cb" data-native><option value="rg">green and red</option><option value="bo">blue and orange</option></select></label></span></div>
 					<div class="sp-map" id="sp-map"></div>
 					<p class="tu-note" id="sp-mapnote"></p>
 				</div>
@@ -89,9 +90,14 @@
 			<p>MES S&amp;P 500 Tracker shows the price, the price history and the key numbers of every company in the index, and how each one did compared with the index itself. Sort the table by any column, look at the whole market as a heat map, compare up to six companies in one chart, and keep your own lists.</p>
 			<h3>Where the numbers come from</h3>
 			<p>Prices, market cap, price / earnings, dividends and report dates: Yahoo Finance (may be delayed). The members of the index, their sector, headquarters and founding year: the article <a href="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies" rel="noopener" target="_blank">List of S&amp;P 500 companies</a> on Wikipedia, used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>. The changes over a week to ten years, volatility, beta, averages and worst fall are worked out by this page from the closing prices. A dash means the number is missing at the source; nothing is filled in.</p>
+			<p>The weights are the daily holdings that State Street publishes for its <a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy" rel="noopener" target="_blank">SPDR S&amp;P 500 ETF (SPY)</a>. That fund holds the companies of the index in the same proportions. The official weights belong to S&amp;P and are not free, so a figure here can differ a little from them. The date of the weights is written under the table.</p>
 			<h3>Questions</h3>
+			<h4>What is the weight of a company?</h4>
+			<p>How much of the index it is. The S&amp;P 500 counts big companies more than small ones: the weight follows the value of the shares that anyone can buy. If a company has a weight of 5% and its price rises 10%, that alone lifts the index by about 0.5%.</p>
+			<h4>Why is Google (Alphabet) in the index twice?</h4>
+			<p>Because Alphabet has two kinds of shares on the stock market, and both are in the index. GOOGL is class A and comes with one vote at the yearly meeting. GOOG is class C and has no vote. They own the same part of the same company, so their prices stay close. This page puts them on one line and adds the two weights. Untick &ldquo;One line per company&rdquo; to see them apart. Fox (FOXA, FOX) and News Corp (NWSA, NWS) work the same way.</p>
 			<h4>Why are there more than 500 lines?</h4>
-			<p>Alphabet, Fox and News Corp each have two kinds of shares in the index, so they take two lines.</p>
+			<p>Alphabet, Fox and News Corp each have two kinds of shares in the index, so there are more shares in it than companies. With &ldquo;One line per company&rdquo; ticked, each company takes one line. The number can also be a little off for a few days while a company joins or leaves.</p>
 			<h4>What does &ldquo;compared with the S&amp;P 500&rdquo; mean?</h4>
 			<p>The change of the company minus the change of the index over the same time, in percentage points. A share that rose 12% while the index rose 8% shows +4. In the chart, &ldquo;Against the S&amp;P 500&rdquo; divides the price by the index: a rising line means it is doing better than the index.</p>
 			<h4>Are dividends included?</h4>

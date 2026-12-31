@@ -24,6 +24,12 @@ t('groups: what belongs and what does not', () => {
 	assert.strictEqual(g('US x China Military clash before 2027?'), 'asia');
 	assert.strictEqual(g('Will North Korea invade South Korea before 2027?'), 'asia');
 	assert.strictEqual(g('Will the U.S. invade Iran before 2027?'), 'mideast');
+	assert.strictEqual(g('Will the U.S. invade Cuba in 2026?'), 'americas');
+	assert.strictEqual(g('US strike on Mexico by...?'), 'americas');
+	assert.strictEqual(g('US-Cuba effective ceasefire continues through...?'), null);
+	assert.strictEqual(g('Congress Passes Cuba War Powers Resolution by...?'), null);
+	assert.strictEqual(g('Marco Rubio visits Cuba by...?'), null);
+	assert.strictEqual(g('Miguel Díaz-Canel out as leader of Cuba by...?'), null);
 	[
 		'US-Iran Final Nuclear Deal by…?', 'US-China-Russia Nuclear Deal by…?', 'Ukraine joins NATO before 2027?', 'NATO dissolves before 2027?',
 		'2026 Taiwanese Local Elections: Party Winner', 'Russia x Ukraine Ceasefire by...?', 'Putin out as President of Russia by...?',
@@ -31,6 +37,12 @@ t('groups: what belongs and what does not', () => {
 		'Number of North Korea Missile Tests in December 2026?', 'EU country blames Russia for new sabotage attack by...?', 'Best Chinese AI Company',
 		'Iran full airspace closure by...?', 'Strait of Hormuz traffic returns to normal by December 31?', 'Lai Ching-te out as President of Taiwan'
 	].forEach((x) => assert.strictEqual(g(x), null, x));
+});
+
+t('events: dated, newest first, each with a source; the model does not use them', () => {
+	W.EVENTS.forEach((e, i) => { assert(/^\d{4}-\d\d-\d\d$/.test(e[0]) && e[1].length > 20 && e[2] && /^https:\/\//.test(e[3])); if (i) assert(W.EVENTS[i - 1][0] > e[0]); });
+	assert(W.EVENTS_CHECKED >= W.EVENTS[0][0]);
+	const a = W.model({}, { year: 2026 }).p[10], keep = W.EVENTS; W.EVENTS = []; assert.strictEqual(W.model({}, { year: 2026 }).p[10], a); W.EVENTS = keep;
 });
 
 const mk = (id, title, o) => Object.assign({ id, title, src: 'Polymarket', url: 'https://polymarket.com/event/' + id, outcomes: [{ label: 'Yes', p: 3 }, { label: 'No', p: 97 }], binary: true, vol: 100 }, o || {});

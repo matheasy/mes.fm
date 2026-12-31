@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 05:18:35 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:17:40 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Password Strength Checker</title>
+    <link>https://mes.fm/password-strength</link>
+    <guid isPermaLink="true">https://mes.fm/password-strength</guid>
+    <pubDate>Thu, 31 Dec 2026 06:17:40 GMT</pubDate>
+    <category>Tools</category>
+    <description>How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.</description>
+    <media:thumbnail url="https://mes.fm/img/password-strength-logo.png"/>
+  </item>
   <item>
     <title>BMI Tracker</title>
     <link>https://mes.fm/bmi-tracker</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.</description>
     <media:thumbnail url="https://mes.fm/img/gps-camera-logo.png"/>
-  </item>
-  <item>
-    <title>Multibody Dynamics Simulator</title>
-    <link>https://mes.fm/multibody-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/multibody-simulator</guid>
-    <pubDate>Mon, 14 Dec 2026 07:22:50 GMT</pubDate>
-    <category>Tools</category>
-    <description>Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton&#x27;s cradle: build machines from rigid parts and plot every joint force, torque and energy.</description>
-    <media:thumbnail url="https://mes.fm/img/multibody-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

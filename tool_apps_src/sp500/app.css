@@ -9,6 +9,7 @@
 	#sp .sp-disc {font-size:0.92em;line-height:1.5;margin:0.2em 0 0.7em;}
 	#sp .sp-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
 	#sp .up {color:var(--sp-up);} #sp .dn {color:var(--sp-dn);} #sp .na {color:var(--sp-mut);}
+	#sp .sp-two {margin:0.6em 0 1em;padding:0.7em 0.9em;border-radius:0.5em;background:var(--sp-soft);border:1px solid var(--sp-line);color:var(--sp-fg);line-height:1.5;} #sp .sp-two b {color:var(--sp-fg);} #sp .sp-two .sp-btn {margin:0.2em 0;} #sp #sp-tnote {margin:0.6em 0 0;} #sp #sp-tnote b {color:inherit;}
 	#sp .sp-status, #sp .sp-shared {margin:0 0 0.8em;padding:0.6em 0.9em;border-radius:0.5em;background:var(--sp-soft);border:1px solid var(--sp-acc);}
 	#sp .sp-shared {display:flex;flex-wrap:wrap;gap:0.6em;align-items:center;}
 	#sp .sp-kpis {display:grid;grid-template-columns:repeat(auto-fit, minmax(min(10.2em, 46%), 1fr));gap:0.6em;margin:0 0 0.8em;}

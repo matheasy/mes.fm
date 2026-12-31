@@ -94,6 +94,13 @@
 		}
 	};
 	KINDS.avgpct.list = true;
+	// tax: the same amount read both ways (tax still to add / tax already inside), shown as two boxes instead of the one answer line
+	KINDS.tax.two = function (p, t) {
+		var k = 1 + t / 100; if (!(k > 0)) return null;
+		var tax = p * t / 100, net = p / k, r2 = function (x) { return Math.round(x * 100) / 100; };
+		return [[m2(p) + ' + ' + f(t) + '%', m2(p + tax), 'tax ' + m2(tax) + '  (' + f(p) + ' × ' + f(k) + ')'],
+			[m2(p) + ' with ' + f(t) + '% already inside', m2(net), 'before tax, plus ' + m2(p - r2(net)) + ' tax  (' + f(p) + ' ÷ ' + f(k) + ')']];
+	};
 	function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
 	function sum(l) { return l.reduce(function (s, x) { return s + x; }, 0); }
 	function f2(x) { return isFinite(x) ? (Math.round(x * 100) / 100).toLocaleString(LANG, { maximumFractionDigits: 2 }) : '–'; }
@@ -134,6 +141,9 @@
 		var stub = function () { return { value: '', focus: function () {}, select: function () {}, addEventListener: function () {} }; };
 		if (one) ib = stub();
 		if (!three) ic = stub();
+		var twoEl = null, chips = [].slice.call(box.querySelectorAll('.pcg-chips [data-b]'));
+		if (kind.two) { twoEl = document.createElement('div'); twoEl.className = 'pcg-two'; twoEl.setAttribute('aria-live', 'polite'); out.parentNode.insertBefore(twoEl, out); }
+		chips.forEach(function (c) { c.addEventListener('click', function () { ib.value = c.getAttribute('data-b'); ib.dispatchEvent(new Event('input', { bubbles: true })); if (K) K.refresh(ib); }); });
 		var KEY = 'mes-pcguide:' + kindName;
 		var S = load(KEY) || { c: 0, l: [three ? [ia.value, ib.value, ic.value] : [ia.value, ib.value]] }, saved = !!load(KEY);
 		if (S.c >= S.l.length || S.c < 0) S.c = 0;
@@ -155,6 +165,11 @@
 			out.textContent = x && x.r ? x.r[0] : kind.list ? (cur[0] ? T('Give one group size for each percent, or leave the sizes empty') : '')
 				: one ? (cur[0] ? T('Type a number') : '') : three ? (cur[0] && cur[1] && cur[2] ? T('Type three numbers (the start and the end must differ)') : '') : (cur[0] && cur[1] ? T('Type two numbers') : '');
 			steps.textContent = x && x.r ? x.r[1] : '';
+			if (kind.two) {
+				var tw = x && x.r ? kind.two(x.a, x.b) : null; twoEl.hidden = !tw; out.hidden = steps.hidden = !!tw; twoEl.textContent = '';
+				if (tw) tw.forEach(function (w) { var d = document.createElement('div'), h = document.createElement('h3'), b = document.createElement('b'), s = document.createElement('span'); h.textContent = w[0]; b.textContent = w[1]; s.textContent = w[2]; d.appendChild(h); d.appendChild(b); d.appendChild(s); twoEl.appendChild(d); });
+			}
+			chips.forEach(function (c) { c.setAttribute('aria-pressed', x && x.b === +c.getAttribute('data-b') ? 'true' : 'false'); });
 			var ok = S.l.map(calc).filter(function (y) { return y && y.r; });
 			var q = ok.map(function (y) { return 'a=' + encodeURIComponent(String(+y.a.toPrecision(12))) + '&b=' + encodeURIComponent(String(+y.b.toPrecision(12))); }).join('&');
 			open.href = main + (q ? '?eq=' + eq + '&' + q : '');

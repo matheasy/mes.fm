@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/math-duel",
+   "title": "Math Duel: Make 24",
+   "icon": "/img/math-duel-logo.png",
+   "desc": "Make 24 from four cards, alone, against the computer or a friend on one screen. Every hand can be solved; special cards add squares, roots and powers.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/password-strength",
    "title": "Password Strength Checker",
    "icon": "/img/password-strength-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/sp500",
-   "title": "S&P 500 Tracker",
-   "icon": "/img/sp500-logo.png",
-   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/math-duel",
+   "title": "Math Duel: Make 24",
+   "icon": "/img/math-duel-logo.png",
+   "desc": "Make 24 from four cards, alone, against the computer or a friend on one screen. Every hand can be solved; special cards add squares, roots and powers.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
   {
    "href": "/password-strength",
    "title": "Password Strength Checker",
@@ -250,14 +258,6 @@
    "title": "Shared DNA Calculator",
    "icon": "/img/shared-dna-calculator-logo.png",
    "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
-   "href": "/alternating-series-calculator",
-   "title": "Alternating Series Calculator",
-   "icon": "/img/alternating-series-calculator-logo.png",
-   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
    "added": "2026-12-28",
    "kind": "calculator"
   }

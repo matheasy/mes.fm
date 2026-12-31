@@ -306,3 +306,68 @@
 	@media (prefers-reduced-motion: reduce) {#kd .kd-mbtn--rec.is-on {animation:none;}}
 	/* the "Tap to start" button sits on the picture of a story page, not on its words */
 	#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-start {top:26% !important;bottom:auto !important;white-space:nowrap;}
+
+	/* ---------- Groups (All / Farm / Wild ...) and the sound board ---------- */
+	#kd .kd-sets {display:flex;gap:.35em;overflow-x:auto;scrollbar-width:thin;padding:2px;}
+	#kd .kd-sets button {flex:0 0 auto;min-height:44px;border:2px solid var(--kd-btn-line);background:var(--kd-btn);color:var(--kd-btn-ink);border-radius:2em;padding:.25em .85em;font-size:1em;font-weight:700;cursor:pointer;}
+	#kd .kd-sets button[aria-pressed="true"] {background:var(--kd-snd);border-color:var(--kd-snd);color:var(--kd-snd-ink);}
+	#kd .kd-off {display:none;}
+	#kd .kd-stage.kd-bmode {align-items:flex-start;overflow-y:auto;max-height:none;touch-action:pan-y;}
+	#kd .kd-board {display:grid;grid-template-columns:repeat(auto-fill, minmax(clamp(6.4em, 13vw, 9.5em), 1fr));gap:clamp(.4em, 1vw, .8em);width:100%;padding:clamp(.5em, 1.4vw, 1em);box-sizing:border-box;}
+	#kd .kd-tl2 {position:relative;display:flex;flex-direction:column;border:4px solid var(--kd-card);background:var(--kd-card);color:var(--kd-word);border-radius:1.1em;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 .2em .6em rgba(0,0,0,.16);transition:transform .12s;}
+	#kd .kd-tl2:focus-visible {outline:4px solid var(--kd-sel);outline-offset:2px;}
+	#kd .kd-tl2:active {transform:scale(.95);}
+	#kd .kd-tl2.is-on {border-color:var(--kd-go);background:var(--kd-go);animation:kd-tile .5s ease-in-out infinite alternate;z-index:1;}
+	#kd .kd-tl2.is-on .kd-tl2-w {color:var(--kd-go-ink);}
+	@keyframes kd-tile {from {transform:rotate(-1.5deg) scale(1.02);} to {transform:rotate(1.5deg) scale(1.06);}}
+	#kd .kd-tl2-p {display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;}
+	#kd .kd-tl2-p .kd-photo {width:100%;height:100%;max-width:none;max-height:none;border-radius:.8em .8em 0 0;box-shadow:none;}
+	#kd .kd-tl2-p svg {width:80%;height:80%;}
+	#kd .kd-tl2-e {font-size:clamp(3.4em, 8vw, 5.4em);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	#kd .kd-tl2-w {display:block;font-weight:800;font-size:1.05em;line-height:1.15;padding:.35em .2em .45em;text-align:center;color:var(--kd-word);}
+	#kd .kd-tl2-l {position:absolute;left:.12em;top:.12em;min-width:1.5em;padding:.02em .22em;border-radius:.35em;background:var(--kd-sel);color:var(--kd-sel-ink);font-size:1.7em;font-weight:900;line-height:1.25;text-align:center;}
+	#kd .kd-ctl:not(:has(> :not([hidden]):not(.kd-off))) {display:none;}
+	@media (prefers-reduced-motion:reduce) {#kd .kd-tl2.is-on {animation:none;}}
+	@media (max-width:480px) {#kd .kd-board {grid-template-columns:repeat(3, minmax(0, 1fr));} #kd .kd-tl2-w {font-size:.95em;} #kd .kd-tl2-l {font-size:1.35em;} #kd .kd-sets button {padding:.2em .7em;font-size:.95em;}}
+	@media (orientation:landscape) and (max-height:620px) and (min-width:480px) {
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) {grid-template-rows:auto auto minmax(0, 1fr) auto;grid-template-areas:"top top" "sets sets" "stage ctl" "hint hint";}
+		#kd .kd-sets {grid-area:sets;} #kd .kd-sets button {min-height:36px;font-size:.85em;padding:.1em .7em;}
+		/* the board: the page itself scrolls (not a small box inside it), icons without words, the buttons below */
+		#kd .kd-wrap:has(.kd-stage.kd-bmode):not(.kd-on) {height:auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) {grid-template-columns:minmax(0, 1fr);grid-template-areas:"top" "sets" "stage" "ctl" "hint";grid-template-rows:auto auto minmax(0, 1fr) auto auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-ctl {width:auto;flex-direction:row;} #kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-big {flex:0 0 auto;min-height:40px;}
+		#kd .kd-wrap.kd-on:has(.kd-stage.kd-bmode) .kd-ctl {display:none;}
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-grown .kd-tl {display:none;} #kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-exit .kd-tl {display:inline;}
+		#kd .kd-board {grid-template-columns:repeat(auto-fill, minmax(6.2em, 1fr));}
+	}
+
+	/* ---------- Print flash cards: .kp-* = one sheet, used for the preview in the window and for the paper (#kd-paper) ---------- */
+	.kp-s {display:grid;box-sizing:border-box;background:#fff;color:#1b1b2b;font-family:ui-rounded,"Arial Rounded MT Bold","Varela Round","Comic Sans MS",system-ui,sans-serif;container-type:size;}
+	.kp-c {box-sizing:border-box;border:1px dashed #9a9a9a;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;gap:1.5cqh;padding:1cqh;text-align:center;min-width:0;min-height:0;font-size:9cqh;}
+	.kp-c--no {border-color:transparent;}
+	.kp-c .kp-p {flex:0 1 auto;display:flex;align-items:center;justify-content:center;height:var(--kp-h);aspect-ratio:1;min-height:0;}
+	.kp-c .kp-p--e {font-size:calc(var(--kp-h) * .82);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	:is(#kd, #kd-paper) .kp-c .kp-p img.kd-photo {width:100%;height:100%;object-fit:cover;border-radius:6%;box-shadow:none;max-width:none;max-height:none;}
+	.kp-c .kp-p > svg {width:100%;height:100%;}
+	.kp-c .kp-p .kd-count {display:grid;gap:1cqh;width:100%;font-size:calc(var(--kp-h) * .16);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	.kp-c .kp-p .kd-cimg {width:100%;height:auto;}
+	.kp-c .kp-L {font-size:calc(var(--kp-f) * 1.7);line-height:1;font-weight:900;color:#5b21b6;}
+	.kp-c .kp-w {font-size:var(--kp-f);line-height:1.1;font-weight:800;color:#1b1b2b;}
+	.kp-back {display:flex;flex-direction:column;align-items:center;gap:1cqh;} .kp-back .kp-L {font-size:calc(var(--kp-f) * 3.2);} .kp-back .kp-w {font-size:calc(var(--kp-f) * 1.5);}
+	.kp-n1 {--kp-h:62cqh;--kp-f:8cqh;} .kp-n2 {--kp-h:31cqh;--kp-f:4.6cqh;} .kp-n4 {--kp-h:31cqh;--kp-f:4.4cqh;} .kp-n6 {--kp-h:19.5cqh;--kp-f:3.3cqh;} .kp-n9 {--kp-h:18.5cqh;--kp-f:2.9cqh;}
+	.kp-two.kp-n1 {--kp-h:70cqh;} .kp-two.kp-n2 {--kp-h:41cqh;} .kp-two.kp-n4 {--kp-h:34cqh;} .kp-two.kp-n6 {--kp-h:28cqh;} .kp-two.kp-n9 {--kp-h:22.5cqh;}
+	/* paper stays white in dark mode (the derived dark block would turn it dark, on the printer too) */
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-s {background:#ffffff;color:#1b1b2b;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c {background:transparent;border-color:#9a9a9a;color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c--no {border-color:transparent;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-w {color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-L {color:#5b21b6;}
+	#kd .kd-prev {display:flex;gap:.8em;flex-wrap:wrap;justify-content:center;margin:.6em 0;}
+	#kd .kd-prev .kp-s {width:min(100%, 15em);aspect-ratio:195/255;border:1px solid #bbb;border-radius:4px;}
+	#kd-paper {display:none;}
+	@media print {
+		@page {margin:9mm;}
+		html.kd-printing, html.kd-printing body {background:#fff !important;margin:0 !important;padding:0 !important;height:auto !important;overflow:visible !important;}
+		html.kd-printing body > *:not(#kd-paper) {display:none !important;}
+		html.kd-printing #kd-paper {display:block !important;}
+		html.kd-printing .kp-s {width:100%;height:255mm;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+		html.kd-printing .kp-s:last-child {break-after:auto;}
+	}

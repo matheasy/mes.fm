@@ -22,8 +22,8 @@ async function json(url, ms) {
   } finally { clearTimeout(t); }
 }
 
-const TAGS = ['geopolitics', 'world-war-3', 'nuclear', 'russia', 'nato', 'china', 'taiwan', 'north-korea', 'middle-east'];
-const SEARCH = ['world war', 'nuclear weapon', 'military clash', 'invade'];
+const TAGS = ['geopolitics', 'world-war-3', 'nuclear', 'russia', 'nato', 'china', 'taiwan', 'north-korea', 'middle-east', 'cuba'];
+const SEARCH = ['world war', 'nuclear weapon', 'military clash', 'invade', 'cuba'];
 
 const JOBS = {
   poly: async () => {

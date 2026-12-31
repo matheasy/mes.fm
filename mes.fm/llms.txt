@@ -763,4 +763,5 @@ Notes for AI tools:
 ## Optional
 
 - [Privacy policy](https://mes.fm/privacy-policy)
+- [Terms of use](https://mes.fm/terms)
 - [Contact](https://mes.fm/contact)

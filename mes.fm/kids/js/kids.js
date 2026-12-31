@@ -9,6 +9,7 @@
 		{ id: "colours", name: "Colours", icon: "🎨" },
 		{ id: "shapes", name: "Shapes", icon: "🔺" },
 		{ id: "letters", name: "Letters", icon: "🔤" },
+		{ id: "anabc", name: "Animal ABC", icon: "🐾" },
 		{ id: "numbers", name: "Numbers", icon: "🔢" },
 		{ id: "food", name: "Food", icon: "🍎" },
 		{ id: "things", name: "Things", icon: "🧸" },
@@ -16,7 +17,7 @@
 		{ id: "body", name: "Body", icon: "👋" }
 	];
 
-	// ---------- Animal sound recordings (all public domain or CC0, from Wikimedia Commons; trimmed + loudness-matched MP3s in /kids/sounds/) ----------
+	// ---------- Animal sound recordings (all public domain or CC0, from Wikimedia Commons and freesound.org; trimmed + loudness-matched MP3s in /kids/sounds/) ----------
 	// [file id, Commons file name, Commons page, author, licence]
 	var SOUNDS = {
 		dog: ["George vuf 1996.ogg", "https://commons.wikimedia.org/wiki/File:George_vuf_1996.ogg", "Broadbeer", "Public domain", "one bark, played twice"],
@@ -48,7 +49,42 @@
 		cricket: ["Grasshoppers.ogg", "https://commons.wikimedia.org/wiki/File:Grasshoppers.ogg", "Mysid", "Public domain", "grasshoppers chirping, like a cricket"],
 		crocodile: ["Alligatorbellow1.ogg", "https://commons.wikimedia.org/wiki/File:Alligatorbellow1.ogg", "not named (see the file page)", "Public domain", "an alligator (a cousin of the crocodile) bellowing"],
 		bird: ["American Robin Yellowstone National Park.ogg", "https://commons.wikimedia.org/wiki/File:American_Robin_Yellowstone_National_Park.ogg", "National Park Service", "Public domain", "an American robin singing"],
-		monkey: ["Hylobates syndactylus calling 3588.ogg", "https://commons.wikimedia.org/wiki/File:Hylobates_syndactylus_calling_3588.ogg", "Dori", "Public domain", "siamangs calling (an ape, a cousin of monkeys)"]
+		monkey: ["Hylobates syndactylus calling 3588.ogg", "https://commons.wikimedia.org/wiki/File:Hylobates_syndactylus_calling_3588.ogg", "Dori", "Public domain", "siamangs calling (an ape, a cousin of monkeys)"],
+		cow: ["Cow moos", "https://freesound.org/people/JosephSardin/sounds/177253/", "JosephSardin (freesound.org)", "CC0"],
+		tiger: ["439280 schots angry-tiger.wav", "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav", "schots", "CC0", "a tiger growling"],
+		mouse: ["Mice Squeaks", "https://freesound.org/people/berboberbo/sounds/727114/", "berboberbo (freesound.org)", "CC0"],
+		donkey: ["157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav", "https://commons.wikimedia.org/wiki/File:157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav", "felix-blume", "CC0"],
+		zebra: ["Zebras - Grant's Zebra Braying", "https://freesound.org/people/TheKingOfGeeks360/sounds/850661/", "TheKingOfGeeks360 (freesound.org)", "CC0", "a Grant's zebra"],
+		fox: ["Fennec Singing.ogg", "https://commons.wikimedia.org/wiki/File:Fennec_Singing.ogg", "Eosin-Y", "Public domain", "a fennec, a small desert fox"],
+		coyote: ["Coyote_03", "https://freesound.org/people/darcydunes/sounds/833773/", "darcydunes (freesound.org)", "CC0"],
+		guineapig: ["Guineapig", "https://freesound.org/people/RICHERlandTV/sounds/435748/", "RICHERlandTV (freesound.org)", "CC0"],
+		budgie: ["Budgerigar chirping.ogg", "https://commons.wikimedia.org/wiki/File:Budgerigar_chirping.ogg", "mary905", "Public domain"],
+		nightingale: ["Luscinia luscinia.ogg", "https://commons.wikimedia.org/wiki/File:Luscinia_luscinia.ogg", "Oona Räisänen (Mysid)", "Public domain", "a thrush nightingale"],
+		quail: ["Fowl - Northern Bobwhite; Two Calls, Insects in Background", "https://freesound.org/people/TheKingOfGeeks360/sounds/826096/", "TheKingOfGeeks360 (freesound.org)", "CC0", "a northern bobwhite, a kind of quail"],
+		seagull: ["R01-71-Close up Seagull.wav", "https://freesound.org/people/craigsmith/sounds/479595/", "craigsmith (freesound.org)", "CC0"],
+		kookaburra: ["Kingfishers - Laughing Kookaburra; Two Calling, Take 2", "https://freesound.org/people/TheKingOfGeeks360/sounds/861135/", "TheKingOfGeeks360 (freesound.org)", "CC0"],
+		loon: ["Loon call.ogg", "https://commons.wikimedia.org/wiki/File:Loon_call.ogg", "stephan", "Public domain"],
+		crane: ["Yellowstone sound library - Sandhill Crane - 002.mp3", "https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Sandhill_Crane_-_002.mp3", "NPS / Shan Burson", "Public domain", "sandhill cranes"]
+	};
+
+	// Animal photos that are not ours (added 2026-12-30): public domain / CC0, cropped square. The other card photos were made for MES with AI tools.
+	var PHOTO_CREDITS = {
+		alligator: ["American Alligator Mouth Open", "https://www.flickr.com/photos/56295925@N07/32821201787", "evergladesnps", "Public domain"],
+		budgie: ["Curious Budgerigar", "https://www.flickr.com/photos/197474085@N03/52653656559", "hancongyang495949598", "CC0"],
+		coyote: ["Coyote", "https://www.flickr.com/photos/80223459@N05/15725727915", "YellowstoneNPS", "Public domain"],
+		crane: ["Pair of Sandhill Cranes", "https://www.flickr.com/photos/94707653@N06/36969999853", "Great Sand Dunes National Park and Preserve", "Public domain"],
+		donkey: ["George The Donkey", "https://www.flickr.com/photos/89918055@N05/51578147148", "JOHN K THORNE", "CC0"],
+		guineapig: ["HEy, IT's yOu! (Explored)", "https://www.flickr.com/photos/129822560@N05/16837941274", "andymiccone", "CC0"],
+		iguana: ["Iguana iguana", "https://www.inaturalist.org/observations/144392416", "an observer (iNaturalist)", "CC0"],
+		jay: ["Cyanocitta cristata", "https://www.inaturalist.org/observations/156136915", "an observer (iNaturalist)", "CC0"],
+		kookaburra: ["Kookaburra", "https://www.flickr.com/photos/117189642@N04/13364891915", "wyncliffe", "CC0"],
+		loon: ["093 - COMMON LOON (03-19-2022) crescent city, del norte co, ca -01", "https://www.flickr.com/photos/8101022@N05/51952957645", "sloalan", "CC0"],
+		nightingale: ["Luscinia megarhynchos", "https://www.inaturalist.org/observations/221346781", "an observer (iNaturalist)", "CC0"],
+		quail: ["Colinus virginianus", "https://www.inaturalist.org/observations/165794755", "an observer (iNaturalist)", "CC0"],
+		seagull: ["Silly Seagull Dance, You Put Your Right Leg Up", "https://www.flickr.com/photos/8398907@N02/3632531691", "moonjazz", "Public domain"],
+		urchin: ["Mesocentrotus franciscanus", "https://www.inaturalist.org/observations/107810350", "an observer (iNaturalist)", "CC0"],
+		vulture: ["Cathartes aura", "https://www.inaturalist.org/observations/247699630", "an observer (iNaturalist)", "CC0"],
+		yak: ["Bos grunniens", "https://www.inaturalist.org/observations/288998049", "an observer (iNaturalist)", "CC0"]
 	};
 
 	// ---------- Items ----------
@@ -57,7 +93,7 @@
 	function add(cat, list) { list.forEach(function (a) { var o = { cat: cat, id: cat + ":" + a[0], key: a[0], word: a[1], pic: a[2] }; if (a[3]) for (var k in a[3]) o[k] = a[3][k]; ITEMS.push(o); }); }
 
 	add("animals", [
-		["dog", "Dog", "🐶", { sw: "Woof woof", snd: "dog" }], ["cat", "Cat", "🐱", { sw: "Meow", snd: "cat" }], ["cow", "Cow", "🐮", { sw: "Moo" }],
+		["dog", "Dog", "🐶", { sw: "Woof woof", snd: "dog" }], ["cat", "Cat", "🐱", { sw: "Meow", snd: "cat" }], ["cow", "Cow", "🐮", { sw: "Moo", snd: "cow" }],
 		["pig", "Pig", "🐷", { sw: "Oink oink", snd: "pig" }], ["sheep", "Sheep", "🐑", { sw: "Baa", snd: "sheep" }], ["goat", "Goat", "🐐", { sw: "Maa", snd: "goat" }],
 		["horse", "Horse", "🐴", { sw: "Neigh", snd: "horse" }], ["chicken", "Chicken", "🐔", { sw: "Cluck cluck", snd: "chicken" }],
 		["rooster", "Rooster", "🐓", { sw: "Cock-a-doodle-doo", snd: "rooster" }], ["duck", "Duck", "🦆", { sw: "Quack quack", snd: "duck" }],
@@ -65,13 +101,27 @@
 		["owl", "Owl", "🦉", { sw: "Hoo hoo", snd: "owl" }], ["crow", "Raven", "🐦‍⬛", { sw: "Caw caw", snd: "crow" }], ["dove", "Dove", "🕊️", { sw: "Coo coo", snd: "dove" }],
 		["bird", "Bird", "🐦", { sw: "Tweet tweet", snd: "bird" }], ["peacock", "Peacock", "🦚", { sw: "Ee-awe", snd: "peacock" }], ["eagle", "Eagle", "🦅", { sw: "Kee kee", snd: "eagle" }],
 		["frog", "Frog", "🐸", { sw: "Ribbit", snd: "frog" }], ["bee", "Bee", "🐝", { sw: "Buzz", snd: "bee" }], ["cricket", "Cricket", "🦗", { sw: "Chirp chirp", snd: "cricket" }],
-		["elephant", "Elephant", "🐘", { sw: "Toot toot", snd: "elephant" }], ["lion", "Lion", "🦁", { sw: "Roar", snd: "lion" }], ["tiger", "Tiger", "🐯", { sw: "Roar" }],
+		["elephant", "Elephant", "🐘", { sw: "Toot toot", snd: "elephant" }], ["lion", "Lion", "🦁", { sw: "Roar", snd: "lion" }], ["tiger", "Tiger", "🐯", { sw: "Grrrowl", snd: "tiger" }],
 		["bear", "Bear", "🐻", { sw: "Grrr", snd: "bear" }], ["wolf", "Wolf", "🐺", { sw: "Awoooo", snd: "wolf" }], ["monkey", "Monkey", "🐒", { sw: "Hoo hoo hoo", snd: "monkey" }],
 		["whale", "Whale", "🐋", { sw: "Oooooo", snd: "whale" }], ["bison", "Bison", "🦬", { sw: "Hmmph", snd: "bison" }], ["deer", "Deer", "🦌", { sw: "Eee-ooo", snd: "deer" }],
-		["snake", "Snake", "🐍", { sw: "Hiss", snd: "snake" }], ["crocodile", "Crocodile", "🐊", { sw: "Rumble", snd: "crocodile" }], ["mouse", "Mouse", "🐭", { sw: "Squeak squeak" }],
-		["rabbit", "Rabbit", "🐰"], ["fish", "Fish", "🐟"], ["turtle", "Turtle", "🐢"], ["giraffe", "Giraffe", "🦒"], ["zebra", "Zebra", "🦓"],
-		["penguin", "Penguin", "🐧"], ["butterfly", "Butterfly", "🦋"], ["octopus", "Octopus", "🐙"], ["fox", "Fox", "🦊"]
+		["snake", "Snake", "🐍", { sw: "Hiss", snd: "snake" }], ["crocodile", "Crocodile", "🐊", { sw: "Rumble", snd: "crocodile" }], ["mouse", "Mouse", "🐭", { sw: "Squeak squeak", snd: "mouse" }],
+		["rabbit", "Rabbit", "🐰"], ["fish", "Fish", "🐟"], ["turtle", "Turtle", "🐢"], ["giraffe", "Giraffe", "🦒"], ["zebra", "Zebra", "🦓", { sw: "Kwa-ha-ha", snd: "zebra" }],
+		["penguin", "Penguin", "🐧"], ["butterfly", "Butterfly", "🦋"], ["octopus", "Octopus", "🐙"], ["fox", "Fox", "🦊", { sw: "Yap yap yap", snd: "fox" }],
+		["donkey", "Donkey", "🫏", { sw: "Hee-haw", snd: "donkey" }], ["coyote", "Coyote", "🐕", { sw: "Yip yip yip", snd: "coyote" }], ["guineapig", "Guinea pig", "🐹", { sw: "Wheek wheek", snd: "guineapig" }],
+		["budgie", "Budgie", "🦜", { sw: "Cheep cheep", snd: "budgie" }], ["nightingale", "Nightingale", "🎶", { sw: "Tra-la-la", snd: "nightingale" }], ["quail", "Quail", "🪶", { sw: "Bob white", snd: "quail" }],
+		["seagull", "Seagull", "🌊", { sw: "Kyow kyow", snd: "seagull" }], ["kookaburra", "Kookaburra", "😄", { sw: "Koo koo kaa kaa", snd: "kookaburra" }], ["loon", "Loon", "🌙", { sw: "Hoo-loo-loo", snd: "loon" }],
+		["crane", "Crane", "🌾", { sw: "Garoo garoo", snd: "crane" }], ["alligator", "Alligator", "🐊"], ["iguana", "Iguana", "🦎"], ["jay", "Blue jay", "💙"], ["urchin", "Sea urchin", "🟣"], ["vulture", "Vulture", "🪽"], ["yak", "Yak", "🐂"]
 	]);
+	// No emoji of their own: they keep the photo in cartoon mode too (a moon for a loon would only confuse)
+	"coyote guineapig nightingale quail seagull kookaburra loon crane jay urchin vulture yak".split(" ").forEach(function (k) { ITEMS.forEach(function (i) { if (i.id === "animals:" + k) i.photoOnly = true; }); });
+	// Groups of the animal page (each animal with a sound is in exactly one; tested)
+	var GROUPS = {
+		farm: "dog cat cow pig sheep goat horse donkey chicken rooster duck goose turkey",
+		wild: "elephant lion tiger zebra bear wolf coyote fox monkey bison deer crocodile whale",
+		birds: "owl crow dove bird peacock eagle budgie nightingale quail seagull kookaburra loon crane",
+		small: "mouse guineapig frog snake bee cricket"
+	}, GRP = {};
+	Object.keys(GROUPS).forEach(function (g) { GROUPS[g].split(" ").forEach(function (k) { GRP["animals:" + k] = g; }); });
 	add("colours", [
 		["red", "Red", "col:#e53935"], ["orange", "Orange", "col:#fb8c00"], ["yellow", "Yellow", "col:#fdd835"], ["green", "Green", "col:#43a047"],
 		["blue", "Blue", "col:#1e88e5"], ["purple", "Purple", "col:#8e24aa"], ["pink", "Pink", "col:#f06292"], ["brown", "Brown", "col:#795548"],
@@ -87,6 +137,10 @@
 		["o", "orange", "🍊"], ["p", "pig", "🐷"], ["q", "queen", "👑"], ["r", "rainbow", "🌈"], ["s", "sun", "☀️"], ["t", "tree", "🌳"], ["u", "umbrella", "☂️"],
 		["v", "violin", "🎻"], ["w", "watermelon", "🍉"], ["x", "xylophone", "svg:xylophone"], ["y", "yo-yo", "🪀"], ["z", "zebra", "🦓"]];
 	add("letters", ABC.map(function (r) { return [r[0], r[0].toUpperCase(), r[2], { letter: r[0], ex: r[1] }]; }));
+	// Animal ABC: every letter with an animal, and its real sound where there is a recording. X is at the end of its word.
+	var ANABC = [["a", "alligator", "crocodile"], ["b", "bear"], ["c", "cow"], ["d", "dog"], ["e", "elephant"], ["f", "frog"], ["g", "goat"], ["h", "horse"], ["i", "iguana"], ["j", "jay"], ["k", "kookaburra"], ["l", "lion"], ["m", "monkey"],
+		["n", "nightingale"], ["o", "owl"], ["p", "pig"], ["q", "quail"], ["r", "rooster"], ["s", "sheep"], ["t", "tiger"], ["u", "urchin"], ["v", "vulture"], ["w", "wolf"], ["x", "fox"], ["y", "yak"], ["z", "zebra"]];
+	add("anabc", ANABC.map(function (r) { var a = ITEMS.filter(function (i) { return i.id === "animals:" + r[1]; })[0], o = { letter: r[0], ex: r[1], an: a.id }; if (r[2] || a.snd) o.snd = r[2] || a.snd; if (r[0] === "x") o.end = true; if (a.photoOnly) o.photoOnly = true; return [r[0], r[0].toUpperCase(), a.pic, o]; }));
 	var NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 	var COUNT_PICS = ["⭐", "🍎", "🐞", "🎈", "🐟", "🌸", "🍓", "🚗", "🐥", "🍪"];
 	var nums = []; for (var n = 1; n <= 20; n++) nums.push([String(n), String(n), "num:" + n, { n: n, nw: NUMW[n], cp: COUNT_PICS[(n - 1) % COUNT_PICS.length] }]);
@@ -116,7 +170,7 @@
 	// Real photos (AI-made in Grok / ChatGPT / Gemini, 2026-11-11): mes.fm/kids/img/<cat>/<key>.jpg, shown when S.pics = "photo".
 	// Every card has one except numbers (shapes = wooden toy shapes, colours = paint splashes, so the picture still teaches the shape / colour); ABC cards reuse a photo whose word matches (apple, ball, cat ...).
 	var PHOTOS = {
-		animals: "dog cat cow pig sheep goat horse chicken rooster duck goose turkey owl crow dove bird peacock eagle frog bee cricket elephant lion tiger bear wolf monkey whale bison deer snake crocodile mouse rabbit fish turtle giraffe zebra penguin butterfly octopus fox",
+		animals: "dog cat cow pig sheep goat horse chicken rooster duck goose turkey owl crow dove bird peacock eagle frog bee cricket elephant lion tiger bear wolf monkey whale bison deer snake crocodile mouse rabbit fish turtle giraffe zebra penguin butterfly octopus fox donkey coyote guineapig budgie nightingale quail seagull kookaburra loon crane alligator iguana jay urchin vulture yak",
 		food: "apple banana strawberry grapes orange watermelon carrot corn broccoli bread cheese egg milk cookie cake pizza pear cherries",
 		things: "ball teddy book cup shoe hat sock spoon bed chair key clock balloon present umbrella house tree flower sun moon rainbow star",
 		vehicles: "car bus truck firetruck police ambulance train plane boat bike tractor helicopter rocket motorbike",
@@ -126,7 +180,7 @@
 	};
 	var PH = {}; Object.keys(PHOTOS).forEach(function (c) { PHOTOS[c].split(" ").forEach(function (k) { PH[c + ":" + k] = "/kids/img/" + c + "/" + k + ".jpg?v=1"; }); });
 	var ABC_PH = { apple: "food:apple", ball: "things:ball", cat: "animals:cat", dog: "animals:dog", egg: "food:egg", fish: "animals:fish", grapes: "food:grapes", lion: "animals:lion", moon: "things:moon", orange: "food:orange", pig: "animals:pig", rainbow: "things:rainbow", sun: "things:sun", tree: "things:tree", umbrella: "things:umbrella", zebra: "animals:zebra", nose: "body:nose" };
-	ITEMS.forEach(function (it) { var p = PH[it.id] || (it.cat === "letters" && PH[ABC_PH[it.ex]]); if (p) it.ph = p; });
+	ITEMS.forEach(function (it) { var p = PH[it.an || it.id] || (it.cat === "letters" && PH[ABC_PH[it.ex]]); if (p) it.ph = p; });
 	// Counting pictures (number cards + math page): small AI cut-outs on transparent, mes.fm/kids/img/count/<name>.png, used when S.pics = "photo"
 	var COUNT_PH = {}; [["🍎", "apple"], ["⭐", "star"], ["🐞", "ladybug"], ["🎈", "balloon"], ["🐟", "fish"], ["🌸", "flower"], ["🍓", "strawberry"], ["🚗", "car"], ["🐥", "chick"], ["🍪", "cookie"], ["🦆", "duck"], ["🧁", "cupcake"]]
 		.forEach(function (p) { COUNT_PH[p[0]] = "/kids/img/count/" + p[1] + ".png?v=1"; });
@@ -135,12 +189,19 @@
 	// Each page = a mode: which categories it can show (and which are on by default).
 	var MODES = {
 		cards: { cats: ["animals", "colours", "shapes", "letters", "numbers", "food", "things", "vehicles", "body"], def: ["animals", "colours", "shapes", "food", "things", "vehicles"] },
-		animals: { cats: ["animals"], def: ["animals"], onlySound: true },
-		abc: { cats: ["letters"], def: ["letters"], order: true },
+		animals: { cats: ["animals", "anabc"], def: ["animals"], onlySound: true },
+		abc: { cats: ["letters", "anabc"], def: ["letters"], order: true },
 		shapes: { cats: ["shapes", "colours"], def: ["shapes", "colours"] },
 		numbers: { cats: ["numbers"], def: ["numbers"], order: true },
 		math: { cats: ["numbers"], def: ["numbers"], math: true }
 	};
+
+	// Buttons above the cards that pick a set: [id, name, icon, categories, group]
+	var SETS = {
+		animals: [["all", "All animals", "🐾", ["animals"]], ["farm", "Farm", "🚜", ["animals"], "farm"], ["wild", "Wild", "🌍", ["animals"], "wild"], ["birds", "Birds", "🪶", ["animals"], "birds"], ["small", "Small", "🐸", ["animals"], "small"], ["abc", "Animal ABC", "🔤", ["anabc"]]],
+		abc: [["words", "Things", "🍎", ["letters"]], ["animals", "Animals with sounds", "🐾", ["anabc"]]]
+	};
+	function setOf(s, mode) { var L = SETS[mode], id = s && s.set && s.set[mode]; return L ? L.filter(function (x) { return x[0] === id; })[0] || L[0] : null; }
 
 	// ---------- Random ----------
 	function rng(seed) {   // mulberry32; seed undefined = Math.random
@@ -163,6 +224,7 @@
 		ITEMS.forEach(function (it) {
 			if (!allow[it.cat]) return;
 			if (it.cat === "numbers" && it.n > maxNum) return;
+			if (opts.group && GRP[it.id] !== opts.group) return;
 			if ((opts.onlySound || m.onlySound) && it.cat === "animals" && !hasSound(it)) return;
 			out.push(it.id);
 		});
@@ -174,8 +236,8 @@
 	function quizChoices(id, pool, n, r) {
 		n = n || 3; r = r || Math.random;
 		var ans = BY_ID[id]; if (!ans) return [];
-		var seenW = {}, seenP = {}; seenW[ans.word.toLowerCase()] = 1; seenP[ans.pic] = 1;
-		function ok(x) { var it = BY_ID[x]; return it && x !== id && !seenW[it.word.toLowerCase()] && !seenP[it.pic]; }
+		var seenW = {}, seenP = {}, sw = String(ans.sw || "").toLowerCase(); seenW[ans.word.toLowerCase()] = 1; seenP[ans.pic] = 1;
+		function ok(x) { var it = BY_ID[x]; return it && x !== id && !seenW[it.word.toLowerCase()] && !seenP[it.pic] && !(sw && it.sw && it.sw.toLowerCase() === sw); }
 		var same = shuffle(pool.filter(function (x) { return ok(x) && BY_ID[x].cat === ans.cat; }), r);
 		var other = shuffle(pool.filter(function (x) { return ok(x) && BY_ID[x].cat !== ans.cat; }), r);
 		if (same.length + other.length < n - 1) other = other.concat(shuffle(ITEMS.map(function (i) { return i.id; }).filter(function (x) { return ok(x) && pool.indexOf(x) < 0 && BY_ID[x].cat === ans.cat; }), r));
@@ -192,19 +254,19 @@
 		return word.charAt(0).toUpperCase() + word.slice(1);
 	}
 	function label(it, letterCase) {     // what the card shows in big letters
-		if (it.cat === "letters") return letterCase === "upper" ? it.letter.toUpperCase() : letterCase === "lower" ? it.letter : it.letter.toUpperCase() + it.letter;
+		if (it.letter) return letterCase === "upper" ? it.letter.toUpperCase() : letterCase === "lower" ? it.letter : it.letter.toUpperCase() + it.letter;
 		if (it.cat === "numbers") return String(it.n);
 		return caseWord(it.word, letterCase === "both" ? "title" : letterCase);
 	}
 	function subLabel(it) {             // the smaller line under the big word
-		if (it.cat === "letters") return it.ex;
+		if (it.letter) return it.ex;
 		if (it.cat === "numbers") return it.nw;
 		return "";
 	}
 	// What is spoken when a card appears. opts.count: count numbers out loud; opts.soundWord: say the animal's sound after its name
 	function speakText(it, opts) {
 		opts = opts || {};
-		if (it.cat === "letters") return it.letter.toUpperCase() + ". " + it.letter.toUpperCase() + " is for " + it.ex + ".";
+		if (it.letter) { var LT = it.letter.toUpperCase(); return LT + ". " + (it.end ? cap(it.ex) + " ends with " + LT : LT + " is for " + it.ex) + "."; }
 		if (it.cat === "numbers") {
 			var s = caseWord(it.nw) + ".";
 			if (opts.count && it.n <= 20) { var c = []; for (var i = 1; i <= it.n; i++) c.push(NUMW[i]); s += " " + caseWord(c.join(", ")) + "!"; }
@@ -214,23 +276,25 @@
 		return it.word + ".";
 	}
 	function findPrompt(it) {           // quiz question
-		if (it.cat === "letters") return "Find the letter " + it.letter.toUpperCase() + "!";
+		if (it.letter) return "Find the letter " + it.letter.toUpperCase() + "!";
 		if (it.cat === "numbers") return "Find " + it.nw + "!";
 		if (it.cat === "colours") return "Find " + it.word.toLowerCase() + "!";
 		if (it.cat === "animals" && it.snd) return "Who says " + it.sw.toLowerCase() + "? Find the " + it.word.toLowerCase() + "!";
 		var w = it.word.toLowerCase();
 		return "Find the " + w + "!";
 	}
+	var GUESS = "Who makes this sound?";
 	var PRAISE = ["Yes! Well done!", "Great job!", "You found it!", "Super!", "Hooray!", "Amazing!", "That's right!", "Brilliant!"];
-	function praise(it, r) { var p = PRAISE[Math.floor((r || Math.random)() * PRAISE.length)]; return p + " " + (it.cat === "letters" ? "That's " + it.letter.toUpperCase() + "." : it.cat === "numbers" ? "That's " + it.nw + "." : it.cat === "colours" ? "That's " + it.word.toLowerCase() + "." : "That's the " + it.word.toLowerCase() + "."); }
+	function praise(it, r) { var p = PRAISE[Math.floor((r || Math.random)() * PRAISE.length)]; return p + " " + (it.letter ? "That's " + it.letter.toUpperCase() + "." : it.cat === "numbers" ? "That's " + it.nw + "." : it.cat === "colours" ? "That's " + it.word.toLowerCase() + "." : "That's the " + it.word.toLowerCase() + "."); }
 	function cheer(r) { return PRAISE[Math.floor((r || Math.random)() * PRAISE.length)]; }
-	function gentle(it) { return "That's " + (it.cat === "letters" ? "the letter " + it.letter.toUpperCase() : it.cat === "numbers" ? it.nw : it.cat === "colours" ? it.word.toLowerCase() : "the " + it.word.toLowerCase()) + ". Try again!"; }
+	function gentle(it) { return "That's " + (it.letter ? "the letter " + it.letter.toUpperCase() : it.cat === "numbers" ? it.nw : it.cat === "colours" ? it.word.toLowerCase() : "the " + it.word.toLowerCase()) + ". Try again!"; }
 
 	function soundFor(it) { return it && it.snd && SOUNDS[it.snd] ? "/kids/sounds/" + it.snd + ".mp3" : ""; }
 	function keyToId(key, pool) {      // a typed letter / digit jumps to that card (ABC + numbers pages)
 		if (!key || key.length !== 1) return "";
 		var k = key.toLowerCase();
 		if (/[a-z]/.test(k) && pool.indexOf("letters:" + k) >= 0) return "letters:" + k;
+		if (/[a-z]/.test(k) && pool.indexOf("anabc:" + k) >= 0) return "anabc:" + k;
 		if (/[0-9]/.test(k)) { var id = "numbers:" + (k === "0" ? "10" : k); if (pool.indexOf(id) >= 0) return id; }
 		return "";
 	}
@@ -444,7 +508,7 @@
 	}
 
 	// ---------- Settings ----------
-	var DEFAULTS = { rate: 0.82, pitch: 1.18, style: "teacher", voice: "", auto: true, sw: true, snd: true, showWord: true, lcase: "title", maxNum: 10, count: true, adv: 0, quizN: 3, theme: "bright", age: 2, mute: false, pics: "photo", ai: "af_heart", ailive: false, mine: true };
+	var DEFAULTS = { rate: 0.82, pitch: 1.18, style: "teacher", voice: "", auto: true, sw: true, snd: true, bname: true, showWord: true, lcase: "title", maxNum: 10, count: true, adv: 0, quizN: 3, theme: "bright", age: 2, mute: false, pics: "photo", ai: "af_heart", ailive: false, mine: true };
 	function clean(s) {
 		s = s && typeof s === "object" ? s : {};
 		var o = {};
@@ -466,6 +530,10 @@
 		o.quizN = [2, 3, 4].indexOf(Number(s.quizN)) >= 0 ? Number(s.quizN) : 3;
 		if (["bright", "calm"].indexOf(s.theme) >= 0) o.theme = s.theme;
 		o.age = [1, 2, 3].indexOf(Number(s.age)) >= 0 ? Number(s.age) : 2;
+		if (typeof s.bname === "boolean") o.bname = s.bname;
+		o.set = {}; o.view = {};
+		if (s.set && typeof s.set === "object") for (var sm in SETS) if (SETS[sm].some(function (x) { return x[0] === s.set[sm]; })) o.set[sm] = s.set[sm];
+		if (s.view && typeof s.view === "object") for (var vm in SETS) if (["board", "learn", "quiz", "guess"].indexOf(s.view[vm]) >= 0) o.view[vm] = s.view[vm];
 		o.cats = {};
 		if (s.cats && typeof s.cats === "object") for (var m in MODES) if (Array.isArray(s.cats[m])) o.cats[m] = s.cats[m].filter(function (c) { return MODES[m].cats.indexOf(c) >= 0; });
 		return o;
@@ -537,21 +605,34 @@
 		function add(text, letter) { vSentences(text).forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push([x, !!letter && /(^|[^A-Za-z'])[A-Z](?![A-Za-z'])/.test(x)]); } }); }
 		ITEMS.forEach(function (it) {
 			if (it.story) return;   // Bible story pages: their lines come from api.extraLines (bible.js)
-			var L = it.cat === "letters";
+			var L = !!it.letter;
 			add(speakText(it, { count: true }), L); add(speakText(it, { count: false }), L); add(speakText(it, { soundWord: true }), L);
 			add(findPrompt(it), L); add(gentle(it), L); add(praise(it, function () { return 0; }), L);
 			if (it.sw) { add(it.sw + "!"); add("The " + it.word.toLowerCase() + " says " + it.sw.toLowerCase() + "!"); }
 		});
 		PRAISE.forEach(function (p) { add(p); });
-		["Hello! Look, a cow. Moo!", "Hello! Let's play.", "Try again!"].forEach(function (t) { add(t); });
+		["Hello! Look, a cow. Moo!", "Hello! Let's play.", "Try again!", GUESS].forEach(function (t) { add(t); });
 		if (api.extraLines) api.extraLines().forEach(function (t) { add(t); });
 		return out;
 	}
 
 	// Cards in order (ABC, numbers) or shuffled (the rest), unless the grown-up chose
-	function orderFor(s, mode) { return (s.ord && s.ord[mode]) || ((MODES[mode] || {}).order ? "order" : "shuffle"); }
+	function orderFor(s, mode) { var st = setOf(s, mode); return (s.ord && s.ord[mode]) || ((MODES[mode] || {}).order || (st && st[3][0] === "anabc") ? "order" : "shuffle"); }
 
-	var api = { COUNT_PH: COUNT_PH, orderFor: orderFor, CATS: CATS, ITEMS: ITEMS, BY_ID: BY_ID, SOUNDS: SOUNDS, MODES: MODES, NUMW: NUMW, DEFAULTS: DEFAULTS,
+	// ---------- Flash cards to print ----------
+	// PRINT = cards a page -> [columns, rows]. sheets(ids, n, two) -> pages of cells [{id, back}] or null; the back page of a two-sided sheet has its columns
+	// mirrored, so front and back meet when the paper is flipped along its long edge.
+	var PRINT = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3], 9: [3, 3] };
+	function sheets(ids, n, two) {
+		var g = PRINT[n] || PRINT[6], per = g[0] * g[1], out = [];
+		for (var i = 0; i < ids.length; i += per) {
+			var a = ids.slice(i, i + per).map(function (id) { return { id: id, back: false }; }); while (a.length < per) a.push(null); out.push(a);
+			if (two) { var b = []; for (var y = 0; y < g[1]; y++) for (var x = g[0] - 1; x >= 0; x--) { var c = a[y * g[0] + x]; b.push(c && { id: c.id, back: true }); } out.push(b); }
+		}
+		return out;
+	}
+
+	var api = { SETS: SETS, setOf: setOf, GROUPS: GROUPS, GRP: GRP, PHOTO_CREDITS: PHOTO_CREDITS, GUESS: GUESS, PRINT: PRINT, sheets: sheets, COUNT_PH: COUNT_PH, orderFor: orderFor, CATS: CATS, ITEMS: ITEMS, BY_ID: BY_ID, SOUNDS: SOUNDS, MODES: MODES, NUMW: NUMW, DEFAULTS: DEFAULTS,
 		rng: rng, shuffle: shuffle, reshuffle: reshuffle, deck: deck, step: step, quizChoices: quizChoices, hasSound: hasSound,
 		caseWord: caseWord, label: label, subLabel: subLabel, speakText: speakText, findPrompt: findPrompt, praise: praise, cheer: cheer, gentle: gentle,
 		soundFor: soundFor, keyToId: keyToId, filterVoices: filterVoices, pickVoice: pickVoice, voiceScore: voiceScore, vKey: vKey, STYLES: STYLES, styleText: styleText,
@@ -810,7 +891,8 @@
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	var stars = 0; try { stars = Math.max(0, parseInt(localStorage.getItem("mes-kids:stars") || "0", 10) || 0); } catch (e) {}
 	function saveStars() { try { localStorage.setItem("mes-kids:stars", String(stars)); } catch (e) {} }
-	function cats() { var c = S.cats[mode]; return c && c.length ? c : MODE.def.slice(); }
+	function curSet() { return K.setOf(S, mode); }   // the chosen group on the pages that have the row of group buttons (animals, ABC)
+	function cats() { var st = curSet(); if (st) return st[3]; var c = S.cats[mode]; return c && c.length ? c : MODE.def.slice(); }
 	root.setAttribute("data-theme", S.theme);
 
 	// ---------- pictures ----------
@@ -853,7 +935,7 @@
 	}
 	function picHtml(it) {
 		var p = it.pic;
-		if (it.ph && S.pics === "photo") return '<img class="kd-photo" src="' + esc(it.ph) + '" alt="" decoding="async" draggable="false">';
+		if (it.ph && (S.pics === "photo" || it.photoOnly)) return '<img class="kd-photo" src="' + esc(it.ph) + '" alt="" decoding="async" draggable="false">';
 		if (p.indexOf("svg:") === 0) return shapeSvg(p.slice(4));
 		if (p.indexOf("col:") === 0) return blobSvg(p.slice(4));
 		if (p.indexOf("num:") === 0) return countHtml(it);
@@ -884,7 +966,7 @@
 		return "";
 	}
 	function choiceHtml(it) {
-		if (it.cat === "letters") return '<span style="font-family:var(--kd-font);font-weight:900">' + esc(K.label(it, S.lcase === "both" ? "upper" : S.lcase === "lower" ? "lower" : "upper")) + "</span>";
+		if (it.letter) return '<span style="font-family:var(--kd-font);font-weight:900">' + esc(K.label(it, S.lcase === "both" ? "upper" : S.lcase === "lower" ? "lower" : "upper")) + "</span>";
 		if (it.cat === "numbers") return it.n <= 5 ? countHtml(it) : '<span style="font-family:var(--kd-font);font-weight:900">' + it.n + "</span>";
 		return picHtml(it);
 	}
@@ -1027,12 +1109,16 @@
 	function dropUrl(key) { if (MINE_URL[key]) { URL.revokeObjectURL(MINE_URL[key]); delete MINE_URL[key]; } }
 	function putClip(key, v) { MINE[key] = v; dropUrl(key); delete MDEL[key]; saveDel(); return mtx("readwrite", function (st) { st.put(v, key); }); }
 	function delClip(key, t) { delete MINE[key]; dropUrl(key); MDEL[key] = t || Date.now(); saveDel(); return mtx("readwrite", function (st) { st.delete(key); }); }
-	function sndShown(it) { return !S.mute && it && it.cat === "animals" && (it.snd || it.sw || !!mineUrl(K.recKey(it.id, "snd"))); }
+	function sndShown(it) { return !S.mute && it && ((it.cat === "animals" && (it.snd || it.sw || !!mineUrl(K.recKey(it.id, "snd")))) || (it.letter && it.snd && S.snd)); }
 	// The full "say this card" sequence; a newer call cancels an older one
 	function sayCard(it, opts) {
 		opts = opts || {};
 		stopAll(); var tk = token;
 		if (K.isStory && K.isStory(it)) { var myPage = mineUrl(K.recKey(it.id, "say")); return myPage ? play(myPage, 1, 70000) : say(K.storyText(it, true), tk); }
+		if (it.letter && it.snd) {   // Animal ABC: "B is for bear", then the bear
+			var ms = mineUrl(K.recKey(it.id, "say"));
+			return (opts.soundOnly ? Promise.resolve() : ms ? play(ms, 1, 70000) : say(K.speakText(it), tk)).then(function () { if (tk === token && S.snd) return play(mineUrl(K.recKey(it.an, "snd")) || K.soundFor(it), 1, 15000); });
+		}
 		var isAnimal = it.cat === "animals", mySay = mineUrl(K.recKey(it.id, "say")), mySnd = isAnimal ? mineUrl(K.recKey(it.id, "snd")) : "";
 		var rec = isAnimal && (S.snd || opts.soundOnly) ? mySnd || (S.snd ? K.soundFor(it) : "") : "";
 		var text = K.speakText(it, { count: S.count, soundWord: false });
@@ -1043,7 +1129,7 @@
 				if (rec) return play(rec, 1, 15000);
 				if (it.sw && (S.sw || opts.soundOnly)) return say(it.sw + "!", tk);
 			}).then(function () {
-				if (tk !== token || opts.soundOnly || !rec || !S.sw || !it.sw || mySay || mySnd) return;
+				if (tk !== token || opts.soundOnly || opts.board || !rec || !S.sw || !it.sw || mySay || mySnd) return;
 				return say("The " + it.word.toLowerCase() + " says " + it.sw.toLowerCase() + "!", tk);
 			});
 		}
@@ -1053,7 +1139,7 @@
 	// ---------- deck ----------
 	var pool = [], order = [], idx = 0, play_ = "learn", lastDir = 0;
 	function rebuild(keepId) {
-		pool = K.deck(mode, cats(), { maxNum: S.maxNum });
+		boardIds = null; var st = curSet(); pool = K.deck(mode, cats(), { maxNum: S.maxNum, group: st && st[4] });
 		order = K.orderFor(S, mode) === "order" ? pool.slice() : K.shuffle(pool);
 		idx = keepId && order.indexOf(keepId) >= 0 ? order.indexOf(keepId) : 0;
 	}
@@ -1065,9 +1151,11 @@
 	function render(speak) {
 		var it = cur(); if (!it) return;
 		paintBg();
-		stage.classList.toggle("kd-qmode", play_ === "quiz" || play_ === "math");
+		stage.classList.toggle("kd-qmode", play_ === "quiz" || play_ === "math" || play_ === "guess" || play_ === "board");
+		stage.classList.toggle("kd-bmode", play_ === "board"); $("kd-board").hidden = play_ !== "board";
+		if (play_ === "board") return renderBoard();
 		if (play_ === "math") return renderMath(speak);
-		if (play_ === "quiz") return renderQuiz(speak);
+		if (play_ === "quiz" || play_ === "guess") return renderQuiz(speak);
 		$("kd-qz").hidden = true; cardEl.hidden = false;
 		picEl.innerHTML = picHtml(it);
 		picEl.setAttribute("aria-label", "Say it again: " + it.word);
@@ -1089,8 +1177,8 @@
 		if (speak && S.auto && unlocked) sayCard(it);
 		armAdv();
 	}
-	function go(d) { if (play_ === "math") { lastDir = d; render(true); return; } if (!order.length) return; lastDir = d; idx = K.step(idx, d, order.length); if (d > 0 && idx === 0 && K.orderFor(S, mode) === "shuffle") { order = K.reshuffle(pool, order[order.length - 1]); } render(true); }
-	function shuffleNow() { order = K.reshuffle(pool, order[idx]); idx = 0; lastDir = 0; render(true); toast("Shuffled!"); }
+	function go(d) { if (play_ === "board") return; if (play_ === "math") { lastDir = d; render(true); return; } if (!order.length) return; lastDir = d; idx = K.step(idx, d, order.length); if (d > 0 && idx === 0 && K.orderFor(S, mode) === "shuffle") { order = K.reshuffle(pool, order[order.length - 1]); } render(true); }
+	function shuffleNow() { if (play_ === "board") { boardIds = K.reshuffle(boardIds || pool, ""); render(false); toast("Shuffled!"); return; } order = K.reshuffle(pool, order[idx]); idx = 0; lastDir = 0; render(true); toast("Shuffled!"); }
 
 	// silent mode: no voice, no recordings (settings checkbox + the 🔊/🔇 button by Say it again)
 	function muteUi() {
@@ -1104,7 +1192,27 @@
 	var advT;
 	function armAdv() { clearTimeout(advT); if (S.adv && play_ === "learn" && $("kd-set").hidden) advT = setTimeout(function () { go(1); }, S.adv * 1000); }
 
-	// ---------- quiz ----------
+	// ---------- sound board: every card of the set at once, tap one to hear it ----------
+	var boardSig = "", boardIds = null;   // boardIds = the order after 🔀 Shuffle; until then dog, cat, cow ... first
+	function renderBoard() {
+		cardEl.hidden = true; $("kd-qz").hidden = true; posEl.textContent = "";
+		var ids = boardIds || pool, sig = [ids.join(), S.pics, S.lcase].join("|"), box = $("kd-board");
+		if (sig === boardSig) return; boardSig = sig;
+		box.innerHTML = ids.map(function (id) {
+			var it = K.BY_ID[id], h = picHtml(it).replace('decoding="async"', 'decoding="async" loading="lazy"');
+			return '<button type="button" class="kd-tl2" data-id="' + esc(id) + '" aria-label="' + esc(it.letter ? it.letter.toUpperCase() + ": " + it.ex : it.word) + '"><span class="kd-tl2-p">' + (h.charAt(0) === "<" ? h : '<span class="kd-tl2-e">' + h + "</span>") + "</span>" +
+				(it.letter ? '<b class="kd-tl2-l">' + esc(K.label(it, S.lcase)) + "</b>" : "") + '<span class="kd-tl2-w">' + esc(it.letter ? it.ex : K.label(it, S.lcase)) + "</span></button>";
+		}).join("");
+	}
+	function tapTile(id) {
+		var it = K.BY_ID[id], b = $("kd-board").querySelector('[data-id="' + id + '"]'); if (!it || !b) return;
+		unlock(); idx = Math.max(0, order.indexOf(id)); 
+		[].forEach.call($("kd-board").querySelectorAll(".is-on"), function (x) { x.classList.remove("is-on"); }); void b.offsetWidth; b.classList.add("is-on");
+		var p = sayCard(it, { board: true, soundOnly: it.cat === "animals" && !S.bname }), tk = token;
+		p.then(function () { if (tk === token) b.classList.remove("is-on"); });
+	}
+	$("kd-board").addEventListener("click", function (e) { var b = e.target.closest(".kd-tl2"); if (b && !swiped) tapTile(b.getAttribute("data-id")); });
+	// ---------- quiz ("What's this?") and "Guess the sound" (plays only the recording) ----------
 	var quiz = null;
 	function renderQuiz(speak) {
 		var it = cur();
@@ -1119,7 +1227,8 @@
 			b.addEventListener("click", function () { pick(b, c); });
 			box.appendChild(b);
 		});
-		$("kd-qq").textContent = "🔊 " + K.findPrompt(it);
+		$("kd-qq").textContent = play_ === "guess" ? "👂 " + K.GUESS : "🔊 " + K.findPrompt(it);
+		if (play_ === "guess" && S.mute) posEl.textContent = "The sound is off: turn it on to play this game."; else
 		posEl.textContent = "";
 		if (speak && unlocked) askAgain();
 	}
@@ -1163,7 +1272,9 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.setAttribute("aria-selected", String(+b.getAttribute("data-age") === a)); });
 		if (user) { unlock(); lastKey = ""; render(true); }
 	}
-	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token; say(K.findPrompt(it), tk).then(function () { if (tk !== token || it.cat !== "animals" || !S.snd) return; var m = mineUrl(K.recKey(it.id, "snd")); if (m || it.snd) play(m || K.soundFor(it)); }); }
+	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token;
+		if (play_ === "guess") { say(K.GUESS, tk).then(function () { if (tk === token) return play(mineUrl(K.recKey(it.id, "snd")) || K.soundFor(it), 1, 15000); }); return; }
+		say(K.findPrompt(it), tk).then(function () { if (tk !== token || it.cat !== "animals" || !S.snd) return; var m = mineUrl(K.recKey(it.id, "snd")); if (m || it.snd) play(m || K.soundFor(it)); }); }
 	function pick(btn, it) {
 		if (!quiz || quiz.solved) return;
 		unlocked = true;
@@ -1171,7 +1282,7 @@
 			quiz.solved = true; btn.classList.add("kd-yes");
 			stars++; saveStars(); $("kd-stars").textContent = stars; burst();
 			stopAll(); var tk = token;
-			say(K.praise(it), tk).then(function () { return new Promise(function (r) { setTimeout(r, 500); }); }).then(function () { if (tk === token && play_ === "quiz") go(1); });
+			say(K.praise(it), tk).then(function () { return new Promise(function (r) { setTimeout(r, 500); }); }).then(function () { if (tk === token && (play_ === "quiz" || play_ === "guess")) go(1); });
 		} else {
 			btn.classList.remove("kd-no"); void btn.offsetWidth; btn.classList.add("kd-no");
 			stopAll(); say(K.gentle(it), token);
@@ -1201,13 +1312,34 @@
 	}
 	function setPlay(p, user) {
 		if (MODE.story) return bibleTab(p, user);
+		if (p === "guess" && !canGuess()) p = "learn";
+		var q = p === "quiz" || p === "guess", bd = p === "board";
 		play_ = p; stopAll(); clearTimeout(advT);
-		$("kd-m-learn").setAttribute("aria-selected", p === "learn"); $("kd-m-quiz").setAttribute("aria-selected", p === "quiz");
-		$("kd-score").hidden = p !== "quiz"; $("kd-stars").textContent = stars;
-		$("kd-say").innerHTML = p === "quiz" ? '<span aria-hidden="true">🔊</span> Ask again' : '<span aria-hidden="true">🔊</span> Say it again';
-		$("kd-shuf").hidden = p === "quiz";
+		["board", "learn", "quiz", "guess"].forEach(function (x) { $("kd-m-" + x).setAttribute("aria-selected", String(x === p)); });
+		if (user && K.SETS[mode]) { S.view[mode] = p; save(); }
+		$("kd-back").hidden = bd; $("kd-fwd").hidden = bd; $("kd-list").hidden = bd; $("kd-say").classList.toggle("kd-off", bd);
+		$("kd-score").hidden = !q; $("kd-stars").textContent = stars;
+		$("kd-say").innerHTML = q ? '<span aria-hidden="true">🔊</span> Ask again' : '<span aria-hidden="true">🔊</span> Say it again';
+		$("kd-shuf").hidden = q || (bd && curSet()[3][0] !== "animals");
+		if (bd) $("kd-snd").hidden = true;
 		if (user) unlock(); render(true);
+		if (bd) startBtn.hidden = true; else startBtn.hidden = false;
 	}
+	function canGuess() { return !!K.SETS[mode] && cats()[0] === "animals"; }
+	// the row of groups (All, Farm, Wild ... / Things, Animals)
+	function setsUi() {
+		var L = K.SETS[mode], box = $("kd-sets"); if (!L) return;
+		box.hidden = false; $("kd-m-board").hidden = false; $("kd-m-guess").hidden = !canGuess();
+		var c = curSet();
+		box.innerHTML = L.map(function (s) { return '<button type="button" data-set="' + s[0] + '" aria-pressed="' + (s === c) + '"><span aria-hidden="true">' + s[2] + "</span> " + esc(s[1]) + "</button>"; }).join("");
+		var on = box.querySelector('[aria-pressed="true"]'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - 40;
+		$("kd-m-board").innerHTML = '<span aria-hidden="true">' + (c[3][0] === "animals" ? "🎹</span> Sound board" : "🔤</span> Alphabet board");
+	}
+	$("kd-sets").addEventListener("click", function (e) {
+		var b = e.target.closest("button"); if (!b) return;
+		S.set[mode] = b.getAttribute("data-set"); save(); rebuild(); setsUi(); setPlay(play_, true);
+		var n = $("kd-sets").querySelector('[aria-pressed="true"]'); if (n) n.focus({ preventScroll: true });
+	});
 
 	// ---------- start: browsers only speak after the first tap ----------
 	var startBtn = document.createElement("button");
@@ -1215,7 +1347,7 @@
 	startBtn.style.cssText = "position:absolute;left:50%;bottom:2.2em;transform:translateX(-50%);z-index:4;font-size:1.4em;box-shadow:var(--kd-shadow)";
 	stage.appendChild(startBtn);
 	function unlock() { if (unlocked) return; unlocked = true; startBtn.remove(); }
-	startBtn.addEventListener("click", function (e) { e.stopPropagation(); unlock(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); stage.focus({ preventScroll: true }); });
+	startBtn.addEventListener("click", function (e) { e.stopPropagation(); unlock(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); stage.focus({ preventScroll: true }); });
 
 	// ---------- buttons, swipe, keys ----------
 	var swiped = false;
@@ -1230,10 +1362,11 @@
 	function picsUi() { var b = $("kd-pics"); if (!b) return; var ph = S.pics === "photo"; b.setAttribute("aria-pressed", ph ? "true" : "false"); b.querySelector(".kd-tl").textContent = ph ? "Real photos" : "Cartoon"; b.firstElementChild.textContent = ph ? "📷" : "🐶"; b.hidden = !(MODE.cats.indexOf("numbers") >= 0 || K.ITEMS.some(function (it) { return it.ph && MODE.cats.indexOf(it.cat) >= 0; })); }
 	if ($("kd-pics")) $("kd-pics").addEventListener("click", function () { S.pics = S.pics === "photo" ? "cartoon" : "photo"; save(); picsUi(); render(false); var o = $("kd-o-pics"); if (o) [].forEach.call(o.children, function (c) { c.setAttribute("aria-checked", c.getAttribute("data-v") === S.pics ? "true" : "false"); }); toast(S.pics === "photo" ? "Real photos" : "Cartoon pictures"); });
 	$("kd-mute").addEventListener("click", function () { S.mute = !S.mute; save(); var c = $("kd-o-mute"); if (c) c.checked = S.mute; muteUi(); toast(S.mute ? "Sound off" : "Sound on"); });
-	$("kd-say").addEventListener("click", function () { unlock(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); armAdv(); });
+	$("kd-say").addEventListener("click", function () { unlock(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); armAdv(); });
 	$("kd-qq").addEventListener("click", function () { unlock(); askAgain(); });
 	$("kd-snd").addEventListener("click", function () { unlock(); sayCard(cur(), { soundOnly: true }); armAdv(); });
 	$("kd-m-learn").addEventListener("click", function () { setPlay("learn", true); });
+	["board", "guess"].forEach(function (x) { $("kd-m-" + x).addEventListener("click", function () { setPlay(x, true); }); });
 	$("kd-m-quiz").addEventListener("click", function () { setPlay("quiz", true); });
 	var sx = 0, sy = 0, sid = null;
 	stage.addEventListener("pointerdown", function (e) { sid = e.pointerId; sx = e.clientX; sy = e.clientY; swiped = false; });
@@ -1255,7 +1388,7 @@
 		var ids = pool.slice(), byCat = {};
 		ids.forEach(function (id) { var it = K.BY_ID[id]; (byCat[it.cat] = byCat[it.cat] || []).push(it); });
 		return Object.keys(byCat).map(function (c) {
-			var a = byCat[c]; if (c !== "letters" && c !== "numbers" && !MODE.story) a.sort(function (x, y) { return x.word.localeCompare(y.word); });
+			var a = byCat[c]; if (c !== "letters" && c !== "anabc" && c !== "numbers" && !MODE.story) a.sort(function (x, y) { return x.word.localeCompare(y.word); });
 			return { cat: c, items: a };
 		});
 	}
@@ -1293,11 +1426,47 @@
 		var b = e.target.closest(".kd-lst-it"); if (!b) return;
 		var id = b.getAttribute("data-id"), i = order.indexOf(id); if (i < 0) return;
 		closeList(false);
-		if (play_ === "quiz") setPlay("learn");
+		if (play_ === "quiz" || play_ === "guess") setPlay("learn");
 		idx = i; lastDir = 0; render(true); stage.focus({ preventScroll: true });
 	});
 
+	// ---------- print flash cards ----------
+	var prt = $("kd-prt"), P = { what: "all", n: 6, two: "1", pics: "" }, prtBox = null;
+	$("kd-print").hidden = !!MODE.math || !!MODE.story || !!window.Capacitor || !window.print;
+	function cell(c, tag) {
+		if (!c) return '<div class="kp-c kp-c--no"></div>';
+		var it = K.BY_ID[c.id], keep = S.pics, h; S.pics = P.pics; h = picHtml(it); S.pics = keep;
+		var word = it.letter ? '<b class="kp-L">' + esc(it.letter.toUpperCase() + it.letter) + '</b><span class="kp-w">' + esc(it.ex) + "</span>" : it.cat === "numbers" ? '<b class="kp-L">' + it.n + '</b><span class="kp-w">' + esc(K.subLabel(it) || it.nw || "") + "</span>" : '<span class="kp-w kp-w--big">' + esc(K.label(it, S.lcase)) + "</span>";
+		var pic = '<span class="kp-p' + (h.charAt(0) === "<" ? "" : " kp-p--e") + '">' + h + "</span>";
+		return '<div class="kp-c">' + (P.two === "2" ? (c.back ? '<span class="kp-back">' + word + "</span>" : pic) : pic + word) + "</div>";
+	}
+	function prtSheets() { return K.sheets(P.what === "one" && cur() ? [cur().id] : pool.slice(), P.n, P.two === "2"); }
+	function sheetHtml(s) { var g = K.PRINT[P.n]; return '<div class="kp-s kp-n' + P.n + (P.two === "2" ? " kp-two" : "") + '" style="grid-template-columns:repeat(' + g[0] + ",1fr);grid-template-rows:repeat(" + g[1] + ',1fr)">' + s.map(cell).join("") + "</div>"; }
+	function prtUi() {
+		seg2("kd-p-what", "what"); seg2("kd-p-n", "n", true); seg2("kd-p-pics", "pics"); seg2("kd-p-two", "two");
+		var sh = prtSheets(), nc = P.what === "one" ? 1 : pool.length, st = curSet();
+		$("kd-p-note").textContent = (st ? st[1] + ": " : "") + nc + (nc === 1 ? " card, " : " cards, ") + sh.length + (sh.length === 1 ? " page. " : " pages. ") + (P.two === "2" ? "Print on both sides, flipped on the long edge, so each word lands behind its picture." : "Cut along the dashed lines. Thick paper makes better cards.") + (nc > 60 ? " That is a lot of paper: pick fewer categories in the Grown-ups settings first if you like." : "");
+		$("kd-p-prev").innerHTML = sh.slice(0, P.two === "2" ? 2 : 1).map(sheetHtml).join("");
+	}
+	function seg2(id, key, num) { seg(id, P[key], function (v) { P[key] = num ? +v : v; }); var b = $(id); if (!b.__p) { b.__p = 1; b.addEventListener("click", prtUi); } }
+	function openPrt() { stopAll(); clearTimeout(advT); if (!P.pics) P.pics = S.pics; prt.hidden = false; prtUi(); $("kd-prt-x").focus(); }
+	function closePrt() { prt.hidden = true; $("kd-print").focus({ preventScroll: true }); armAdv(); }
+	$("kd-print").addEventListener("click", openPrt); $("kd-prt-x").addEventListener("click", closePrt);
+	prt.addEventListener("click", function (e) { if (e.target === prt) closePrt(); });
+	$("kd-p-go").addEventListener("click", function () {
+		if (!prtBox) { prtBox = document.createElement("div"); prtBox.id = "kd-paper"; document.body.appendChild(prtBox); }
+		prtBox.innerHTML = prtSheets().map(sheetHtml).join("");
+		$("kd-p-note").textContent = "Getting the pictures ready…";
+		var im = [].slice.call(prtBox.querySelectorAll("img"));
+		Promise.race([Promise.all(im.map(function (x) { return x.complete ? 0 : new Promise(function (r) { x.onload = x.onerror = r; }); })), new Promise(function (r) { setTimeout(r, 15000); })]).then(function () {
+			document.documentElement.classList.add("kd-printing"); prtUi();
+			try { window.print(); } catch (e) {}
+		});
+	});
+	window.addEventListener("afterprint", function () { document.documentElement.classList.remove("kd-printing"); if (prtBox) prtBox.innerHTML = ""; });
+
 	document.addEventListener("keydown", function (e) {
+		if (!prt.hidden) { if (e.key === "Escape") { e.preventDefault(); closePrt(); } return; }
 		if (!$("kd-set").hidden) { if (e.key === "Escape") { e.preventDefault(); closeSet(); } return; }
 		if (!lstEl.hidden) { if (e.key === "Escape") { e.preventDefault(); closeList(true); } return; }
 		var t = e.target, tag = t && t.tagName;
@@ -1309,11 +1478,17 @@
 		if (k === "Escape") { if (kiosk) { e.preventDefault(); hint("Grown-ups: hold ✕ for 2 seconds to leave."); } return; }
 		if (k === "Tab") { if (kiosk) { /* keep focus inside the kiosk */ var f = Array.prototype.slice.call($("kd-wrap").querySelectorAll("button:not([hidden])")).filter(function (b) { return b.offsetParent; }); if (f.length && !$("kd-wrap").contains(document.activeElement)) { e.preventDefault(); f[0].focus(); } } return; }
 		if (e.target && tag === "BUTTON" && (k === "Enter" || k === " ") && !t.classList.contains("kd-stage")) return;   // a focused button handles its own key
+		if (play_ === "board") {   // arrows move from tile to tile, a letter plays its card
+			var bl = [].slice.call($("kd-board").children), at = bl.indexOf(document.activeElement), cols = getComputedStyle($("kd-board")).gridTemplateColumns.split(" ").length, mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k];
+			if (mv) { e.preventDefault(); var to = bl[at < 0 ? 0 : Math.max(0, Math.min(bl.length - 1, at + mv))]; if (to) to.focus(); }
+			else if (k.length === 1 && k !== " ") { var kid = K.keyToId(k, pool); if (kid) { e.preventDefault(); tapTile(kid); } }
+			return;
+		}
 		unlock();
-		if ((play_ === "quiz" || play_ === "math") && /^[1-4]$/.test(k)) { var bs = $("kd-choices").children; if (bs[+k - 1]) bs[+k - 1].click(); e.preventDefault(); return; }
+		if ((play_ === "quiz" || play_ === "guess" || play_ === "math") && /^[1-4]$/.test(k)) { var bs = $("kd-choices").children; if (bs[+k - 1]) bs[+k - 1].click(); e.preventDefault(); return; }
 		if (k === "ArrowRight" || k === "PageDown" || k === "Enter") { e.preventDefault(); go(1); return; }
 		if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); go(-1); return; }
-		if (k === " " || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); if (play_ === "quiz" || play_ === "math") askAgain(); else sayCard(cur()); return; }
+		if (k === " " || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); if (play_ === "quiz" || play_ === "guess" || play_ === "math") askAgain(); else sayCard(cur()); return; }
 		if (k.length === 1 && play_ === "math") return;
 		if (k.length === 1) {   // a typed letter / digit jumps to that card; any other key just shows the next card (keyboard bashing is part of the fun)
 			e.preventDefault();
@@ -1378,14 +1553,14 @@
 	var setEl = $("kd-set");
 	holdBtn($("kd-gear"), openSet);
 	function seg(id, val, cb) {
-		var box = $(id);
+		var box = $(id); box.__cb = cb;
 		Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-v") === String(val))); });
-		if (!box.__w) { box.__w = 1; box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cb(b.getAttribute("data-v")); syncSet(); }); }
+		if (!box.__w) { box.__w = 1; box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; box.__cb(b.getAttribute("data-v")); if (!setEl.hidden) syncSet(); }); }
 	}
 	function chk(id, key, after) { var c = $(id); c.checked = !!S[key]; if (!c.__w) { c.__w = 1; c.addEventListener("change", function () { S[key] = c.checked; save(); if (after) after(); }); } }
 	function syncSet() {
 		var allowed = MODE.cats, on = cats();
-		$("kd-sec-cats").hidden = allowed.length < 2;
+		$("kd-sec-cats").hidden = allowed.length < 2 || !!K.SETS[mode];
 		var box = $("kd-cats"); box.innerHTML = "";
 		allowed.forEach(function (cid) {
 			var c = K.CATS.filter(function (x) { return x.id === cid; })[0];
@@ -1400,18 +1575,19 @@
 			box.appendChild(b);
 		});
 		$("kd-count").textContent = pool.length + " cards";
-		var hasLetters = on.indexOf("letters") >= 0, hasNum = on.indexOf("numbers") >= 0, hasAnimals = on.indexOf("animals") >= 0;
+		var hasNum = on.indexOf("numbers") >= 0, hasAnimals = on.indexOf("animals") >= 0 || on.indexOf("anabc") >= 0;
+		$("kd-row-bname").hidden = !K.SETS[mode];
 		$("kd-row-num").hidden = !hasNum; $("kd-row-count").hidden = !hasNum; $("kd-sec-snd").hidden = !hasAnimals;
 		$("kd-row-case").hidden = mode === "numbers" || !!MODE.math || !!MODE.story;
 		if (MODE.story) { $("kd-o-order").parentNode.hidden = true; $("kd-o-word").parentNode.hidden = true; $("kd-count").textContent = pool.length / 4 + " stories, " + pool.length + " pages"; }
 		if (MODE.math) { $("kd-row-num").hidden = true; $("kd-row-count").hidden = true; }
 		chk("kd-o-word", "showWord", function () { render(false); });
-		chk("kd-o-count", "count"); chk("kd-o-mute", "mute", muteUi); chk("kd-o-snd", "snd"); chk("kd-o-sw", "sw"); chk("kd-o-auto", "auto");
+		chk("kd-o-count", "count"); chk("kd-o-mute", "mute", muteUi); chk("kd-o-snd", "snd"); chk("kd-o-sw", "sw"); chk("kd-o-bname", "bname"); chk("kd-o-auto", "auto");
 		seg("kd-o-case", S.lcase, function (v) { S.lcase = v; save(); render(false); });
 		seg("kd-o-order", K.orderFor(S, mode), function (v) { S.ord[mode] = v; save(); rebuild(order[idx]); render(false); });
 		seg("kd-o-num", S.maxNum, function (v) { S.maxNum = +v; save(); rebuild(order[idx]); render(false); });
 		seg("kd-o-adv", S.adv, function (v) { S.adv = +v; save(); });
-		seg("kd-o-qn", S.quizN, function (v) { S.quizN = +v; save(); if (play_ === "quiz") render(false); });
+		seg("kd-o-qn", S.quizN, function (v) { S.quizN = +v; save(); if (play_ === "quiz" || play_ === "guess") render(false); });
 		seg("kd-o-pics", S.pics, function (v) { S.pics = v; save(); picsUi(); render(false); });
 		seg("kd-o-theme", S.theme, function (v) { S.theme = v; save(); root.setAttribute("data-theme", v); });
 		seg("kd-o-style", S.style, function (v) { var st = K.STYLES[v]; if (!st) return; S.style = v; S.rate = st.rate; S.pitch = st.pitch; save(); stopAll(); unlock(); say("Hello! Look, a cow. Moo!", token); });
@@ -1646,13 +1822,17 @@
 	}
 	// ---------- credits ----------
 	var cl = $("kd-credlist");
+	function credit(box, name, s) {
+		var li = document.createElement("li");
+		li.innerHTML = "<b>" + esc(name) + "</b>" + (s[4] ? " (" + esc(s[4]) + ")" : "") + ': <a href="' + esc(s[1]) + '" rel="noopener" target="_blank">' + esc(s[0]) + "</a>, by " + esc(s[2]) + ". Licence: " + esc(s[3]) + ".";
+		box.appendChild(li);
+	}
 	if (cl) {
-		var byS = {}; K.ITEMS.forEach(function (it) { if (it.snd) byS[it.snd] = it; });
+		var byS = {}; K.ITEMS.forEach(function (it) { if (it.snd && it.cat === "animals") byS[it.snd] = it; });
 		Object.keys(K.SOUNDS).forEach(function (k) {
-			var s = K.SOUNDS[k], it = byS[k], li = document.createElement("li");
-			li.innerHTML = "<b>" + esc(it ? it.word : k) + "</b>" + (s[4] ? " (" + esc(s[4]) + ")" : "") + ': <a href="' + esc(s[1]) + '" rel="noopener" target="_blank">' + esc(s[0]) + "</a>, by " + esc(s[2]) + ". Licence: " + esc(s[3]) + ".";
-			cl.appendChild(li);
+			credit(cl, byS[k] ? byS[k].word : k, K.SOUNDS[k]);
 		});
+		Object.keys(K.PHOTO_CREDITS).forEach(function (k) { credit($("kd-photolist"), K.BY_ID["animals:" + k].word, K.PHOTO_CREDITS[k]); });
 		if (mode !== "animals" && !(MODE.cats.indexOf("animals") >= 0)) $("kd-credits").hidden = true;
 	}
 
@@ -1662,6 +1842,14 @@
 	render(false);
 	muteUi(); picsUi();
 	var q = /[?&]play=quiz\b/.test(location.search);
+	if (K.SETS[mode]) {   // ?set=farm  ?play=board|learn|quiz|guess  ?animal=lion  (ABC: ?letter=b)
+		var sp = new URLSearchParams(location.search), ss = sp.get("set"), pl = sp.get("play"), an = (sp.get("animal") || "").toLowerCase(), lt = (sp.get("letter") || "").toLowerCase();
+		if (ss && K.SETS[mode].some(function (x) { return x[0] === ss; })) S.set[mode] = ss;
+		if (an && K.BY_ID["animals:" + an] && mode === "animals") { S.set.animals = "all"; pl = pl || "learn"; }
+		rebuild(); if (lt) { an = ""; idx = Math.max(0, order.indexOf(K.keyToId(lt, order))); pl = pl || "learn"; }
+		if (an) idx = Math.max(0, order.indexOf("animals:" + an));
+		setsUi(); setPlay(["board", "learn", "quiz", "guess"].indexOf(pl) >= 0 ? pl : S.view[mode] || (mode === "animals" ? "board" : "learn"));
+	}
 	if (MODE.math) {
 		play_ = "math";
 		var am = /[?&]age=([123])\b/.exec(location.search); if (am) S.age = +am[1];
@@ -1685,7 +1873,7 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.addEventListener("click", function () { setAge(+b.getAttribute("data-age"), true); }); });
 		setAge(S.age, false);
 		bibleTab(q ? "quiz" : "learn", false);
-	} else if (q) setPlay("quiz");
+	} else if (q && !K.SETS[mode]) setPlay("quiz");
 	if (!synth) hint("This browser can't speak. Pictures and animal recordings still work.");
 	// Offline copies (main_js/offline.js): the "Save pictures and sounds too" button fetches these through the page's service worker.
 	window.MESOfflineFiles = function () {

@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -614,6 +616,71 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* the "Tap to start" button sits on the picture of a story page, not on its words */
 	#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-start {top:26% !important;bottom:auto !important;white-space:nowrap;}
 
+	/* ---------- Groups (All / Farm / Wild ...) and the sound board ---------- */
+	#kd .kd-sets {display:flex;gap:.35em;overflow-x:auto;scrollbar-width:thin;padding:2px;}
+	#kd .kd-sets button {flex:0 0 auto;min-height:44px;border:2px solid var(--kd-btn-line);background:var(--kd-btn);color:var(--kd-btn-ink);border-radius:2em;padding:.25em .85em;font-size:1em;font-weight:700;cursor:pointer;}
+	#kd .kd-sets button[aria-pressed="true"] {background:var(--kd-snd);border-color:var(--kd-snd);color:var(--kd-snd-ink);}
+	#kd .kd-off {display:none;}
+	#kd .kd-stage.kd-bmode {align-items:flex-start;overflow-y:auto;max-height:none;touch-action:pan-y;}
+	#kd .kd-board {display:grid;grid-template-columns:repeat(auto-fill, minmax(clamp(6.4em, 13vw, 9.5em), 1fr));gap:clamp(.4em, 1vw, .8em);width:100%;padding:clamp(.5em, 1.4vw, 1em);box-sizing:border-box;}
+	#kd .kd-tl2 {position:relative;display:flex;flex-direction:column;border:4px solid var(--kd-card);background:var(--kd-card);color:var(--kd-word);border-radius:1.1em;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 .2em .6em rgba(0,0,0,.16);transition:transform .12s;}
+	#kd .kd-tl2:focus-visible {outline:4px solid var(--kd-sel);outline-offset:2px;}
+	#kd .kd-tl2:active {transform:scale(.95);}
+	#kd .kd-tl2.is-on {border-color:var(--kd-go);background:var(--kd-go);animation:kd-tile .5s ease-in-out infinite alternate;z-index:1;}
+	#kd .kd-tl2.is-on .kd-tl2-w {color:var(--kd-go-ink);}
+	@keyframes kd-tile {from {transform:rotate(-1.5deg) scale(1.02);} to {transform:rotate(1.5deg) scale(1.06);}}
+	#kd .kd-tl2-p {display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;}
+	#kd .kd-tl2-p .kd-photo {width:100%;height:100%;max-width:none;max-height:none;border-radius:.8em .8em 0 0;box-shadow:none;}
+	#kd .kd-tl2-p svg {width:80%;height:80%;}
+	#kd .kd-tl2-e {font-size:clamp(3.4em, 8vw, 5.4em);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	#kd .kd-tl2-w {display:block;font-weight:800;font-size:1.05em;line-height:1.15;padding:.35em .2em .45em;text-align:center;color:var(--kd-word);}
+	#kd .kd-tl2-l {position:absolute;left:.12em;top:.12em;min-width:1.5em;padding:.02em .22em;border-radius:.35em;background:var(--kd-sel);color:var(--kd-sel-ink);font-size:1.7em;font-weight:900;line-height:1.25;text-align:center;}
+	#kd .kd-ctl:not(:has(> :not([hidden]):not(.kd-off))) {display:none;}
+	@media (prefers-reduced-motion:reduce) {#kd .kd-tl2.is-on {animation:none;}}
+	@media (max-width:480px) {#kd .kd-board {grid-template-columns:repeat(3, minmax(0, 1fr));} #kd .kd-tl2-w {font-size:.95em;} #kd .kd-tl2-l {font-size:1.35em;} #kd .kd-sets button {padding:.2em .7em;font-size:.95em;}}
+	@media (orientation:landscape) and (max-height:620px) and (min-width:480px) {
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) {grid-template-rows:auto auto minmax(0, 1fr) auto;grid-template-areas:"top top" "sets sets" "stage ctl" "hint hint";}
+		#kd .kd-sets {grid-area:sets;} #kd .kd-sets button {min-height:36px;font-size:.85em;padding:.1em .7em;}
+		/* the board: the page itself scrolls (not a small box inside it), icons without words, the buttons below */
+		#kd .kd-wrap:has(.kd-stage.kd-bmode):not(.kd-on) {height:auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) {grid-template-columns:minmax(0, 1fr);grid-template-areas:"top" "sets" "stage" "ctl" "hint";grid-template-rows:auto auto minmax(0, 1fr) auto auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-ctl {width:auto;flex-direction:row;} #kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-big {flex:0 0 auto;min-height:40px;}
+		#kd .kd-wrap.kd-on:has(.kd-stage.kd-bmode) .kd-ctl {display:none;}
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-grown .kd-tl {display:none;} #kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-exit .kd-tl {display:inline;}
+		#kd .kd-board {grid-template-columns:repeat(auto-fill, minmax(6.2em, 1fr));}
+	}
+
+	/* ---------- Print flash cards: .kp-* = one sheet, used for the preview in the window and for the paper (#kd-paper) ---------- */
+	.kp-s {display:grid;box-sizing:border-box;background:#fff;color:#1b1b2b;font-family:ui-rounded,"Arial Rounded MT Bold","Varela Round","Comic Sans MS",system-ui,sans-serif;container-type:size;}
+	.kp-c {box-sizing:border-box;border:1px dashed #9a9a9a;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;gap:1.5cqh;padding:1cqh;text-align:center;min-width:0;min-height:0;font-size:9cqh;}
+	.kp-c--no {border-color:transparent;}
+	.kp-c .kp-p {flex:0 1 auto;display:flex;align-items:center;justify-content:center;height:var(--kp-h);aspect-ratio:1;min-height:0;}
+	.kp-c .kp-p--e {font-size:calc(var(--kp-h) * .82);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	:is(#kd, #kd-paper) .kp-c .kp-p img.kd-photo {width:100%;height:100%;object-fit:cover;border-radius:6%;box-shadow:none;max-width:none;max-height:none;}
+	.kp-c .kp-p > svg {width:100%;height:100%;}
+	.kp-c .kp-p .kd-count {display:grid;gap:1cqh;width:100%;font-size:calc(var(--kp-h) * .16);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	.kp-c .kp-p .kd-cimg {width:100%;height:auto;}
+	.kp-c .kp-L {font-size:calc(var(--kp-f) * 1.7);line-height:1;font-weight:900;color:#5b21b6;}
+	.kp-c .kp-w {font-size:var(--kp-f);line-height:1.1;font-weight:800;color:#1b1b2b;}
+	.kp-back {display:flex;flex-direction:column;align-items:center;gap:1cqh;} .kp-back .kp-L {font-size:calc(var(--kp-f) * 3.2);} .kp-back .kp-w {font-size:calc(var(--kp-f) * 1.5);}
+	.kp-n1 {--kp-h:62cqh;--kp-f:8cqh;} .kp-n2 {--kp-h:31cqh;--kp-f:4.6cqh;} .kp-n4 {--kp-h:31cqh;--kp-f:4.4cqh;} .kp-n6 {--kp-h:19.5cqh;--kp-f:3.3cqh;} .kp-n9 {--kp-h:18.5cqh;--kp-f:2.9cqh;}
+	.kp-two.kp-n1 {--kp-h:70cqh;} .kp-two.kp-n2 {--kp-h:41cqh;} .kp-two.kp-n4 {--kp-h:34cqh;} .kp-two.kp-n6 {--kp-h:28cqh;} .kp-two.kp-n9 {--kp-h:22.5cqh;}
+	/* paper stays white in dark mode (the derived dark block would turn it dark, on the printer too) */
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-s {background:#ffffff;color:#1b1b2b;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c {background:transparent;border-color:#9a9a9a;color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c--no {border-color:transparent;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-w {color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-L {color:#5b21b6;}
+	#kd .kd-prev {display:flex;gap:.8em;flex-wrap:wrap;justify-content:center;margin:.6em 0;}
+	#kd .kd-prev .kp-s {width:min(100%, 15em);aspect-ratio:195/255;border:1px solid #bbb;border-radius:4px;}
+	#kd-paper {display:none;}
+	@media print {
+		@page {margin:9mm;}
+		html.kd-printing, html.kd-printing body {background:#fff !important;margin:0 !important;padding:0 !important;height:auto !important;overflow:visible !important;}
+		html.kd-printing body > *:not(#kd-paper) {display:none !important;}
+		html.kd-printing #kd-paper {display:block !important;}
+		html.kd-printing .kp-s {width:100%;height:255mm;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+		html.kd-printing .kp-s:last-child {break-after:auto;}
+	}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -739,6 +806,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #kd .kd-photo{background:#292215}
 	body.dark-mode #kd .kd-mbtn--rec{color:#e87973}
 	body.dark-mode #kd .kd-mbtn--rec.is-on{border-color:#da2e25}
+	body.dark-mode .kp-s{background:#1a1a1a;color:#d8d8e0}
+	body.dark-mode .kp-c{border:1px dashed #6b6b6b}
+	body.dark-mode .kp-c .kp-L{color:#a175e6}
+	body.dark-mode .kp-c .kp-w{color:#d8d8e0}
+	body.dark-mode #kd .kd-prev .kp-s{border:1px solid #535353}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -792,8 +864,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="kd-wrap" id="kd-wrap">
 			<div class="kd-top">
 				<div class="kd-modes" id="kd-modes" role="tablist" aria-label="Activity">
+					<button type="button" role="tab" id="kd-m-board" data-play="board" aria-selected="false" hidden><span aria-hidden="true">🎹</span> Sound board</button>
 					<button type="button" role="tab" id="kd-m-learn" data-play="learn" aria-selected="true"><span aria-hidden="true">📖</span> Look &amp; listen</button>
 					<button type="button" role="tab" id="kd-m-quiz" data-play="quiz" aria-selected="false"><span aria-hidden="true">❓</span> What's this?</button>
+					<button type="button" role="tab" id="kd-m-guess" data-play="guess" aria-selected="false" hidden><span aria-hidden="true">👂</span> Guess the sound</button>
 				</div>
 				<div class="kd-modes kd-ages" id="kd-ages" role="tablist" aria-label="Age" hidden>
 					<button type="button" role="tab" data-age="1" aria-selected="false"><span aria-hidden="true">👶</span> Ages 2-3</button>
@@ -810,6 +884,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="kd-hold kd-exit" id="kd-exit" title="Hold for 2 seconds to leave" aria-label="Leave: hold for 2 seconds" hidden><span class="kd-ring" aria-hidden="true"></span><span aria-hidden="true">✕</span><span class="kd-tl">Hold to leave</span></button>
 				</div>
 			</div>
+			<div class="kd-sets" id="kd-sets" role="group" aria-label="Which cards" hidden></div>
 			<div class="kd-stage" id="kd-stage" tabindex="0" aria-label="Flash card. Swipe or use the arrow keys for the next card, tap the picture to hear it again.">
 				<button type="button" class="kd-side kd-side--prev" id="kd-prev" aria-label="Back"><span aria-hidden="true">◀</span></button>
 				<div class="kd-card" id="kd-card" aria-live="polite">
@@ -817,6 +892,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="kd-word" id="kd-word"></div>
 					<div class="kd-sub" id="kd-sub"></div>
 				</div>
+				<div class="kd-board" id="kd-board" hidden></div>
 				<div class="kd-quiz" id="kd-qz" hidden>
 					<button type="button" class="kd-qq" id="kd-qq" title="Hear it again"></button>
 					<div class="kd-mq" id="kd-mq" aria-hidden="true" hidden></div>
@@ -832,6 +908,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="kd-big kd-big--snd" id="kd-snd" hidden><span aria-hidden="true">🐾</span> Animal sound</button>
 				<button type="button" class="kd-big" id="kd-shuf"><span aria-hidden="true">🔀</span> Shuffle</button>
 				<button type="button" class="kd-big" id="kd-list"><span aria-hidden="true">📋</span> All cards</button>
+				<button type="button" class="kd-big" id="kd-print"><span aria-hidden="true">🖨</span> Print cards</button>
 				<button type="button" class="kd-big kd-big--go" id="kd-fwd">Next <span aria-hidden="true">▶</span></button>
 			</div>
 			<p class="kd-hint" id="kd-hint" role="status"></p>
@@ -841,6 +918,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="kd-set-head"><h2 id="kd-lst-h">All cards</h2><button type="button" class="kd-x" id="kd-lst-x" aria-label="Close the list">✕</button></div>
 					<div class="kd-lst-bar"><input type="search" id="kd-lst-q" placeholder="Search, e.g. bear" autocomplete="off" aria-label="Search the cards"><span class="kd-small" id="kd-lst-n"></span></div>
 					<div class="kd-lst-grid" id="kd-lst-grid"></div>
+				</div>
+			</div>
+
+			<div class="kd-set" id="kd-prt" role="dialog" aria-modal="true" aria-labelledby="kd-prt-h" hidden>
+				<div class="kd-set-in">
+					<div class="kd-set-head"><h2 id="kd-prt-h">🖨 Print flash cards</h2><button type="button" class="kd-x" id="kd-prt-x" aria-label="Close">✕</button></div>
+					<div class="kd-row"><span>Cards</span><div class="kd-seg" id="kd-p-what" role="radiogroup" aria-label="Which cards to print"><button type="button" data-v="all" role="radio">All of them</button><button type="button" data-v="one" role="radio">Only this card</button></div></div>
+					<div class="kd-row"><span>Cards on a page</span><div class="kd-seg" id="kd-p-n" role="radiogroup" aria-label="Cards on a page"><button type="button" data-v="1" role="radio">1</button><button type="button" data-v="2" role="radio">2</button><button type="button" data-v="4" role="radio">4</button><button type="button" data-v="6" role="radio">6</button><button type="button" data-v="9" role="radio">9</button></div></div>
+					<div class="kd-row"><span>Pictures</span><div class="kd-seg" id="kd-p-pics" role="radiogroup" aria-label="Pictures"><button type="button" data-v="photo" role="radio">📷 Real photos</button><button type="button" data-v="cartoon" role="radio">🐶 Cartoon</button></div></div>
+					<div class="kd-row"><span>Sides</span><div class="kd-seg" id="kd-p-two" role="radiogroup" aria-label="One or two sides"><button type="button" data-v="1" role="radio">Picture and word together</button><button type="button" data-v="2" role="radio">Word on the back</button></div></div>
+					<p class="kd-small" id="kd-p-note"></p>
+					<div class="kd-prev" id="kd-p-prev" aria-hidden="true"></div>
+					<div class="kd-set-foot"><button type="button" class="kd-big kd-big--go" id="kd-p-go"><span aria-hidden="true">🖨</span> Print</button></div>
 				</div>
 			</div>
 
@@ -888,6 +978,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<h3>Animal sounds</h3>
 						<label class="kd-chk"><input type="checkbox" id="kd-o-snd"> Play real animal recordings</label>
 						<label class="kd-chk"><input type="checkbox" id="kd-o-sw"> Say what the animal says ("The cow says moo!")</label>
+						<label class="kd-chk" id="kd-row-bname"><input type="checkbox" id="kd-o-bname"> Sound board: say the animal's name before its sound</label>
 					</div>
 					<div class="kd-sec">
 						<h3>Voice</h3>
@@ -928,9 +1019,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</div>
 		<details class="kd-credits" id="kd-credits">
-			<summary>Animal sound credits (public domain and CC0 recordings)</summary>
-			<p class="kd-small">Every recording is from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> and is in the public domain or under CC0, so it is free for anyone to use. We trimmed each one to a few seconds and evened out the volume. Animals without a free recording (cow, tiger, mouse) say their sound with the voice instead.</p>
+			<summary>Animal sound and photo credits (public domain and CC0)</summary>
+			<p class="kd-small">Every recording is from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> or freesound.org and is in the public domain or under CC0, so it is free for anyone to use. We trimmed each one to a few seconds and evened out the volume.</p>
 			<ol id="kd-credlist"></ol>
+			<p class="kd-small">Photos by other people, also in the public domain or under CC0. The other photos on the cards were made for MES with AI tools.</p>
+			<ol id="kd-photolist"></ol>
 		</details>
 		<div class="tu-toast" id="kd-toast" role="status"></div>
 		<div class="tu-seo">
@@ -1006,7 +1099,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:6
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=15" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=16" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
