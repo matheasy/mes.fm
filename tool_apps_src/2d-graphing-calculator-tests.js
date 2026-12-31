@@ -23,4 +23,7 @@ eq(["y=x^2-3", "x=2", "x^2+y^2=9", "y>x^2", "(cos(t),sin(t))", "r=1+cos(θ)", "a
 eq(+GC.analyze("y = a x^2 + sin(0)", env).f(3).toFixed(6), 18, "a value");
 eq([GC.tableXs(-2, 2, 1), GC.tableXs(2, 0, 0.5), GC.tableXs(0, 0.3, 0.1)], [[-2, -1, 0, 1, 2], [0, 0.5, 1, 1.5, 2], [0, 0.1, 0.2, 0.3]], "table steps, no rounding dust");
 eq([GC.tableXs(0, 1e6, 1).length <= 501, GC.tableXs(0, 10, 0).length > 5, GC.tableXs(NaN, 2, 1), GC.tableXs(3, 3, 1)], [true, true, [], [3]], "table: huge range, bad step, nothing, one line");
+{ const nm = (...t) => GC.axisNames(t.map(q => { const o = typeof q === "string" ? { text: q } : { ...q }; try { o.desc = GC.analyze(o.text, env); } catch (e) { o.err = e.message; } return o; }));
+	eq([nm("s(t) = 5t^2"), nm("a = 2", "", "C(q) = a q"), nm("s(t) = 5t^"), nm("C(x) = 2x"), nm("x(t) = t^2"), nm({ text: "y = x", show: false }, "s(t) = t")], [["t", "s"], ["q", "C"], ["t", "s"], ["x", "C"], ["t", "x"], ["t", "s"]], "the axes take the letters of the first equation");
+	eq([nm("f(x) = x^2"), nm("y = x", "s(t) = t"), nm("y(x) = x"), nm("(cos(t), sin(t))"), nm("")], [null, null, null, null, null], "the usual x and y"); eq(back(GC.encodeLink({ rows: [row("s(t) = t")], st: GC.styleOf({ an: 0 }) })).st.an, 0, "switched off stays off in a link"); }
 console.log(n + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

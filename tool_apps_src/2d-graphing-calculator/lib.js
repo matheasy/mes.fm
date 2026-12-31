@@ -363,7 +363,7 @@ var GC = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function n3(v) { return String(+(+v).toPrecision(4)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	// what the style of the graph may hold: [default, lowest, highest] or [default text]
-	var STYLE = { ax: [1.5, 0, 8], fs: [12, 8, 40], b: [0, 0, 1], nu: [1, 0, 1], gr: [2, 0, 2], gw: [1, 0.5, 4], ar: [0, 0, 1], lw: [2.5, 0.5, 12], sh: [27, 0, 100], ls: [15, 8, 48], pi: [0, 0, 1], pa: [0, 0, 2], kp: [1, 0, 1], xn: [''], yn: [''], ti: [''] };
+	var STYLE = { ax: [1.5, 0, 8], fs: [12, 8, 40], b: [0, 0, 1], nu: [1, 0, 1], gr: [2, 0, 2], gw: [1, 0.5, 4], ar: [0, 0, 1], lw: [2.5, 0.5, 12], sh: [27, 0, 100], ls: [15, 8, 48], pi: [0, 0, 1], pa: [0, 0, 2], kp: [1, 0, 1], an: [1, 0, 1], xn: [''], yn: [''], ti: [''] };
 	function styleOf(o) {
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
@@ -374,6 +374,17 @@ var GC = (function () {
 		var c = String(r.color || '');
 		return { text: String(r.text == null ? '' : r.text).slice(0, 600), color: /^#[0-9a-f]{6}$/i.test(c) ? c : '', show: r.show !== false, w: r.w ? Math.min(12, Math.max(0.5, num(r.w, 0))) : 0, d: r.d === 1 || r.d === 2 ? r.d : 0, f: r.f == null ? null : Math.min(100, Math.max(0, num(r.f, 27))),
 			lab: !!r.lab, lt: String(r.lt || '').slice(0, 120), lz: r.lz ? Math.min(96, Math.max(8, num(r.lz, 0))) : 0, lx: r.lx == null ? null : num(r.lx, null), ly: r.ly == null ? null : num(r.ly, null) };
+	}
+	/** s(t) = ... gives ['t', 's']: the letter it counts in and its own name; null for anything else. Reads the text, so it works while typing */
+	function headOf(text) { var m = /^\s*([A-Za-z])\s*\(\s*([A-Za-z])\s*\)\s*=/.exec(text); return m && m[1] !== m[2] ? [m[2], m[1]] : null; }
+	/** the axes are called what the first drawn equation calls them; null = the usual x and y, also for f(x). rows: {text, desc, err, show} */
+	function axisNames(rows) {
+		for (var i = 0; i < rows.length; i++) {
+			var r = rows[i], h; if (r.show === false) continue; h = headOf(r.text);
+			if (h) return h[0] === 'x' && /[fghy]/.test(h[1]) ? null : h;
+			if (!r.err && r.desc && !/^(empty|error|param)$/.test(r.desc.kind)) return null;
+		}
+		return null;
 	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
@@ -429,6 +440,6 @@ var GC = (function () {
 		return (n < 0 ? '−' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π' + (d === 1 ? '' : '/' + d);
 	}
 
-	return { encodeLink: encodeLink, decodeLink: decodeLink, styleOf: styleOf, rowOf: rowOf, STYLE: STYLE, PALETTE: PALETTE, pretty: pretty, piStep: piStep, piLabel: piLabel, makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, tableXs: tableXs, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
+	return { encodeLink: encodeLink, decodeLink: decodeLink, styleOf: styleOf, axisNames: axisNames, headOf: headOf, rowOf: rowOf, STYLE: STYLE, PALETTE: PALETTE, pretty: pretty, piStep: piStep, piLabel: piLabel, makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, tableXs: tableXs, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GC;

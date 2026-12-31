@@ -30,6 +30,7 @@
 					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
 					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">&#8962;</button>
 					<button type="button" id="gc-sq" title="Make the x and y scales equal (1 : 1)">1:1</button>
+					<button type="button" id="gc-names" aria-pressed="true" hidden></button>
 					<button type="button" id="gc-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
 					<button type="button" id="gc-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="gc-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
@@ -49,14 +50,14 @@
 					<input type="text" class="gc-type" id="gc-type" maxlength="120" aria-label="Words of the label" hidden>
 				</div>
 				<div class="gc-panel" id="gc-panel" role="dialog" hidden></div>
-				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points &middot; &#8943; beside a row puts its label on the graph.</p>
+				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points &middot; &#9881; beside a row opens its settings: label on the graph, thickness, dashes.</p>
 			</div>
 			<div class="gc-vgrip" id="gc-vgrip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag up or down to resize (double-click: normal size)" aria-label="Height of the graph"></div>
 		</div>
 
 		<div class="tu-card" id="gc-kp" style="margin-top:1em;" hidden>
 			<h3 style="margin-top:0;">Key points: <span id="gc-kp-name"></span></h3>
-			<div class="tu-table-wrap"><table class="tu-table" id="gc-kp-table"><thead><tr><th>Point</th><th>x</th><th>y</th></tr></thead><tbody></tbody></table></div>
+			<div class="tu-table-wrap"><table class="tu-table" id="gc-kp-table"><thead><tr><th>Point</th><th id="gc-kp-x">x</th><th id="gc-kp-y">y</th></tr></thead><tbody></tbody></table></div>
 			<p class="tu-note">Zeros, intercepts, maximums, minimums and intersections with your other curves in the part of the graph you can see. Zoom or move and they update.</p>
 		</div>
 
@@ -69,7 +70,7 @@
 					<tr><td><code>x^2 + y^2 = 9</code></td><td>any equation in x and y (circles, ellipses, hearts, …)</td></tr>
 					<tr><td><code>y &gt; x^2</code> &nbsp; <code>0 &lt; x &lt; 3</code></td><td>inequalities shade a region</td></tr>
 					<tr><td><code>a = 2</code> &nbsp; <code>y = a sin(b x)</code></td><td>letters become sliders; define one with <code>a = 2</code></td></tr>
-					<tr><td><code>f(x) = x^2 + 1</code> &nbsp; <code>y = f(3x)</code></td><td>define your own functions</td></tr>
+					<tr><td><code>f(x) = x^2 + 1</code> &nbsp; <code>y = f(3x)</code></td><td>define your own functions; <code>s(t) = 5t^2</code> names the axes t and s</td></tr>
 					<tr><td><code>(cos(t), sin(t))</code></td><td>parametric curve (t from 0 to 2π); <code>(2, 3)</code> is a point</td></tr>
 					<tr><td><code>r = 1 + cos(θ)</code></td><td>polar curve</td></tr>
 					<tr><td><code>y = x^2 {-2 &lt;= x &lt;= 2}</code></td><td>restrict where it is drawn; <code>{0&lt;=t&lt;=6π}</code> sets the t range</td></tr>

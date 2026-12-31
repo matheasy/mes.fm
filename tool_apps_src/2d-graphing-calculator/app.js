@@ -101,12 +101,27 @@
 		});
 		paramOrder.forEach(function (n) { pmeta[n].row = defined[n] || 0; });
 		Object.keys(pmeta).forEach(function (n) { if (paramOrder.indexOf(n) < 0) { pmeta[n].play = false; } });
+		axPaint();
 	}
+	/* What the axes are called: your own name (Format), else the first equation's letters (St.an), else nothing. The plain x and y of the Textbook look give way too */
+	var autoN = null, axSig = '';
+	function axOwn(i) { var n = St[i ? 'yn' : 'xn']; return n && n !== 'xy'[i] ? n : ''; }
+	function axName(i) { return axOwn(i) || (St.an && autoN ? autoN[i] : St[i ? 'yn' : 'xn']); }
+	function axShort(i) { var n = axName(i); return n && n.length < 4 ? n : 'xy'[i]; }   // the head of a table
+	function anPaint(el, r) { var a = el.querySelector('.gc-an'); if (!a) return; a.hidden = !autoN || r !== rows.filter(function (q) { return q.show && GC.headOf(q.text); })[0]; if (!a.hidden) { a.querySelector('span').textContent = 'Name the axes ' + autoN.join(', '); a.querySelector('input').checked = !!St.an; } }
+	function axPaint() {
+		autoN = GC.axisNames(rows); Array.prototype.forEach.call($('gc-rows').children, function (el) { var r = rowById(el.dataset.id); if (r) anPaint(el, r); });
+		var sig = [St.an, St.xn, St.yn, autoN].join('|'); if (sig === axSig) return; axSig = sig;
+		var b = $('gc-names'); b.hidden = !autoN || !!axOwn(0) && !!axOwn(1); b.setAttribute('aria-pressed', String(!!St.an)); b.textContent = 'Names: ' + (St.an && autoN ? autoN.join(', ') : St.xn || St.yn ? 'x, y' : 'off'); b.title = St.an ? 'The axes are named after the equation. Click to switch that off' : 'Click to name the axes after the equation: ' + (autoN || []).join(', ');
+		$('gc-kp-x').textContent = axShort(0); $('gc-kp-y').textContent = axShort(1); if (openP === 'tab') { panel.querySelector('.gc-tabset label').firstChild.data = 'From ' + axShort(0) + ' '; tabPaint(); } fmtPaint();
+	}
+	function setAn(on) { St = GC.styleOf(Object.assign({}, St, { an: on ? 1 : 0 })); axPaint(); draw(); saveSoon(); }
+	$('gc-names').addEventListener('click', function () { setAn(!St.an); });
 	function rng(d, v) { var lo = d.tRange && d.tRange.lo != null ? d.tRange.lo : 0, hi = d.tRange && d.tRange.hi != null ? d.tRange.hi : 2 * Math.PI; return '[' + (lo === 0 ? '0' : GC.fmtn(lo)) + ', ' + (hi === 2 * Math.PI ? '2π' : GC.fmtn(hi)) + ']'; }
 	function describe(r) {
 		if (r.err) return r.err;
 		var d = r.desc; if (!d) return '';
-		return ({ empty: '', func: d.def ? 'function ' + d.def + '(x)' : 'function', xfunc: 'x as a function of y', implicit: 'curve', ineq: 'region', parametric: 'parametric curve, t ∈ ' + rng(d, 't'),
+		return ({ empty: '', func: d.def ? 'function ' + d.def + '(' + (GC.headOf(r.text) || 'x')[0] + ')' : 'function', xfunc: 'x as a function of y', implicit: 'curve', ineq: 'region', parametric: 'parametric curve, t ∈ ' + rng(d, 't'),
 			polar: 'polar curve, θ ∈ ' + rng(d, 'θ'), point: '(' + GC.fmtn(d.x) + ', ' + GC.fmtn(d.y) + ')', param: 'slider ' + d.name + ' = ' + GC.fmtn(d.value) })[d.kind] || '';
 	}
 
@@ -122,7 +137,7 @@
 			var el = document.createElement('div'); el.className = 'gc-row' + (r.id === activeId ? ' is-active' : ''); el.dataset.id = r.id;
 			el.innerHTML = '<input type="color" class="gc-color" aria-label="Colour" value="' + r.color + '">' +
 				'<div class="gc-rowmain"><textarea class="gc-in" rows="1" wrap="soft" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="y = x^2  or: graph a circle with radius 3" aria-label="Expression"></textarea><div class="gc-msg"></div></div>' +
-				'<button type="button" class="gc-ibtn gc-opts" aria-label="Line and label choices" aria-expanded="' + (optOpen === r.id) + '" title="Label on the graph, thickness, dashes">&#8943;</button>' +
+				'<button type="button" class="gc-ibtn gc-opts" aria-label="Settings of this equation" aria-expanded="' + (optOpen === r.id) + '" title="Settings: label on the graph, thickness, dashes, axis names"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.6 2.9 1.7.7L18.8 4l2.8 2.8-1.6 2.5.7 1.7L23 11.5v1l-2.3.6-.7 1.7 1.6 2.4-2.8 2.8-2.5-1.6-1.7.7L14 22h-4l-.6-2.9-1.7-.7L5.2 20l-2.8-2.8L4 14.7l-.7-1.7L1 12.5v-1l2.3-.6.7-1.7L2.4 6.8 5.2 4l2.5 1.6 1.7-.7zM12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg></button>' +
 				'<button type="button" class="gc-ibtn gc-eye" aria-label="Show or hide" aria-pressed="' + r.show + '" title="Show / hide">◉</button>' +
 				'<button type="button" class="gc-ibtn gc-del" aria-label="Delete" title="Delete">✕</button>';
 			el.querySelector('.gc-in').value = r.text; if (optOpen === r.id) el.appendChild(optBox(r));
@@ -138,7 +153,7 @@
 			'<label class="gc-sl">' + (pt ? 'Size' : 'Thickness') + '<input type="range" data-o="w" min="0.5" max="12" step="0.5" value="' + (r.w || St.lw) + '"></label>' +
 			(window.MESEq && !r.err && MESEq.tex(r.text, { fns: env.userFns }) ? '<p class="gc-lx">LaTeX: <button type="button" data-lx="1">Copy</button> <a target="_blank" rel="noopener" href="/latex?tex=' + encodeURIComponent(MESEq.tex(r.text, { fns: env.userFns }).one) + '">Open in LaTeX Render</a></p>' : '') +
 			(reg ? '<label class="gc-sl">Shading<input type="range" data-o="f" min="0" max="100" step="1" value="' + (r.f == null ? St.sh : r.f) + '"></label>' : '');
-		d.querySelector('.gc-ltext').value = r.lt; return d;
+		d.insertAdjacentHTML('beforeend', '<label class="gc-ck gc-an" hidden><input type="checkbox" data-o="an"> <span></span></label>'); anPaint(d, r); d.querySelector('.gc-ltext').value = r.lt; return d;
 	}
 	function rowEl(r) { return $('gc-rows').querySelector('[data-id="' + r.id + '"]'); }
 	function updateMsg(r) { var el = rowEl(r); if (!el) return; var m = el.querySelector('.gc-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'gc-msg' + (r.err && !w ? ' is-err' : ''); if (window.MESEq) MESEq.show(el.querySelector('.gc-in'), r.text, { fns: env.userFns, err: !!r.err }); }
@@ -151,7 +166,7 @@
 		if (e.target.classList.contains('gc-in')) { if (/[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/[\r\n]+/g, ' '); autosize(e.target); r.text = e.target.value; changed(); }
 		else if (e.target.classList.contains('gc-color')) { r.color = e.target.value; draw(); saveSoon(); }
 		else if (e.target.dataset.o) {
-			var k = e.target.dataset.o; if (k === 'lab') { r.lab = e.target.checked; r.lx = r.ly = null; r.lz = 0; } else if (k === 'lt') { r.lt = e.target.value; if (r.lt && !r.lab) { r.lab = true; el.querySelector('[data-o=lab]').checked = true; } } else r[k] = +e.target.value;
+			var k = e.target.dataset.o; if (k === 'an') { setAn(e.target.checked); return; } if (k === 'lab') { r.lab = e.target.checked; r.lx = r.ly = null; r.lz = 0; } else if (k === 'lt') { r.lt = e.target.value; if (r.lt && !r.lab) { r.lab = true; el.querySelector('[data-o=lab]').checked = true; } } else r[k] = +e.target.value;
 			draw(); saveSoon();
 		}
 	});
@@ -161,7 +176,7 @@
 		if (e.target.dataset.lx) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); return; }
 		if (e.target.closest('.gc-opts')) { optOpen = optOpen === r.id ? 0 : r.id; renderRows(); var ob = rowEl(r).querySelector('.gc-opts'); ob.focus({ preventScroll: true }); if (optOpen) rowEl(r).scrollIntoView({ block: 'nearest' }); return; }
 		if (e.target.dataset.od) { r.d = +e.target.dataset.od; Array.prototype.forEach.call(el.querySelectorAll('[data-od]'), function (b) { b.setAttribute('aria-pressed', String(b === e.target)); }); draw(); saveSoon(); return; }
-		if (e.target.closest('.gc-eye')) { r.show = !r.show; e.target.closest('.gc-eye').setAttribute('aria-pressed', String(r.show)); draw(); scheduleKeys(); saveSoon(); }
+		if (e.target.closest('.gc-eye')) { r.show = !r.show; e.target.closest('.gc-eye').setAttribute('aria-pressed', String(r.show)); axPaint(); draw(); scheduleKeys(); saveSoon(); }
 		else if (e.target.closest('.gc-del')) {
 			rows = rows.filter(function (x) { return x !== r; }); if (!rows.length) addRow('');
 			if (activeId === r.id) activeId = rows[rows.length - 1].id;
@@ -328,10 +343,11 @@
 	function titleH() { return Math.round(St.fs * 1.45) + 18; }
 	/* names of the axes and the title, on top of the curves */
 	function drawNames(c) {
+		var nx = axName(0), ny = axName(1);
 		var fs = St.fs * 1.15, ax = px(0), ay = py(0), off = St.ar ? St.ax * 3 + 10 : 6;
 		function box(runs, sz, x, y, al) { var w = rich(runs, sz, true); x = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; x = Math.max(4, Math.min(W - w - 4, x)); if (!clear) { ctx.globalAlpha = 0.85; ctx.fillStyle = c.bg; ctx.fillRect(x - 3, y - sz * 0.95, w + 6, sz * 1.3); ctx.globalAlpha = 1; } ctx.fillStyle = c.ink; rich(runs, sz, true, x, y); }
-		if (St.xn) { var yb = Math.min(Math.max(ay, 0), H); box(GC.pretty(St.xn), fs, W - 6, yb - off - fs * 0.3 < fs ? yb + fs * 2.6 : yb - off - fs * 0.3, 'r'); }
-		if (St.yn) { var xl = Math.min(Math.max(ax, 0), W), w = rich(GC.pretty(St.yn), fs, true); box(GC.pretty(St.yn), fs, xl + off + 4 + w > W ? xl - off - 4 - w : xl + off + 4, (St.ti ? titleH() : 4) + fs, 'l'); }
+		if (nx) { var yb = Math.min(Math.max(ay, 0), H); box(GC.pretty(nx), fs, W - 6, yb - off - fs * 0.3 < fs ? yb + fs * 2.6 : yb - off - fs * 0.3, 'r'); }
+		if (ny) { var xl = Math.min(Math.max(ax, 0), W), w = rich(GC.pretty(ny), fs, true); box(GC.pretty(ny), fs, xl + off + 4 + w > W ? xl - off - 4 - w : xl + off + 4, (St.ti ? titleH() : 4) + fs, 'l'); }
 		if (St.ti) box([{ t: St.ti }], St.fs * 1.45, W / 2, 8 + St.fs * 1.45, 'c');
 	}
 
@@ -554,7 +570,7 @@
 	canvas.addEventListener('pointerleave', function (e) { trace = null; if (!labDrag && e.pointerType === 'mouse') overLabel = null;   // a finger leaves at once: the dot stays for the next touch
 		 $('gc-tip').hidden = true; $('gc-readout').textContent = ''; draw(); });
 	canvas.addEventListener('wheel', function (e) {
-		e.preventDefault(); var f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); zoomAt(f, localPos(e), e.altKey ? false : true, e.shiftKey ? false : true);
+		e.preventDefault(); var by = e.shiftKey && !e.deltaY ? e.deltaX : e.deltaY, f = Math.exp(-by * (e.ctrlKey ? 0.01 : 0.0016)); if (by) zoomAt(f, localPos(e), e.altKey ? false : true, e.shiftKey ? false : true);
 	}, { passive: false });
 	canvas.addEventListener('dblclick', function (e) { var G = handleAt(localPos(e), 'mouse'); if (G) { G.r.lz = 0; draw(); saveSoon(); return; } if (labelAt(localPos(e))) return; zoomAt(1.6, localPos(e)); });
 	canvas.addEventListener('keydown', function (e) {
@@ -580,7 +596,7 @@
 		var G = handleAt(p, 'mouse'), L = G || labelAt(p); canvas.style.cursor = G ? 'nwse-resize' : L ? 'move' : ''; if ((L && L.r) !== overLabel) { overLabel = L ? L.r : null; draw(); }
 		var x = wx(p.x), y = wy(p.y), txt = '(' + GC.fmtn(x) + ', ' + GC.fmtn(y) + ')';
 		var r = rowById(activeId); trace = null;
-		if (r && r.show && r.desc && r.desc.kind === 'func' && !r.err) { var fy = r.desc.f(x); if (r.desc.cond && !r.desc.cond(x, fy, 0)) fy = NaN; if (isFinite(fy)) { trace = { x: x, y: fy, color: r.color }; txt += '   f(x) = ' + GC.fmtn(fy); } }
+		if (r && r.show && r.desc && r.desc.kind === 'func' && !r.err) { var fy = r.desc.f(x); if (r.desc.cond && !r.desc.cond(x, fy, 0)) fy = NaN; if (isFinite(fy)) { trace = { x: x, y: fy, color: r.color }; var hd = GC.headOf(r.text); txt += '   ' + (hd ? hd[1] + '(' + hd[0] + ')' : 'f(x)') + ' = ' + GC.fmtn(fy); } }
 		$('gc-readout').textContent = txt;
 		var best = null, bd = 12;
 		markers.forEach(function (m) { var d = Math.hypot(px(m.x) - p.x, py(m.y) - p.y); if (d < bd) { bd = d; best = m; } });
@@ -615,8 +631,8 @@
 	function tx(k, name, ph) { return '<label class="gc-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
 	$('gc-fmt').onclick = function () {
 		if (!openPanel('fmt', 'Format', '<div class="gc-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
-			'<h4>Lines and labels</h4>' + sl('lw', 'Thickness', 0.5) + '<label class="gc-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="gc-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words. &#8943; beside an equation changes only that one.</p>' +
-			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x, time (s) &hellip;') + tx('yn', 'Name of y', 'y, height (m) &hellip;') +
+			'<h4>Lines and labels</h4>' + sl('lw', 'Thickness', 0.5) + '<label class="gc-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="gc-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words. &#9881; beside an equation changes only that one.</p>' +
+			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x, time (s) &hellip;') + tx('yn', 'Name of y', 'y, height (m) &hellip;') + ck('an', 'Names from the equation: s(t) gives t and s') +
 			'<h4>Numbers</h4>' + ck('nu', 'Show') + sl('fs', 'Size', 1) + ck('b', 'Bold') + ck('pi', 'Count x in &pi; (&pi;/2, &pi;, 2&pi;)') +
 			'<h4>Grid and background</h4>' + seg('gr', [[2, 'Fine'], [1, 'Main lines'], [0, 'None']]) + sl('gw', 'Thickness', 0.5) + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) +
 			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + sl('sh', 'Shading', 1) + ck('kp', 'Dots at zeros, tops and crossings') + '<div class="gc-acts"><button type="button" class="tu-btn tu-btn--ghost gc-reset" data-reset="1">Reset to defaults</button></div><p class="gc-small">Your equations, colours and labels stay.</p>')) return;
@@ -627,9 +643,9 @@
 		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (i.dataset.k === 'sh' ? '%' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.gc-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
 		var L = rows.filter(function (r) { return r.text.trim() && r.desc && r.desc.kind !== 'param'; }), a = panel.querySelector('[data-all]'), n = L.filter(function (r) { return r.lab; }).length; a.checked = n > 0 && n === L.length; a.indeterminate = n > 0 && n < L.length;
-		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = GC.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return k === 'ti' || k === 'xn' || k === 'yn' || k === 'pi' || k === 'pa' || s[k] === St[k]; }))); });
+		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = GC.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return k === 'ti' || k === 'xn' || k === 'yn' || k === 'pi' || k === 'pa' || k === 'an' || s[k] === St[k]; }))); });
 	}
-	function styled() { fmtPaint(); draw(); saveSoon(); if (optOpen) renderRows(); }
+	function styled() { axPaint(); fmtPaint(); draw(); saveSoon(); if (optOpen) renderRows(); }
 	panel.addEventListener('input', function (e) {
 		var i = e.target; if (openP !== 'fmt') return;
 		if (i.dataset.all) { rows.forEach(function (r) { r.lab = i.checked && r.desc && r.desc.kind !== 'param'; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); styled(); return; }
@@ -638,7 +654,7 @@
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
 		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.w = r.d = r.lz = 0; r.f = null; }); St = GC.styleOf({}); styled(); toast('Back to the default look. Undo brings yours back.'); return; }
-		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); ['ti', 'xn', 'yn', 'pi', 'pa'].forEach(function (k) { if (St[k]) o[k] = St[k]; }); St = GC.styleOf(o); styled(); }
+		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); ['ti', 'xn', 'yn', 'pi', 'pa'].forEach(function (k) { if (St[k]) o[k] = St[k]; }); o.an = St.an; St = GC.styleOf(o); styled(); }
 		else if (b.dataset.v) { St = GC.styleOf(Object.assign({}, St, (function () { var q = {}; q[b.parentNode.dataset.k] = +b.dataset.v; return q; })())); styled(); }
 	});
 
@@ -722,18 +738,18 @@
 	function tabPaint() {
 		var box = panel.querySelector('.gc-tabbox'); if (!box) return; var t = tabCells(), keep = box.scrollTop;
 		box.innerHTML = !t.rs.length ? '<p class="gc-small">Type a function such as y = x^2 first. Circles, inequalities and curves with t have no table.</p>' :
-			'<table class="gc-tabt"><thead><tr><th>x</th>' + t.rs.map(function (r) { return '<th title="' + esc(r.text) + '"><i style="background:' + inkColor(r.color) + '"></i>' + esc(r.text.trim()) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+			'<table class="gc-tabt"><thead><tr><th>' + esc(axShort(0)) + '</th>' + t.rs.map(function (r) { return '<th title="' + esc(r.text) + '"><i style="background:' + inkColor(r.color) + '"></i>' + esc(r.text.trim()) + '</th>'; }).join('') + '</tr></thead><tbody>' +
 			t.L.map(function (l) { return '<tr tabindex="0" data-x="' + l[0] + '"' + (tabAt === l[0] ? ' class="is-on"' : '') + '>' + l.map(function (v, i) { return '<td>' + (i && !isFinite(v) ? '&ndash;' : esc(GC.fmtn(+v.toPrecision(6)))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
 		box.scrollTop = keep; panel.querySelector('.gc-acts').hidden = !t.rs.length;
 	}
 	function tabText(sep) {
 		var t = tabCells(), q = function (s) { s = String(s); return sep === ',' && /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-		return [['x'].concat(t.rs.map(function (r) { return r.text.trim(); }))].concat(t.L.map(function (l) { return l.map(function (v) { return isFinite(v) ? +v.toPrecision(10) : ''; }); })).map(function (l) { return l.map(q).join(sep); }).join('\n');
+		return [[axShort(0)].concat(t.rs.map(function (r) { return r.text.trim(); }))].concat(t.L.map(function (l) { return l.map(function (v) { return isFinite(v) ? +v.toPrecision(10) : ''; }); })).map(function (l) { return l.map(q).join(sep); }).join('\n');
 	}
 	$('gc-tab').onclick = function () {
 		if (!tabSet) { var st = GC.niceStep(W / view.sx / 20), lo = Math.ceil(wx(0) / st) * st; tabSet = { a: +lo.toPrecision(6), b: +(Math.floor(wx(W) / st) * st).toPrecision(6), s: st }; }
 		var f = function (k, n) { return '<label>' + n + ' <input type="text" inputmode="text" data-k="' + k + '" value="' + tabSet[k] + '"></label>'; };
-		if (!openPanel('tab', 'Table of values', '<div class="gc-tabset">' + f('a', 'From x') + f('b', 'to') + f('s', 'step') + '<button type="button" class="tu-btn tu-btn--ghost" data-tv>What I see</button></div><div class="gc-tabbox"></div><div class="gc-acts"><button type="button" class="tu-btn tu-btn--primary" data-tc>Copy for a spreadsheet</button><button type="button" class="tu-btn tu-btn--ghost" data-tf>Save as CSV</button></div><p class="gc-small">Click a line to see it on the graph. Sliders and typing change the table at once.</p>')) { tabAt = null; return; }
+		if (!openPanel('tab', 'Table of values', '<div class="gc-tabset">' + f('a', 'From ' + esc(axShort(0))) + f('b', 'to') + f('s', 'step') + '<button type="button" class="tu-btn tu-btn--ghost" data-tv>What I see</button></div><div class="gc-tabbox"></div><div class="gc-acts"><button type="button" class="tu-btn tu-btn--primary" data-tc>Copy for a spreadsheet</button><button type="button" class="tu-btn tu-btn--ghost" data-tf>Save as CSV</button></div><p class="gc-small">Click a line to see it on the graph. Sliders and typing change the table at once.</p>')) { tabAt = null; return; }
 		tabPaint();
 		panel.querySelector('.gc-tabset').oninput = function (e) { var k = e.target.dataset.k, v; try { v = GC.compile(e.target.value.trim(), { P: P, F: F, M: M, userFns: env.userFns }).fn(0, 0, 0); } catch (x) { v = parseFloat(e.target.value); } var ok = isFinite(v) && (k !== 's' || v > 0); e.target.setAttribute('aria-invalid', String(!ok)); if (ok) { tabSet[k] = v; tabPaint(); } };
 		panel.querySelector('[data-tv]').onclick = function () { tabSet = null; closePanel(); $('gc-tab').click(); };
