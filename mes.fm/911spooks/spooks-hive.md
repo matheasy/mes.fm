@@ -38,7 +38,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | Name | Notes | Links |
 |---|---|---|
 | **Ace Baker** |  | [MES.fm](https://mes.fm/hutchison-debunking-debunkers) |
-| **Adam Eisenberg** | Alleged 9/11 Pentagon Old Guard responder | [YouTube](https://youtu.be/nQ7cUEVqq-I) |
+| **Adam Eisenberg** | Alleged 9/11 Pentagon Old Guard responder | [YouTube](https://youtu.be/nQ7cUEVqq-I) · [MES posts (1)](https://mes.fm/911spooks-database#adam-eisenberg) |
 | **Christopher Bollyn** |  | [Telegram](https://t.me/meslinks/30626) |
 | **Dan Noel** | French Santa Claus | [Telegram](https://t.me/meslinks/29024) |
 | **Dave von Kleist** |  | [Telegram](https://t.me/meslinks/32464) |

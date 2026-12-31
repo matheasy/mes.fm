@@ -328,6 +328,24 @@
       }
     ]
   },
+  "https://mes.fm/adam-eisenberg-thermite-disinfo": {
+    "image": "https://mes.fm/adam-eisenberg-thermite-disinfo/img/poster.jpg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mestruth/911-disinfo-bandcamp-leader-789"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/nQ7cUEVqq-I"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35246"
+      }
+    ],
+    "namedLinks": []
+  },
   "https://mes.fm/alleged-hijackers-id-911": {
     "image": "https://snipboard.io/JjRc1x.jpg",
     "watchLinks": [],
