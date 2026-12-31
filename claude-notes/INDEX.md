@@ -266,7 +266,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play 4975761589567270745; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today; Names never overlap
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits; Spider Solitaire card
-- `sp500.md`: MES S&P 500 Tracker; Fill window made clear
+- `sp500.md`: MES S&P 500 Tracker; Fill window made clear; Weights and one line per company
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak; Wide by default

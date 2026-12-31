@@ -18,6 +18,28 @@
 		}); return out;
 	}
 
+	/* ---------- weights: State Street's daily holdings file of its SPY fund, which holds the index ---------- */
+	/* sst, sheet = the two XML texts of the .xlsx. Gives {day, w: {SYM: % of the fund}} or null when the file does not look like it did */
+	function parseHoldings(sst, sheet) {
+		var S = (String(sst).match(/<si>[\s\S]*?<\/si>/g) || []).map(function (x) { return x.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim(); }), day = null, col = null, w = {}, n = 0;
+		(String(sheet).match(/<row [\s\S]*?<\/row>/g) || []).forEach(function (row) {
+			var c = {}; (row.match(/<c [^>]*>[\s\S]*?<\/c>/g) || []).forEach(function (x) { var k = x.match(/ r="([A-Z]+)\d+"/), v = x.match(/<v>([^<]*)<\/v>/); if (k && v) c[k[1]] = / t="s"/.test(x) ? S[+v[1]] : v[1]; });
+			if (!day) Object.keys(c).forEach(function (k) { var m = String(c[k]).match(/^As of (\d{1,2})-([A-Z][a-z]{2})-(\d{4})$/), i = m ? "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2]) / 3 : -1; if (i >= 0) day = m[3] + "-" + ("0" + (i + 1)).slice(-2) + "-" + ("0" + m[1]).slice(-2); });
+			if (!col) { var a = {}; Object.keys(c).forEach(function (k) { a[c[k]] = k; }); if (a.Ticker && a.Weight) col = a; return; }
+			var s = String(c[col.Ticker] || "").replace(".", "-"), v = parseFloat(c[col.Weight]); if (/^[A-Z][A-Z-]{0,6}$/.test(s) && v > 0 && v < 50) { w[s] = r(v, 4); n++; }
+		});
+		var tot = Object.keys(w).reduce(function (t, k) { return t + w[k]; }, 0); return day && n > 450 && tot > 95 && tot < 103 ? { day: day, w: w } : null;
+	}
+	/* one line per company: share classes of the same company (same SEC number) become one line that keeps the numbers of the class with the most weight and adds the weights up */
+	function merge(rows) {
+		var G = {}, out = []; rows.forEach(function (o) { var k = o.cik || o.s; if (G[k]) G[k].push(o); else { G[k] = [o]; out.push(G[k]); } });
+		return out.map(function (g) {
+			if (g.length < 2) return g[0]; g = g.slice().sort(function (a, b) { return (b.wi || 0) - (a.wi || 0); });
+			var o = Object.assign({}, g[0]), add = function (k) { return g.every(function (x) { return ok(x[k]); }) ? g.reduce(function (t, x) { return t + x[k]; }, 0) : null; };
+			o.n = o.n.replace(/\s*\(Class [A-Z]\)\s*$/, ""); o.wi = r(add("wi"), 4); o.wt = add("wt"); o.all = g.map(function (x) { return x.s; }); return o;
+		});
+	}
+
 	/* ---------- Yahoo's answers ---------- */
 	function dateOf(t, off) { return new Date((t + (off || 0)) * 1000).toISOString().slice(0, 10); }
 	/* spark: {SYM: {meta, d: [dates], c: [closes]}} ; days without a close are left out */
@@ -81,20 +103,21 @@
 	var COLS = {
 		p: ["Price", "n", "Price", "The last price in US dollars."], d1: ["1D", "c", "1 day"], w1: ["1W", "c", "1 week"], m1: ["1M", "c", "1 month"], m3: ["3M", "c", "3 months"], m6: ["6M", "c", "6 months"], ytd: ["YTD", "c", "This year (since the last close of last year)"], y1: ["1Y", "c", "1 year"], y3: ["3Y", "c", "3 years"], y5: ["5Y", "c", "5 years"], y10: ["10Y", "c", "10 years"],
 		sp: ["52 weeks", "s", "Price over the last 52 weeks, with the S&P 500 as the thin line"],
+		wi: ["Weight", "w", "Weight in the index", "How much of the index this company is. If you put $100 into an S&P 500 fund, a weight of 5% means $5 goes into this company. Taken from the holdings of the SPY fund."],
 		mc: ["Market cap", "b", "Market cap", "Price times number of shares. For companies with two share classes (Alphabet, Fox, News Corp) Yahoo gives nearly the same total for both."], pe: ["P/E", "x", "Price / earnings", "Price divided by the profit per share of the last 12 months. Empty when there was a loss."], fpe: ["Fwd P/E", "x", "Forward price / earnings", "The same with the profit analysts expect: a guess about the future."], eps: ["EPS", "n", "Earnings per share", "Profit per share over the last 12 months."], pb: ["P/B", "x", "Price / book value"], dy: ["Div. yield", "p", "Dividend yield", "Yearly dividend divided by the price."], ed: ["Next report", "d", "Next earnings report", "A star means the date is an estimate."],
 		oh: ["From high", "c", "Below the 52-week high"], hi: ["52w high", "n", "Highest price of 52 weeks"], lo: ["52w low", "n", "Lowest price of 52 weeks"], m50: ["vs 50d", "c", "Compared with its 50-day average"], m200: ["vs 200d", "c", "Compared with its 200-day average"],
 		vo: ["Volatility", "p", "Volatility", "How much the price jumps: yearly standard deviation of the daily changes of the last year."], be: ["Beta", "x", "Beta", "How strongly it moved with the S&P 500 in the last year: 1 = the same, 2 = twice as much."], dd: ["Worst fall", "c", "Worst fall in a year", "The biggest fall from a high to a later low in the last year, closing prices."],
 		v: ["Volume", "i", "Shares traded on the last day"], av: ["Avg volume", "i", "Average daily volume, 3 months"],
 		sec: ["Sector", "t", "Sector"], sub: ["Industry", "t", "Industry"], hq: ["Headquarters", "t", "Headquarters"], add: ["Added", "d", "Added to the index"], f: ["Founded", "t", "Founded"], cik: ["SEC", "l", "Company filings at the US SEC"]
 	};
-	var SETS = [["over", "Overview", ["p", "d1", "ytd", "y1", "mc", "pe", "dy", "sp"]], ["perf", "Performance", ["p", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "y10"]], ["val", "Value", ["p", "mc", "pe", "fpe", "eps", "pb", "dy", "ed"]], ["risk", "Risk and trend", ["p", "oh", "hi", "lo", "m50", "m200", "vo", "be", "dd", "v", "av"]], ["info", "Company", ["sec", "sub", "hq", "add", "f", "cik"]]];
+	var SETS = [["over", "Overview", ["wi", "p", "d1", "ytd", "y1", "mc", "pe", "dy", "sp"]], ["perf", "Performance", ["p", "d1", "w1", "m1", "m3", "m6", "ytd", "y1", "y3", "y5", "y10"]], ["val", "Value", ["p", "wi", "mc", "pe", "fpe", "eps", "pb", "dy", "ed"]], ["risk", "Risk and trend", ["p", "oh", "hi", "lo", "m50", "m200", "vo", "be", "dd", "v", "av"]], ["info", "Company", ["sec", "sub", "hq", "add", "f", "cik"]]];
 	/* the number of a column; rel = changes minus the index's change (percentage points) */
 	function val(o, k, rel, idx) { var v = k === "oh" ? (ok(o.p) && ok(o.hi) ? r((o.p / o.hi - 1) * 100) : null) : o[k]; if (v == null || v === "") return null; if (rel && RET[k] && idx) return ok(idx[k]) ? r(v - idx[k]) : null; return v; }
 	function sortRows(rows, k, dir, get) { return rows.map(function (o, i) { return [get(o, k), i, o]; }).sort(function (a, b) { var x = a[0], y = b[0]; if (x == null || y == null) return (x == null) - (y == null) || a[1] - b[1]; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a[1] - b[1]; }).map(function (x) { return x[2]; }); }
 	/* a group of companies against the index: plain average, how many did better, how many rose */
 	function group(rows, k, idx) { var v = rows.map(function (o) { return o[k]; }).filter(ok), i = idx[k]; return { n: rows.length, have: v.length, avg: r(mean(v)), idx: i, up: v.filter(function (x) { return x > 0; }).length, down: v.filter(function (x) { return x < 0; }).length, beat: ok(i) ? v.filter(function (x) { return x > i; }).length : null }; }
-	/* change of a sector weighted by what each company was worth at the START of the period (value now / (1 + change)) */
-	function capAvg(rows, k) { var a = 0, b = 0; rows.forEach(function (o) { if (!ok(o[k]) || !ok(o.mc) || o[k] <= -100) return; var w = o.mc / (1 + o[k] / 100); a += w * o[k]; b += w; }); return b ? r(a / b) : null; }
+	/* change of a sector weighted by what each company was worth at the START of the period (value now / (1 + change)). wt = market cap shared out over the share classes, so Alphabet counts once */
+	function capAvg(rows, k) { var a = 0, b = 0; rows.forEach(function (o) { var m = ok(o.wt) ? o.wt : o.mc; if (!ok(o[k]) || !ok(m) || o[k] <= -100) return; var w = m / (1 + o[k] / 100); a += w * o[k]; b += w; }); return b ? r(a / b) : null; }
 	function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 	function find(o, q) { var h = norm(o.s + " " + o.s.replace("-", ".") + " " + o.n + " " + o.sec + " " + o.sub + " " + o.hq); return norm(q).split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) >= 0; }); }
 	/* values from any first point on: % since the start, or against the index */
@@ -126,7 +149,7 @@
 	function typed(t) { return syms(String(t).split(/[\s,;|]+/)); }
 	function csv(head, rows) { var q = function (v) { if (v == null) return ""; if (typeof v === "number") return String(v); v = String(v); if (/^[=+@\-\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return [head].concat(rows).map(function (r) { return r.map(q).join(","); }).join("\r\n"); }
 
-	return { IDX: IDX, ok: ok, r: r, parseList: parseList, parseSpark: parseSpark, parseFund: parseFund, shift: shift, at: at, starts: starts, chg: chg, metrics: metrics, longs: longs, closeDates: closeDates, cut: cut, CHART: CHART, weeks: weeks, build: build, align: align, RANGES: RANGES, SYM: SYM, PER: PER, RET: RET, COLS: COLS, SETS: SETS, val: val, sortRows: sortRows, group: group, capAvg: capAvg, find: find, norm: norm, grow: grow, against: against, squarify: squarify, syms: syms, cleanLists: cleanLists, mergeLists: mergeLists, encList: encList, decList: decList, typed: typed, csv: csv };
+	return { IDX: IDX, ok: ok, r: r, parseList: parseList, parseSpark: parseSpark, parseFund: parseFund, parseHoldings: parseHoldings, merge: merge, shift: shift, at: at, starts: starts, chg: chg, metrics: metrics, longs: longs, closeDates: closeDates, cut: cut, CHART: CHART, weeks: weeks, build: build, align: align, RANGES: RANGES, SYM: SYM, PER: PER, RET: RET, COLS: COLS, SETS: SETS, val: val, sortRows: sortRows, group: group, capAvg: capAvg, find: find, norm: norm, grow: grow, against: against, squarify: squarify, syms: syms, cleanLists: cleanLists, mergeLists: mergeLists, encList: encList, decList: decList, typed: typed, csv: csv };
 }));
 
 (function () {   // kept to itself: the page's own $ must not replace the site's jQuery $
@@ -137,7 +160,7 @@
 	function get(k, d) { try { var v = JSON.parse(localStorage.getItem(KEY + ":" + k)); return v == null ? d : v; } catch (e) { return d; } }
 	function put(k, v) { try { localStorage.setItem(KEY + ":" + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 	var D = null, by = {}, idx = {}, snap = false, shared = null, shown = 60, H = {}, dlgSym = null, dlgR = "y1", dlgM = "pct", back = null;
-	var V = Object.assign({ view: "table", list: "all", sec: "", per: "d1", rel: false, set: "over", cols: ["p", "d1", "ytd", "mc"], sk: "mc", sd: -1, size: "mc", cb: "rg", cmp: [["AAPL", 0], ["MSFT", 1], ["NVDA", 2]], cr: "y1", cm: "pct" }, get("view", {}));
+	var V = Object.assign({ view: "table", list: "all", sec: "", per: "d1", rel: false, set: "over", cols: ["p", "d1", "ytd", "mc"], sk: "mc", sd: -1, size: "mc", cb: "rg", cmp: [["AAPL", 0], ["MSFT", 1], ["NVDA", 2]], cr: "y1", cm: "pct", one: true }, get("view", {}));
 	if (!/^(table|map|tiles|sectors|chart|lists)$/.test(V.view)) V.view = "table"; if (!L.RET[V.per]) V.per = "d1"; if (!Array.isArray(V.cols)) V.cols = ["p", "d1"]; V.cols = V.cols.filter(function (k) { return L.COLS[k]; });
 	if (!Array.isArray(V.cmp)) V.cmp = []; V.cmp = V.cmp.filter(function (x) { return Array.isArray(x) && L.SYM.test(x[0]) && x[1] >= 0 && x[1] < 6; }).slice(0, 6); if (!L.COLS[V.sk] && V.sk !== "s") V.sk = "mc"; if (!L.CHART.some(function (c) { return c[0] === V.cr; })) V.cr = "y1";
 	var lists = L.cleanLists(get("lists", []));
@@ -157,6 +180,7 @@
 	function cell(o, k) {
 		var c = L.COLS[k], t = c[1], v = o === idx ? L.val(o, k) : val(o, k); if (t === "s") return o.w ? spark(o.w) : DASH; if (v == null) return DASH;
 		if (t === "c") { var rel = V.rel && L.RET[k] && o !== idx; return '<span class="' + cls(v) + '">' + pc(v, rel).replace(" pts", "") + "</span>"; }
+		if (t === "w") return v.toFixed(v < 0.1 ? 3 : 2) + "%";
 		return t === "n" ? n2.format(v) : t === "p" ? (k === "vo" ? n1 : n2).format(v) + "%" : t === "x" ? n2.format(v) : t === "b" ? "$" + big(v) : t === "i" ? big(v) : t === "d" ? day(v) + (k === "ed" && o.ee ? '<span title="Estimated date">*</span>' : "") : t === "l" ? '<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=' + esc(v) + '&amp;type=10-K" target="_blank" rel="noopener">Filings</a>' : esc(v);
 	}
 	/* both lines start at the same height: the share and the index from the share's first known week */
@@ -168,7 +192,15 @@
 
 	/* ---------- which companies are on show ---------- */
 	function listOf(id) { return id === "shared" ? shared : lists.filter(function (l) { return l.id === id; })[0]; }
-	function rows() { if (!D) return []; var l = V.list === "all" ? null : listOf(V.list), q = $("sp-q").value, m = l && {}; if (l) l.s.forEach(function (s) { m[s] = 1; }); return D.rows.filter(function (o) { return (!m || m[o.s]) && (!V.sec || o.sec === V.sec) && (!q || L.find(o, q)); }); }
+	/* what a line is called: "GOOGL + GOOG" for a company with two share classes on one line */
+	function lab(o) { return (o.all || [o.s]).map(dot).join(" + "); }
+	function twins(s) { var o = by[s]; return o && o.cik ? D.rows.filter(function (x) { return x.cik === o.cik && x.s !== s; }) : []; }
+	function rows() {
+		var R = pickRows(); if (!V.one) return R; var h = {}; R.forEach(function (o) { h[o.s] = 1; });
+		if (V.list === "all") R = D.rows.filter(function (o) { return h[o.s] || twins(o.s).some(function (x) { return h[x.s]; }); });
+		return L.merge(R);
+	}
+	function pickRows() { if (!D) return []; var l = V.list === "all" ? null : listOf(V.list), q = $("sp-q").value, m = l && {}; if (l) l.s.forEach(function (s) { m[s] = 1; }); return D.rows.filter(function (o) { return (!m || m[o.s]) && (!V.sec || o.sec === V.sec) && (!q || L.find(o, q)); }); }
 	function isFav(s) { return lists[0].s.indexOf(s) >= 0; }
 	function star(s) { var f = isFav(s); return '<button type="button" class="sp-star" data-star="' + s + '" aria-pressed="' + f + '" aria-label="Favourite: ' + dot(s) + '">' + (f ? "★" : "☆") + "</button>"; }
 	function toggle(l, s) { var i = l.s.indexOf(s); if (i >= 0) l.s.splice(i, 1); else l.s.push(s); keepLists(); fillLists(); }
@@ -181,7 +213,11 @@
 		$("sp-kpis").innerHTML = '<div class="sp-kpi"><small>S&amp;P 500, ' + day(D.day, false) + "</small><b>" + n2.format(idx.p) + '</b><small class="' + cls(idx.d1) + '">' + pc(idx.d1) + " on the day</small></div>" +
 			'<div class="sp-kpi"><small>S&amp;P 500, ' + w + '</small><b class="' + cls(idx[V.per]) + '">' + pc(idx[V.per]) + "</b><small>Average company " + pc(all.avg) + "</small></div>" +
 			'<div class="sp-kpi"><small>Up or down, ' + w + "</small><b>" + all.up + " up · " + all.down + ' down</b><span class="sp-split" aria-hidden="true"><i class="u" style="flex:' + all.up + '"></i><i style="flex:' + (all.have - all.up - all.down) + '"></i><i class="d" style="flex:' + all.down + '"></i></span></div>' +
-			'<div class="sp-kpi"><small>Did better than the index</small><b>' + (all.beat == null ? "–" : all.beat + " of " + all.have) + "</b><small>" + (all.beat == null || !all.have ? "" : Math.round(all.beat / all.have * 100) + "%, " + w) + "</small></div>" + who(a, "Biggest rise") + who(z, "Biggest fall");
+			'<div class="sp-kpi"><small>Did better than the index</small><b>' + (all.beat == null ? "–" : all.beat + " of " + all.have) + "</b><small>" + (all.beat == null || !all.have ? "" : Math.round(all.beat / all.have * 100) + "%, " + w) + "</small></div>" + top10() + who(a, "Biggest rise") + who(z, "Biggest fall");
+	}
+	function top10() {
+		var W = L.sortRows(L.merge(D.rows), "wi", -1, function (o, k) { return o[k]; }).slice(0, 10); if (!W[9] || !L.ok(W[9].wi)) return "";
+		return '<div class="sp-kpi" title="' + esc(W.map(function (o) { return o.n + " " + o.wi.toFixed(1) + "%"; }).join(", ")) + '"><small>The 10 heaviest companies</small><b>' + W.reduce(function (t, o) { return t + o.wi; }, 0).toFixed(1) + "% of the index</b><small>" + esc(W[0].n) + " alone " + W[0].wi.toFixed(1) + "%</small></div>";
 	}
 	function colsNow() { if (V.set === "own") return V.cols; var s = L.SETS.filter(function (x) { return x[0] === V.set; })[0] || L.SETS[0]; return s[2]; }
 	function title(k) { var c = L.COLS[k]; return (c[2] || c[0]) + (c[3] ? ". " + c[3] : ""); }
@@ -193,9 +229,10 @@
 		var th = function (k, t, l, tip) { var on = V.sk === k, sort = k !== "sp"; return "<th" + (l ? ' class="l"' : "") + (on ? ' aria-sort="' + (V.sd > 0 ? "ascending" : "descending") + '"' : "") + ' title="' + esc(tip) + '">' + (sort ? '<button type="button" data-sort="' + k + '">' + t + (on ? (V.sd > 0 ? " ▲" : " ▼") : "") + "</button>" : "<span>" + t + "</span>") + "</th>"; };
 		var txt = function (k) { return /^[tdl]$/.test(L.COLS[k][1]); };
 		$("sp-table").tHead.innerHTML = "<tr>" + th("s", "Company", 1, "Sort by symbol") + C.map(function (k) { return th(k, esc(L.COLS[k][0]) + (V.rel && L.RET[k] ? " vs index" : ""), txt(k), title(k)); }).join("") + "</tr>";
-		var tr = function (o, i) { return "<tr" + (i ? ' class="idx"' : "") + '><td><div class="sp-c1">' + (i ? '<span class="sp-star"></span><span class="sp-nm"><b>S&amp;P 500</b><small>the index itself</small></span>' : star(o.s) + '<button type="button" class="sp-nm" data-open="' + o.s + '" title="' + esc(o.n) + '"><b>' + dot(o.s) + "</b><small>" + esc(o.n) + "</small></button>") + "</div></td>" + C.map(function (k) { return "<td" + (txt(k) ? ' class="l' + (L.COLS[k][1] === "t" ? " wrap" : "") + '"' : "") + ">" + (i && !(L.ok(idx[k]) || k === "oh") ? "" : cell(o, k)) + "</td>"; }).join("") + "</tr>"; };
+		var tr = function (o, i) { return "<tr" + (i ? ' class="idx"' : "") + '><td><div class="sp-c1">' + (i ? '<span class="sp-star"></span><span class="sp-nm"><b>S&amp;P 500</b><small>the index itself</small></span>' : star(o.s) + '<button type="button" class="sp-nm" data-open="' + o.s + '" title="' + esc(o.n) + '"><b>' + lab(o) + "</b><small>" + esc(o.n) + (o.all ? " · " + o.all.length + " share classes" : "") + "</small></button>") + "</div></td>" + C.map(function (k) { return "<td" + (txt(k) ? ' class="l' + (L.COLS[k][1] === "t" ? " wrap" : "") + '"' : "") + ">" + (i && !(L.ok(idx[k]) || k === "oh") ? "" : cell(o, k)) + "</td>"; }).join("") + "</tr>"; };
 		$("sp-table").tBodies[0].innerHTML = (R.length ? tr(idx, 1) : "") + sorted(R).map(function (o) { return tr(o, 0); }).join("") || '<tr><td colspan="' + (C.length + 1) + '"><div class="sp-empty">' + emptyText() + "</div></td></tr>";
-		$("sp-count").textContent = R.length + " of " + D.rows.length + " lines";
+		var all = V.one ? L.merge(D.rows).length : D.rows.length, tw = V.one && R.filter(function (o) { return o.all; }).length; $("sp-count").textContent = R.length + " of " + all + (V.one ? " companies" : " lines");
+		$("sp-one").checked = V.one; $("sp-tnote").innerHTML = (D.wd ? "Weight = share of the SPY fund, which holds the index, on <b>" + day(D.wd) + "</b> (State Street). " : "") + (tw ? "On a line with two share classes the weight is both together; price and changes are those of the first one." : "");
 	}
 	function emptyText() { return V.list !== "all" && listOf(V.list) && !listOf(V.list).s.length ? "This list is empty. Choose “All companies” and press a star to add some." : "Nothing matches. Clear the search or choose another list or sector."; }
 
@@ -203,31 +240,32 @@
 	var LIM = { d1: 3, w1: 6, m1: 12, m3: 20, m6: 30, ytd: 40, y1: 40, y3: 100, y5: 150, y10: 300 }, POLE = { rg: [[176, 32, 48], [10, 122, 60]], bo: [[176, 82, 10], [27, 100, 190]] }, MID = [84, 92, 104];
 	function colour(v) { if (v == null) return "repeating-linear-gradient(45deg,#5b6470 0 4px,#4a525d 4px 8px)"; var t = Math.min(1, Math.abs(v) / LIM[V.per]), p = POLE[V.cb === "bo" ? "bo" : "rg"][v > 0 ? 1 : 0]; return "rgb(" + MID.map(function (m, i) { return Math.round(m + (p[i] - m) * t); }).join(",") + ")"; }
 	function map(R) {
-		var box = $("sp-map"), W = box.clientWidth, HH = box.clientHeight, eq = V.size === "eq", A = R.filter(function (o) { return eq || L.ok(o.wt); }), G = {}, out = "", sum = function (a) { return a.reduce(function (s, o) { return s + (eq ? 1 : o.wt); }, 0); };
+		var sz = function (o) { return V.size === "eq" ? 1 : V.size === "wi" ? o.wi : o.wt; };
+		var box = $("sp-map"), W = box.clientWidth, HH = box.clientHeight, eq = V.size === "eq", A = R.filter(function (o) { return L.ok(sz(o)); }), G = {}, out = "", sum = function (a) { return a.reduce(function (s, o) { return s + sz(o); }, 0); };
 		A.forEach(function (o) { (G[o.sec] = G[o.sec] || []).push(o); });
-		var S = Object.keys(G).map(function (k) { return { k: k, r: G[k].sort(function (a, b) { return (b.wt || 0) - (a.wt || 0); }), v: sum(G[k]) }; }).sort(function (a, b) { return b.v - a.v; });
+		var S = Object.keys(G).map(function (k) { return { k: k, r: G[k].sort(function (a, b) { return (sz(b) || 0) - (sz(a) || 0); }), v: sum(G[k]) }; }).sort(function (a, b) { return b.v - a.v; });
 		L.squarify(S.map(function (s) { return s.v; }), W, HH).forEach(function (q) {
 			var s = S[q.i], h = q.h > 60 && q.w > 60 ? 18 : 0; if (h) out += '<button type="button" class="sp-sech" data-sec="' + esc(s.k) + '" style="left:' + q.x.toFixed(1) + "px;top:" + q.y.toFixed(1) + "px;width:" + q.w.toFixed(1) + 'px">' + esc(s.k) + "</button>";
-			L.squarify(s.r.map(function (o) { return eq ? 1 : o.wt; }), q.w - 3, q.h - h - 3).forEach(function (c) {
+			L.squarify(s.r.map(sz), q.w - 3, q.h - h - 3).forEach(function (c) {
 				var o = s.r[c.i], v = val(o, V.per), f = Math.min(30, c.w / (dot(o.s).length * 0.72 + 0.6), c.h / 1.5), two = c.h > 28 && c.w > 40; if (two) f = Math.min(f, c.h / 2.4, (c.w - 4) / (pc(v, V.rel).replace(" pts", "").length * 0.5));
 				out += '<button type="button" class="sp-cell" data-open="' + o.s + '" data-tip="' + o.s + '" aria-label="' + esc(o.n) + " " + pc(v, V.rel) + '" style="left:' + (q.x + c.x).toFixed(1) + "px;top:" + (q.y + h + c.y).toFixed(1) + "px;width:" + c.w.toFixed(1) + "px;height:" + c.h.toFixed(1) + "px;background:" + colour(v) + ";font-size:" + f.toFixed(1) + 'px">' + (f >= 8 ? "<b>" + dot(o.s) + "</b>" + (two && f >= 10 ? "<span>" + pc(v, V.rel).replace(" pts", "") + "</span>" : "") : "") + "</button>";
 			});
 		});
-		box.innerHTML = out || '<div class="sp-empty">' + (R.length && !eq ? "Market caps are not loaded yet, or missing for these companies." : emptyText()) + "</div>";
+		box.innerHTML = out || '<div class="sp-empty">' + (R.length && !eq ? "The sizes are not loaded yet, or missing for these companies." : emptyText()) + "</div>";
 		var p = POLE[V.cb === "bo" ? "bo" : "rg"], m = LIM[V.per], u = V.rel ? " pts" : "%"; $("sp-legend").innerHTML = "−" + m + u + ' <i style="background:linear-gradient(90deg,rgb(' + p[0] + "),rgb(" + MID + "),rgb(" + p[1] + '))"></i> +' + m + u + " " + (V.rel ? "against the index" : "") + ", " + perName().toLowerCase();
-		var miss = R.length - A.length; $("sp-mapnote").textContent = "Press a company for its chart, a sector name to see only that sector." + (miss ? " Not drawn because the market cap is missing at the source: " + R.filter(function (o) { return !L.ok(o.wt); }).map(function (o) { return dot(o.s); }).slice(0, 15).join(", ") + (miss > 15 ? " and " + (miss - 15) + " more" : "") + "." : "");
+		var miss = R.length - A.length; $("sp-mapnote").textContent = "Press a company for its chart, a sector name to see only that sector." + (V.size === "wi" && D.wd ? " Size = weight in the index on " + day(D.wd) + "." : "") + (miss ? " Not drawn because the " + (V.size === "wi" ? "weight" : "market cap") + " is missing at the source: " + R.filter(function (o) { return !L.ok(sz(o)); }).map(function (o) { return dot(o.s); }).slice(0, 15).join(", ") + (miss > 15 ? " and " + (miss - 15) + " more" : "") + "." : "");
 	}
 	function tiles(R) {
 		var S = sorted(R); $("sp-tsort").value = V.sk + (V.sd > 0 ? "+" : "-");
-		$("sp-tiles").innerHTML = S.slice(0, shown).map(function (o) { var v = val(o, V.per); return '<div class="sp-tile" tabindex="0" role="button" data-open="' + o.s + '">' + star(o.s) + "<b>" + dot(o.s) + "</b><small>" + esc(o.n) + "</small>" + (o.w ? spark(o.w) : DASH) + '<div class="r"><span>' + (o.p == null ? DASH : "$" + n2.format(o.p)) + '</span><span class="' + cls(v) + '" title="' + perName() + '">' + pc(v, V.rel) + "</span></div></div>"; }).join("") || '<div class="sp-empty">' + emptyText() + "</div>";
+		$("sp-tiles").innerHTML = S.slice(0, shown).map(function (o) { var v = val(o, V.per); return '<div class="sp-tile" tabindex="0" role="button" data-open="' + o.s + '">' + star(o.s) + "<b>" + lab(o) + "</b><small>" + esc(o.n) + "</small>" + (o.w ? spark(o.w) : DASH) + '<div class="r"><span>' + (o.p == null ? DASH : "$" + n2.format(o.p)) + '</span><span class="' + cls(v) + '" title="' + perName() + '">' + pc(v, V.rel) + "</span></div></div>"; }).join("") || '<div class="sp-empty">' + emptyText() + "</div>";
 		$("sp-more").hidden = S.length <= shown; $("sp-more").textContent = "Show more (" + (S.length - shown) + " left)";
 	}
 	function sectors(R) {
 		var G = {}; R.forEach(function (o) { (G[o.sec] = G[o.sec] || []).push(o); });
-		var S = Object.keys(G).map(function (k) { var a = L.capAvg(G[k], V.per); return { k: k, a: a == null ? null : V.rel ? (L.ok(idx[V.per]) ? L.r(a - idx[V.per]) : null) : a, g: L.group(G[k], V.per, idx) }; }).sort(function (a, b) { return (b.a == null ? -1e9 : b.a) - (a.a == null ? -1e9 : a.a); });
+		var S = Object.keys(G).map(function (k) { var a = L.capAvg(G[k], V.per); return { k: k, a: a == null ? null : V.rel ? (L.ok(idx[V.per]) ? L.r(a - idx[V.per]) : null) : a, w: G[k].every(function (o) { return !L.ok(o.wi); }) ? null : G[k].reduce(function (t, o) { return t + (o.wi || 0); }, 0), g: L.group(G[k], V.per, idx) }; }).sort(function (a, b) { return (b.a == null ? -1e9 : b.a) - (a.a == null ? -1e9 : a.a); });
 		var ix = V.rel ? 0 : idx[V.per], vals = S.map(function (s) { return s.a; }).concat([0, ix]).filter(L.ok), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = (hi - lo) || 1; lo -= lo < 0 ? span * 0.16 : 0; hi += span * 0.16; var x = function (v) { return (v - lo) / (hi - lo) * 100; };
 		$("sp-secnote").textContent = "Change over " + perName().toLowerCase() + (V.rel ? ", in points against the index" : "") + ", weighted by company size at the start. " + (V.rel ? "" : "The upright line is the S&P 500 (" + pc(ix) + "). ") + "Worked out from today’s members. Press a sector to see its companies.";
-		$("sp-secs").innerHTML = S.map(function (s) { var g = s.g; return '<button type="button" class="sp-secr" data-sec="' + esc(s.k) + '"><span><b>' + esc(s.k) + "</b><small>" + g.n + (g.n === 1 ? " line" : " lines") + '</small></span><span class="sp-track"><s style="left:' + x(0) + '%"></s>' + (s.a == null ? "<em>–</em>" : '<i class="' + (s.a < 0 ? "d" : "u") + '" style="left:' + Math.min(x(0), x(s.a)) + "%;width:" + Math.abs(x(s.a) - x(0)) + '%"></i><em style="' + (s.a < 0 ? "right:" + (100 - x(s.a)) : "left:" + x(s.a)) + '%">' + pc(s.a, V.rel) + "</em>") + (V.rel || !L.ok(ix) ? "" : '<u style="left:' + x(ix) + '%"></u>') + "</span><small>" + g.up + " up, " + g.down + " down" + (g.beat == null ? "" : "<br>" + g.beat + " of " + g.have + " beat the index") + "</small></button>"; }).join("") || '<div class="sp-empty">' + emptyText() + "</div>";
+		$("sp-secs").innerHTML = S.map(function (s) { var g = s.g; return '<button type="button" class="sp-secr" data-sec="' + esc(s.k) + '"><span><b>' + esc(s.k) + "</b><small>" + g.n + (V.one ? g.n === 1 ? " company" : " companies" : g.n === 1 ? " line" : " lines") + (s.w == null ? "" : " · " + s.w.toFixed(1) + "% of the index") + '</small></span><span class="sp-track"><s style="left:' + x(0) + '%"></s>' + (s.a == null ? "<em>–</em>" : '<i class="' + (s.a < 0 ? "d" : "u") + '" style="left:' + Math.min(x(0), x(s.a)) + "%;width:" + Math.abs(x(s.a) - x(0)) + '%"></i><em style="' + (s.a < 0 ? "right:" + (100 - x(s.a)) : "left:" + x(s.a)) + '%">' + pc(s.a, V.rel) + "</em>") + (V.rel || !L.ok(ix) ? "" : '<u style="left:' + x(ix) + '%"></u>') + "</span><small>" + g.up + " up, " + g.down + " down" + (g.beat == null ? "" : "<br>" + g.beat + " of " + g.have + " beat the index") + "</small></button>"; }).join("") || '<div class="sp-empty">' + emptyText() + "</div>";
 	}
 
 	/* ---------- line chart (SVG): {t, s: [{n, c: css colour, v: [], dash}]}, unit "%" or "$" ---------- */
@@ -271,11 +309,16 @@
 	}
 
 	/* ---------- one company ---------- */
+	var VOTE = { GOOGL: "GOOGL is the class A share, with one vote each. GOOG is class C, without a vote. Both own the same part of Google.", FOXA: "FOXA is the class A share, normally without a vote. FOX is class B, which votes.", NWSA: "NWSA is the class A share, normally without a vote. NWS is class B, which votes." };
+	function both(o) {
+		var T = twins(o.s); if (!T.length) return ""; var m = L.merge([o].concat(T))[0], h = Object.keys(VOTE).filter(function (k) { return m.all.indexOf(k) >= 0; })[0];
+		return '<div class="sp-two"><b>One company, ' + m.all.length + " share classes.</b> " + (h ? esc(VOTE[h]) + " " : "") + (L.ok(m.wi) ? "Weight in the index: " + m.all.map(function (s) { return dot(s) + " " + by[s].wi.toFixed(by[s].wi < 0.1 ? 3 : 2) + "%"; }).join(" + ") + " = <b>" + m.wi.toFixed(m.wi < 0.1 ? 3 : 2) + "%</b>. " : "") + T.map(function (x) { return '<button type="button" class="sp-btn" data-open="' + x.s + '">Open ' + dot(x.s) + "</button>"; }).join(" ") + "</div>";
+	}
 	function open(s, from) {
 		var o = by[s]; if (!o) return; var first = !dlgSym; if (first) back = from || document.activeElement; dlgSym = s; $("sp-dlg").hidden = false; if (first) document.documentElement.style.overflow = "hidden";
-		var F = [["mc"], ["pe"], ["fpe"], ["eps"], ["pb"], ["dy"], ["ed"], ["hi"], ["lo"], ["oh"], ["m50"], ["m200"], ["vo"], ["be"], ["dd"], ["v"], ["av"]], I = ["sec", "sub", "hq", "f", "add"];
+		var F = [["wi"], ["mc"], ["pe"], ["fpe"], ["eps"], ["pb"], ["dy"], ["ed"], ["hi"], ["lo"], ["oh"], ["m50"], ["m200"], ["vo"], ["be"], ["dd"], ["v"], ["av"]], I = ["sec", "sub", "hq", "f", "add"];
 		var fact = function (k) { var r = V.rel; V.rel = false; var c = cell(o, k); V.rel = r; return '<dt title="' + esc(title(k)) + '">' + esc(L.COLS[k][2] || L.COLS[k][0]) + "</dt><dd>" + c + "</dd>"; };
-		$("sp-dbox").innerHTML = '<button type="button" class="sp-x" data-x aria-label="Close">×</button><div class="sp-dh">' + star(s) + '<div><h3 id="sp-dt">' + esc(o.n) + "</h3><small>" + dot(s) + " · " + esc(o.sec) + '</small></div><div class="p"><b>' + (o.p == null ? "–" : "$" + n2.format(o.p)) + '</b><span class="' + cls(o.d1) + '">' + pc(o.d1) + "</span> <small>" + day(o.as || D.day) + '</small></div></div><div class="sp-bar"><span class="tu-seg" id="sp-dr" role="group" aria-label="Period">' + rngBtns(dlgR) + '</span><span class="tu-seg" id="sp-dm" role="group" aria-label="Show"><button type="button" data-m="pct">With the S&amp;P 500</button><button type="button" data-m="rel">Against it</button><button type="button" data-m="usd">Price</button></span></div><div class="sp-chart" id="sp-dchart"><div class="sp-empty">Loading…</div></div><p class="tu-note" id="sp-dnote"></p>' +
+		$("sp-dbox").innerHTML = '<button type="button" class="sp-x" data-x aria-label="Close">×</button><div class="sp-dh">' + star(s) + '<div><h3 id="sp-dt">' + esc(o.n) + "</h3><small>" + dot(s) + " · " + esc(o.sec) + '</small></div><div class="p"><b>' + (o.p == null ? "–" : "$" + n2.format(o.p)) + '</b><span class="' + cls(o.d1) + '">' + pc(o.d1) + "</span> <small>" + day(o.as || D.day) + '</small></div></div><div class="sp-bar"><span class="tu-seg" id="sp-dr" role="group" aria-label="Period">' + rngBtns(dlgR) + '</span><span class="tu-seg" id="sp-dm" role="group" aria-label="Show"><button type="button" data-m="pct">With the S&amp;P 500</button><button type="button" data-m="rel">Against it</button><button type="button" data-m="usd">Price</button></span></div><div class="sp-chart" id="sp-dchart"><div class="sp-empty">Loading…</div></div><p class="tu-note" id="sp-dnote"></p>' + both(o) +
 			'<div class="sp-dcols"><div><h4>Change in price</h4><div class="sp-twrap sp-twrap--free"><table class="sp-table"><thead><tr><th class="l"><span>Period</span></th><th><span>' + dot(s) + "</span></th><th><span>S&amp;P 500</span></th><th><span>Difference</span></th></tr></thead><tbody>" + L.PER.map(function (p) { var k = p[0], d = L.val(o, k, true, idx), c = function (v, r) { return v == null ? DASH : '<span class="' + cls(v) + '">' + pc(v, r) + "</span>"; }; return "<tr><td>" + p[1] + "</td><td>" + c(o[k]) + "</td><td>" + c(idx[k]) + "</td><td>" + c(d, 1) + '</td></tr>'; }).join("") + '</tbody></table></div></div><div><h4>Key numbers</h4><dl class="sp-facts">' + F.map(function (k) { return fact(k[0]); }).join("") + "</dl></div><div><h4>Company</h4><dl class=\"sp-facts\">" + I.map(fact).join("") + '</dl><h4 style="margin-top:1em">In my lists</h4><div>' + lists.map(function (l) { return '<label class="sp-check"><input type="checkbox" data-inl="' + l.id + '"' + (l.s.indexOf(s) >= 0 ? " checked" : "") + "> " + esc(l.n) + "</label>"; }).join("") + '</div><div class="sp-row" style="margin-top:0.8em"><button type="button" class="tu-btn tu-btn--ghost" data-cmp="' + s + '">Add to Compare</button><button type="button" class="tu-btn tu-btn--ghost" data-link="#s=' + s + '">Copy link</button></div><p class="tu-note"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=' + esc(o.cik) + '&amp;type=10-K" target="_blank" rel="noopener">Yearly reports (SEC)</a> · <a href="https://finance.yahoo.com/quote/' + s + '" target="_blank" rel="noopener">Yahoo Finance</a> · <a href="/investment-tracker">Investment Tracker</a></p></div></div>';
 		$("sp-dbox").scrollTop = 0; $("sp-dbox").querySelector(".sp-x").focus({ preventScroll: true }); dchart();
 	}
@@ -305,7 +348,7 @@
 	}
 	function take(j, f) {
 		if (j) { D = j; by = {}; D.rows.forEach(function (o) { by[o.s] = o; }); idx = D.index; idx.s = L.IDX; }
-		if (f && D) { D.rows.forEach(function (o) { Object.assign(o, f.f[o.s] || {}); }); Object.assign(idx, f.idx); var n = {}; D.rows.forEach(function (o) { n[o.cik] = (n[o.cik] || 0) + 1; }); D.rows.forEach(function (o) { o.wt = L.ok(o.mc) ? o.mc / n[o.cik] : null; }); }
+		if (f && D) { D.wd = f.wd || null; D.rows.forEach(function (o) { Object.assign(o, f.f[o.s] || {}); }); Object.assign(idx, f.idx); var n = {}; D.rows.forEach(function (o) { n[o.cik] = (n[o.cik] || 0) + 1; }); D.rows.forEach(function (o) { o.wt = L.ok(o.mc) ? o.mc / n[o.cik] : null; }); }
 	}
 	function stamp() {
 		var t = D.time ? new Date(D.time * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " New York time" : day(D.day);
@@ -336,15 +379,16 @@
 
 	/* ---------- events ---------- */
 	$("sp-per").innerHTML = L.PER.map(function (p) { return '<option value="' + p[0] + '">' + p[1] + "</option>"; }).join(""); $("sp-per").setAttribute("data-native", ""); $("sp-per").value = V.per; $("sp-rel").checked = V.rel; $("sp-size").value = V.size; $("sp-cb").value = V.cb;
-	$("sp-tsort").innerHTML = [["mc-", "Biggest company"], ["s+", "Symbol A to Z"]].concat(L.PER.reduce(function (a, p) { return a.concat([[p[0] + "-", p[1] + ": best first"], [p[0] + "+", p[1] + ": worst first"]]); }, [])).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join(""); $("sp-tsort").removeAttribute("data-native");
+	$("sp-tsort").innerHTML = [["mc-", "Biggest company"], ["wi-", "Most weight in the index"], ["s+", "Symbol A to Z"]].concat(L.PER.reduce(function (a, p) { return a.concat([[p[0] + "-", p[1] + ": best first"], [p[0] + "+", p[1] + ": worst first"]]); }, [])).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join(""); $("sp-tsort").removeAttribute("data-native");
 	$("sp-tabs").onclick = function (e) { var b = e.target.closest("[data-v]"); if (b) { V.view = b.dataset.v; draw(); } };
 	var qT; $("sp-q").oninput = function () { clearTimeout(qT); qT = setTimeout(function () { shown = 60; draw(); }, 120); };
 	$("sp-list").onchange = function () { V.list = this.value; shown = 60; draw(); }; $("sp-sec").onchange = function () { V.sec = this.value; shown = 60; draw(); }; $("sp-per").onchange = function () { V.per = this.value; draw(); }; $("sp-rel").onchange = function () { V.rel = this.checked; draw(); }; $("sp-size").onchange = function () { V.size = this.value; draw(); }; $("sp-cb").onchange = function () { V.cb = this.value; draw(); };
 	$("sp-tsort").onchange = function () { V.sk = this.value.slice(0, -1); V.sd = this.value.slice(-1) === "+" ? 1 : -1; draw(); }; $("sp-more").onclick = function () { shown += 120; draw(); }; $("sp-refresh").onclick = function () { load(true); };
 	$("sp-add").onchange = function () { var s = this.value; this.value = ""; if (s && addCmp(s)) draw(); };
 	$("sp-crng").onclick = function (e) { var b = e.target.closest("[data-r]"); if (b) { V.cr = b.dataset.r; draw(); } }; $("sp-cmode").onclick = function (e) { var b = e.target.closest("[data-m]"); if (b) { V.cm = b.dataset.m; draw(); } };
+	$("sp-one").onchange = function () { V.one = this.checked; draw(); };
 	$("sp-pick").onchange = function (e) { var k = e.target.dataset.col; if (!k) return; var on = {}; [].forEach.call(this.querySelectorAll("input:checked"), function (i) { on[i.dataset.col] = 1; }); V.cols = Object.keys(L.COLS).filter(function (c) { return on[c]; }); draw(); };
-	$("sp-csv").onclick = function () { var C = colsNow().filter(function (k) { return k !== "sp"; }), R = sorted(rows()); if (!R.length) return; down("sp500-" + D.day + ".csv", "\ufeff" + L.csv(["Symbol", "Company"].concat(C.map(function (k) { return (L.COLS[k][2] || L.COLS[k][0]) + (L.COLS[k][1] === "c" || L.COLS[k][1] === "p" ? (V.rel && L.RET[k] ? " vs S&P 500, points" : " %") : ""); }), ["Prices of"]), R.map(function (o) { return [dot(o.s), o.n].concat(C.map(function (k) { return val(o, k); }), [o.as || D.day]); })), "text/csv;charset=utf-8"); toast("Saved " + R.length + " lines as CSV."); };
+	$("sp-csv").onclick = function () { var C = colsNow().filter(function (k) { return k !== "sp"; }), R = sorted(rows()); if (!R.length) return; down("sp500-" + D.day + ".csv", "\ufeff" + L.csv(["Symbol", "Company"].concat(C.map(function (k) { return (L.COLS[k][2] || L.COLS[k][0]) + (L.COLS[k][1] === "c" || L.COLS[k][1] === "p" || k === "wi" ? (V.rel && L.RET[k] ? " vs S&P 500, points" : " %") : ""); }), ["Prices of"]), R.map(function (o) { return [lab(o), o.n].concat(C.map(function (k) { return val(o, k); }), [o.as || D.day]); })), "text/csv;charset=utf-8"); toast("Saved " + R.length + " lines as CSV."); };
 	root.addEventListener("click", function (e) {
 		var b = e.target.closest("[data-star],[data-open],[data-sort],[data-set],[data-sec],[data-rm],[data-x],[data-cmp],[data-link],[data-sh]"); if (!b) { if (e.target === $("sp-dlg")) close(); return; } var d = b.dataset;
 		if (d.star) { toggle(lists[0], d.star); var f = isFav(d.star); [].forEach.call(root.querySelectorAll('[data-star="' + d.star + '"]'), function (x) { x.setAttribute("aria-pressed", f); x.textContent = f ? "★" : "☆"; }); var ck = root.querySelector('[data-inl="fav"]'); if (ck && dlgSym === d.star) ck.checked = f; if (V.list === "fav" && !dlgSym) draw(); }
@@ -374,7 +418,7 @@
 	$("sp-file").onchange = function () { var f = this.files[0]; this.value = ""; if (!f || f.size > 1e6) return; f.text().then(function (t) { var j = JSON.parse(t); if (!Array.isArray(j.lists)) throw 0; bring(j.lists, "File"); }).catch(function () { toast("That is not a backup file of this page."); }); };
 
 	/* one tooltip for the heat map */
-	$("sp-map").addEventListener("pointermove", function (e) { var c = e.target.closest("[data-tip]"), t = $("sp-tip"); if (!c || e.pointerType === "touch") { t.hidden = true; return; } var o = by[c.dataset.tip]; t.innerHTML = "<b>" + esc(o.n) + "</b> (" + dot(o.s) + ")<br>" + esc(o.sub) + "<br>$" + n2.format(o.p) + " · " + (o.mc ? "$" + big(o.mc) : "market cap –") + "<br>" + perName() + ": <b class=\"" + cls(o[V.per]) + '">' + pc(o[V.per]) + "</b> · index " + pc(idx[V.per]); t.hidden = false; t.style.left = Math.min(innerWidth - t.offsetWidth - 8, e.clientX + 14) + "px"; t.style.top = (e.clientY + 16 + t.offsetHeight > innerHeight ? e.clientY - t.offsetHeight - 10 : e.clientY + 16) + "px"; });
+	$("sp-map").addEventListener("pointermove", function (e) { var c = e.target.closest("[data-tip]"), t = $("sp-tip"); if (!c || e.pointerType === "touch") { t.hidden = true; return; } var o = by[c.dataset.tip]; t.innerHTML = "<b>" + esc(o.n) + "</b> (" + dot(o.s) + ")<br>" + esc(o.sub) + "<br>$" + n2.format(o.p) + " · " + (o.mc ? "$" + big(o.mc) : "market cap –") + (L.ok(o.wi) ? " · " + L.merge([o].concat(V.one ? twins(o.s) : []))[0].wi.toFixed(2) + "% of the index" : "") + "<br>" + perName() + ": <b class=\"" + cls(o[V.per]) + '">' + pc(o[V.per]) + "</b> · index " + pc(idx[V.per]); t.hidden = false; t.style.left = Math.min(innerWidth - t.offsetWidth - 8, e.clientX + 14) + "px"; t.style.top = (e.clientY + 16 + t.offsetHeight > innerHeight ? e.clientY - t.offsetHeight - 10 : e.clientY + 16) + "px"; });
 	$("sp-map").addEventListener("pointerleave", function () { $("sp-tip").hidden = true; });
 
 	/* ---------- Hive (MESHive + MESHiveStore, like /investment-tracker) ---------- */

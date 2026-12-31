@@ -637,7 +637,7 @@ APPS = {
                   tag="Every company in the index: price, history, and how it did against the S&amp;P 500.", accent="#1b4f8f", dark="#123763", tint="#e1ecf9",
                   desc="Free S&amp;P 500 tracker: every company of the index with price, price history, market cap, P/E, dividend, risk and changes from 1 day to 10 years, each compared with the index. Sortable table with your own columns, heat map, tiles, sectors, comparison chart, favourites and lists you can share, export or save encrypted to Hive. Information only, not advice.",
                   meta_desc="All S&amp;P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.",
-                  js_v="3", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
+                  js_v="4", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
