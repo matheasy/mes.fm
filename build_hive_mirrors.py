@@ -48,6 +48,8 @@ SITE = {"experiments": "MES Experiments", "antigravity": "MES Anti-Gravity", "fr
 PART = {"experiments": "MES Experiments", "antigravity": "MES Anti-Gravity", "free-energy": "MES Free Energy",
         "911": "MES 9/11 Truth", "hutchison": "MES Hutchison Effect", "science": "MES Science", "mh370": "MES MH370",
         "bg": "Bob Greenyer", "flatearth": "MES Flat Earth", "occult": "MES Occult"}
+# slug -> {dead picture address in the post: page-local copy}
+IMAGES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "experiments_mirrors_src/images.json"), encoding="utf-8"))
 # title fixes where the hub card is wrong
 TITLE_FIX = {"experiments-55-faradays-paradox-individual-magnets": "#MESExperiments 55: Faraday's Paradox using Individual Magnets"}
 
@@ -194,6 +196,9 @@ def build(page, items, brands, today):
     md_body = re.sub(r"(?m)^[ \t]+$", "", md_body)
     md_body = md_body.replace("Old Testament, ?????", "Old Testament, \u05d9\u05d4\u05d5\u05d4")   # Hebrew lost on chain (#AntiGravity Part 1)
     body = M.postprocess(M.md_to_html(M.preprocess(md_body, speak, yt)), speak, yt)
+    # pictures whose old host is gone (ipfs.busy.org) are page-local copies
+    for old, new in IMAGES.get(page["slug"], {}).items():
+        body = body.replace(f'src="{esc(old)}"', f'src="{new}"')
     if speak or yt:
         body = link_timestamps(body, yt)
     # links to another mirrored Hive post go to its mes.fm page
@@ -277,6 +282,8 @@ def build(page, items, brands, today):
         raise SystemExit(f"{page['slug']}: leftover from the reference page")
     i = T.index("</style>")
     T = T[:i] + CSS + T[i:]
+    # old thumbnails have a raw "#" in the file name: the browser cuts the address there and the picture is broken
+    T = re.sub(r'(https://cdn\.steemitimages\.com/\w+/)#', r"\1%23", T)
     return T
 
 
