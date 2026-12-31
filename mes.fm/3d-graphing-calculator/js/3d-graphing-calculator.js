@@ -1184,7 +1184,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 	}
 	/* grid lines: darker than the surface, but lighter in dark mode, where dark ones drown in it */
-	function lineColor(r) { var h = r.style === 'h', c = new T.Color(isDark() ? r.color : h ? '#202020' : r.color); if (isDark()) c.lerp(new T.Color('#ffffff'), h ? 1 : 0.7); else if (!h) c.multiplyScalar(0.45); return c; }
+	function lineColor(r) { var h = r.style === 'h', c = new T.Color(isDark() ? r.color : h ? '#202020' : r.color); if (isDark()) c.lerp(new T.Color('#ffffff'), h ? 1 : 0.45 + St.gl / 200); else c.multiplyScalar(h ? 1 - St.gl / 100 : 0.4 * (1 - St.gl / 100)); return c; }
+	/* 50% (normal) is clear, 100% is solid, also on a see-through surface */
+	function lineOp(op, net) { var g = St.gl / 100; return Math.min(1, g * (isDark() ? 1 : 1.5) * (op + (1 - op) * g)) * (net ? 0.28 : 1); }   // net = the dense mesh of an equation such as a sphere
 	// geometry key: anything that changes the shape. Colour, opacity, style and grid lines only restyle.
 	function geoKey(r, busy) {
 		var d = r.desc, vals = d.params.map(function (n) { return n + '=' + P[n]; }).join(',');
@@ -1265,7 +1267,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (!r.obj) { if (r.show && r.desc && !r.err && !quiet) scheduleBuild(false); return; }
 		r.obj.visible = r.show; var op = opOf(r);
 		r.obj.children.forEach(function (c) {
-			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = (c.isLineSegments ? 1 : 0.44) * St.gl / 100 * Math.max(0.35, op); return; }
+			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = lineOp(op, !c.isLineSegments); return; }
 			if (c.userData.pick) {
 				var height = r.style === 'h';
 				if (c.material.vertexColors !== height) { c.material.vertexColors = height; c.material.needsUpdate = true; }
@@ -1605,15 +1607,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function seg(k, L) { return '<div class="g3-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
 	/* the transparency slider on the graph: kept hidden in this browser once closed, Format brings it back */
 	var trShown = true; try { trShown = localStorage.getItem('mes-graph3d:trbar') !== '0'; } catch (e) {}
-	function trPaint() { $('g3-trbar').hidden = !trShown || !rows.some(function (r) { return r.show && !r.err && isSurf(r); }); $('g3-tr').value = St.tr; $('g3-trv').textContent = St.tr + '%'; }
+	function trPaint() { $('g3-trbar').hidden = !trShown || !rows.some(function (r) { return r.show && !r.err && isSurf(r); }); $('g3-tr').value = St.tr; $('g3-trv').textContent = St.tr + '%'; $('g3-gl').value = St.gl; $('g3-glv').textContent = St.gl + '%'; }
 	function setTrBar(on) { trShown = on; try { localStorage.setItem('mes-graph3d:trbar', on ? '1' : '0'); } catch (e) {} trPaint(); }
 	/* rows with a transparency of their own keep it, unless that would leave the slider without anything to do */
 	function setTr(v) {
 		St = G3.styleOf(Object.assign({}, St, { tr: v })); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (L2.length && L2.every(function (r) { return r.op != null; })) L2.forEach(function (r) { r.op = null; });
 		rows.forEach(function (r) { paintOpts(r); restyle(r, true); }); trPaint(); fmtPaint(); requestRender(); saveSoon();
 	}
+	/* how strong the grid lines are; when no surface shows its lines, moving the slider puts them on */
+	function setGl(v) {
+		St = G3.styleOf(Object.assign({}, St, { gl: v })); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (v > 0 && L2.length && !L2.some(wireOn)) L2.forEach(function (r) { r.wire = 1; updateMsg(r); });
+		rows.forEach(function (r) { restyle(r, true); }); fmtPaint(); requestRender(); saveSoon();
+	}
+	$('g3-gl').addEventListener('input', function () { setGl(+this.value); });
 	$('g3-tr').addEventListener('input', function () { setTr(+this.value); });
-	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Slider hidden. Format shows it again.'); });
+	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Sliders hidden. Format shows them again.'); });
 
 	/* the slider can be dragged by any part that is not the slider itself. Its place = percent of the free room on the graph, so it stays in view at every size */
 	(function () {
@@ -1680,7 +1688,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function sw(k, name) { return '<label class="g3-ck"><input type="checkbox" data-opt="' + k + '"> ' + name + '</label>'; }
 	$('g3-fmt').onclick = function () {
 		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
-			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep this slider on the graph</label>' + sl('gl', 'Grid lines', 5) + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
+			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + sl('gl', 'Grid lines', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep these two sliders on the graph</label>' + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
 			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
 			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') + '<label class="g3-ck"><input type="checkbox" data-pin="1"> &ldquo;Value at a point&rdquo; in the list</label>' +
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
@@ -1706,7 +1714,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
 		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
-		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
+		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k === 'gl') setGl(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
