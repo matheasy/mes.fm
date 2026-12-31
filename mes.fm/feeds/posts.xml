@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 21:39:20 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 22:29:49 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>9/11 Spooks Clay Wright and Adam Eisenberg&#x27;s Walls of Text</title>
+    <link>https://mes.fm/clay-wright-adam-eisenberg-walls-text</link>
+    <guid isPermaLink="true">https://mes.fm/clay-wright-adam-eisenberg-walls-text</guid>
+    <pubDate>Thu, 31 Dec 2026 22:29:49 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Check up on 9/11 spooks: David Chandler&#x27;s new Substack, Clay Wright&#x27;s walls of text, and Adam Eisenberg&#x27;s email about Craig McKee and Lee Wheelbarger.</description>
+    <media:thumbnail url="https://mes.fm/clay-wright-adam-eisenberg-walls-text/img/og.jpg"/>
+  </item>
   <item>
     <title>Alleged 9/11 Pentagon Adam Eisenberg wildin&#x27; and pushin&#x27; thermite nonsense</title>
     <link>https://mes.fm/adam-eisenberg-thermite-disinfo</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare 1988 clip of the Hutchison Effect in which a solid metal rod loses its rigidity and behaves literally like jelly or Jell…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmV9k9nW3wyjjJ6xVUJyqmmJC7tZD4v5odbeqLDsa9nyj7JR4oBtvmePb8mPyW1YN.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: 80-pound Mill Ball Levitating Up and Down for 10 Minutes</title>
-    <link>https://mes.fm/hutchison-80-lb-mill-ball</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-80-lb-mill-ball</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded extended footage of the famous 1988 Hutchison Effect experiment of a heavy 80 lb mill ball literally hovering in mid air for…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u5tdp4wQogynKFRjke6sZayQuD2NNH3z7ihjXpcpy87zFdzCcZacRmVfQiCcmHpCXEM.jpeg"/>
   </item>
 </channel>
 </rss>

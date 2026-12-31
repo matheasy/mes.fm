@@ -5,13 +5,22 @@
   <link>https://mes.fm/911spooks</link>
   <description>New MES 9/11 Spooks posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 21:39:20 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 22:29:49 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911spooks.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Spooks Posts</title><link>https://mes.fm/911spooks</link></image>
   <podcast:guid>aebf7767-60c0-5777-9628-8f608636a028</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>9/11 Spooks Clay Wright and Adam Eisenberg&#x27;s Walls of Text</title>
+    <link>https://mes.fm/clay-wright-adam-eisenberg-walls-text</link>
+    <guid isPermaLink="true">https://mes.fm/clay-wright-adam-eisenberg-walls-text</guid>
+    <pubDate>Thu, 31 Dec 2026 22:29:49 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Check up on 9/11 spooks: David Chandler&#x27;s new Substack, Clay Wright&#x27;s walls of text, and Adam Eisenberg&#x27;s email about Craig McKee and Lee Wheelbarger.</description>
+    <media:thumbnail url="https://mes.fm/clay-wright-adam-eisenberg-walls-text/img/og.jpg"/>
+  </item>
   <item>
     <title>Alleged 9/11 Pentagon Adam Eisenberg wildin&#x27; and pushin&#x27; thermite nonsense</title>
     <link>https://mes.fm/adam-eisenberg-thermite-disinfo</link>
