@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 06:21:39 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 21:05:45 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡</title>
+    <link>https://mes.fm/david-chandler-not-seismologist</link>
+    <guid isPermaLink="true">https://mes.fm/david-chandler-not-seismologist</guid>
+    <pubDate>Thu, 31 Dec 2026 21:05:45 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>MES Truth clip from &quot;Building 7: The Truth Cut 2.0&quot;: David Chandler and Richard Gage get asked if the falling building could be measured on the Richter scale.</description>
+    <media:thumbnail url="https://mes.fm/david-chandler-not-seismologist/img/poster.jpg"/>
+  </item>
   <item>
     <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
     <link>https://mes.fm/usa-bombs-cuba</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have further sped up the previous 2006 Hutchison Effect experiment with the steel and rubber (Bakelite) composite material melting without…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23x12vcay9VBFqmJcL1ejVrXcUrCXZ5jMbhYsbstFTrYvURRdTb3hV68aGQCuRDtfuWfi.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Steel Rubber Composite Cold Melting</title>
-    <link>https://mes.fm/hutchison-steel-rubber-cold-melting</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-steel-rubber-cold-melting</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I show a rare 2006 Hutchison Effect experiment involving a steel and rubber composite slowly melting without heat, which I have sped up by up…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgFPodnECy1f1zMCY7if4Mbe1BD5FsnzcGk2B3KhNThcFdfJqSAhL46KJbqFGrcfWxf.jpeg"/>
   </item>
 </channel>
 </rss>

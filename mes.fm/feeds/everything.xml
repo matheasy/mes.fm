@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 06:51:42 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 21:05:45 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡</title>
+    <link>https://mes.fm/david-chandler-not-seismologist</link>
+    <guid isPermaLink="true">https://mes.fm/david-chandler-not-seismologist</guid>
+    <pubDate>Thu, 31 Dec 2026 21:05:45 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>MES Truth clip from &quot;Building 7: The Truth Cut 2.0&quot;: David Chandler and Richard Gage get asked if the falling building could be measured on the Richter scale.</description>
+    <media:thumbnail url="https://mes.fm/david-chandler-not-seismologist/img/poster.jpg"/>
+  </item>
   <item>
     <title>Bubble Burst</title>
     <link>https://mes.fm/bubble-burst</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 17 I have compiled together a chronological overview of the full dustification of the World Trade Center (WTC) building complex.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/KDvo87vv-911Truth20Part201720Dustification20of20WTC20Fast20Forward.jpeg"/>
-  </item>
-  <item>
-    <title>Part 16: Bill Cooper’s 9/11 Prediction During June 28, 2001 Radio Broadcast</title>
-    <link>https://mes.fm/911truth-16-bill-cooper-prediction</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-16-bill-cooper-prediction</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 16 I clip together the infamous 9/11 prediction by legendary radio broadcast host Milton William “Bill” Cooper which he made during his June…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/yLx278Ca-911Truth20Part201620Bill20Cooper20Prediction.jpeg"/>
   </item>
 </channel>
 </rss>
