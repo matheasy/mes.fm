@@ -302,6 +302,12 @@
     var m = /^https:\/\/pixagram\.com\/(?:[a-z0-9-]+\/)?@([a-z0-9.-]+)(?:\/([a-z0-9-]+))?\/?$/.exec(String(u || ''));
     return !m || m[2] === 'notifications' ? null : 'https://pixtopia.net/' + (m[2] ? 'p/' + m[1] + '/' + m[2] : 'u/' + m[1]);
   };
+  /** What the chain says about a post or reply ({url: '/portal-1/@root/its-permlink#@me/my-reply'}) -> the address pixagram.com opens: community, the
+   *  author and the permlink of the post that started the thread. It does not open the address of a reply (owner, 2026-12-30). null without a url. */
+  D.pixRoot = function (p) {
+    var m = /^\/([a-z0-9-]+)\/@([a-z0-9.-]+)\/([a-z0-9-]+)(?:#.*)?$/.exec(String((p || {}).url || ''));
+    return m ? 'https://pixagram.com/' + m[1] + '/@' + m[2] + '/' + m[3] : null;
+  };
   D.pixPerVest = function (g) { g = (g || {}).result || g || {}; var v = D.amount(g.total_vesting_shares); return v ? D.amount(g.total_vesting_fund_pixa) / v : null; };
   D.pixAccount = function (a, perVest) {
     if (!a) return null;
@@ -313,11 +319,15 @@
     var raw = ((j || {}).result) || [];
     return D.hivePosts(j).map(function (p, i) {
       var m = /!\[[^\]]*\]\((https:\/\/[^)\s]+)/.exec(String(raw[i].body || ''));
-      p.url = 'https://pixagram.com/@' + p.id; p.thumb = m ? m[1] : null; p.cur = 'PXS'; p.video = false;
+      p.url = D.pixRoot(raw[i]) || 'https://pixagram.com/@' + p.id; p.thumb = m ? m[1] : null; p.cur = 'PXS'; p.video = false;
       return p;
     });
   };
-  D.pixReplies = function (j) { return D.hiveReplies(j).map(function (r) { r.url = 'https://pixagram.com/@' + r.id; return r; }); };
+  /** alt = the reply itself on pixtopia.net, which does open replies. */
+  D.pixReplies = function (j) {
+    var raw = ((j || {}).result) || [];
+    return D.hiveReplies(j).map(function (r, i) { var own = 'https://pixagram.com/@' + r.id; r.url = D.pixRoot(raw[i]) || own; r.alt = D.pixtopia(own); return r; });
+  };
   D.pixNotifs = function (j) { return D.hiveNotifs(j).map(function (n) { n.url = toPix(n.url); return n; }); };
   /** Account history -> coins received. A memo starting with # is encrypted: only said to be there, never shown. */
   D.pixTransfers = function (j, name) {
@@ -573,9 +583,9 @@
     });
   }
   // Pixa posts get both sites: pixagram.com does not open every post, pixtopia.net does (owner, 2026-12-29)
-  function openLinks(u) {
+  function openLinks(u, alt) {
     if (!u) return '';
-    var x = D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
+    var x = alt || D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
     return x ? a(x, 'Pixtopia') + a(u, 'Pixagram') : a(u, 'Open');
   }
   function renderInbox() {
@@ -598,7 +608,7 @@
         '<span><span class="db-dot" style="--pc:' + pcol(it.p) + '"></span>' + esc(pname(it.p)) + ' ' + esc(NAMES[it.a] || it.a) + '</span><time title="' + esc(it.ts ? new Date(it.ts).toLocaleString() : '') + '">' + (it.approx ? '≈ ' : '') + esc(D.ago(it.ts, now)) + '</time></div>' +
         '<div class="db-ib">' + esc(it.text) + '</div></div>' +
         '<div class="db-io">' + (it.on ? '<span>on “' + esc(D.clip(it.on, 80)) + '”</span>' : '') + (it.likes ? '<span>♥ ' + it.likes + '</span>' : '') + (it.replies ? '<span>' + it.replies + ' replies</span>' : '') + (it.votes ? '<span>' + it.votes + ' votes</span>' : '') +
-        openLinks(u) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
+        openLinks(u, safeUrl(it.alt)) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
     }).join('');
     $('db-morewrap').hidden = list.length <= shown;
     $('db-more').textContent = 'Show more (' + (list.length - shown) + ' left)';

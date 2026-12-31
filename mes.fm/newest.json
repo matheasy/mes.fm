@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29",
+ "generated": "2026-12-30",
  "calculators": [
   {
    "href": "/bmi-tracker",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/password-strength",
+   "title": "Password Strength Checker",
+   "icon": "/img/password-strength-logo.png",
+   "desc": "How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/brave-setup",
    "title": "MES Setup for Brave",
    "icon": "/img/brave-setup-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/protractor",
-   "title": "Protractor",
-   "icon": "/img/protractor-logo.png",
-   "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/password-strength",
+   "title": "Password Strength Checker",
+   "icon": "/img/password-strength-logo.png",
+   "desc": "How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
   {
    "href": "/bmi-tracker",
    "title": "BMI Tracker",
@@ -250,14 +258,6 @@
    "title": "Alternating Series Calculator",
    "icon": "/img/alternating-series-calculator-logo.png",
    "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
-   "href": "/infinite-series-calculator",
-   "title": "Infinite Series Calculator",
-   "icon": "/img/infinite-series-calculator-logo.png",
-   "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
    "added": "2026-12-28",
    "kind": "calculator"
   }

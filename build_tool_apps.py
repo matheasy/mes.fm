@@ -474,6 +474,14 @@ APPS = {
                            desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
+    # MES Password Strength (2026-12-30, mes.fm/password-strength, /edits afc8b556a583): how long a password holds against different guessers. lib.js = MESPS on
+    # top of MESPw (lib_from), tests node tool_apps_src/password-strength-tests.js. secure=True like /keys: no ads, comments, sidebar or foreign code, strict
+    # Content-Security-Policy in vercel.json, so that "what you type stays here" is enforced by the browser. Notes: claude-notes/password-strength.md.
+    "password-strength": dict(title="MES Password Strength Checker", page_title="Password Strength Checker: How Long Would It Take to Crack?",
+                              tag="See how long your password would hold.", accent="#6d3fc4", dark="#55309c", tint="#f0eafb",
+                              desc="Free, private password strength checker: see how long a password would hold against a login page, one graphics card or a thousand, by trying everything, by guessing smartly, or when somebody already knows a part of it. With 25 examples, real hashing speeds, a length table, quantum computers explained honestly, and a maker of strong passwords and passphrases. Nothing you type leaves your browser.",
+                              meta_desc="Free private password strength checker: time to crack for real attackers, 25 examples, quantum computers explained, and a strong password maker. Nothing is sent.",
+                              js_v="1", no_ads=True, no_comments=True, no_sidebar=True, secure=True, lib_from=["password-check"], pre_js=["/main_js/panel-view.js?v=2"], head_extra=PAGE3_HEAD),
     # MES Keys (2026-12-29, mes.fm/keys): encrypted vault for key files and secrets. lib.js = MESVault (format + crypto, tests node tool_apps_src/keys-tests.js),
     # import.js = KVIn (PDF / QR / OCR), reader.* = the offline reader (node tool_apps_src/keys/build-reader.js). secure=True: harden_page.py runs last (no
     # code from other sites, no inline scripts: strict Content-Security-Policy in vercel.json). No ads, comments, sidebar. Notes: claude-notes/keys.md.
@@ -1569,7 +1577,7 @@ APPS = {
     "pdf": dict(title="MES PDF Editor", page_title="Free PDF Editor: Sign, Fill, Annotate, Redact and Edit PDFs Online",
                 tag="Sign, fill in, annotate and redact PDFs in your browser.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                 desc="Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and rotate, delete or reorder pages. Private: your PDF never leaves your browser.",
-                js_v="45", src="pdf-editor", tab=1, head_extra='<link rel="manifest" href="/pdf/manifest.webmanifest"><meta name="theme-color" content="#a82a31">', nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "home.js", "openin.js", "find.js", "textsel.js", "tabs.js", "recent.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/find-bar.js?v=1"]),
+                js_v="46", src="pdf-editor", tab=1, head_extra='<link rel="manifest" href="/pdf/manifest.webmanifest"><meta name="theme-color" content="#a82a31">', nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "home.js", "openin.js", "find.js", "textsel.js", "tabs.js", "recent.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=3", "/main_js/find-bar.js?v=1"]),
     # PDF Tools family (2026-10-15): one script (tool_apps_src/pdf-tools/app.js, helpers lib.js = PT, tests tool_apps_src/pdf-tools-tests.js) and one content template; data-mode on #pt picks merge / split / organize / images / toimg / compress, vars.SEO = seo/<mode>.html. Same brand as the PDF editor (slug pdf). pdf.js + pdf-lib from cdnjs on first use; ZIPs use MESImg (lib_from image-converter).
     "merge-pdf": dict(title="Merge PDF", page_title="Merge PDF: Combine PDF Files Online for Free", tag="Combine PDFs into one file.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each. Private: your files never leave your browser. No sign-up, no watermark.",
@@ -1834,7 +1842,7 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="28", no_ads=True, no_comments=True,
+                js_v="29", no_ads=True, no_comments=True,
                 pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Quality Control (private, mes.fm/qc, behind the middleware.js password like /edits; /edits 9a106775dba6): every page with dates, views,
@@ -1843,7 +1851,7 @@ APPS = {
     "qc": dict(title="MES Quality Control", page_title="MES Quality Control: Every Page, Checked",
                 tag="Every page, what was checked, and what is left to fix.", accent="#0b6b5d", dark="#084d43", tint="#e3f5f1",
                 desc="Private list of every page on mes.fm with its dates, views, checks and edits.",
-                js_v="5", no_ads=True, no_comments=True, logo_from="edits", lib_from=["edits"],
+                js_v="6", no_ads=True, no_comments=True, logo_from="edits", lib_from=["edits"],
                 pre_js=["/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
@@ -1884,7 +1892,7 @@ APPS = {
     "dashboard": dict(title="MES Dashboard", page_title="MES Dashboard: Channels, Comments and Notifications",
                 tag="Every MES channel in one place.", accent="#4f46e5", dark="#3730a3", tint="#eef2ff",
                 desc="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak, Hive, Pixagram, Instagram and Substack.",
-                js_v="9", no_ads=True, no_comments=True,
+                js_v="10", no_ads=True, no_comments=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES App Installs (public, mes.fm/installs): installs of the MES mobile apps on iPhone (App Store Connect Sales and Trends) and Android
     # (Google Play installs CSVs in the developer's Cloud Storage bucket), read by api/installs.js (env APPSTORE_* / PLAY_*; lib.js = MESInst,
@@ -2040,7 +2048,7 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk: pause any time and mark sections, so a slip never means starting over. Import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures and equations, record lessons as video, pause any time and redo only one part.",
-                  js_v="62", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "../rec-check/check.js", "record.js", "history.js", "import.js"],
+                  js_v="64", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "../rec-check/check.js", "record.js", "history.js", "import.js"],
                   pre_js=["/main_js/desktop-card.js?v=1", "/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js", "/main_js/math-keys.js?v=1", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
     # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =
@@ -2065,7 +2073,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="61", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
+                  js_v="62", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1", "/main_js/symbol-picker.js?v=1"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",

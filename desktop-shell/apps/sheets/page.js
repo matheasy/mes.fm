@@ -31,7 +31,7 @@
 	$("xl-save1").addEventListener("click", function () { if (X.wb) MESDesk.save(); });
 	MESDesk.app({
 		doc: function () { return X.wb ? X.file : null; }, docs: files, empty: function () { return !X.tabs.length; },
-		show: function (f) { return X.show(X.tabOf(f)); },
+		show: function (f) { return X.show(X.tabOf(f)); }, closeStart: function () { if (X.atStart) return X.closeStart(); },
 		open: function (bytes, name) { var was = X.file; return X.open(bytes, name, {}).then(function () { return X.wb && X.file && X.file !== was ? X.file : null; }); },
 		isOpen: function (p) { return files().find(function (f) { return MESDesk.samePath(f.deskPath, p); }); },
 		dirty: function (f) { return !!f.dirty; }, toast: X.toast, close: function (f) { f.goAway = true; return X.close(X.tabOf(f)); },

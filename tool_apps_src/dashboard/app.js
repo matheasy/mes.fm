@@ -150,9 +150,9 @@
     });
   }
   // Pixa posts get both sites: pixagram.com does not open every post, pixtopia.net does (owner, 2026-12-29)
-  function openLinks(u) {
+  function openLinks(u, alt) {
     if (!u) return '';
-    var x = D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
+    var x = alt || D.pixtopia(u), a = function (h, t) { return '<a href="' + esc(h) + '" target="_blank" rel="noopener" data-open="1">' + t + ' ↗</a>'; };
     return x ? a(x, 'Pixtopia') + a(u, 'Pixagram') : a(u, 'Open');
   }
   function renderInbox() {
@@ -175,7 +175,7 @@
         '<span><span class="db-dot" style="--pc:' + pcol(it.p) + '"></span>' + esc(pname(it.p)) + ' ' + esc(NAMES[it.a] || it.a) + '</span><time title="' + esc(it.ts ? new Date(it.ts).toLocaleString() : '') + '">' + (it.approx ? '≈ ' : '') + esc(D.ago(it.ts, now)) + '</time></div>' +
         '<div class="db-ib">' + esc(it.text) + '</div></div>' +
         '<div class="db-io">' + (it.on ? '<span>on “' + esc(D.clip(it.on, 80)) + '”</span>' : '') + (it.likes ? '<span>♥ ' + it.likes + '</span>' : '') + (it.replies ? '<span>' + it.replies + ' replies</span>' : '') + (it.votes ? '<span>' + it.votes + ' votes</span>' : '') +
-        openLinks(u) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
+        openLinks(u, safeUrl(it.alt)) + (isNew(it) ? '<a href="#" data-read="1">Mark read</a>' : '') + '</div></li>';
     }).join('');
     $('db-morewrap').hidden = list.length <= shown;
     $('db-more').textContent = 'Show more (' + (list.length - shown) + ' left)';

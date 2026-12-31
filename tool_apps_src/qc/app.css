@@ -18,6 +18,15 @@
 #qc .qc-sync.is-warn {color:var(--q-warn);}
 #qc .qc-tools {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin:0 0 0.6em;}
 #qc .qc-tools input[type="search"] {flex:1 1 16em; min-width:0;}
+/* ✕ clear button inside a search box, there while the box has text */
+#qc .qc-clrw {position:relative; display:flex; align-items:center; flex:1 1 16em; min-width:0;}
+#qc .qc-lh .qc-clrw {flex:0 1 16em;}
+#qc .qc-clrw input {flex:1 1 auto; width:100%; padding-right:2.6em;}
+#qc .qc-clrw input::-webkit-search-cancel-button {display:none; -webkit-appearance:none;}
+#qc .qc-clr {order:1; flex:none; margin:0 0.35em 0 -2.35em; width:2em; height:2em; border:0; border-radius:50%; background:#dfe3e8; color:#222; font:inherit; font-size:0.85em; line-height:1; cursor:pointer; padding:0; z-index:1;}
+#qc .qc-clrw > .mes-mic {order:2;}
+#qc .qc-clrw input:placeholder-shown ~ .qc-clr {display:none;}
+html body.dark-mode #qc .qc-clr {background:#3a424c; color:#f2f2f2;}
 #qc .qc-tools select {max-width:100%;}
 #qc .qc-chips {display:flex; flex-wrap:wrap; gap:0.35em;}
 #qc .qc-count {margin:0.6em 0 0.4em; font-size:0.88em; color:var(--q-mute);}

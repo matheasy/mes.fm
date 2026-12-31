@@ -54,7 +54,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `curling.md`: MES Curling Simulator; `lib.js`; `app.js`
 - `darkroom.md`: MES Darkroom
-- `dashboard.md`: MES Dashboard; Pixagram; Pixtopia + Substack
+- `dashboard.md`: MES Dashboard; Pixagram; Pixtopia + Substack; Pixagram opens threads, not replies
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
@@ -70,7 +70,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the po...
+- `excel.md`: + opens the start screen as a tab; A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table column...
 - `expense-splitter.md`: MES Expense Splitter
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
@@ -149,18 +149,20 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First and second assists (A1, A2)
-- `notes.md`: Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording keeps its last words; Sections are inside the video file; Right-click on a link; Links whos...
+- `notes.md`: Dark moon on the light toolbar; Delete a picture in a text: the cursor is where it was; Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording kee...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
+- `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art
 - `paste.md`: MES Paste; My pastes as tiles; Speed first
-- `pdf.md`: Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its own card again; Own log...
+- `pdf.md`: Opens where you were; Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its o...
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
 - `photo-draw-apps.md`: Draw 1.0.1 for phones, 1.0.2 for computers; Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
+- `pick-strip.md`: Order and delete what was picked
 - `ping.md`: MES Ping Test
 - `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
 - `poker.md`: Poker; Fill window
@@ -170,7 +172,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce; Room and reach
 - `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
-- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login; Writing an edit
+- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login; Writing an edit; ✕ in the search boxes
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller

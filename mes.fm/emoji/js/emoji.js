@@ -1612,7 +1612,7 @@
 	var noResultsEl = $("emo-no-results"), noResultsQueryEl = $("emo-no-results-query");
 	var recentBox = $("emo-recent"), recentList = $("emo-recent-list");
 	var builderInput = $("emo-builder-input"), toastEl = $("emo-toast");
-	var builderChars = []; // raw emoji clicked, in click order
+	var strip = window.MESPickStrip({ input: builderInput, noun: "emoji", nouns: "emojis" }); // the emojis picked, in order (main_js/pick-strip.js)
 
 	function esc(s) {
 		return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1822,10 +1822,6 @@
 		setTimeout(function () { tile.classList.remove("emo__tile--flash"); }, 220);
 	}
 
-	function renderBuilder() {
-		builderInput.value = builderChars.join("");
-	}
-
 	function handleTileClick(tile) {
 		var ch = tile.getAttribute("data-emoji");
 		var item = findItem(ch);
@@ -1837,8 +1833,7 @@
 			toast("Couldn't copy — press Ctrl/Cmd+C");
 		});
 		flash(tile);
-		builderChars.push(ch);
-		renderBuilder();
+		strip.add(ch);
 		pushRecent(ch);
 		showPlainHint(item);
 	}
@@ -1889,8 +1884,7 @@
 		});
 	});
 	$("emo-builder-clear").addEventListener("click", function () {
-		builderChars = [];
-		renderBuilder();
+		strip.clear();
 		builderInput.focus();
 	});
 

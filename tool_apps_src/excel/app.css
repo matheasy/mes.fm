@@ -148,6 +148,8 @@ html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the f
 #xl .xl-recent-h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; font-size: 14px; }
 #xl .xl-recent-s { color: var(--xl-mute); font-size: 12.5px; flex: 1; }
 #xl .xl-ritem { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--xl-line); }
+#xl .xl-ritem[hidden] { display: none !important; }
+#xl .xl-rfind { width: 100%; box-sizing: border-box; margin: 0 0 8px; } #xl .xl-rfind[hidden] { display: none; }
 #xl .xl-ropen { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 8px 4px; cursor: pointer; font: inherit; font-size: 14px; color: var(--xl-ink); }
 #xl .xl-ropen:hover { background: var(--xl-hov); }
 #xl .xl-ropen b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -243,7 +245,7 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-lockov[hidden] { display: none; }
 #xl .xl-lockov { display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px 60px; min-height: 360px; background: var(--xl-bg); }
 #xl .xl-lockov select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 7px 8px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); }
-#xl.xl-tablocked .xl-app > :not(.xl-top):not(.xl-lockov):not(.xl-addmenu):not(.xl-pwbg), #xl.xl-tablocked .xl-top > :not(.xl-ftabs):not(.xl-theme), #xl.xl-tablocked > :not(.xl-app):not(.xl-addmenu):not(.xl-pwbg):not(.xl-cross):not(.tu-seo):not(script):not(style) { display: none !important; }
+#xl.xl-tablocked .xl-app > :not(.xl-top):not(.xl-lockov):not(.xl-pwbg), #xl.xl-tablocked .xl-top > :not(.xl-ftabs):not(.xl-theme), #xl.xl-tablocked > :not(.xl-app):not(.xl-pwbg):not(.xl-cross):not(.tu-seo):not(script):not(style) { display: none !important; }
 #xl .xl-ftab-add { font: inherit; font-size: 18px; line-height: 1; color: var(--xl-mute); background: none; border: 0; border-radius: 6px; width: 30px; height: 30px; margin: 0 0 0 2px; cursor: pointer; flex: none; }
 #xl .xl-ftab-b:focus-visible, #xl .xl-ftab-x:focus-visible, #xl .xl-ftab-add:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
 
@@ -384,7 +386,6 @@ html body.dark-mode #xl .xl-pwmsg.is-err { color: #ff8a80; }
 #xl .xl-pwhelp { font-size: 13px; color: var(--xl-mute); margin: 8px 0 14px; line-height: 1.45; }
 #xl .xl-pwhelp b { color: var(--xl-ink); }
 #xl .xl-pwbtns { display: flex; justify-content: flex-end; gap: 8px; }
-#xl .xl-addmenu { z-index: 2147482000; width: 290px; }
 /* Format bar (Excel's Home tab): font, size, B I U S, colours, borders, alignment, wrap, merge, number formats, Format Painter */
 #xl .xl-fbar { gap: 4px; padding: 5px 8px; }
 #xl .xl-fbar .xl-ib { min-width: 30px; padding: 5px 6px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }

@@ -433,7 +433,7 @@
 },
 "/emoji":{
 "added":"2026-09-17",
-"updated":"2026-12-23",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/enigma":{
@@ -443,7 +443,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -928,7 +928,7 @@
 },
 "/notes":{
 "added":"2026-12-07",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/one-rep-max-calculator":{
@@ -968,7 +968,12 @@
 },
 "/password-check":{
 "added":"2026-11-30",
-"updated":"2026-11-30",
+"updated":"2026-12-30",
+"type":"Tool"
+},
+"/password-strength":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/paste":{
@@ -978,7 +983,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-28",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -1338,7 +1343,7 @@
 },
 "/symbols":{
 "added":"2026-09-15",
-"updated":"2026-12-23",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/taxi-fare-calculator":{

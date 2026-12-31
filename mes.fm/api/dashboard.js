@@ -234,9 +234,18 @@ async function pixagram(acct, ctx) {
   const pf = L.hiveProfile(prof), posts = L.pixPosts(po);
   if (!pf) throw new Error('Pixagram account not found');
   const titles = {}; posts.forEach((p) => { titles[p.id] = p.title; });
-  const inbox = L.pixReplies(rep).map((r) => ({ id: r.id, kind: 'comment', author: r.author, own: r.author === acct.name, text: r.text, ts: r.ts, on: titles[r.parent] || r.parent, url: r.url, votes: r.votes }))
+  const notes0 = L.pixNotifs(notif).filter((n) => !rep || n.kind !== 'reply');
+  // a mention or reblog names the reply it is about; pixagram.com only opens the post that started the thread, so ask the chain for that (12 at most)
+  const roots = {}; [po, rep].forEach((j) => ((j || {}).result || []).forEach((p) => { roots[p.author + '/' + p.permlink] = L.pixRoot(p); }));
+  const idOf = (n) => (/^https:\/\/pixagram\.com\/@([^/]+\/[^/]+)$/.exec(n.url || '') || [])[1];
+  await Promise.all([...new Set(notes0.map(idOf).filter((k) => k && !(k in roots)))].slice(0, 12).map(async (k) => {
+    const [author, permlink] = k.split('/'), r = await q('bridge.get_post', { author, permlink }, 'post-' + permlink.slice(0, 60)).catch(() => null);
+    roots[k] = L.pixRoot((r || {}).result);
+  }));
+  notes0.forEach((n) => { const k = idOf(n); if (k) { n.alt = L.pixtopia(n.url); n.url = roots[k] || n.url; } });
+  const inbox = L.pixReplies(rep).map((r) => ({ id: r.id, kind: 'comment', author: r.author, own: r.author === acct.name, text: r.text, ts: r.ts, on: titles[r.parent] || r.parent, url: r.url, alt: r.alt, votes: r.votes }))
     // reply notifications are the comments above; without the comment list they stay in, so nothing goes missing
-    .concat(L.pixNotifs(notif).filter((n) => !rep || n.kind !== 'reply').map((n) => ({ id: 'n' + n.id, kind: n.kind, author: n.author, text: n.text, ts: n.ts, url: n.url })), L.pixTransfers(hist, acct.name));
+    .concat(notes0.map((n) => ({ id: 'n' + n.id, kind: n.kind, author: n.author, text: n.text, ts: n.ts, url: n.url, alt: n.alt })), L.pixTransfers(hist, acct.name));
   const notes = ['Private messages are not here: Pixagram keeps them behind its own login. Comments, follows, mentions, reblogs and coins received are public'];
   const miss = [[acc, 'wallet'], [rep, 'comments'], [notif, 'notifications'], [hist, 'coins received']].filter((x) => !x[0]).map((x) => x[1]);
   if (miss.length) notes.unshift('No answer this time for: ' + miss.join(', '));

@@ -5047,7 +5047,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		t.b.w = t.bw; placeBlock(t.blk, t.b); var got = t.el.offsetWidth; if (got < w - 1) { t.b.w = Math.round(t.bw + w - got); placeBlock(t.blk, t.b); }
 	}
 	function picDrop(t) { var p = t.el.parentNode, tx = t.blk.querySelector(".nt-tx"); t.el.remove(); while (p && p !== tx && !p.textContent.trim() && !p.querySelector("img,br,hr,td,th")) { var q = p.parentNode; p.remove(); p = q; } }
-	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); picDrop(t); pickPic(null); picDone(t); }
+	/* deleted from a text: the cursor goes where the picture was. A picture alone on its line leaves that line, empty, to type on */
+	function picGone(t) {
+		var tx = t.blk.querySelector(".nt-tx"), at = document.createTextNode(""), p = t.el.parentNode, q, empty = function (n) { return n && n.nodeType === 3 && !n.data.replace(/[\u200B\n\r\t ]/g, "") || n && n.nodeType === 8; };
+		p.insertBefore(at, t.el); t.el.remove();
+		while (p !== tx && !/^(block|list-item|table-cell|flex|grid)$/.test(getComputedStyle(p).display) && !p.textContent.trim() && !p.querySelector("img,br,hr,.nt-eq")) { q = p.parentNode; q.insertBefore(at, p); p.remove(); p = q; }   // an emptied link or bold
+		var a = at.previousSibling, b = at.nextSibling; while (empty(a) && a.data !== " ") a = a.previousSibling; while (empty(b) && b.data !== " ") b = b.nextSibling;
+		var line = function (n) { return !n || n.nodeType === 1 && (n.tagName === "BR" || /^(block|list-item|table|flex|grid)$/.test(getComputedStyle(n).display)); };
+		if (line(a) && line(b) && !(b && b.tagName === "BR")) at.parentNode.insertBefore(document.createElement("br"), at.nextSibling);
+		return function () {
+			if (!at.isConnected) return; tx.focus({ preventScroll: true });
+			var r = document.createRange(), s = getSelection(), par = at.parentNode, i = Array.prototype.indexOf.call(par.childNodes, at), l = at.previousSibling;
+			if (l && l.nodeType === 3) { at.remove(); r.setStart(l, l.data.length); } else { at.remove(); r.setStart(par, i); }
+			r.collapse(true); s.removeAllRanges(); s.addRange(r); if (cap && cap.tx === tx) capText(tx);
+		};
+	}
+	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); var cur = picGone(t); pickPic(null); picDone(t); cur(); }
 	/* Tab / Shift+Tab with a picture picked: only the picture moves, and it stays picked */
 	function picIndent(t, out) {
 		if (!t.inline) { var x = Math.max(0, t.b.x + (out ? -30 : 30)); if (x === t.b.x) return; snap(); t.b.x = x; placeBlock(t.blk, t.b); placePic(); layout(); touchPage(true); return; }
@@ -5628,8 +5643,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	root.querySelectorAll(".nt-pop [data-close]").forEach(function (b) { b.onclick = function () { b.closest(".nt-pop").hidden = true; }; });
 
 	/* ---------- view options ---------- */
-	/* two places: View, and the ☀ / 🌙 button that is always in sight in the toolbar */
-	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : "🌙"; $("nt-theme").textContent = i + " " + w; var b = $("nt-themeb"); b.textContent = i; b.title = w; b.setAttribute("aria-label", w); }
+	/* two places: View, and the ☀ / moon button that is always in sight in the toolbar. The moon is drawn in the colour of the text: the yellow emoji
+	   could hardly be seen on the white toolbar */
+	var MOON = '<svg class="nt-moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg>';
+	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : MOON; $("nt-theme").innerHTML = i + " " + w; var b = $("nt-themeb"); b.innerHTML = i; b.title = w; b.setAttribute("aria-label", w); }
 	$("nt-theme").onclick = $("nt-themeb").onclick = function () {
 		var b = document.getElementById("themeToggleBtn"), ph = document.getElementById("app-look");   // ph: the phone app's own menu, which remembers it and colours the clock bar
 		if (b) b.click(); else if (ph) { ph.value = document.body.classList.contains("dark-mode") ? "light" : "dark"; ph.dispatchEvent(new Event("change")); } else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };

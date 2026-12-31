@@ -121,6 +121,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("transcript", "Transcript & Timestamps"),
     ("file-check", "File Safety Check"),
     ("password-check", "Password Breach Check"),
+    ("password-strength", "Password Strength Checker"),
     ("keys", "MES Keys"),
     ("crypto-explorer", "Crypto Explorer"),
     ("hive-security", "Hive Security Check"),

@@ -327,6 +327,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #qc .qc-sync.is-warn {color:var(--q-warn);}
 #qc .qc-tools {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin:0 0 0.6em;}
 #qc .qc-tools input[type="search"] {flex:1 1 16em; min-width:0;}
+/* ✕ clear button inside a search box, there while the box has text */
+#qc .qc-clrw {position:relative; display:flex; align-items:center; flex:1 1 16em; min-width:0;}
+#qc .qc-lh .qc-clrw {flex:0 1 16em;}
+#qc .qc-clrw input {flex:1 1 auto; width:100%; padding-right:2.6em;}
+#qc .qc-clrw input::-webkit-search-cancel-button {display:none; -webkit-appearance:none;}
+#qc .qc-clr {order:1; flex:none; margin:0 0.35em 0 -2.35em; width:2em; height:2em; border:0; border-radius:50%; background:#dfe3e8; color:#222; font:inherit; font-size:0.85em; line-height:1; cursor:pointer; padding:0; z-index:1;}
+#qc .qc-clrw > .mes-mic {order:2;}
+#qc .qc-clrw input:placeholder-shown ~ .qc-clr {display:none;}
+html body.dark-mode #qc .qc-clr {background:#3a424c; color:#f2f2f2;}
 #qc .qc-tools select {max-width:100%;}
 #qc .qc-chips {display:flex; flex-wrap:wrap; gap:0.35em;}
 #qc .qc-count {margin:0.6em 0 0.4em; font-size:0.88em; color:var(--q-mute);}
@@ -552,6 +561,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #qc{--q-acc:#21e8cb;--q-ok:#2ddc6e;--q-warn:#ff790a;--q-link:#1e74eb}
+	body.dark-mode #qc .qc-clr{background:#282a2e;color:#dddddd}
 	body.dark-mode #qc .qc-it.st-doing{border-left-color:#0950c3}
 	/* TOOL-DARK:END */
 </style>
@@ -617,7 +627,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<section id="qc-vpages">
 			<div class="qc-tools">
-				<input id="qc-q" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search pages: name, address, your note" aria-label="Search pages" autocomplete="off">
+				<span class="qc-clrw"><input id="qc-q" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search pages: name, address, your note" aria-label="Search pages" autocomplete="off"><button type="button" class="qc-clr" data-a="clr" title="Clear" aria-label="Clear the search">&#10005;</button></span>
 				<select id="qc-sec" class="tu-select" aria-label="Section"><option value="">Every section</option></select>
 				<select id="qc-app" class="tu-select" aria-label="Also in an app"><option value="">With or without an app</option><option value="iphone">Has an iPhone app</option><option value="android">Has an Android app</option><option value="mac">Has a Mac app</option><option value="windows">Has a Windows app</option></select>
 				<select id="qc-sort" class="tu-select" aria-label="Sort">
@@ -640,7 +650,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<section id="qc-vedits" hidden>
 			<div class="qc-tools">
-				<input id="qc-eq" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search edits, notes and replies" aria-label="Search edits" autocomplete="off">
+				<span class="qc-clrw"><input id="qc-eq" type="search" class="tu-input" data-mes-mic="fill" placeholder="Search edits, notes and replies" aria-label="Search edits" autocomplete="off"><button type="button" class="qc-clr" data-a="clr" title="Clear" aria-label="Clear the search">&#10005;</button></span>
 				<select id="qc-est" class="tu-select" aria-label="Status"><option value="open">Open</option><option value="queued">In the queue</option><option value="done">Finished</option><option value="all">Everything</option></select>
 				<select id="qc-epf" class="tu-select" aria-label="Where"><option value="">Everywhere</option></select>
 			</div>
@@ -716,7 +726,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/qc/js/qc.js?v=5" defer></script>
+	<script src="/main_js/select-search.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/qc/js/qc.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

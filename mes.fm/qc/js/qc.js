@@ -679,7 +679,7 @@
             + '<p class="qc-info">' + esc(r.sec) + " · added " + date(r.added) + " · updated " + date(r.updated) + " · " + num(r.v30) + " views in 30 days, " + num(r.all) + " in all"
             + (r.ck ? " · you checked it " + esc(ago(r.ck)) : "") + (r.cc ? " · Claude checked it " + esc(ago(r.cc)) : "") + "</p>"
             + '<textarea class="tu-input qc-ta" data-f="note" rows="2" placeholder="Note about this page (saved when you leave the box)" aria-label="Note about this page">' + esc(r.note) + "</textarea></div></div>"
-            + (r.items.length ? '<div class="qc-list"><div class="qc-lh"><h3 class="qc-h">Edits of this page</h3>' + (r.items.length > 5 ? '<input type="search" class="tu-input" data-f="lq" placeholder="Search these" aria-label="Search the edits of this page" value="' + esc(listQ) + '">' : "")
+            + (r.items.length ? '<div class="qc-list"><div class="qc-lh"><h3 class="qc-h">Edits of this page</h3>' + (r.items.length > 5 ? '<span class="qc-clrw"><input type="search" class="tu-input" data-f="lq" placeholder="Search these" aria-label="Search the edits of this page" value="' + esc(listQ) + '"><button type="button" class="qc-clr" data-a="clr" title="Clear" aria-label="Clear the search">✕</button></span>' : "")
                 + (r.open > r.queued ? '<button type="button" class="qc-lk" data-a="qall">Queue all open</button>' : "") + (closed ? '<button type="button" class="qc-lk" data-a="tdone">' + (pref.done ? "Hide" : "Show") + " " + closed + " finished</button>" : "") + '</div><div class="qc-items">' + itemsHtml(r) + "</div></div>" : "");
     }
     function itemsHtml(r) {
@@ -885,6 +885,11 @@
         e.preventDefault(); window.MESSelect.enhance(s, { placeholder: "Find a list…", noun: "lists", recent: function () { return recent(s.value); } });
         var b = s.parentNode.querySelector(".ss-btn"); if (b) setTimeout(function () { b.click(); }, 0);
     });
+    /* ✕ in a search box (shown by CSS while there is text) */
+    root.addEventListener("click", function (e) {
+        var b = e.target.closest(".qc-clr"), q = b && b.parentNode.querySelector("input"); if (!q) return;
+        e.stopImmediatePropagation(); q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); q.focus();
+    }, true);
     root.addEventListener("input", function (e) {
         var f = e.target.dataset.f, tr = e.target.closest("tr[data-p]");
         if (f) live(e.target);
