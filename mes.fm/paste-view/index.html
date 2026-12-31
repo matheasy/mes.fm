@@ -400,7 +400,8 @@ html body.dark-mode #pb.pb .pb-tile { --tc:hsl(var(--th, 14) 60% 62%); backgroun
 #pb .pb-tile > b, #pb .pb-tile .pb-n { padding:0 .8em; } #pb .pb-tile .pb-n { min-width:0; } #pb .pb-tile .pb-n > b { display:block; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #pb .pb-tile small { display:block; margin:.25em 0 0; font-size:.82em; line-height:1.5; color:var(--pb-num); } #pb .pb-tag { color:var(--tc); font-weight:700; }
 #pb .pb-life { display:block; height:3px; margin:.5em 0 0; border-radius:3px; background:var(--pb-line); overflow:hidden; } #pb .pb-life i { display:block; height:100%; background:var(--tc); }
-#pb .pb-tile .pb-acts { display:flex; flex-wrap:wrap; gap:.35em; padding:.65em .8em 0; margin-top:auto; align-items:center; } #pb .pb-tile .pb-dots { margin-left:auto; font-weight:700; } #pb .pb-moreacts label { font-size:.88em; } #pb .pb-moreacts .tu-select { width:auto; max-width:9.5em; padding:.35em .4em; font-size:1em; }
+#pb .pb-tile .pb-acts { display:flex; flex-wrap:wrap; gap:.35em; padding:.65em .8em 0; margin-top:auto; align-items:center; } #pb .pb-tile .pb-dots { margin-left:auto; font-weight:700; } #pb .pb-sites { flex-basis:100%; font-size:.88em; line-height:1.6; } #pb .pb-sites a, #pb #pb-hive-msg a { color:inherit; text-decoration:underline; }
+#pb .pb-moreacts label { font-size:.88em; } #pb .pb-moreacts .tu-select { width:auto; max-width:9.5em; padding:.35em .4em; font-size:1em; }
 #pb .pb-pin, #pb .pb-tick { position:absolute; right:.35em; top:.35em; z-index:1; display:flex; align-items:center; justify-content:center; width:2.1em; height:2.1em; padding:0; border:0; border-radius:50%; background:var(--pb-soft); color:var(--pb-num); font-size:1em; cursor:pointer; } #pb .pb-tile.is-pin .pb-pin { color:#c98a00; } html body.dark-mode #pb.pb .pb-pin { background:var(--pb-soft); color:var(--pb-num); } html body.dark-mode #pb.pb .pb-tile.is-pin .pb-pin { color:#ffcf5c; } #pb .pb-tick input { width:1.25em; height:1.25em; accent-color:var(--accent); }
 #pb .pb-none { padding:.6em 0; }
 #pb .pb-shelf.is-list { display:block; } #pb .pb-shelf.is-list .pb-tile { flex-direction:row; flex-wrap:wrap; align-items:center; border:0; border-top:1px solid var(--pb-line); border-left:4px solid var(--tc); border-radius:0; background:none; padding:.55em 2.6em .55em 0; box-shadow:none; transform:none; } #pb .pb-shelf.is-list .pb-snip { display:none; } #pb .pb-shelf.is-list .pb-n { flex:1 1 14em; } #pb .pb-shelf.is-list .pb-life { max-width:9em; } #pb .pb-shelf.is-list .pb-acts { margin:0; padding:0 .4em 0 .8em; } #pb .pb-shelf.is-list .pb-pin, #pb .pb-shelf.is-list .pb-tick { background:none; top:.6em; }
@@ -622,7 +623,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="tu-card pb-repbox" id="pb-repbox" hidden></div>
 		</section>
-		<p class="tu-note pb-foot">Written by a visitor, not by mes.fm. Be careful with instructions, links and code from people you don't know. <a href="/paste">Make your own paste</a> &middot; <a href="/privacy-policy#paste">Privacy</a></p>
+		<p class="tu-note pb-foot">Written by a visitor, not by mes.fm. Search engines are told not to list this page. Be careful with instructions, links and code from people you don't know. <a href="/paste">Make your own paste</a> &middot; <a href="/privacy-policy#paste">Privacy</a></p>
 	</div>
 	<script src="/main_js/hub-theatre.js?v=2" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
@@ -684,7 +685,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=3" defer></script>
+	<script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/paste/js/paste.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

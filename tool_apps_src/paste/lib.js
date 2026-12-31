@@ -233,6 +233,9 @@
 		["comment_options", { author: author, permlink: permlink, max_accepted_payout: "1000000.000 HBD", percent_hbd: 10000, allow_votes: true, allow_curation_rewards: true, extensions: [[0, { beneficiaries: [{ account: "null", weight: 10000 }] }]] }]];
 	};
 
+	/** where a Hive post can be read: [site, address]; at = author/permlink */
+	P.hiveSites = function (at) { return [["PeakD", "peakd.com"], ["InLeo", "inleo.io"], ["Ecency", "ecency.com"], ["Hive.blog", "hive.blog"]].map(function (s) { return [s[0], "https://" + s[1] + "/@" + at]; }); };
+
 	/* ---------- small helpers ---------- */
 	/** ordinary sentences rather than code or columns: exported and posted as paragraphs instead of fixed-width lines */
 	P.isProse = function (x) {

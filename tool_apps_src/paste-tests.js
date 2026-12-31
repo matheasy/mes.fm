@@ -109,6 +109,8 @@ const used = () => Number(store.get("paste:total") || 0);
   eq([(await post({ act: "hgone", id: s1.trx, trx: gone("eve", s1.saveId) })).code, (await post({ act: "hgone", id: "1", trx: gone("ann", "abcdef") })).code, (await post({ act: "hget", id: "1" })).code], [403, 403, 200], "only its owner, only that one");
   eq([(await post({ act: "hgone", id: s1.trx, trx: gone("ann", s1.saveId) })).code, (await post({ act: "hget", id: "1" })).code], [200, 410], "taken down by its owner"); eq([exp.get("paste:h:2"), exp.get("paste:hx:" + s2.trx)], [undefined, undefined], "no end date");
 
+  eq(P.hiveSites("ann/my-post").map((s) => s[1]), ["https://peakd.com/@ann/my-post", "https://inleo.io/@ann/my-post", "https://ecency.com/@ann/my-post", "https://hive.blog/@ann/my-post"], "links to a post");
+
   // ---- the server: open pastes
   let r = await post(NEW()); eq(r.code, 200, "new"); const id = r.body.id, key = r.body.key;
   ok(P.ID_RE.test(id) && P.HEX_RE.test(key), "id and key"); ok(!store.get("paste:" + id).includes(key), "only a hash of the key is stored"); eq(exp.get("paste:" + id), Math.ceil(JSON.parse(store.get("paste:" + id)).e / 1000), "expiry set in the store");

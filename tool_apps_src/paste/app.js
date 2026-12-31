@@ -31,6 +31,7 @@
 	function hiveLink(ref, lk) { return MOCK ? location.origin + "/paste-view" + (LOCAL ? "/" : "") + "?mock=1&h=" + ref + (lk ? "#" + lk : "") : P.hiveLink(ref, lk); }
 	/** the address of a record of My pastes */
 	function mlink(m) { return m.h ? "https://peakd.com/@" + m.h : m.tx ? hiveLink(m.fv || m.tx, m.lk) : shareLink(m.id, m.lk); }
+	function sites(at) { return P.hiveSites(at).map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + s[0] + "</a>"; }).join(" · "); }
 	function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 	function day(ms) { return new Date(ms).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
 
@@ -311,7 +312,7 @@
 				+ '<div class="pb-n"><b>' + esc(m.t || "Untitled") + '</b><small><span class="pb-tag">' + esc(P.langName(m.l)) + "</span> " + kind + (m.b ? " · read once" : "") + (left ? " · ends in " + esc(left) : "") + (m.n ? " · " + P.kb(m.n) : "") + (m.g ? ' · <button type="button" class="pb-lk" data-m="folder">📁 ' + esc(m.g) + "</button>" : "") + "</small>"
 				+ (m.e && m.c ? '<i class="pb-life" title="Time left"><i style="width:' + Math.max(2, Math.min(100, Math.round(100 * (m.e - now) / Math.max(1, m.e - m.c)))) + '%"></i></i>' : "") + "</div>"
 				+ (picking ? "" : '<div class="pb-acts">' + first + '<button type="button" class="tu-chip pb-dots" data-m="more" aria-expanded="' + more + '" aria-label="More for ' + esc(m.t || "Untitled") + '">⋯</button></div>'
-					+ (more ? '<div class="pb-acts pb-moreacts"><label>Folder <select class="tu-select" data-m="move">' + folderOpts(m.g) + "</select></label>" + (m.h || m.f || m.tx ? act(m, "forget", "Remove from list") : act(m, "del", "Delete")) + "</div>" : "")) + "</li>";
+					+ (more ? '<div class="pb-acts pb-moreacts">' + (m.h ? '<span class="pb-sites">Read it on ' + sites(m.h) + "</span>" : "") + '<label>Folder <select class="tu-select" data-m="move">' + folderOpts(m.g) + "</select></label>" + (m.h || m.f || m.tx ? act(m, "forget", "Remove from list") : act(m, "del", "Delete")) + "</div>" : "")) + "</li>";
 		}
 		function paintMine() {
 			var now = Date.now(), n = S.mine.length; S.mine = S.mine.filter(function (m) { return m.h || m.loc || m.tx || m.e > now; }); if (S.mine.length !== n) save();
@@ -530,7 +531,7 @@
 				return new Promise(function (ok, no) { k.requestBroadcast(u.name, ops, "Posting", function (r) { if (r && r.success) ok(r); else no(H.kcError(r)); }, null, "Publish a paste (rewards burned)"); });
 			}).then(function () {
 				fresh(); S.mine.unshift({ h: u.name + "/" + perm, t: d.t, l: d.l, c: Date.now() }); save(); paintMine(); D.kept = true; $("hive-ok").checked = false; $("hive-post").disabled = true;
-				var m = $("hive-msg"); hsay("Published. ", "ok"); var a = document.createElement("a"); a.href = "https://peakd.com/@" + u.name + "/" + perm; a.target = "_blank"; a.rel = "noopener"; a.textContent = "See it on PeakD"; m.appendChild(a); m.appendChild(document.createTextNode(" (it can take a few seconds)."));
+				hsay("Published. Read it on ", "ok"); $("hive-msg").insertAdjacentHTML("beforeend", sites(u.name + "/" + perm) + " (it can take a few seconds).");
 			}));
 		};
 
