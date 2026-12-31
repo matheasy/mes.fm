@@ -245,8 +245,8 @@
 	#g3 .g3-trbar label {display:contents;font-weight:400;color:var(--pi);min-width:0;} #g3 .g3-trbar input {width:100%;min-width:0;margin:0;accent-color:var(--accent);} #g3 .g3-trbar output {min-width:2.7em;text-align:right;color:var(--pi);font-variant-numeric:tabular-nums;}
 	#g3 .g3-trbar button {border:0;background:none;color:var(--pm);font-size:1em;width:2em;height:2em;border-radius:1em;cursor:pointer;} #g3 .g3-trbar button:hover {background:var(--ps);}
 	#g3 .g3-trbar .g3-trgrip {cursor:move;margin-right:-0.35em;touch-action:none;}
-	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-trbar input {height:32px;} #g3 .g3-trbar button {width:40px;height:40px;}}
-	#g3 .g3-stage:has(.g3-trbar:not([hidden]):not(.is-moved)) .g3-readout {bottom:5.6em;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-trbar input {height:28px;} #g3 .g3-trs {row-gap:0;} #g3 .g3-trbar button {width:40px;height:40px;}}
+	#g3 .g3-stage:has(.g3-trbar:not([hidden]):not(.is-moved)) .g3-readout {bottom:7.2em;}
 	/* labels of the equations: drag to move, click to change */
 	#g3 .g3-label--eq {pointer-events:auto;cursor:move;touch-action:none;padding:0.15em 0.4em;border-radius:0.4em;font-weight:700;user-select:none;-webkit-user-select:none;} #g3 .g3-label--eq img {display:block;pointer-events:none;max-width:none;}
 	#g3 .g3-label--eq:hover {box-shadow:0 0 0 1.5px currentColor;}

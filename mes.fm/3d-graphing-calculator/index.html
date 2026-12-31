@@ -554,8 +554,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#g3 .g3-trbar label {display:contents;font-weight:400;color:var(--pi);min-width:0;} #g3 .g3-trbar input {width:100%;min-width:0;margin:0;accent-color:var(--accent);} #g3 .g3-trbar output {min-width:2.7em;text-align:right;color:var(--pi);font-variant-numeric:tabular-nums;}
 	#g3 .g3-trbar button {border:0;background:none;color:var(--pm);font-size:1em;width:2em;height:2em;border-radius:1em;cursor:pointer;} #g3 .g3-trbar button:hover {background:var(--ps);}
 	#g3 .g3-trbar .g3-trgrip {cursor:move;margin-right:-0.35em;touch-action:none;}
-	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-trbar input {height:32px;} #g3 .g3-trbar button {width:40px;height:40px;}}
-	#g3 .g3-stage:has(.g3-trbar:not([hidden]):not(.is-moved)) .g3-readout {bottom:5.6em;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-trbar input {height:28px;} #g3 .g3-trs {row-gap:0;} #g3 .g3-trbar button {width:40px;height:40px;}}
+	#g3 .g3-stage:has(.g3-trbar:not([hidden]):not(.is-moved)) .g3-readout {bottom:7.2em;}
 	/* labels of the equations: drag to move, click to change */
 	#g3 .g3-label--eq {pointer-events:auto;cursor:move;touch-action:none;padding:0.15em 0.4em;border-radius:0.4em;font-weight:700;user-select:none;-webkit-user-select:none;} #g3 .g3-label--eq img {display:block;pointer-events:none;max-width:none;}
 	#g3 .g3-label--eq:hover {box-shadow:0 0 0 1.5px currentColor;}
@@ -1048,7 +1048,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, Shift and scroll to change the graphed region, arrow keys to rotate."></canvas>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
 					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
-					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How strong the grid lines on the surfaces are"><span>Lines</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>
+					<div class="g3-trbar" id="g3-trbar" hidden><button type="button" class="g3-trgrip" id="g3-trgrip" title="Drag to move these sliders (double-click: back to the corner)" aria-label="Move the sliders: drag it, or use the arrow keys">&#10303;</button><div class="g3-trs"><label><span>Transparency</span><input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv" for="g3-tr"></output><label title="How many grid lines the surfaces have, each way"><span>Lines</span><input type="range" id="g3-gn" min="4" max="60" step="2"></label><output id="g3-gnv" for="g3-gn"></output><label title="How dark the grid lines are (how light in dark mode)"><span>Line strength</span><input type="range" id="g3-gl" min="0" max="100" step="5"></label><output id="g3-glv" for="g3-gl"></output></div><button type="button" id="g3-trx" title="Hide these sliders (Format shows them again)" aria-label="Hide the sliders">&#10005;</button></div>
 					<div class="g3-pinlab" id="g3-pinlab" hidden></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
@@ -1170,7 +1170,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=15" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/main_js/color-pick.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=16" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

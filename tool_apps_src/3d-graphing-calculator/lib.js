@@ -432,6 +432,28 @@ var G3 = (function () {
 		// a restriction on a parametric surface can use x, y, z, u and v
 		return gridMesh(at, n, n, dom, cond ? function (p, s, t) { return cond(p[0], p[1], p[2], u0 + (u1 - u0) * s, v0 + (v1 - v0) * t, 0); } : null);
 	}
+	/** samples each way for a grid with N lines: near n and a multiple of N, so the lines are evenly spaced */
+	function evenly(n, N) { return N * Math.max(1, Math.round(n / N)); }
+	/** grid lines of any triangle mesh: where it meets the planes that part the region into N slices along x, y and z. Returns [x, y, z, x, y, z, ...], two points a piece */
+	function sliceLines(pos, idx, lo, hi, N) {
+		var out = [], p = [0, 0, 0];
+		for (var a = 0; a < 3; a++) {
+			var st = (hi[a] - lo[a]) / N;
+			for (var t = 0; t < idx.length; t += 3) {
+				var A = idx[t] * 3, B = idx[t + 1] * 3, C = idx[t + 2] * 3, va = pos[A + a], vb = pos[B + a], vc = pos[C + a];
+				var k0 = Math.max(0, Math.ceil((Math.min(va, vb, vc) - lo[a]) / st)), k1 = Math.min(N, Math.floor((Math.max(va, vb, vc) - lo[a]) / st));
+				for (var k = k0; k <= k1; k++) {
+					var w = lo[a] + k * st, n = 0, e = [[A, B], [B, C], [C, A]], seg = [];
+					for (var q = 0; q < 3; q++) {
+						var P = e[q][0], Q = e[q][1], u = pos[P + a], v = pos[Q + a]; if ((u < w) === (v < w)) continue;
+						var s = (w - u) / (v - u); for (var c = 0; c < 3; c++) p[c] = pos[P + c] + (pos[Q + c] - pos[P + c]) * s; seg.push(p[0], p[1], p[2]); n++;
+					}
+					if (n === 2) out.push.apply(out, seg);
+				}
+			}
+		}
+		return out;
+	}
 	// cuts a triangle mesh where test(x, y, z) stops being true, so the end is a smooth line
 	function clipMesh(m, test) {
 		var pos = m.pos, idx = [], n = pos.length / 3, ok = new Uint8Array(n), seen = {}, q;
@@ -542,7 +564,7 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], gn: [20, 4, 60], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
@@ -640,7 +662,7 @@ var G3 = (function () {
 		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
 		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
 	}
-	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, evenly: evenly, sliceLines: sliceLines, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

@@ -509,8 +509,8 @@
 		for (var q = 0; q < n; q++) if (m.ok[q]) { pos[q * 3] = sx(m.pos[q * 3]); pos[q * 3 + 1] = sy(m.pos[q * 3 + 1]); pos[q * 3 + 2] = sz(m.pos[q * 3 + 2]); }
 		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(m.idx); g.computeVertexNormals();
 		g.setAttribute('color', new T.BufferAttribute(heightColors(pos), 3));
-		// grid lines: about 20 each way along the sample grid
-		var nu = m.nu, nv = m.nv, su = Math.max(1, Math.round(nu / 20)), sv = Math.max(1, Math.round(nv / 20)), seg = [];
+		// grid lines: St.gn each way along the sample grid (G3.evenly made it fit)
+		var nu = m.nu, nv = m.nv, su = Math.max(1, Math.round(nu / St.gn)), sv = Math.max(1, Math.round(nv / St.gn)), seg = [];
 		function push(p, r) { seg.push(pos[p * 3], pos[p * 3 + 1], pos[p * 3 + 2], pos[r * 3], pos[r * 3 + 1], pos[r * 3 + 2]); }
 		function stops(n, st) { var out = []; for (var k = 0; k < n; k += st) out.push(k); out.push(n); return out; }
 		stops(nv, sv).forEach(function (j) { for (var i = 0; i < nu; i++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + 1]) { if (!m.hb[a]) push(a, a + 1); } else if (m.hr[a] >= 0) push(m.ok[a] ? a : a + 1, m.hr[a]); } });
@@ -524,7 +524,8 @@
 		for (var q = 0; q < n; q++) { pos[q * 3] = sx(m.pos[q * 3]); pos[q * 3 + 1] = sy(m.pos[q * 3 + 1]); pos[q * 3 + 2] = sz(m.pos[q * 3 + 2]); }
 		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(m.idx); g.computeVertexNormals();
 		g.setAttribute('color', new T.BufferAttribute(heightColors(pos), 3));
-		return { mesh: g, lines: null };
+		var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(G3.sliceLines(pos, m.idx, [-L.hx, -L.hy, -L.hz], [L.hx, L.hy, L.hz], St.gn)), 3));
+		return { mesh: g, lines: lg };
 	}
 	function disposeObj(o) {
 		if (!o) return;
@@ -540,12 +541,12 @@
 	/* grid lines: darker than the surface, but lighter in dark mode, where dark ones drown in it */
 	function lineColor(r) { var h = r.style === 'h', c = new T.Color(isDark() ? r.color : h ? '#202020' : r.color); if (isDark()) c.lerp(new T.Color('#ffffff'), h ? 1 : 0.45 + St.gl / 200); else c.multiplyScalar(h ? 1 - St.gl / 100 : 0.4 * (1 - St.gl / 100)); return c; }
 	/* 50% (normal) is clear, 100% is solid, also on a see-through surface */
-	function lineOp(op, net) { var g = St.gl / 100; return Math.min(1, g * (isDark() ? 1 : 1.5) * (op + (1 - op) * g)) * (net ? 0.28 : 1); }   // net = the dense mesh of an equation such as a sphere
+	function lineOp(op) { var g = St.gl / 100; return Math.min(1, g * (isDark() ? 1 : 1.5) * (op + (1 - op) * g)); }
 	// geometry key: anything that changes the shape. Colour, opacity, style and grid lines only restyle.
 	function geoKey(r, busy) {
 		var d = r.desc, vals = d.params.map(function (n) { return n + '=' + P[n]; }).join(',');
 		var defs = Object.keys(env.userFns).length ? JSON.stringify(P) + rows.map(function (o) { return o.text; }).join('\n') : '';
-		return [r.text, vals, defs, JSON.stringify(dom), deg, quality(d.kind, busy), d.kind === 'curve' ? St.cw : ''].join('|');
+		return [r.text, vals, defs, JSON.stringify(dom), deg, quality(d.kind, busy), d.kind === 'curve' ? St.cw : isSurf(r) ? St.gn : ''].join('|');
 	}
 	function buildRow(r, busy) {
 		var d = r.desc;
@@ -556,11 +557,9 @@
 		var grp = new T.Group(), n = quality(d.kind, busy), geo;
 		try {
 			if (d.kind === 'surface' || d.kind === 'psurface' || d.kind === 'implicit') {
-				geo = d.kind === 'surface' ? gridGeometry(G3.surfaceMesh(d, dom, n)) : d.kind === 'psurface' ? gridGeometry(G3.psurfaceMesh(d, dom, n)) : netsGeometry(G3.implicitMesh(d, dom, n));
+				geo = d.kind === 'surface' ? gridGeometry(G3.surfaceMesh(d, dom, G3.evenly(n, St.gn))) : d.kind === 'psurface' ? gridGeometry(G3.psurfaceMesh(d, dom, G3.evenly(n, St.gn))) : netsGeometry(G3.implicitMesh(d, dom, n));
 				var mesh = new T.Mesh(geo.mesh, surfMaterial(r)); mesh.userData.row = r.id; mesh.userData.pick = true; grp.add(mesh);
-				var lines;
-				if (geo.lines) lines = new T.LineSegments(geo.lines, new T.LineBasicMaterial({ color: lineColor(r), transparent: true, opacity: 0.5, clippingPlanes: clips }));
-				else lines = new T.Mesh(geo.mesh, new T.MeshBasicMaterial({ color: lineColor(r), wireframe: true, transparent: true, opacity: 0.22, clippingPlanes: clips }));
+				var lines = new T.LineSegments(geo.lines, new T.LineBasicMaterial({ color: lineColor(r), transparent: true, opacity: 0.5, clippingPlanes: clips }));
 				lines.userData.wire = true; lines.renderOrder = 1; grp.add(lines); r.top = topOf(geo.mesh);
 			} else if (d.kind === 'curve') {
 				r.top = null; var rad = 0.045 * S / 10 * St.cw;
@@ -621,7 +620,7 @@
 		if (!r.obj) { if (r.show && r.desc && !r.err && !quiet) scheduleBuild(false); return; }
 		r.obj.visible = r.show; var op = opOf(r);
 		r.obj.children.forEach(function (c) {
-			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = lineOp(op, !c.isLineSegments); return; }
+			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = lineOp(op); return; }
 			if (c.userData.pick) {
 				var height = r.style === 'h';
 				if (c.material.vertexColors !== height) { c.material.vertexColors = height; c.material.needsUpdate = true; }
@@ -961,19 +960,20 @@
 	function seg(k, L) { return '<div class="g3-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
 	/* the transparency slider on the graph: kept hidden in this browser once closed, Format brings it back */
 	var trShown = true; try { trShown = localStorage.getItem('mes-graph3d:trbar') !== '0'; } catch (e) {}
-	function trPaint() { $('g3-trbar').hidden = !trShown || !rows.some(function (r) { return r.show && !r.err && isSurf(r); }); $('g3-tr').value = St.tr; $('g3-trv').textContent = St.tr + '%'; $('g3-gl').value = St.gl; $('g3-glv').textContent = St.gl + '%'; }
+	function trPaint() { $('g3-trbar').hidden = !trShown || !rows.some(function (r) { return r.show && !r.err && isSurf(r); }); $('g3-tr').value = St.tr; $('g3-trv').textContent = St.tr + '%'; $('g3-gl').value = St.gl; $('g3-glv').textContent = St.gl + '%'; $('g3-gn').value = St.gn; $('g3-gnv').textContent = St.gn; }
 	function setTrBar(on) { trShown = on; try { localStorage.setItem('mes-graph3d:trbar', on ? '1' : '0'); } catch (e) {} trPaint(); }
 	/* rows with a transparency of their own keep it, unless that would leave the slider without anything to do */
 	function setTr(v) {
 		St = G3.styleOf(Object.assign({}, St, { tr: v })); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (L2.length && L2.every(function (r) { return r.op != null; })) L2.forEach(function (r) { r.op = null; });
 		rows.forEach(function (r) { paintOpts(r); restyle(r, true); }); trPaint(); fmtPaint(); requestRender(); saveSoon();
 	}
-	/* how strong the grid lines are; when no surface shows its lines, moving the slider puts them on */
-	function setGl(v) {
-		St = G3.styleOf(Object.assign({}, St, { gl: v })); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (v > 0 && L2.length && !L2.some(wireOn)) L2.forEach(function (r) { r.wire = 1; updateMsg(r); });
-		rows.forEach(function (r) { restyle(r, true); }); fmtPaint(); requestRender(); saveSoon();
+	/* the grid lines: how strong (gl) and how many each way (gn); when no surface shows its lines, moving a slider puts them on */
+	function setLines(k, v) {
+		var o = Object.assign({}, St); o[k] = v; if (k === 'gn' && !o.gl) o.gl = G3.STYLE.gl[0]; St = G3.styleOf(o); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (v > 0 && L2.length && !L2.some(wireOn)) L2.forEach(function (r) { r.wire = 1; updateMsg(r); });
+		if (k === 'gn') scheduleBuild(true); rows.forEach(function (r) { restyle(r, true); }); fmtPaint(); requestRender(); saveSoon();
 	}
-	$('g3-gl').addEventListener('input', function () { setGl(+this.value); });
+	$('g3-gn').addEventListener('input', function () { setLines('gn', +this.value); });
+	$('g3-gl').addEventListener('input', function () { setLines('gl', +this.value); });
 	$('g3-tr').addEventListener('input', function () { setTr(+this.value); });
 	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Sliders hidden. Format shows them again.'); });
 
@@ -1042,7 +1042,7 @@
 	function sw(k, name) { return '<label class="g3-ck"><input type="checkbox" data-opt="' + k + '"> ' + name + '</label>'; }
 	$('g3-fmt').onclick = function () {
 		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
-			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + sl('gl', 'Grid lines', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep these two sliders on the graph</label>' + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
+			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + sl('gn', 'Number of lines', 2) + sl('gl', 'Line strength', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep these sliders on the graph</label>' + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
 			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
 			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') + '<label class="g3-ck"><input type="checkbox" data-pin="1"> &ldquo;Value at a point&rdquo; in the list</label>' +
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
@@ -1060,7 +1060,7 @@
 		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
 		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = G3.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return WORDS.indexOf(k) >= 0 || s[k] === St[k]; }))); });
 	}
-	function styled(o) { var cw = St.cw; St = G3.styleOf(o); axPaint(); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
+	function styled(o) { var cw = St.cw, gn = St.gn; St = G3.styleOf(o); axPaint(); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw || gn !== St.gn) scheduleBuild(false); } requestRender(); saveSoon(); }
 	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
 	panel.addEventListener('input', function (e) {
 		var i = e.target; if (openP !== 'fmt') return;
@@ -1068,7 +1068,7 @@
 		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
 		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
-		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k === 'gl') setGl(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
+		if (i.dataset.k === 'tr') setTr(+i.value); else if (/^g[ln]$/.test(i.dataset.k)) setLines(i.dataset.k, +i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
