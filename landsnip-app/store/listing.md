@@ -39,6 +39,11 @@ territory,capture,land,trail,loop,conquer,arena,offline,no ads,casual,skins,coin
 
 Take the map one loop at a time. Skins are earned by playing, never sold.
 
+## What's new in 1.2
+
+• Hats on your avatar cover the hair from every side, with every hair style.
+• Small fixes to how avatars are drawn.
+
 ## What's new in 1.1.1
 
 The app now tells you when a new version is ready, with a button that opens its store page. You can put it off with Later.

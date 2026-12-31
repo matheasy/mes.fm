@@ -9,7 +9,7 @@ Talking flashcards, real animal sounds, ABC, numbers and math for toddlers.
 MES Kids is a gentle first learning app for toddlers and young children, with big bright cards that speak.
 
 • Flashcards: animals, colours, shapes, food, things, vehicles and body parts, with real photos (or cartoon pictures)
-• Animal Sounds: 33 animals with real recordings, from dog, cat and cow to lion, elephant and whale
+• Animal Sounds: 45 animals with real recordings, from dog, cat and cow to lion, elephant and whale
 • ABC: every letter A to Z with a picture and word ("A is for apple"), capitals, small letters or both
 • Shapes & Colours: 12 shapes and 11 colours
 • Numbers: count from 1 to 10 (or 20) with pictures

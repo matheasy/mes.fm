@@ -12,7 +12,7 @@ Bundle id / package: fm.mes.dyeburst. Version 1.2 (3).
 
 ## Short description (Play, max 80)
 
-Pop bubbles, earn coins, repaint the board. 100 levels, offline, no ads.
+Pop bubbles, earn coins, repaint the board. 250 levels, offline, no ads.
 
 ## Full description
 
@@ -20,7 +20,7 @@ MES Bubble Burst is a bubble puzzle game with a twist: every bubble you burst pa
 
 Got the wrong colour? Change it. Dye the bubble you are about to shoot, paint one bubble on the board, or tip a bucket of colour over a whole group and make your own match.
 
-• 100 full, wall-to-wall levels, each one checked: it can be won without spending a single coin
+• 250 full, wall-to-wall levels, each one checked: it can be won without spending a single coin
 • A hand-inked look on paper, light or dark with your phone
 • Or pick another bubble look: hearts, stars, squares, triangles, diamonds, jewels, blocks and more, in glossy, clear, metal, neon, candy or funny-face style
 • Four painted backgrounds: block world, candy land, space and under the sea
@@ -42,6 +42,13 @@ Made by Math Easy Solutions (mes.fm).
 ## Keywords (App Store, max 100)
 
 pop,shooter,puzzle,match 3,color,paint,offline,no ads,casual,levels,daily,relax,coins,hearts,blocks
+
+## What's new in 1.3
+
+• 150 new levels: 250 in all, each one checked to be winnable without spending a coin.
+• Out of bubbles? Buy 5 more for 20 earned coins, or 10 for 40.
+• New stars and every tenth level now pay coins.
+• The level list shows fifty levels at a time.
 
 ## What's new in 1.2.1
 

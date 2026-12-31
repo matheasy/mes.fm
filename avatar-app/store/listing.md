@@ -21,7 +21,7 @@ Make an avatar that looks like you, your friends or your grandpa, dress it up, a
 • Team shirts for countries and invented clubs, with your own number
 • Stick-on gems: put rhinestones wherever you want them
 • Pets, from cats and dogs to a unicorn, and a garage of cars and bikes in any colour
-• 22 small games with your own avatar in them: cross the road, build burgers, ride the sledge hill, go fishing, find the way home, play in a band, fly through sky rings, throw hoops, hop from cloud to cloud, copy the dance, be the goalie, make your own clicker and more. After a game there is a little prize to put on
+• 104 small games with your own avatar in them: cross the road, build burgers, ride the sledge hill, go fishing, find the way home, play in a band, fly through sky rings, throw hoops, hop from cloud to cloud, copy the dance, be the goalie, make your own clicker and more. After a game there is a little prize to put on
 • Build a village: choose houses, plant trees, park the car, bring your people and pets, then go inside and decorate the rooms
 • In a hurry? Say or type "a girl with long red hair, green eyes and a cat" and it is drawn. Or start from a picture: the app picks similar colours and hair
 • Save a profile picture: face, half or whole person, square or round, with or without a background
@@ -38,6 +38,13 @@ dress up,character,creator,profile picture,cartoon,doll,hair,fashion,jersey,pets
 ## Promotional text
 
 Hair, clothes, jerseys, pets, cars and a village of your own. Free, offline, no ads.
+
+## What's new in 1.5
+
+• 82 new games with your own avatar: puzzles, brain games, action and sports. That makes 104.
+• Every game has Easy, Normal and Hard, and medals to win. Mark your favourites and find any game by name.
+• Hats cover the hair from every side, with every hair style.
+• Zoom in on your avatar, move it, and hide the buttons at the top for a clear view.
 
 ## What's new in 1.4
 
@@ -66,7 +73,7 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/avatar  Privacy: http
 ## App Review notes
 
 1. SCREEN RECORDING: attached (avatar-recording.mp4), recorded in the iOS Simulator (iPhone 17), not on a physical device. It shows opening the app, making a person, changing clothes, making a person from typed words, the village and saving a picture. The app has no account registration (so nothing to delete), no purchases and no subscriptions.
-2. PURPOSE AND AUDIENCE: a cartoon avatar maker for a general audience. People make a character, dress it, save a profile picture and place characters in a small village. The Games tab has 22 small offline games with that character (no scores online, no chat, no purchases; the prizes are clothes that are already free in the app).
+2. PURPOSE AND AUDIENCE: a cartoon avatar maker for a general audience. People make a character, dress it, save a profile picture and place characters in a small village. The Games tab has 104 small offline games with that character (no scores online, no chat, no purchases; the prizes are clothes that are already free in the app).
 3. HOW TO USE: tap Girl or Boy, then an age. Tap the round pictures to change hair, clothes and so on. Words = describe a person by typing or speaking. Photo = start from a picture. Village = place houses, people, pets and cars; tap a house and "Go inside" to decorate it. No login or test file is needed; everything is open from the start.
 4. PERMISSIONS, each asked only when the feature is used: photos (add only) to save the finished picture; microphone and speech recognition for "Tap and talk", which uses on-device recognition only; camera only if the person chooses to take a picture in the system picker.
 5. PICTURES AND FACES: a chosen picture is read in memory on the device to pick hair, skin, eye and clothing colours, using simple colour measurements of the area the person marks. There is no face recognition or identification and no face data (no TrueDepth or ARKit), and nothing is stored, uploaded or shared. The result is a cartoon.

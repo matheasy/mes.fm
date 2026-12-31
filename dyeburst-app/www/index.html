@@ -401,6 +401,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-lvs {display:grid;grid-template-columns:repeat(auto-fill, minmax(52px, 1fr));gap:6px;}
 	#db .db-lv {cursor:pointer;border-radius:10px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);min-height:50px;padding:4px 2px;font-weight:700;font-size:1em;line-height:1.15;}
 	#db .db-lv i {display:block;font-style:normal;font-size:12px;letter-spacing:1px;color:var(--dbs-gold);min-height:14px;}
+	#db .db-chs {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;} #db .db-ch {flex:1 1 auto;cursor:pointer;border-radius:999px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);min-height:40px;padding:4px 12px;font-weight:700;font-size:0.9em;white-space:nowrap;} #db .db-ch[aria-pressed="true"] {outline:3px solid var(--dbs-gold);outline-offset:-1px;}
+	#db .db-gift {color:var(--dbs-gold);font-weight:700;margin:0.3em 0;} #db #db-hsub.low {font-weight:800;color:var(--dbs-gold);}
 	#db .db-lv.now {outline:3px solid var(--dbs-gold);outline-offset:-1px;}
 	#db .db-lv[aria-disabled="true"] {opacity:0.38;cursor:default;}
 	#db .db-bs {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
@@ -678,7 +680,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#1f2b33;}
 
 		</div>
 <div id="app-back"><button type="button">‹ Back to the game</button></div>
-<script>window.MESDyeAbout="<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p><p><a href='https://mes.fm/dyeburst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='https://mes.fm/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/games' target='_blank' rel='noopener'>More MES games</a></p><p class='s'>Version 1.2.1 &middot; Math Easy Solutions, mes.fm</p>";
+<script>window.MESDyeAbout="<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p><p><a href='https://mes.fm/bubble-burst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='https://mes.fm/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/games' target='_blank' rel='noopener'>More MES games</a></p><p class='s'>Version 1.3 &middot; Math Easy Solutions, mes.fm</p>";
 document.getElementById("db-view").classList.add("mes-pfill");
 (function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function t(){document.body.classList.toggle("dark-mode",!!(m&&m.matches));}t();if(m&&m.addEventListener)m.addEventListener("change",t);})();
 </script>
@@ -703,6 +705,6 @@ document.getElementById("db-view").classList.add("mes-pfill");
   };
 })();
 </script>
-<script src="js/app-update.js" data-app="dyeburst" data-ios="6850784010" data-android="fm.mes.dyeburst" data-v-ios="1.2.1" data-v-android="1.2.1" data-code-android="4"></script>
+<script src="js/app-update.js" data-app="dyeburst" data-ios="6850784010" data-android="fm.mes.dyeburst" data-v-ios="1.3" data-v-android="1.3" data-code-android="5"></script>
 </body>
 </html>

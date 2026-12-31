@@ -24,7 +24,7 @@ public class MesShellPlugin extends Plugin {
 
     @PluginMethod
     public void look(PluginCall call) {
-        boolean d = Boolean.TRUE.equals(call.getBoolean("dark", false));
-        getActivity().runOnUiThread(() -> { ((MainActivity) getActivity()).look(d); call.resolve(); });
+        boolean d = Boolean.TRUE.equals(call.getBoolean("dark", false)), t = Boolean.TRUE.equals(call.getBoolean("tabs", false));
+        getActivity().runOnUiThread(() -> { ((MainActivity) getActivity()).look(d, t); call.resolve(); });
     }
 }
