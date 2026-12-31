@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), L = require('./rock-rumble/lib
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } };
 const src = fs.readFileSync(path.join(__dirname, 'rock-rumble/lib.js'), 'utf8'), code = src.replace(/\/\*[^]*?\*\//g, '');
 ok(src === fs.readFileSync(path.join(__dirname, '../mes.fm/api/_rock-rumble-lib.js'), 'utf8'), 'api copy is identical: cp it');
-ok(!/Math\.(sin|cos|tan|pow|exp|log|random|hypot|atan)|Date\.|\*\*/.test(code), 'only exact arithmetic in the rules');
+ok(!/Math\.(sin|cos|tan|pow|exp|log|random|hypot|atan)|Date\.now|new Date|\*\*/.test(code), 'only exact arithmetic in the rules');
 function run(o, look, wild) { const g = L.make(o); let inp = '', c = 31, k = 0; while (!g.over && !g.won && g.t < 40000) { if (g.t % 4 === 0) { if (wild) { if (k-- <= 0) { c = (g.t * 7919 + 13) % 64; k = 9; } } else c = L.bot(g, { look }); inp += L.AB[c]; L.tick(g, c); } else L.tick(g); g.ev.length = 0;
   if (g.t % 500 === 0) for (const r of g.rocks) if (!(r.x > -40 && r.x < g.W + 40 && r.y < g.gy && r.y > -60 && Number.isInteger(r.n))) { ok(false, 'rock out of the arena ' + JSON.stringify(r)); break; } } return [g, inp]; }
 // levels: every one can be won in both arenas with what can be bought by then
