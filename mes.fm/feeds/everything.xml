@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 21:05:45 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 21:39:20 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Alleged 9/11 Pentagon Adam Eisenberg wildin&#x27; and pushin&#x27; thermite nonsense</title>
+    <link>https://mes.fm/adam-eisenberg-thermite-disinfo</link>
+    <guid isPermaLink="true">https://mes.fm/adam-eisenberg-thermite-disinfo</guid>
+    <pubDate>Thu, 31 Dec 2026 21:39:20 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Alleged 9/11 Pentagon first responder Adam Eisenberg on a thermite &quot;expert insider&quot;, why people should ask &quot;who&quot; and not what happened, and his military party photos.</description>
+    <media:thumbnail url="https://mes.fm/adam-eisenberg-thermite-disinfo/img/poster.jpg"/>
+  </item>
   <item>
     <title>David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡</title>
     <link>https://mes.fm/david-chandler-not-seismologist</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 18 I have uploaded, with permission, legendary documentary maker Christian Hampton&#x27;s, from Wolf Clan Media, first 9/11 documentary titled…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/cx6JdXYb-911Truth20Part20182091120Alchemy20Free20Energy.jpeg"/>
-  </item>
-  <item>
-    <title>Part 17: Dustification of the World Trade Center Complex (Fast Forward 45X Speed)</title>
-    <link>https://mes.fm/911truth-17-wtc-dustification-45x</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-17-wtc-dustification-45x</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 17 I have compiled together a chronological overview of the full dustification of the World Trade Center (WTC) building complex.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/KDvo87vv-911Truth20Part201720Dustification20of20WTC20Fast20Forward.jpeg"/>
   </item>
 </channel>
 </rss>

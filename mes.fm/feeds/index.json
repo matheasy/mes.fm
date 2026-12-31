@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-31T14:05:45-07:00",
-   "newest": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
+   "updated": "2026-12-31T14:39:20-07:00",
+   "newest": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
    "latest": [
+    {
+     "t": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
+     "l": "https://mes.fm/adam-eisenberg-thermite-disinfo",
+     "d": "2026-12-31"
+    },
     {
      "t": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
      "l": "https://mes.fm/david-chandler-not-seismologist",
@@ -30,11 +35,6 @@
     {
      "t": "Math Duel: Make 24",
      "l": "https://mes.fm/math-duel",
-     "d": "2026-12-30"
-    },
-    {
-     "t": "Rock Rumble: Blast the Rocks",
-     "l": "https://mes.fm/rock-rumble",
      "d": "2026-12-30"
     }
    ]
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-31T14:05:45-07:00",
-   "newest": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
+   "updated": "2026-12-31T14:39:20-07:00",
+   "newest": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
    "latest": [
+    {
+     "t": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
+     "l": "https://mes.fm/adam-eisenberg-thermite-disinfo",
+     "d": "2026-12-31"
+    },
     {
      "t": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
      "l": "https://mes.fm/david-chandler-not-seismologist",
@@ -109,11 +114,6 @@
      "t": "New punching bag world record wow 🥊🥊🥊",
      "l": "https://mes.fm/punching-bag-record",
      "d": "2026-12-22"
-    },
-    {
-     "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
-     "l": "https://mes.fm/wesley-clark-ai-911-2027",
-     "d": "2026-12-18"
     }
    ]
   },
@@ -243,9 +243,14 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911.xml",
    "count": 50,
-   "updated": "2026-12-31T14:05:45-07:00",
-   "newest": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
+   "updated": "2026-12-31T14:39:20-07:00",
+   "newest": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
    "latest": [
+    {
+     "t": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
+     "l": "https://mes.fm/adam-eisenberg-thermite-disinfo",
+     "d": "2026-12-31"
+    },
     {
      "t": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
      "l": "https://mes.fm/david-chandler-not-seismologist",
@@ -265,11 +270,6 @@
      "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
      "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
      "d": "2026-12-14"
-    },
-    {
-     "t": "Part 35: Exterior Lobby Columns at Ground Level on 9/11",
-     "l": "https://mes.fm/911truth-35-exterior-lobby-columns",
-     "d": "2026-12-14"
     }
    ]
   },
@@ -281,10 +281,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/911spooks.xml",
-   "count": 26,
-   "updated": "2026-12-31T14:05:45-07:00",
-   "newest": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
+   "count": 27,
+   "updated": "2026-12-31T14:39:20-07:00",
+   "newest": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
    "latest": [
+    {
+     "t": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
+     "l": "https://mes.fm/adam-eisenberg-thermite-disinfo",
+     "d": "2026-12-31"
+    },
     {
      "t": "David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡",
      "l": "https://mes.fm/david-chandler-not-seismologist",
@@ -304,11 +309,6 @@
      "t": "Richard Gage chose 9/11 disinfo over his marriage",
      "l": "https://mes.fm/richard-gage-lost-family",
      "d": "2026-12-05"
-    },
-    {
-     "t": "David Hughes fake 9/11 response with fake AI images",
-     "l": "https://mes.fm/david-hughes-ai-ambulance",
-     "d": "2026-12-01"
     }
    ]
   },

@@ -5,13 +5,22 @@
   <link>https://mes.fm/911</link>
   <description>New MES 9/11 Truth posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 21:05:45 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 21:39:20 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Truth Posts</title><link>https://mes.fm/911</link></image>
   <podcast:guid>1512b0cf-a06a-511b-a4f1-a174070666a4</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Alleged 9/11 Pentagon Adam Eisenberg wildin&#x27; and pushin&#x27; thermite nonsense</title>
+    <link>https://mes.fm/adam-eisenberg-thermite-disinfo</link>
+    <guid isPermaLink="true">https://mes.fm/adam-eisenberg-thermite-disinfo</guid>
+    <pubDate>Thu, 31 Dec 2026 21:39:20 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Alleged 9/11 Pentagon first responder Adam Eisenberg on a thermite &quot;expert insider&quot;, why people should ask &quot;who&quot; and not what happened, and his military party photos.</description>
+    <media:thumbnail url="https://mes.fm/adam-eisenberg-thermite-disinfo/img/poster.jpg"/>
+  </item>
   <item>
     <title>David Chandler is NOT a seismologist 🤡🤡🤡🤡🤡🤡</title>
     <link>https://mes.fm/david-chandler-not-seismologist</link>
@@ -452,15 +461,6 @@
     <category>9/11 Truth</category>
     <description>Mark Conlon aka 9/11 Planes Research is back with a new Telegram channel, @planesresearch911. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/911planesresearch-telegram/img/planes-research.jpg"/>
-  </item>
-  <item>
-    <title>North Tower Quiet Dustification vs Bethlehem Steel HQ Loud Demolition</title>
-    <link>https://mes.fm/911-dustification-vs-demolition</link>
-    <guid isPermaLink="true">https://mes.fm/911-dustification-vs-demolition</guid>
-    <pubDate>Mon, 05 Oct 2026 22:21:35 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>Comparison between the 500,000 ton North Tower dustification on 9/11 and the 16,000 ton Bethlehem Steel HQ demolition: the dustification is quiet, the explosive demolition is very loud. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://mes.fm/911-dustification-vs-demolition/img/poster.jpg"/>
   </item>
 </channel>
 </rss>
