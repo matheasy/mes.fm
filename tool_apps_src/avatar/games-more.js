@@ -38,7 +38,7 @@
 	/* ---------- 2. Copy the dance ---------- */
 	var MOVES = [["star", "#ff5d8f", 392], ["wave", "#36a3ff", 494], ["hips", "#2fbf71", 587], ["both", "#ff9f1c", 784]];
 	var DANCE = { id: "dance", name: "Copy the dance", emo: "💃", how: "Watch the moves, then tap them in the same order. Every round has one move more.", unit: "moves",
-		start: function (g) { g.seq = []; g.deal = 1; this.round(g); }, round: function (g) { g.seq.push(Math.floor(Math.random() * 4)); g.at = 0; g.mode = "show"; g.clock = -.7; g.now = -1; g.beat = Math.max(.34, .72 - g.seq.length * .03); },
+		start: function (g) { g.seq = []; g.deal = 1; for (var i = 0; i < [0, 2, 4][g.lv || 0]; i++) g.seq.push(Math.floor(Math.random() * 4)); this.round(g); }, round: function (g) { g.seq.push(Math.floor(Math.random() * 4)); g.at = 0; g.mode = "show"; g.clock = -.7; g.now = -1; g.beat = Math.max(.34, .72 - g.seq.length * .03) * [1, .85, .65][g.lv || 0]; },
 		cells: function (g) { var land = g.W > g.H * 1.25, u = g.u, p = 8, w, l = [], i; if (land) { var y0 = Math.max(60, 58 * u); w = Math.min((g.H - y0 - 2 * p) / 2, g.W * .22); for (i = 0; i < 4; i++) l.push([g.W - 12 - 2 * w - p + (i % 2) * (w + p), y0 + (i >> 1) * (w + p), w]); } else { w = Math.min((g.W - 5 * p) / 4, 130); for (i = 0; i < 4; i++) l.push([(g.W - 4 * w - 3 * p) / 2 + i * (w + p), g.H - w - 14, w]); } return l; },
 		hit: function (g, i) { g.now = i; g.glow = 1; g.hop = 1; tone(MOVES[i][2], .28, "triangle", .15); },
 		tick: function (g, dt) {

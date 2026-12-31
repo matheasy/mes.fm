@@ -13,7 +13,7 @@
 },
 "/3d-graphing-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/3d-studio":{
@@ -78,7 +78,7 @@
 },
 "/avatar":{
 "added":"2026-12-23",
-"updated":"2026-12-27",
+"updated":"2026-12-30",
 "type":"Game"
 },
 "/baby-feeding-log":{
@@ -183,7 +183,7 @@
 },
 "/brick-builder":{
 "added":"2026-11-10",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Simulation"
 },
 "/bridge-builder":{
@@ -195,6 +195,11 @@
 "added":"2026-10-10",
 "updated":"2026-12-29",
 "type":"Collection"
+},
+"/bubble-burst":{
+"added":"2026-12-21",
+"updated":"2026-12-30",
+"type":"Game"
 },
 "/buddhabrot":{
 "added":"2026-10-13",
@@ -218,7 +223,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-12-22",
+"updated":"2026-12-30",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -411,11 +416,6 @@
 "updated":"2026-12-24",
 "type":"Calculator"
 },
-"/dyeburst":{
-"added":"2026-12-21",
-"updated":"2026-12-26",
-"type":"Game"
-},
 "/earth-curvature-calculator":{
 "added":"2026-07-13",
 "updated":"2026-12-22",
@@ -498,7 +498,7 @@
 },
 "/flight-simulator":{
 "added":"2026-12-11",
-"updated":"2026-12-22",
+"updated":"2026-12-30",
 "type":"Simulation"
 },
 "/flights":{
@@ -568,7 +568,7 @@
 },
 "/gpacalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/gps-camera":{
@@ -578,7 +578,7 @@
 },
 "/gradecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/gradecalculator/br":{
@@ -748,7 +748,7 @@
 },
 "/landsnip":{
 "added":"2026-12-23",
-"updated":"2026-12-26",
+"updated":"2026-12-30",
 "type":"Game"
 },
 "/latex":{
@@ -883,7 +883,7 @@
 },
 "/mortgagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-13",
+"updated":"2026-12-30",
 "type":"Calculator"
 },
 "/multibody-simulator":{

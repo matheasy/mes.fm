@@ -176,6 +176,10 @@ const annHive = { acct: 'ann', day: today, sig: fakeSig(C.hiveMessage('ann', tod
   r = await call(admin, 'POST', { act: 'del', id: id1 });
   r = await call(api, 'GET', null, '/api/comments?page=/gpacalculator');
   ok(!r.body.comments.some((c) => c.id === id1), 'admin delete');
+  // a page that moved (api/_moved.js) keeps its comments under the first name
+  r = await call(admin, 'POST', { act: 'reply', page: '/bubble-burst', t: 'Hello there' });
+  ok(r.body.comment.pg === '/bubble-burst', 'the owner sees the new address');
+  for (const p of ['/bubble-burst', '/dyeburst']) { r = await call(api, 'GET', null, '/api/comments?page=' + p); ok(r.body.comments.length === 1, 'same comments at ' + p); }
   // archive index matches what the site expects
   const ix = JSON.parse(fs.readFileSync(path.join(ROOT, 'mes.fm/main_js/comments-archive/index.json'), 'utf8'));
   ok(Object.values(ix.p).every((e) => fs.existsSync(path.join(ROOT, 'mes.fm/main_js/comments-archive', e[0]))), 'archive files exist');

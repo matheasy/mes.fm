@@ -20,6 +20,13 @@
 - **Hide the explanations**: the help is a `.tu-seo` block, so `seo-fold.js` adds the site's "How it works & questions" bar by itself.
 - **Browser checks**: touch taps right beside a button are moved onto the button by Chrome, so a test tap needs about 14 px of free room.
 
+### Hats over hair, close-up, hide the top (2026-12-30, /edits c18fe7b551a8)
+
+- **Hair under a hat**: `RIM` + `underHat()` in `kit/05-hair.js` cut every hair drawing (back, front, plaits) to below the rim, so no style can stick out behind or above. A new hat that covers the hair needs a line in `hatHides` AND in `RIM` (the tests check). Pony tail, puffs and bubble braid hang lower under a hat. In 3D (`10-solid.js`) the hair behind the head starts as deep as the hat (`rimY`) and falls back below it; `backs()` draws slices between the two halves, which closed the dotted seam along long hair when turned (not for the front sheet: slices made the cap drip). To look at all of it: draw `MESAvatar.draw(ctx, a, x, y, s, {crop: "bust", yaw: .7})` for every hat x hair in a grid.
+- **Close-up**: `look = {z, x, y}` in `app.js`, maths in `lib.js` (`lookAt`, `lookClamp`). Everything on the person is placed through `V.px / V.py / V.size`, already zoomed, so taps and gems hit the right spot; `solidDoll` paints only the visible part, so it stays sharp. The village has `vz` / `vPY`. A change of Whole / Half / Face starts at 1 again.
+- **Scrolling decision**: the plain wheel zooms only when the picture fills the window or was clicked (`stage` has the focus); otherwise the page scrolls. One finger scrolls the page (`pan-y`) until the picture is zoomed. Two fingers always zoom (`touchstart` / `touchmove` are stopped for two fingers on the canvas).
+- `is-notop` hides the bar with tabs and buttons; not remembered on purpose, so nobody opens the page without its tabs.
+
 ## App (`avatar-app/`, fm.mes.avatar)
 
 - `cd avatar-app && python3 build-www.py && npx cap sync`; Android `./gradlew bundleRelease` with JDK 21; iOS from `ios/App/project.yml` (`xcodegen generate`). Native parts (save to photos, share, speech) = plugin `AvatarNative`, reached as `Capacitor.Plugins.AvatarNative` (there is no `registerPlugin` without the bundler). iPhone speech is on-device only; Android opens Google's own speech screen, so no keyboard appears.
@@ -46,7 +53,7 @@
 - **Checks**: `node tool_apps_src/avatar-tests.js` really plays the five games at three sizes. In a page: `MESAvatarPage.games.debug` (`open(id)`, `play()`, `tick(n, dt)`, `g`). On a phone the page can be measured through the WebView's debug port.
 - **App 1.3**: Android code 4, iPhone build 6. `build-www.py` reads the iPhone version from the Xcode project, so run `xcodegen generate` BEFORE it, or the update note compares with the old number. iPhone export: archive with `CODE_SIGNING_ALLOWED=NO`, then export with manual signing and the profile "MES Avatar App Store" (automatic signing fails: "Cloud signing permission error").
 - **Stores (2026-12-27)**: Play 1.2 (code 3) live for testers (`latest.json` = 3 / 1.2); 1.3 (code 4) + new description sent for review. iPhone 1.1 live; 1.2 (build 5) was never submitted, 1.3 (build 6) replaces it and is submitted. Once Play shows 1.3: `latest.json` avatar 4 / "1.3".
-## 22 games, a game fills the window (2026-12-28, /edits 5571a47aec67)
+## The first 22 games, a game fills the window (2026-12-28, /edits 5571a47aec67)
 
 - **Files**: `games-new.js` = Cross the road, Burger bar, Sledge hill, Gone fishing, The way home, Band time, Sky rings, Hoops, Friends parade, Picture puzzle, Peekaboo; it is loaded last and sets the order of `GAMES`. Further hooks for a game: `up(g, p)` (finger or Space let go), `tap: 1` (Space / Enter = a tap with `{key: 1}`), `step: 1` (one arrow press = one `key` call), `tags` (words for the search). `K.lazy` = a person other than the player, at most one new drawing per frame.
 - **While a game is on show** the box has `is-play`; with `mes-pfill` (always in the app) everything but `.av-stage` is hidden and the stage covers the window, under the status bar and cut-out: `.ag-safe` reads `env(safe-area-inset-*)`, the canvas keeps the game inside and smears its edge colours outwards. On the website a phone goes to Fill window by itself when a game starts (`bigGame`).
@@ -54,3 +61,16 @@
 - **Trap**: `paintActs` ended in a bare `else` for the friends tab; a tab without its own buttons showed "Add a friend". Every tab is named now.
 - **Tests**: a bot plays every game at three sizes. Frame rate on the emulator says little while other sessions build (6 to 60 a second in the same minute); measure `games.debug.tick(20, .016)`: 0.1 to 1.1 ms a frame.
 - **App 1.4**: Android code 5, iPhone build 7. A fresh checkout needs `npx cap sync android` and `npx cap sync ios` first, and `xcodegen generate` again after it (without `ios/App/App/public` it stops with a validation error and the version stays old).
+
+## 104 games with Easy / Normal / Hard (2026-12-30, /edits 184d6e86a456)
+- Files, joined in this order by `js_parts`: `games.js` (the feed, menu, levels, medals), `games-more.js` + `games-new.js` (the first 22), `games-kit.js` (engine for all
+  later games: read its header first), `games-jam.js` (written by `node make-jam.js`, about 1 minute), `games-think.js` (25 puzzles), `games-brain.js` (18), `games-action.js` (30),
+  `games-sport.js` (9), `games-list.js` (kinds, medal goals, speeds and the ORDER; always last).
+- **A new game** = one `K.add({id, name, emo, kind, tags, how, start, tick, ...})` in the pack it belongs to + a bot in `tool_apps_src/avatar-games-tests.js` (it fails without one). It then
+  appears in the list, the search and the feed by itself. `stages: 1` = numbered boards that are kept, `goal` = score for the medal, `spd` = speed per level, `K.lv(g, easy, normal, hard)`.
+- **Saved scores:** Easy is what the 22 games were, so old bests stay under the plain id (`best.hop`); Normal and Hard use `hop:1`, `hop:2`. New players start on Normal (`mem.lvd`).
+- **Names the kit owns on `g`:** `dn, fp, dc, s0, sw, hold, then, cheer, btn, B, op, mark, kb, lv, sp, n, t, W, H, D, u, x`. "One line" once kept its lines in `g.dn` and crashed on the first touch.
+- The kit's solid view (`yaw`) only turns to about 40 degrees: `yaw: PI` is a dark front, not a back. Games that need a runner are seen from the side.
+- Robots must miss sometimes (`g.er`), or a rally never ends. Boards made at random are built backwards from a solution (tidy, pour, flow, arrows, cans) or solved before they are shown
+  (jam, sudoku, ice, boxes): never deal an unchecked board.
+- Tests: `node tool_apps_src/avatar-tests.js` and `node tool_apps_src/avatar-games-tests.js [ids] [--table]` (8 workers, about 40 s: every game x 3 levels x 3 screen sizes, once with a bot and once with random taps).

@@ -5,6 +5,8 @@ const TOP_N = 50;
 const SEARCH_SCAN = 3000;
 const COUNTRIES_SINCE = '2026-11-21'; // first day api/track.js counted countries
 const PAGE_COUNTRIES_SINCE = '2026-11-22'; // first day it counted countries per page (pageviews:pagecountries*)
+const MOVED = require('./_moved.js');   // pages that moved are stored under their first name and shown under today's
+const mine = (site) => /(^|\.)mes\.fm$/i.test(site);
 const PC_SCAN = 20000; // most site|path|CC members read for one ?pc= answer
 
 // Must match the categories api/track.js's detectDevice() / detectSource() can produce.
@@ -19,6 +21,7 @@ const RANGES = {
   all: null,
 };
 
+function asShown(p) { if (mine(p.site)) p.path = MOVED.shown(p.path); return p; }
 function parseMember(member, score) {
   const sep = member.indexOf('|');
   return {
@@ -105,7 +108,7 @@ module.exports = async (req, res) => {
   // country. One union of the range's pagecountries buckets (or the all-time set) + one read, filtered here.
   const pc = String(req.query.pc || '');
   if (pc === 'page' || pc === 'country') {
-    const want = pc === 'page' ? String(req.query.page || '').slice(0, 220) : String(req.query.cc || '').toUpperCase();
+    const want = pc === 'page' ? MOVED.storedMember(String(req.query.page || '').slice(0, 220)) : String(req.query.cc || '').toUpperCase();
     if (pc === 'page' ? !/^[^|]+\|\/.*/.test(want) : !/^[A-Z]{2}$/.test(want)) {
       res.status(400).json({ error: pc === 'page' ? 'invalid page' : 'invalid country' });
       return;
@@ -140,11 +143,11 @@ module.exports = async (req, res) => {
       if (pc === 'page' ? page !== want : cc !== want) continue;
       total += views;
       if (pc === 'page') rows.push({ country: cc, views });
-      else rows.push({ ...parseMember(page, views) });
+      else rows.push(asShown(parseMember(page, views)));
     }
     rows.sort((a, b) => b.views - a.views);
     res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=600');
-    res.status(200).json({ range, pc, [pc === 'page' ? 'page' : 'country']: want, total, rows: rows.slice(0, 300), since: PAGE_COUNTRIES_SINCE, updatedAt: new Date().toISOString() });
+    res.status(200).json({ range, pc, [pc === 'page' ? 'page' : 'country']: MOVED.shownMember(want), total, rows: rows.slice(0, 300), since: PAGE_COUNTRIES_SINCE, updatedAt: new Date().toISOString() });
     return;
   }
 
@@ -247,7 +250,7 @@ module.exports = async (req, res) => {
   let search = null;
   if (words.length) {
     const hits = topPages.filter((p) => {
-      const hay = (p.site + p.path).toLowerCase();
+      const hay = (p.site + p.path + ' ' + asShown({ ...p }).path).toLowerCase();
       return words.every((w) => hay.includes(w));
     });
     search = {
@@ -278,7 +281,7 @@ module.exports = async (req, res) => {
 
   if (slim) {
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    res.status(200).json({ range, topPages, updatedAt: new Date().toISOString() });
+    res.status(200).json({ range, topPages: topPages.map(asShown), updatedAt: new Date().toISOString() });
     return;
   }
 
@@ -370,7 +373,7 @@ module.exports = async (req, res) => {
     range,
     devices: DEVICES,
     sources: SOURCES,
-    topPages,
+    topPages: topPages.map(asShown),
     ...(search ? { search } : {}),
     deviceTotals,
     sourceTotals,

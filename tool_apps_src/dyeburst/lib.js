@@ -1,4 +1,4 @@
-/* MES Bubble Burst (mes.fm/dyeburst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
+/* MES Bubble Burst (mes.fm/bubble-burst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
    BYTE-IDENTICAL COPY at mes.fm/api/_dyeburst-lib.js (the leaderboard replays saved games with it): cp after editing, the tests check.
    Deterministic on purpose: only + - * / sqrt and whole numbers (own sine / cosine, own random numbers), so every browser and the server
    get the same game from the same seed and the same list of actions.
@@ -18,11 +18,11 @@
 	var DAILY_SHOTS = 50, MAX_A = 7600, MID = 800, AMAX = 1600;
 	var LOW = 80, HIGH = 1520;                                       // +-72 degrees: what the page lets you aim at (flatter shots only ping-pong between the walls)
 	/* what coins buy (coins are only ever earned by popping bubbles) */
-	var COST = { dye: 10, brush: 12, bucket: 30, rainbow: 25, bomb: 35, fire: 50, aim: 15, undo: 20, hint: 10, more: 40 };
+	var COST = { dye: 10, brush: 12, bucket: 30, rainbow: 25, bomb: 35, fire: 50, aim: 15, undo: 20, hint: 10, more: 20, more10: 40 };
 	var FIRST = 8;                                                  // rows on a fresh daily / endless / relax board
 	var AIM_SHOTS = 6, MORE_SHOTS = 5, START = 30, HIST = 12;
 	/* action codes (0-4095, two characters each in a saved game) */
-	var A = { swap: 1700, undo: 1701, aim: 1702, more: 1703, hint: 1704, dye: 1710, rainbow: 1720, bomb: 1721, fire: 1722, cancel: 1723, bucket: 1730, paint: 1800 };
+	var A = { swap: 1700, undo: 1701, aim: 1702, more: 1703, hint: 1704, more10: 1705, dye: 1710, rainbow: 1720, bomb: 1721, fire: 1722, cancel: 1723, bucket: 1730, paint: 1800 };
 
 	/* ---------- numbers ---------- */
 	function hash(str) {
@@ -276,9 +276,10 @@
 			if (!was || was.coins < COST.undo || g.over === "win") return null;
 			restore(g, was); g.hist.pop(); pay(g, COST.undo); ev.undo = 1; return ev;
 		}
-		if (code === A.more) {
-			if (g.md !== "l" || g.over !== "shots" || !pay(g, COST.more)) return null;
-			g.lim += MORE_SHOTS; g.over = ""; ev.more = 1; return ev;
+		if (code === A.more || code === A.more10) {                 // five or ten bubbles more, when they have run out (only in levels, so no saved game changes)
+			was = code === A.more10;
+			if (g.md !== "l" || g.over !== "shots" || !pay(g, was ? COST.more10 : COST.more)) return null;
+			g.lim += was ? 2 * MORE_SHOTS : MORE_SHOTS; g.over = ""; ev.more = 1; return ev;
 		}
 		if (g.over) return null;
 		if (code <= AMAX) {

@@ -2379,16 +2379,16 @@ APPS = {
     # with other games; lib.js = words / photo / village model; scene.js = houses and furniture; app.js = the page). Tests: node tool_apps_src/avatar-tests.js.
     "avatar": dict(title="MES Avatar", page_title="Avatar Maker: Create Your Own Avatar, Dress It Up and Build a Village",
                 tag="Make a person, dress them up, give them a home.", accent="#7c4dea", dark="#4f2ba8", tint="#efe7ff",
-                desc="Free avatar maker for kids and grown-ups: choose girl or boy and any age from baby to grandparent, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, decorate houses in your own village, and play 22 mini-games with the person you made.",
+                desc="Free avatar maker for kids and grown-ups: choose girl or boy and any age from baby to grandparent, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, decorate houses in your own village, and play 104 games with the person you made: puzzles, action, sport and memory, each at three levels.",
                 meta_desc="Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.",
-                js_v="6", js_parts=["scene.js", "games.js", "games-more.js", "games-new.js"], pre_js=["/main_js/avatar-kit.js?v=3", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
-    # MES Bubble Burst (2026-12-21, mes.fm/dyeburst; "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
+                js_v="8", js_parts=["scene.js", "games.js", "games-more.js", "games-new.js", "games-kit.js", "games-jam.js", "games-think.js", "games-brain.js", "games-action.js", "games-sport.js", "games-list.js"], pre_js=["/main_js/avatar-kit.js?v=4", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
+    # MES Bubble Burst (2026-12-21, mes.fm/bubble-burst; the page was mes.fm/dyeburst until 2026-12-30, "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
-    "dyeburst": dict(title="MES Bubble Burst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",
+    "bubble-burst": dict(title="MES Bubble Burst", src="dyeburst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",
                 tag="Pop bubbles. Earn coins. Repaint the board.", accent="#7a3df0", dark="#4a1fa3", tint="#efe8ff",
-                desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 100 full boards that can all be won without spending, hearts, blocks, clear glass and other bubble looks, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
-                meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins, repaint the board. 100 levels, hearts, blocks and glass looks, a daily board. Works offline.",
-                js_v="4", js_parts=["levels.js", "ink.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 250 full boards that can all be won without spending, hearts, blocks, clear glass and other bubble looks, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
+                meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins, repaint the board. 250 levels, hearts, blocks and glass looks, a daily board. Works offline.",
+                js_v="5", js_parts=["levels.js", "ink.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Clicker (2026-12-30, mes.fm/clicker, /edits beb2fa41a80d): tool_apps_src/clicker (lib.js = MESClick: the long game + the ranked 60 second Rush, byte-identical
     # copy mes.fm/api/_clicker-lib.js for api/arcade.js; art.js = every drawing; sound.js = every sound). Leaderboard + save copies: main_js/game-kit.js. Tests: clicker-tests.js.
     "clicker": dict(title="MES Clicker", page_title="Clicker Game: Design Your Own Cookie, Key or Duck and Tap Away",
@@ -2416,7 +2416,7 @@ APPS = {
                 tag="Draw a loop. Take the land. Mind your trail.", accent="#d9480f", dark="#a63608", tint="#ffeadd",
                 desc="A free land-capture game in your browser: leave your land, draw a loop with your trail and come home to take everything inside, but do not let anybody snip the trail while you are out. Six modes (classic, two minutes, small arena, teams, party and relaxed), eight maps, computer players from easy to expert, two players on one screen, and 120 skins, trails and effects you buy with coins earned by playing. Touch, mouse, keyboard and gamepad. No real money, and it works offline.",
                 meta_desc="Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 96 skins for coins you earn. Works offline.",
-                js_v="4", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="5", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
     "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",
@@ -2938,7 +2938,7 @@ APP_STORE = {
     "free-kick": ("MES Free Kicks", "https://apps.apple.com/us/app/id6847472156"),
     "landsnip": ("MES Landsnip", "https://apps.apple.com/us/app/id6851357290"),
     "avatar": ("MES Avatar", "https://apps.apple.com/us/app/id6851374973"),
-    "dyeburst": ("MES Bubble Burst", "https://apps.apple.com/us/app/id6850784010"),
+    "bubble-burst": ("MES Bubble Burst", "https://apps.apple.com/us/app/id6850784010"),
     "notes": ("MES Notes", "https://apps.apple.com/us/app/id6851542052"),
     "docx": ("MES Docx", "https://apps.apple.com/us/app/id6851543192"),
     "text": ("MES Text", "https://apps.apple.com/us/app/id6851542766"),

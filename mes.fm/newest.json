@@ -100,22 +100,6 @@
  ],
  "tools": [
   {
-   "href": "/clicker",
-   "title": "Clicker: Design Your Own",
-   "icon": "/img/clicker-logo.png",
-   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
-   "added": "2026-12-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/rock-rumble",
-   "title": "Rock Rumble: Blast the Rocks",
-   "icon": "/img/rock-rumble-logo.png",
-   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
-   "added": "2026-12-30",
-   "kind": "tool"
-  },
-  {
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
    "icon": "/img/jet-ski-racing-logo.png",
@@ -132,10 +116,26 @@
    "kind": "tool"
   },
   {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/password-strength",
    "title": "Password Strength Checker",
    "icon": "/img/password-strength-logo.png",
    "desc": "How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/clicker",
+   "title": "Clicker: Design Your Own",
+   "icon": "/img/clicker-logo.png",
+   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
    "added": "2026-12-30",
    "kind": "tool"
   },
@@ -198,22 +198,6 @@
  ],
  "latest": [
   {
-   "href": "/clicker",
-   "title": "Clicker: Design Your Own",
-   "icon": "/img/clicker-logo.png",
-   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
-   "added": "2026-12-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/rock-rumble",
-   "title": "Rock Rumble: Blast the Rocks",
-   "icon": "/img/rock-rumble-logo.png",
-   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
-   "added": "2026-12-30",
-   "kind": "tool"
-  },
-  {
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
    "icon": "/img/jet-ski-racing-logo.png",
@@ -230,10 +214,26 @@
    "kind": "tool"
   },
   {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/password-strength",
    "title": "Password Strength Checker",
    "icon": "/img/password-strength-logo.png",
    "desc": "How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/clicker",
+   "title": "Clicker: Design Your Own",
+   "icon": "/img/clicker-logo.png",
+   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
    "added": "2026-12-30",
    "kind": "tool"
   },

@@ -1,3 +1,4 @@
+const MOVED = require('./_moved.js');
 const SITE = require('./_site.js');
 const { lastNDayKeys, lastNHourKeys } = require('./_bucket-keys');
 
@@ -68,7 +69,7 @@ module.exports = async (req, res) => {
           Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(SITE.prefixCommands(keys.map((k) => ['ZMSCORE', `${lbPrefix}${k}`, ...pages]))),
+        body: JSON.stringify(SITE.prefixCommands(keys.map((k) => ['ZMSCORE', `${lbPrefix}${k}`, ...pages.map(MOVED.storedMember)]))),
       });
       pageResults = await upstashRes.json();
     } catch {

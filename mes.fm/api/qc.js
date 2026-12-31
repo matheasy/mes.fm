@@ -4,6 +4,7 @@
 //   POST { op: "page", p, ck?, cc?, ask?, skip?, note? }  -> { pages: { p: rec } }   p = one address or a list; ck / cc: true = now, 0 = not checked
 // The edits written on the page are normal items of /api/edits (list "qc", fields pg and pf), so the /edits queue holds them too.
 // Rules in _qc-lib.js (copy of tool_apps_src/qc/lib.js). Stored as one Redis hash (qc:pages, field = address, value = JSON), no expiry.
+const MOVED = require('./_moved.js');
 const Q = require('./_qc-lib.js');
 const { lastNDayKeys } = require('./_bucket-keys');
 
@@ -30,6 +31,8 @@ function parse(flat) {
   return out;
 }
 
+const today = (flat) => (flat || []).map((x, i) => (i % 2 ? x : MOVED.shownMember(String(x))));   // pages that moved: today's address
+
 // req = { method, views, body, origin, contentType }; run(commands) -> results
 async function respond(req, run, now = Date.now()) {
   if (req.method === 'GET' && req.views) {
@@ -41,7 +44,7 @@ async function respond(req, run, now = Date.now()) {
       ['ZREVRANGE', tmp, '0', '-1', 'WITHSCORES'],
       ['DEL', tmp],
     ]);
-    return { status: 200, body: { all: Q.viewsOf(r[0], 'mes.fm'), d30: Q.viewsOf(r[2], 'mes.fm') } };
+    return { status: 200, body: { all: Q.viewsOf(today(r[0]), 'mes.fm'), d30: Q.viewsOf(today(r[2]), 'mes.fm') } };
   }
   if (req.method === 'GET') return { status: 200, body: { pages: parse((await run([['HGETALL', KEY]]))[0]) } };
   if (req.method !== 'POST') return { status: 405, body: { error: 'GET or POST' } };

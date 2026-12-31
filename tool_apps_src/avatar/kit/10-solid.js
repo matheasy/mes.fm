@@ -29,7 +29,7 @@ function eggZ(x, y, g) { var q = 1 - Math.pow(x / (70 + g), 2) - Math.pow((y - 8
 function bumpZ(x, y, cx, cy, rx, ry, h) { var q = 1 - Math.pow((x - cx) / rx, 2) - Math.pow((y - cy) / ry, 2); return q > 0 ? q * q * (3 - 2 * q) * h : 0; }
 function faceZ(x, y, a) { var s = small(a) ? .75 : 1, ax = Math.abs(x); return eggZ(x, y, a.age === "baby" ? 8 : small(a) ? 4 : 2) + bumpZ(x, y, 0, 126, 13, 34, 11 * s) + bumpZ(x, y, 0, 131, 15, 11, 7 * s) + bumpZ(ax, y, 37, 134, 24, 24, 6) + bumpZ(x, y, 0, 155, 24, 13, 4.5) + bumpZ(x, y, 0, 172, 20, 13, 5) + bumpZ(ax, y, 30, 72, 30, 15, 4) - bumpZ(ax, y, 31, 104, 27, 19, 6); }
 var VS = "attribute vec3 p;attribute vec3 n;attribute vec3 t;uniform vec4 v;uniform vec4 r;uniform float m;varying vec2 u;varying vec3 N;varying float A;varying vec3 T;varying vec2 q;" +
-  "void main(){vec3 a=vec3(p.xy,m>0.?p.z:t.z*2.-p.z+9.);vec3 b=vec3(n.xy,m>0.?n.z:-.12*n.z);q=p.xy;u=t.xy;A=1.;" +
+  "void main(){vec3 a=vec3(p.xy,mix(t.z*2.-p.z+9.,p.z,m*.5+.5));vec3 b=vec3(n.xy,m>0.?n.z:-.12*n.z);q=p.xy;u=t.xy;A=1.;" +
   "vec3 c=vec3(a.x,a.y-r.w,a.z);c=vec3(c.x*r.x+c.z*r.y,c.y,-c.x*r.y+c.z*r.x);b=vec3(b.x*r.x+b.z*r.y,b.y,-b.x*r.y+b.z*r.x);float s=sin(r.z),o=cos(r.z);c=vec3(c.x,c.y*o+c.z*s,-c.y*s+c.z*o);b=vec3(b.x,b.y*o+b.z*s,-b.y*s+b.z*o);" +
   "vec3 k=vec3(0.,1.,0.);k=vec3(k.x,k.y*o,-k.y*s);T=k;float w=1.-c.z/2600.;N=b;gl_Position=vec4((c.x-v.x)*v.z,-(c.y+r.w-v.y)*v.w,-c.z/900.*w,w);}";
 var FS = "precision mediump float;uniform sampler2D S;uniform sampler2D O;uniform vec3 g;varying vec2 u;varying vec3 N;varying vec3 T;varying vec2 q;" +
@@ -68,19 +68,20 @@ function solidOf(a, o, px) {
     });
   } finally { SOLID = 0; C = keep; M.grip = mg; }
   // heights
+  var rimY = hatHides(a) === 1 && RIM[a.hat] ? RIM[a.hat][0] : null;      // under a hat the hair behind the head starts as deep as the hat and only then falls back
   var bz = null, sheet = {}; shots.forEach(function (q) { sheet[q.n] = q; }); if (sheet.body) bz = soften(inflate(sheet.body.A, gw, gh, cell), gw, gh, 2);
   shots.forEach(function (q) {
     var z = new Float32Array(gw * gh), b = new Float32Array(gw * gh), u = q.n === "body" ? bz : soften(inflate(q.A, gw, gh, cell), gw, gh, 1), x, y, e; q.z = z; q.b = b;
     for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) {
       e = j * gw + i; x = X0 + i * (X1 - X0) / (gw - 1); y = Y0 + j * (Y1 - Y0) / (gh - 1); var B = bz ? bz[e] : 0, foot = bumpZ(Math.abs(x), y, M.fx * M.kx, M.toe - 6, 34, 34, 26);
       if (q.n === "body") z[e] = u[e] + (u[e] > 0 ? foot : 0);
-      else if (q.n === "behind") { b[e] = -26; z[e] = b[e] + u[e] * .75; }
+      else if (q.n === "behind") { var dn = rimY == null || y > 190 ? 1 : Math.max(0, Math.min(1, (y - rimY + 6) / 70)); dn = dn * (2 - dn); b[e] = 6 - 32 * dn; z[e] = b[e] + u[e] * (.45 + .3 * dn); }
       else if (q.n === "skull") { b[e] = 8; z[e] = 8 + eggZ(x, y, a.age === "baby" ? 13 : 9); } else if (q.n === "head") { var E = faceZ(x, y, a); b[e] = 8; z[e] = E > 0 ? 8 + E : u[e] * .4; }
       else if (q.n === "spec") { b[e] = z[e] = 22 + Math.max(24, eggZ(x * .8, 104, 0)); }
       else if (q.n === "front") { var H1 = eggZ(x, y, a.age === "baby" ? 13 : 10), base = Math.max(H1 ? 8 + H1 : 0, y > 150 ? B * .8 + 6 : 0); var hd = Math.max(0, Math.min(1, (y - 120) / 50)); b[e] = 8 * (1 - hd) + (base + 2) * hd; z[e] = base + Math.min(20, u[e] * .42); }
       else { b[e] = B * .6; z[e] = B + 10 + u[e] * .6; }
     }
-    if (q.n === "front") soften(z, gw, gh, 1); spread(z, b, q.A, gw, gh, q.n === "head" || q.n === "front" || q.n === "spec" || q.n === "held" || q.n === "skull"); if (q.n === "front" || q.n === "body") soften(z, gw, gh, 1); if (q.n === "head") soften(z, gw, gh, 1);
+    if (q.n === "front") soften(z, gw, gh, 1); spread(z, b, q.A, gw, gh, q.n === "head" || q.n === "front" || q.n === "spec" || q.n === "held" || q.n === "skull"); if (q.n === "front" || q.n === "body") soften(z, gw, gh, 1); if (q.n === "behind") soften(z, gw, gh, 2); if (q.n === "head") soften(z, gw, gh, 1);
   });
   // soft shadows a sheet throws on the ones under it, and the shade in the hollows: one small picture per sheet
   shots.forEach(function (q, qi) {
@@ -115,8 +116,10 @@ function solidPic(a, o, V, pw, ph, yaw, pitch) {
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, q.o); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, q.t); g.uniform3f(G.ug, SPEC[q.n], q.n === "head" ? .10 : q.n === "body" ? .07 : .3, 0); g.uniform1f(G.um, m); g.drawElements(g.TRIANGLES, R.n, g.UNSIGNED_SHORT, 0);
   }
   // turned: the far half of the hair and the body shows past the near half, so the backs are drawn first (each sheet mirrored)
-  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "behind") sheet(q, -1); }); R.s.forEach(function (q) { if (q.n === "behind") sheet(q, 1); }); if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "skull") { sheet(q, -1); sheet(q, 1); } });
-  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "front" || q.n === "body") sheet(q, -1); });
+  // and slices between the two halves close the seam along the outline
+  function backs(q) { (q.n === "front" ? [-1] : [-1, -.75, -.5, -.25, 0, .25, .5, .7, .85, .95]).forEach(function (m) { sheet(q, m); }); }
+  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "behind") backs(q); }); R.s.forEach(function (q) { if (q.n === "behind") sheet(q, 1); }); if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "skull") { sheet(q, -1); sheet(q, 1); } });
+  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "front" || q.n === "body") backs(q); });
   R.s.forEach(function (q) { if (q.n !== "behind" && q.n !== "skull") sheet(q, 1); });
   return c;
 }

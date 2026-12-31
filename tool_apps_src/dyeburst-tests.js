@@ -1,4 +1,4 @@
-// node tool_apps_src/dyeburst-tests.js -- MES Bubble Burst: rules (lib.js), the 100 levels, saved games and the leaderboard API (fake Redis + Hive node)
+// node tool_apps_src/dyeburst-tests.js -- MES Bubble Burst: rules (lib.js), the 250 levels, saved games and the leaderboard API (fake Redis + Hive node)
 const fs = require("fs"), path = require("path");
 const D = require("./dyeburst/lib.js"), LV = require("./dyeburst/levels.js");
 let n = 0, bad = 0;
@@ -42,7 +42,10 @@ for (const off of [0, 1]) for (let i = 0; i < D.N; i++) {
 { const g = board("12", 1); D.act(g, A.bomb); eq([D.act(g, A.cancel).cancel, g.coins, g.sp], [1, 200, 0], "a power-up can be handed back before the shot"); eq(D.act(g, A.cancel), null, "only once"); }
 { const g = board("1.2", 1, 2), b0 = D.writeMap(g.b), rs = g.rs; D.act(g, 800); D.act(g, A.undo); eq([D.writeMap(g.b), g.rs, g.n, g.coins, g.load, g.next], [b0, rs, 0, 180, 1, 2], "undo gives the shot back for 20 coins"); eq(D.act(g, A.undo), null, "nothing left to undo"); }
 { const g = board("1.2", 1, 2); D.act(g, A.swap); eq([g.load, g.next], [2, 1], "swap"); D.act(g, A.aim); eq(g.aim, D.AIM_SHOTS, "long aim lasts six shots"); eq(D.act(g, A.aim), null, "and is not sold twice"); }
-{ const g = D.create("l", "t", { level: { map: "1234512345", shots: 1 }, coins: 100 }); D.act(g, 800); eq(g.over, "shots", "out of shots"); eq(D.act(g, 800), null, "no shot after the end"); D.act(g, A.more); eq([g.over, g.lim, g.coins], ["", 6, 60], "five more for 40 coins"); }
+{ const g = D.create("l", "t", { level: { map: "1234512345", shots: 1 }, coins: 100 }); D.act(g, 800); eq(g.over, "shots", "out of shots"); eq(D.act(g, 800), null, "no shot after the end"); D.act(g, A.more); eq([g.over, g.lim, g.coins], ["", 6, 80], "five more for 20 coins"); }
+{ const g = D.create("l", "t", { level: { map: "1234512345", shots: 1 }, coins: 60 }); eq(D.act(g, A.more10), null, "not before the bubbles are gone"); D.act(g, 800); D.act(g, A.more10); eq([g.over, g.lim, g.coins, g.spent], ["", 11, 20, 40], "ten more for 40 coins"); }
+{ const g = D.create("l", "t", { level: { map: "1234512345", shots: 1 }, coins: 39 }); D.act(g, 800); g.coins = 39; eq(D.act(g, A.more10), null, "ten cost 40"); g.coins = 19; eq(D.act(g, A.more), null, "five cost 20"); }
+{ const g = D.create("d", D.dailySeed("2026-12-30"), {}); while (!g.over) D.act(g, 800); g.coins = 99; eq([D.act(g, A.more), D.act(g, A.more10)], [null, null], "no extra bubbles on the ranked boards"); }
 { const g = D.create("l", "t", { level: { map: "12/21", shots: 9, press: 1 }, coins: 0 }); const e = D.act(g, 1500); eq([e.steel, g.b[0], g.b[C], g.off], [1, D.STEEL, 1, 1], "the ceiling comes down"); }
 [NaN, -1, 1650, 4095, 1.5, "800", null].forEach((x) => eq(D.act(board("1", 1), x), null, "refused: " + x));
 
@@ -64,7 +67,8 @@ for (const md of ["e", "d", "z"]) { const g = D.create(md, "x"); eq(D.lowest(g),
   } }
 
 /* every level: its own solution wins without coins, within three stars; the map hangs together; the bot also finds a way in the page */
-eq(LV.length, 100, "100 levels");
+eq(LV.length, 250, "250 levels"); eq(new Set(LV.map((L) => L.map)).size, 250, "no level twice");
+eq(D.hash(LV.slice(0, 100).map((L) => L.map + L.sol + L.shots).join()), 3292181638, "levels 1-100 never change: people have stars on them");
 LV.forEach((L, i) => {
   const x = D.replay("l", "level-" + (i + 1), D.decode(L.sol), { level: L, coins: 0 });
   ok(!x.err && x.g.over === "win" && x.g.n <= L.s3 && L.s3 < L.s2 && L.s2 < L.shots, "level " + (i + 1) + " is won by its solution: " + (x.err || x.g.over + " " + x.g.n));

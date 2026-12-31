@@ -69,6 +69,17 @@ function res() {
   const last = r.body.points[r.body.points.length - 1];
   ok(last.views === 7 && last.c.DE === 5 && last.c.CA === 2, 'series point has c + views');
 
+  // --- a page that moved (api/_moved.js): counted under its first name, shown under today's
+  global.fetch = async (url, o) => { sent = JSON.parse(o.body); return { json: async () => sent.map((c) => ({ result: c[0] === 'ZREVRANGE' ? ['mes.fm|/dyeburst', '9', 'other.org|/dyeburst', '2'] : [] })) }; };
+  sent = null; await track({ method: 'POST', headers: { 'user-agent': ua, origin: 'https://mes.fm' }, body: { site: 'mes.fm', path: '/bubble-burst', device: 'computer', source: 'direct' } }, res());
+  ok(sent && JSON.stringify(sent).includes('mes.fm|/dyeburst') && !JSON.stringify(sent).includes('|/bubble-burst'), 'a view of the new address counts under the old name');
+  r = res(); await stats({ method: 'GET', query: { range: 'all', slim: '1' }, headers: {} }, r);
+  ok(r.body.topPages.map((p) => p.site + p.path).join() === 'mes.fm/bubble-burst,other.org/dyeburst', 'the list shows the new address');
+  r = res(); await stats({ method: 'GET', query: { range: 'all', q: 'bubble burst' }, headers: {} }, r);
+  ok(r.body.topPages.length === 1 && r.body.topPages[0].views === 9, 'search finds it by the new address');
+  r = res(); await series({ method: 'GET', query: { range: '7d', pages: 'mes.fm|/bubble-burst' }, headers: {} }, r);
+  ok(sent.every((c) => c[2] === 'mes.fm|/dyeburst') && !!r.body.series['mes.fm|/bubble-burst'], 'its chart too');
+
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -145,7 +145,6 @@ Notes for AI tools:
 - [MES Bowling](https://mes.fm/bowling): Free 3D bowling game and bowling score calculator for 10-pin, 5-pin, candlepin and duckpin, with a step-by-step guide to scoring strikes and spares.
 - [MES Bridge Builder](https://mes.fm/bridge-builder): Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.
 - [MES Browser Extensions](https://mes.fm/browser): Recommended free browser extensions for Chrome, Brave and Edge: the MES Video Speed Controller, a volume booster, text to speech (read aloud) and a web page archiver,...
-- [MES Bubble Burst](https://mes.fm/dyeburst): Free bubble shooter with a twist: burst bubbles, earn coins, repaint the board. 100 levels, hearts, blocks and glass looks, a daily board. Works offline.
 - [MES Buddhabrot Explorer](https://mes.fm/buddhabrot): Render the Buddhabrot fractal live in your browser: millions of random Mandelbrot orbits are traced and piled into a glowing seated figure.
 - [MES Bulk Image Converter](https://mes.fm/image-converter): Free bulk image converter: convert PNG to JPG, JPG to PNG or WebP in one go. Drop a whole folder, set the quality and size, and download everything as a ZIP.
 - [MES Caesium Fountain Clock](https://mes.fm/fountain-clock): Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back.

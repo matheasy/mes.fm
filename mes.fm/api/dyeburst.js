@@ -1,4 +1,4 @@
-// MES Bubble Burst (mes.fm/dyeburst): the Hive-verified leaderboard, for the daily board and endless games.
+// MES Bubble Burst (mes.fm/bubble-burst): the Hive-verified leaderboard, for the daily board and endless games.
 // Same Upstash Redis as api/blocks.js (UPSTASH_REDIS_REST_URL / _TOKEN); no new environment variable.
 // The rules come from _dyeburst-lib.js, a byte-identical copy of tool_apps_src/dyeburst/lib.js (cp after editing; the tests check).
 //

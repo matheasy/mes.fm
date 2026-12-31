@@ -58,7 +58,7 @@
 	/* ---------- 3. The way home ---------- */
 	var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 	var MAZE = { id: "maze", name: "The way home", emo: "🏡", tags: "maze labyrinth puzzle path", step: 1, how: "Put your finger where you want to walk and find the way to the house. Take the stars on the way.", time: 90, unit: "points",
-		start: function (g) { g.n = 0; this.make(g); },
+		start: function (g) { g.n = [0, 2, 5][g.lv || 0]; this.make(g); },
 		make: function (g) {      // cells with walls: w[y][x] bit 1 = open to the right, bit 2 = open below
 			var land = g.W > g.H, a = Math.min(land ? 7 : 5, (land ? 5 : 3) + (g.n >> 1)), ratio = land ? g.W / g.H : g.H / g.W, b = cl(Math.round(a * ratio * .86), 4, 13), cols = land ? Math.max(a, b) : a, rows = land ? cl(Math.round(cols / ratio / .86), 3, 7) : b, m = [], seen = {}, st = [[0, 0]], x, y; for (y = 0; y < rows; y++) { m.push([]); for (x = 0; x < cols; x++) m[y].push(0); } seen["0,0"] = 1;
 			while (st.length) { var c = st[st.length - 1], o = DIRS.filter(function (d) { var X = c[0] + d[0], Y = c[1] + d[1]; return X >= 0 && Y >= 0 && X < cols && Y < rows && !seen[X + "," + Y]; }); if (!o.length) { st.pop(); continue; } var d = pick(o), X = c[0] + d[0], Y = c[1] + d[1]; if (d[0] > 0) m[c[1]][c[0]] |= 1; else if (d[0] < 0) m[Y][X] |= 1; else if (d[1] > 0) m[c[1]][c[0]] |= 2; else m[Y][X] |= 2; seen[X + "," + Y] = 1; st.push([X, Y]); }
@@ -95,7 +95,7 @@
 	}
 	function tower(c, l, x, y, w, h, top) { bun(c, x, y, w, h * 1.1); y -= h * 1.05; l.forEach(function (k) { food(c, k, x, y, w, h); y -= h * .82; }); if (top) bun(c, x, y + h * .1, w, h * 1.5, 1); return y; }
 	var BURGER = { id: "burger", name: "Burger bar", emo: "🍔", tags: "food cook restaurant shop kitchen chef", how: "Build the burger from the picture, from the bottom up. A wrong layer costs 3 seconds.", time: 75, unit: "burgers",
-		start: function (g) { g.folk = crowd(4); g.n = 0; this.order(g); }, order: function (g) { var n = Math.min(6, 2 + (g.n >> 1) + (g.n > 0 ? 1 : 0)), l = ["patty"], i; for (i = 1; i < n; i++) l.push(pick(FOOD.filter(function (f) { return f[0] !== l[l.length - 1]; }))[0]); if (Math.random() < .5) l.reverse(); g.want = l; g.got = []; g.gone = 0; g.come = 1; g.bad = {}; },
+		start: function (g) { g.folk = crowd(4); g.n = [0, 3, 7][g.lv || 0]; this.order(g); }, order: function (g) { var n = Math.min(6, 2 + (g.n >> 1) + (g.n > 0 ? 1 : 0)), l = ["patty"], i; for (i = 1; i < n; i++) l.push(pick(FOOD.filter(function (f) { return f[0] !== l[l.length - 1]; }))[0]); if (Math.random() < .5) l.reverse(); g.want = l; g.got = []; g.gone = 0; g.come = 1; g.bad = {}; },
 		cells: function (g) { var land = g.W > g.H * 1.25, p = 8, l = [], i, w, x0, y0; if (land) { w = Math.min((g.H - 70 - 2 * p) / 3, g.W * .15); x0 = g.W - 12 - 2 * w - p; y0 = 60 + (g.H - 70 - 3 * w - 2 * p) / 2; for (i = 0; i < 6; i++) l.push([x0 + (i % 2) * (w + p), y0 + (i >> 1) * (w + p), w]); } else { w = Math.min((g.W - 4 * p) / 3, (g.H * .3 - 2 * p) / 2, 170); x0 = (g.W - 3 * w - 2 * p) / 2; for (i = 0; i < 6; i++) l.push([x0 + (i % 3) * (w + p), g.H - 10 - (2 - Math.floor(i / 3)) * w - (i < 3 ? p : 0), w]); } return l; },
 		tick: function (g, dt) {
 			var c = g.x, u = g.u, cells = this.cells(g), land = g.W > g.H * 1.25, sw = land ? cells[0][0] - 8 : g.W, sh = land ? g.H : cells[0][1] - 6, i, cy = sh * .8; g.come = Math.max(0, g.come - dt * 2.6); if (g.gone > 0 && (g.gone -= dt) <= 0) { g.n++; this.order(g); } g.ok = Math.max(0, (g.ok || 0) - dt);
@@ -141,7 +141,7 @@
 	/* ---------- 7. Hoops ---------- */
 	var HOOPS = { id: "hoops", name: "Hoops", emo: "🏀", tags: "ball basketball sport throw", how: "Put your finger on the picture and move it: the dots show the way of the ball. Let go to throw.", time: 60,
 		start: function (g) { this.place(g); g.b = null; g.aim = null; g.cheer = 0; },
-		place: function (g) { g.hx = g.W * rnd(.56, .82); g.hy = g.H * rnd(.3, .48); g.hv = g.score > 7 ? pick([-1, 1]) * rnd(20, 50) : 0; }, from: function (g) { return { x: g.W * .2 + 16 * g.u, y: g.H * .88 - 128 * g.u }; },
+		place: function (g) { g.hx = g.W * rnd(.56, .82); g.hy = g.H * rnd(.3, .48); g.hv = g.score > [7, 3, -1][g.lv || 0] ? pick([-1, 1]) * rnd(20, 50) : 0; }, from: function (g) { return { x: g.W * .2 + 16 * g.u, y: g.H * .88 - 128 * g.u }; },
 		shot: function (g, a) { var f = this.from(g), G0 = 1500 * g.u, top = Math.min(a.y, f.y - 30 * g.u), vy = -Math.sqrt(2 * G0 * (f.y - top)), t = -vy / G0; return { x: f.x, y: f.y, vx: cl((a.x - f.x) / t, -900 * g.u, 1100 * g.u), vy: vy, a: 0, t: 0 }; },
 		tick: function (g, dt) {
 			var c = g.x, u = g.u, W = g.W, H = g.H, fl = H * .88, s = 190 * u, i, me1 = this, R = 39 * u, f = this.from(g); g.cheer = Math.max(0, g.cheer - dt); g.net = Math.max(0, (g.net || 0) - dt * 2.5); if (g.hv) { g.hx += g.hv * u * dt; if (g.hx > W - R * 1.3 - 14 * u || g.hx < W * .46) { g.hv *= -1; g.hx = cl(g.hx, W * .46, W - R * 1.3 - 14 * u); } } g.hx = Math.min(g.hx, W - R * 1.3 - 14 * u);
@@ -177,7 +177,7 @@
 
 	/* ---------- 9. Picture puzzle ---------- */
 	var PUZZLE = { id: "puzzle", name: "Picture puzzle", emo: "🧩", tags: "jigsaw think pieces", how: "The picture fell apart. Tap two pieces to change their places. Every finished picture brings a bigger one and more time.", time: 60, unit: "pieces",
-		start: function (g) { g.n = 0; this.make(g); },
+		start: function (g) { g.n = [0, 1, 3][g.lv || 0]; this.make(g); },
 		make: function (g) { var l = [[2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5]][Math.min(5, g.n)], n, i; g.cols = l[0]; g.rows = l[1]; n = l[0] * l[1]; g.a = Object.assign(plain(g.n % 2 ? L.surprise({}, Math.floor(Math.random() * 1e9)) : g.av), { pose: pick(["wave", "star", "hips", "both"]) }); g.hue = pick([["#ffd6ec", "#b9a2ff"], ["#c9f2ff", "#7cc4ff"], ["#fff1b8", "#ffb08a"], ["#d8f7cf", "#6fd0a5"]]); g.p = []; for (i = 0; i < n; i++) g.p.push(i); do { g.p.sort(function () { return Math.random() - .5; }); } while (g.p.some(function (v, i) { return v === i; }) && Math.random() < .97); if (g.p.every(function (v, i) { return v === i; })) g.p.push(g.p.shift()); g.sel = -1; g.fin = 0; g.key1 = 0; g.sheet = null; },
 		geo: function (g) { var top = Math.max(58, 60 * g.u), h = Math.min(g.H - top - 14, (g.W - 20) * 1.22), w = h / 1.22; if (w > g.W - 20) { w = g.W - 20; h = w * 1.22; } return { x: (g.W - w) / 2, y: top + (g.H - top - 10 - h) / 2, w: w, h: h }; },
 		sheetOf: function (g, q) {      // the whole picture once, cut up while drawing

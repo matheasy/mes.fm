@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 06:33:16 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:41:38 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Jet Ski Racing</title>
+    <link>https://mes.fm/jet-ski-racing</link>
+    <guid isPermaLink="true">https://mes.fm/jet-ski-racing</guid>
+    <pubDate>Thu, 31 Dec 2026 06:41:38 GMT</pubDate>
+    <category>Tools</category>
+    <description>3D jet ski and speedboat races on real waves: five courses, five rivals, time trials</description>
+    <media:thumbnail url="https://mes.fm/img/jet-ski-racing-logo.png"/>
+  </item>
   <item>
     <title>Math Duel: Make 24</title>
     <link>https://mes.fm/math-duel</link>
@@ -22,6 +31,15 @@
     <media:thumbnail url="https://mes.fm/img/math-duel-logo.png"/>
   </item>
   <item>
+    <title>Rock Rumble: Blast the Rocks</title>
+    <link>https://mes.fm/rock-rumble</link>
+    <guid isPermaLink="true">https://mes.fm/rock-rumble</guid>
+    <pubDate>Thu, 31 Dec 2026 06:26:05 GMT</pubDate>
+    <category>Tools</category>
+    <description>Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.</description>
+    <media:thumbnail url="https://mes.fm/img/rock-rumble-logo.png"/>
+  </item>
+  <item>
     <title>Password Strength Checker</title>
     <link>https://mes.fm/password-strength</link>
     <guid isPermaLink="true">https://mes.fm/password-strength</guid>
@@ -29,6 +47,15 @@
     <category>Tools</category>
     <description>How long would your password hold? See it for real attackers, with examples, quantum computers explained, and a maker of strong passwords. Nothing is sent.</description>
     <media:thumbnail url="https://mes.fm/img/password-strength-logo.png"/>
+  </item>
+  <item>
+    <title>Clicker: Design Your Own</title>
+    <link>https://mes.fm/clicker</link>
+    <guid isPermaLink="true">https://mes.fm/clicker</guid>
+    <pubDate>Thu, 31 Dec 2026 06:14:40 GMT</pubDate>
+    <category>Tools</category>
+    <description>Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.</description>
+    <media:thumbnail url="https://mes.fm/img/clicker-logo.png"/>
   </item>
   <item>
     <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
@@ -445,15 +472,6 @@
     <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
   </item>
   <item>
-    <title>Bubble Burst</title>
-    <link>https://mes.fm/dyeburst</link>
-    <guid isPermaLink="true">https://mes.fm/dyeburst</guid>
-    <pubDate>Tue, 22 Dec 2026 06:29:39 GMT</pubDate>
-    <category>Tools</category>
-    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 100 levels, hearts, blocks and glass looks, a daily board, endless mode and power-ups.</description>
-    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
-  </item>
-  <item>
     <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
     <link>https://mes.fm/wesley-clark-ai-911-2027</link>
     <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
@@ -713,24 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 15 I have uploaded Dr. Judy Wood’s presentation from the 2012 Breakthrough Energy Movement (BEM) Conference in Holland, and which is titled…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u5ZEehFPDvLN2xaCqtYz9H3qjn2eQEWZs28ZPinw1zinMTE6egMGKy9RKVzT1Q96fdG.jpeg"/>
-  </item>
-  <item>
-    <title>Part 14: Building 7 Turning to Dust for Over 7 Hours (Fast Forward 45X Speed)</title>
-    <link>https://mes.fm/911truth-14-building-7-dust-45x</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-14-building-7-dust-45x</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 14 I have compiled together in chronological order what may very well be the most complete picture of what actually happened to Building 7…</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmcmFDY2ZSxhiYLhQFPSBCma1E1hqB1hiaTF5BWrbC6H1b/#911Truth%20Part%2014%20WTC%207%20Fast%20Forward.jpeg"/>
-  </item>
-  <item>
-    <title>Part 12: Gen. Wesley Clark Reveals Middle East Invasion Was Pre-Planned &amp; Iran is NEXT</title>
-    <link>https://mes.fm/911truth-12-wesley-clark-middle-east</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-12-wesley-clark-middle-east</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 12 I have uploaded the infamous March 2, 2007 interview between Democracy Now’s Amy Goodman and Retired US General Wesley Clark regarding…</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmXHy3h4rPzhZkyfbBs42PzagPAjoTNSfVK5DZJv3PsYFK/#911Truth%20Part%2012%20General%20Wesley%20Clark%207%20Countries%205%20Years.jpeg"/>
   </item>
 </channel>
 </rss>

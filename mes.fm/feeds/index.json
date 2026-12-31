@@ -9,12 +9,22 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-30T23:33:16-07:00",
-   "newest": "Math Duel: Make 24",
+   "updated": "2026-12-30T23:41:38-07:00",
+   "newest": "MES Jet Ski Racing",
    "latest": [
+    {
+     "t": "MES Jet Ski Racing",
+     "l": "https://mes.fm/jet-ski-racing",
+     "d": "2026-12-30"
+    },
     {
      "t": "Math Duel: Make 24",
      "l": "https://mes.fm/math-duel",
+     "d": "2026-12-30"
+    },
+    {
+     "t": "Rock Rumble: Blast the Rocks",
+     "l": "https://mes.fm/rock-rumble",
      "d": "2026-12-30"
     },
     {
@@ -23,19 +33,9 @@
      "d": "2026-12-30"
     },
     {
-     "t": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
-     "l": "https://mes.fm/usa-bombs-cuba",
-     "d": "2026-12-29"
-    },
-    {
-     "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
-     "l": "https://mes.fm/new-hive-apps",
-     "d": "2026-12-29"
-    },
-    {
-     "t": "BMI Tracker",
-     "l": "https://mes.fm/bmi-tracker",
-     "d": "2026-12-29"
+     "t": "Clicker: Design Your Own",
+     "l": "https://mes.fm/clicker",
+     "d": "2026-12-30"
     }
    ]
   },
@@ -48,12 +48,22 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-30T23:33:16-07:00",
-   "newest": "Math Duel: Make 24",
+   "updated": "2026-12-30T23:41:38-07:00",
+   "newest": "MES Jet Ski Racing",
    "latest": [
+    {
+     "t": "MES Jet Ski Racing",
+     "l": "https://mes.fm/jet-ski-racing",
+     "d": "2026-12-30"
+    },
     {
      "t": "Math Duel: Make 24",
      "l": "https://mes.fm/math-duel",
+     "d": "2026-12-30"
+    },
+    {
+     "t": "Rock Rumble: Blast the Rocks",
+     "l": "https://mes.fm/rock-rumble",
      "d": "2026-12-30"
     },
     {
@@ -62,19 +72,9 @@
      "d": "2026-12-30"
     },
     {
-     "t": "BMI Tracker",
-     "l": "https://mes.fm/bmi-tracker",
-     "d": "2026-12-29"
-    },
-    {
-     "t": "MES Setup for Brave",
-     "l": "https://mes.fm/brave-setup",
-     "d": "2026-12-29"
-    },
-    {
-     "t": "MES Keys",
-     "l": "https://mes.fm/keys",
-     "d": "2026-12-29"
+     "t": "Clicker: Design Your Own",
+     "l": "https://mes.fm/clicker",
+     "d": "2026-12-30"
     }
    ]
   },

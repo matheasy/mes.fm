@@ -32,7 +32,7 @@ HUBS = {"browser", "pdf-tools", "kids", "materials"}
 
 
 # Pages that moved to a shorter address: their old address's first commit is their "added" date.
-RENAMED = {"record": "screen-recorder"}
+RENAMED = {"record": "screen-recorder", "bubble-burst": "dyeburst"}
 
 
 def norm(href):
