@@ -564,7 +564,7 @@ var G3 = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	/* how the whole graph looks: [normal, least, most] or [text] */
-	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], gn: [20, 4, 60], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], gn: [20, 4, 60], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], al: [1, 0, 1], nm: [1, 0, 1], nu: [1, 0, 1], an: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], mk: [1, 0, 1], ms: [26, 10, 120], mx: [100, 0, 100], my: [0, 0, 100], mc: [''], mt: [''], xn: [''], yn: [''], zn: [''], ti: [''] };
 	function styleOf(o) {   // links come from strangers: only sane values
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
@@ -1703,8 +1703,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-type').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); typeEnd(true); } else if (e.key === 'Escape') { e.preventDefault(); typeEnd(false); } });
 	$('g3-type').addEventListener('blur', function () { typeEnd(true); });
 
+	/* your own words on the picture, mes.fm/3d to begin with (main_js/graph-mark.js) */
+	var mark = window.MESMark ? MESMark.make({ stage: $('g3-stage'), text: 'mes.fm/3d', say: toast, get: function () { return St; }, set: setMark }) : null;
+	function setMark(o, done) { St = G3.styleOf(Object.assign({}, St, o)); if (done !== false) { fmtPaint(); saveSoon(); } }
+	if (window.MESColors) MESColors.attach(panel, 'input[data-k=mc]', { home: layoutEl, first: ['#e11d48'].concat(G3.PALETTE) });
 	/* Format: how the whole graph looks */
-	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu', 'an'];   // WORDS: what a look leaves as it is
+	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa', 'al', 'nm', 'nu', 'an', 'mk', 'mt', 'ms', 'mx', 'my', 'mc'];   // WORDS: what a look leaves as it is
 	function sl(k, name, st) { var d = G3.STYLE[k]; return '<label class="g3-sl">' + name + '<input type="range" data-k="' + k + '" min="' + d[1] + '" max="' + d[2] + '" step="' + st + '"><output></output></label>'; }
 	function ck(k, name) { return '<label class="g3-ck"><input type="checkbox" data-k="' + k + '"> ' + name + '</label>'; }
 	function tx(k, name, ph) { return '<label class="g3-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
@@ -1717,13 +1721,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + ck('an', 'Names from the equation: P(L, K) gives L, K, P') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
 			'<h4>Numbers</h4>' + sl('fs', 'Size', 1) + ck('b', 'Bold') +
 			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
-			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
+			(mark ? mark.fields(ck, tx, sl) : '') + '<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + '<div class="g3-acts"><button type="button" class="tu-btn tu-btn--ghost g3-reset" data-reset="1">Reset to defaults</button></div><p class="g3-small">Your equations, colours and labels stay.</p>')) return;
 		fmtPaint();
 	};
 	function labelable() { return rows.filter(function (r) { return r.text.trim() && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind); }); }
 	function fmtPaint() {
+		if (mark) mark.paint();
 		trPaint(); if (openP !== 'fmt') return;
-		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
+		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') mark.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
 		['xn', 'yn', 'zn'].forEach(function (k, i) { panel.querySelector('[data-k=' + k + ']').placeholder = St.an && autoN ? autoN[i] : 'xyz'[i]; });
 		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
@@ -1732,7 +1737,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function styled(o) { var cw = St.cw, gn = St.gn; St = G3.styleOf(o); axPaint(); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw || gn !== St.gn) scheduleBuild(false); } requestRender(); saveSoon(); }
 	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
 	panel.addEventListener('input', function (e) {
-		var i = e.target; if (openP !== 'fmt') return;
+		var i = e.target; if (openP !== 'fmt') return; var mv = mark && mark.value(i); if (mv) { setMark(mv); return; }
 		if (i.dataset.opt) { opts[i.dataset.opt] = i.checked; paintToggles(); buildHelpers(); saveSoon(); return; }
 		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
@@ -1741,7 +1746,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
-		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.style = 's'; r.wire = -1; r.op = null; r.lz = 0; }); opts.box = opts.grid = true; paintToggles(); if (!trShown) setTrBar(true); styled({}); toast('Back to the default look. Undo brings yours back.'); return; }
+		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.style = 's'; r.wire = -1; r.op = null; r.lz = 0; }); opts.box = opts.grid = true; paintToggles(); if (!trShown) setTrBar(true); styled({ mt: St.mt, mc: St.mc }); toast('Back to the default look. Undo brings yours back.'); return; }
 		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); WORDS.forEach(function (k) { o[k] = St[k]; }); styled(o); }
 		else if (b.dataset.v) styled(withK(b.parentNode.dataset.k, +b.dataset.v));
 	});
@@ -1775,6 +1780,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				ctx.font = l.font; ctx.fillStyle = l.color; ctx.fillText(l.el.textContent, l.sx, l.sy);
 			});
 			if (o.eq) list(dk);
+			if (mark) mark.draw(ctx, W, H);
 		} finally {
 			asDark = null; clear = false; W = keep.W; H = keep.H; cam.dist = keep.dist; hoverDot.visible = keep.dot; renderer.setPixelRatio(keep.pr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); look(); draw();
 		}

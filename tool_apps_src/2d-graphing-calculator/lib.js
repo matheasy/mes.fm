@@ -363,7 +363,7 @@ var GC = (function () {
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function n3(v) { return String(+(+v).toPrecision(4)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
 	// what the style of the graph may hold: [default, lowest, highest] or [default text]
-	var STYLE = { ax: [1.5, 0, 8], fs: [12, 8, 40], b: [0, 0, 1], nu: [1, 0, 1], gr: [2, 0, 2], gw: [1, 0.5, 4], ar: [0, 0, 1], lw: [2.5, 0.5, 12], sh: [27, 0, 100], ls: [15, 8, 48], pi: [0, 0, 1], pa: [0, 0, 2], kp: [1, 0, 1], an: [1, 0, 1], xn: [''], yn: [''], ti: [''] };
+	var STYLE = { ax: [1.5, 0, 8], fs: [12, 8, 40], b: [0, 0, 1], nu: [1, 0, 1], gr: [2, 0, 2], gw: [1, 0.5, 4], ar: [0, 0, 1], lw: [2.5, 0.5, 12], sh: [27, 0, 100], ls: [15, 8, 48], pi: [0, 0, 1], pa: [0, 0, 2], kp: [1, 0, 1], an: [1, 0, 1], mk: [1, 0, 1], ms: [26, 10, 120], mx: [100, 0, 100], my: [0, 0, 100], mc: [''], mt: [''], xn: [''], yn: [''], ti: [''] };
 	function styleOf(o) {
 		var r = {};
 		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });

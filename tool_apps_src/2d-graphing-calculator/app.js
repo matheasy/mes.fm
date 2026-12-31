@@ -624,6 +624,10 @@
 	}
 	function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+	/* your own words on the picture, mes.fm/2d to begin with (main_js/graph-mark.js) */
+	var mark = window.MESMark ? MESMark.make({ stage: $('gc-stage'), text: 'mes.fm/2d', say: toast, get: function () { return St; }, set: setMark }) : null;
+	function setMark(o, done) { St = GC.styleOf(Object.assign({}, St, o)); if (done !== false) { fmtPaint(); saveSoon(); } }
+	if (window.MESColors) MESColors.attach(panel, 'input[data-k=mc]', { home: layoutEl, first: ['#e11d48'].concat(GC.PALETTE) });
 	/* Format: how the whole graph looks */
 	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 22, b: 1, lw: 6, ls: 26, gw: 1.5, gr: 1, sh: 32, ar: 1 }], ['Textbook', { ax: 2, fs: 15, gr: 0, ar: 1, lw: 2.5, ls: 17, xn: 'x', yn: 'y', kp: 0 }], ['Clean', { ax: 1.5, fs: 14, gr: 0, kp: 0, lw: 3.5 }]];
 	function seg(k, L) { return '<div class="gc-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
@@ -636,26 +640,27 @@
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x, time (s) &hellip;') + tx('yn', 'Name of y', 'y, height (m) &hellip;') + ck('an', 'Names from the equation: s(t) gives t and s') +
 			'<h4>Numbers</h4>' + ck('nu', 'Show') + sl('fs', 'Size', 1) + ck('b', 'Bold') + ck('pi', 'Count x in &pi; (&pi;/2, &pi;, 2&pi;)') +
 			'<h4>Grid and background</h4>' + seg('gr', [[2, 'Fine'], [1, 'Main lines'], [0, 'None']]) + sl('gw', 'Thickness', 0.5) + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) +
-			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + sl('sh', 'Shading', 1) + ck('kp', 'Dots at zeros, tops and crossings') + '<div class="gc-acts"><button type="button" class="tu-btn tu-btn--ghost gc-reset" data-reset="1">Reset to defaults</button></div><p class="gc-small">Your equations, colours and labels stay.</p>')) return;
+			(mark ? mark.fields(ck, tx, sl) : '') + '<h4>More</h4>' + tx('ti', 'Title', 'over the graph') + sl('sh', 'Shading', 1) + ck('kp', 'Dots at zeros, tops and crossings') + '<div class="gc-acts"><button type="button" class="tu-btn tu-btn--ghost gc-reset" data-reset="1">Reset to defaults</button></div><p class="gc-small">Your equations, colours and labels stay.</p>')) return;
 		fmtPaint();
 	};
 	function fmtPaint() {
+		if (mark) mark.paint();
 		if (openP !== 'fmt') return;
-		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (i.dataset.k === 'sh' ? '%' : ''); });
+		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'color') mark.show(panel); else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (i.dataset.k === 'sh' ? '%' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.gc-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
 		var L = rows.filter(function (r) { return r.text.trim() && r.desc && r.desc.kind !== 'param'; }), a = panel.querySelector('[data-all]'), n = L.filter(function (r) { return r.lab; }).length; a.checked = n > 0 && n === L.length; a.indeterminate = n > 0 && n < L.length;
-		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = GC.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return k === 'ti' || k === 'xn' || k === 'yn' || k === 'pi' || k === 'pa' || k === 'an' || s[k] === St[k]; }))); });
+		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = GC.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return k === 'ti' || k === 'xn' || k === 'yn' || k === 'pi' || k === 'pa' || k === 'an' || /^m[ktsxyc]$/.test(k) || s[k] === St[k]; }))); });
 	}
 	function styled() { axPaint(); fmtPaint(); draw(); saveSoon(); if (optOpen) renderRows(); }
 	panel.addEventListener('input', function (e) {
-		var i = e.target; if (openP !== 'fmt') return;
+		var i = e.target; if (openP !== 'fmt') return; var mv = mark && mark.value(i); if (mv) { setMark(mv); return; }
 		if (i.dataset.all) { rows.forEach(function (r) { r.lab = i.checked && r.desc && r.desc.kind !== 'param'; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); styled(); return; }
 		if (!i.dataset.k) return; var v = {}; Object.keys(St).forEach(function (k) { v[k] = St[k]; }); v[i.dataset.k] = i.type === 'checkbox' ? +i.checked : i.value; St = GC.styleOf(v); styled();
 	});
 	panel.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
-		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.w = r.d = r.lz = 0; r.f = null; }); St = GC.styleOf({}); styled(); toast('Back to the default look. Undo brings yours back.'); return; }
-		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); ['ti', 'xn', 'yn', 'pi', 'pa'].forEach(function (k) { if (St[k]) o[k] = St[k]; }); o.an = St.an; St = GC.styleOf(o); styled(); }
+		if (b.dataset.reset) { if (saveTimer) saveNow(); rows.forEach(function (r) { r.w = r.d = r.lz = 0; r.f = null; }); St = GC.styleOf({ mt: St.mt, mc: St.mc }); styled(); toast('Back to the default look. Undo brings yours back.'); return; }
+		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); ['ti', 'xn', 'yn', 'pi', 'pa'].forEach(function (k) { if (St[k]) o[k] = St[k]; }); ['an', 'mk', 'mt', 'ms', 'mx', 'my', 'mc'].forEach(function (k) { o[k] = St[k]; }); St = GC.styleOf(o); styled(); }
 		else if (b.dataset.v) { St = GC.styleOf(Object.assign({}, St, (function () { var q = {}; q[b.parentNode.dataset.k] = +b.dataset.v; return q; })())); styled(); }
 	});
 
@@ -670,7 +675,7 @@
 			ctx = cv.getContext('2d'); W = w / k; H = h / k; dpr = k * m; trace = null; overLabel = null; moving = false; clear = o.bg === 'none';
 			var f = Math.min(W / keep.W, H / keep.H); view = { cx: keep.v.cx, cy: keep.v.cy, sx: keep.v.sx * f, sy: keep.v.sy * f };
 			if (o.bg !== 'page') St = Object.assign({}, St, { pa: o.bg === 'dark' ? 2 : 1 });
-			corner = o.eq ? list(true) : null; paint(false); if (corner) list();
+			corner = o.eq ? list(true) : null; paint(false); if (corner) list(); if (mark) mark.draw(ctx, W, H);
 		} finally { W = keep.W; H = keep.H; dpr = keep.dpr; ctx = keep.ctx; view = keep.v; St = keep.st; trace = keep.tr; moving = keep.m; overLabel = keep.o; labels = keep.l; clear = false; corner = null; }
 		return cv;
 		function list(measure) {   // the equations in a corner, each with its colour
