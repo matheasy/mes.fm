@@ -22,3 +22,10 @@ Made for little fingers: tap the picture to hear it again, swipe for the next ca
 Safe and private: no ads, no in-app purchases, no accounts, no tracking and no internet needed. Every picture, sound and voice is built into the app.
 
 Made by Math Easy Solutions (mes.fm).
+
+## What's new in 1.2
+
+• Animal sounds: 45 animals on one board.
+• An animal alphabet: tap a letter, see the animal, hear its name and sound.
+• New game: Guess the sound.
+• Animal flash cards you can print.

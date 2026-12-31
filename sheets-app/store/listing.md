@@ -40,3 +40,7 @@ First release: open, edit, save and print spreadsheets on your phone, offline.
 
 ## Privacy answers (both stores)
 No data collected, no data shared. Play: no ads, 13+, all content questions No, no advertising id, no sign-in.
+
+## What's new in 1.2
+
+• The + beside the tabs opens the start screen as a tab: a new sheet, a file or one of your recent ones.

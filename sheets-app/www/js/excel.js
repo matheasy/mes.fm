@@ -7349,7 +7349,7 @@
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
 		if (!u8 || !u8.length) { note(esc(name) + " is empty (0 bytes): there is nothing in it to open. A save may have been cut short. Look for an older copy: <b>Save &#9662; &rarr; Version history</b> here, or the file's version history on OneDrive / Dropbox.", true); return Promise.resolve(); }
-		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty && (!f.bytes || f.locked || sameBytes(f.bytes, u8)) : t.name === name && t.size === u8.length; }); if (same) { note(""); switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
+		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty && (!f.bytes || f.locked || sameBytes(f.bytes, u8)) : t.name === name && t.size === u8.length; }); if (same) { note(""); if (!cur) startOn = false; switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
 		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
 		if (enc) return unlock(u8, name, enc).then(function (r) { if (r) return openBytes(r.plain, name, Object.assign({}, opt, { locked: u8, pw: r.pw })); });
@@ -7601,13 +7601,15 @@
 	function recentHtml(all) { return all.map(function (r) { return '<div class="xl-ritem"><button type="button" class="xl-ropen" data-k="' + esc(r.k) + '" title="' + esc(r.n) + '"><b>' + esc(r.n) + "</b><small>" + esc(r.s) + '</small></button><button type="button" class="xl-link" data-del="' + esc(r.k) + '" aria-label="Forget ' + esc(r.n) + '">Forget</button></div>'; }).join(""); }
 	function showRecent() {
 		$("xl-remember").checked = !!S.remember;
-		return recentItems().then(function (all) { $("xl-recent").hidden = !all.length; $("xl-rlist").innerHTML = recentHtml(all); return all; });
+		return recentItems().then(function (all) { $("xl-recent").hidden = !all.length; $("xl-rlist").innerHTML = recentHtml(all); var q = $("xl-rfind"); q.hidden = all.length < 10; if (q.hidden) q.value = ""; rfind(); return all; });
 	}
+	function rfind() { var w = $("xl-rfind").value.trim().toLowerCase(); [].forEach.call($("xl-rlist").querySelectorAll(".xl-ritem"), function (d) { d.hidden = d.textContent.toLowerCase().indexOf(w) < 0; }); }
+	$("xl-rfind").oninput = rfind;
 	function recentClick(e) {
 		var o = e.target.closest("[data-k]"), d = e.target.closest("[data-del]"), R = window.MESXLRecent, inMenu = !!e.target.closest("#xl-recmenu");
 		if (d) { e.stopPropagation(); (R ? R.forget(d.getAttribute("data-del")) : recentDel(d.getAttribute("data-del"))).then(showRecent).then(function () { if (inMenu) recentMenu(); }); return; }
 		if (!o) return; closeMenus(); var k = o.getAttribute("data-k"); if (R) { R.open(k); return; }
-		var ot = tabs.find(function (t) { return t.key === k; }); if (ot) { switchTab(ot); return; }
+		var ot = tabs.find(function (t) { return t.key === k; }); if (ot) { if (!cur) startOn = false; switchTab(ot); return; }
 		recentList().then(function (all) {
 			var r = all.find(function (x) { return x.key === k; }); if (!r) return;
 			if (r.bytes) openBytes(new Uint8Array(r.bytes), r.name, { key: r.key, draft: r.draft, draftLost0: r.draftLost });
@@ -7633,6 +7635,9 @@
 	   IndexedDB (original bytes + the autosaved edits), so they come back after the computer was turned off. Tabs not looked at yet
 	   after a restart are "lazy": they are read from IndexedDB when clicked. */
 	var SKEY = "mes-excel:session", tabs = [], cur = null, sesT = 0, tpT = 0;
+	/* the + after the tabs: the start screen (drop area, new, recent files) as a tab of its own. startOn = it is in the strip; it is the one on
+	   screen when cur is null. A file opened from it takes its place; startFrom = the tab to go back to when it is closed. */
+	var startOn = false, startFrom = null;
 	function openTabKeys() { var o = {}; tabs.forEach(function (t) { o[t.key] = 1; }); return o; }
 	function tabFile(t) { return t === cur ? file : t.file; }
 	// the place in every sheet looked at (s: sheet name -> actual row, column, scroll), so a refresh brings each one back
@@ -7664,6 +7669,7 @@
 	function tabFor(f, opt) {
 		var t = opt.tab || tabs.find(function (x) { return x.key === f.key; }) || null;
 		if (cur && t === cur) return;
+		if (!cur && !opt.tab) startOn = false;   // opened from the start tab
 		if (cur && !t && !cur.lazy && file && file.kind === "new" && !file.dirty) t = cur;   // an untouched blank sheet is replaced
 		else snap();
 		if (!t) { t = { key: f.key }; tabs.splice(cur ? tabs.indexOf(cur) + 1 : tabs.length, 0, t); }
@@ -7773,6 +7779,16 @@
 		if (n && !auto) toast(n === 1 ? "1 password file locked" : n + " password files locked");
 		else if (!n && !auto) toast("No open password file to lock");
 	}
+	function showStart() {
+		if (!tabs.length || !cur) { if (tabs.length) startOn = true; renderTabs(); $("xl-e-open").focus({ preventScroll: true }); return Promise.resolve(); }
+		var go = leaveCur(); if (!go) return Promise.resolve();
+		return go.then(function () { snap(); startFrom = cur; startOn = true; closeMenus(); closeTf(); pvClose(); verClose(); note(""); showEmpty(); renderTabs(); sessionSoon(); emptyEl.scrollTop = 0; $("xl-e-open").focus({ preventScroll: true }); });
+	}
+	function closeStart() {
+		startOn = false; var t = tabs.indexOf(startFrom) >= 0 ? startFrom : tabs[tabs.length - 1]; startFrom = null;
+		if (cur || !t) { renderTabs(); return Promise.resolve(); }
+		return switchTab(t);
+	}
 	function lockPaint(focus) {
 		var on = curLocked(), ov = $("xl-lockov");
 		$("xl").classList.toggle("xl-tablocked", on);
@@ -7804,7 +7820,7 @@
 		// a locked tab takes no keys, pastes or drops of cells (the lock form and the file tabs still work)
 		var guard = function (e) {
 			if (!curLocked()) return;
-			var t = e.target; if (t && t.closest && (t.closest("#xl-lockov") || t.closest("#xl-ftabs") || t.closest("#xl-addmenu") || t.closest(".xl-pwbg"))) return;   // (.xl-pwbg: the password of another file being opened)
+			var t = e.target; if (t && t.closest && (t.closest("#xl-lockov") || t.closest("#xl-ftabs") || t.closest(".xl-pwbg"))) return;   // (.xl-pwbg: the password of another file being opened)
 			if (e.type === "keydown" && e.altKey && (e.key === "PageUp" || e.key === "PageDown")) return;
 			if (e.type === "keydown" && t && t.closest && !t.closest("#xl")) return;   // keys elsewhere on the page
 			e.stopPropagation(); if (e.type !== "keydown" || e.key !== "Tab") e.preventDefault();
@@ -7816,7 +7832,7 @@
 		setInterval(function () { var m = +S.autoLock || 0; if (m && Date.now() - last > m * 60000 && tabs.some(function (t) { return !t.lk && canLock(t); })) lockAll(true); }, 15000);
 	})();
 	function renderTabs() {
-		var box = $("xl-ftabs"); if (!box) return;
+		var box = $("xl-ftabs"); if (!box) return; if (!tabs.length) startOn = false;
 		box.hidden = !tabs.length; $("xl").classList.toggle("xl-hastabs", !!tabs.length);
 		box.innerHTML = tabs.map(function (t, i) {
 			var f = tabFile(t), name = f ? f.name : t.name || "Spreadsheet", dirty = f ? f.dirty : false, on = t === cur, ln = f && f.__mcl, pw = canLock(t), lk = !!t.lk;
@@ -7824,33 +7840,9 @@
 				(ln ? '<span class="xl-ftab-ln" aria-hidden="true" title="' + (ln.p === "file" ? "Kept in a file on this computer" : "Kept in the cloud") + '">' + (ln.p === "file" ? "&#128187;" : "&#9729;&#xFE0E;") + "</span>" : "") + '<span class="xl-ftab-n">' + esc(name) + "</span>" + (dirty ? '<span class="xl-dot" title="Edited">&bull;</span>' : "") +
 				"</button>" + (pw ? '<button type="button" class="xl-ftab-lk" data-tl="' + i + '" aria-pressed="' + lk + '" aria-label="' + (lk ? "Unlock " : "Lock ") + esc(name) + '" title="' + (lk ? "Locked: click to unlock with the password" : "Lock this tab: it then needs the password to show again (right-click: lock all)") + '">' + (lk ? "&#128274;&#xFE0E;" : "&#128275;&#xFE0E;") + "</button>" : "") +
 				'<button type="button" class="xl-ftab-x" data-tx="' + i + '" aria-label="Close ' + esc(name) + '" title="Close (middle-click also closes)">&times;</button></div>';
-		}).join("") + '<button type="button" class="xl-ftab-add" data-tadd="1" title="New or open a spreadsheet" aria-label="New or open a spreadsheet" aria-haspopup="menu" aria-expanded="false">+</button>';
+		}).join("") + (startOn ? '<div class="xl-ftab xl-ftab--start' + (cur ? "" : " is-on") + '"><button type="button" role="tab" class="xl-ftab-b" data-ts="1" aria-selected="' + !cur + '" title="Open or start a spreadsheet"><span class="xl-ftab-n">New tab</span></button><button type="button" class="xl-ftab-x" data-tsx="1" aria-label="Close this new tab" title="Close (middle-click also closes)">&times;</button></div>' : "") +
+			'<button type="button" class="xl-ftab-add" data-tadd="1" title="New tab: recent files, a new spreadsheet or open one" aria-label="New tab: recent files, a new spreadsheet or open one">+</button>';
 		var on = box.querySelector(".is-on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
-	}
-	// the + after the file tabs: a new blank workbook or open a file (dropping a file anywhere also opens it)
-	function addMenu(btn) {
-		var m = $("xl-addmenu");
-		if (m) { m.remove(); btn.setAttribute("aria-expanded", "false"); return; }
-		m = document.createElement("div"); m.id = "xl-addmenu"; m.className = "xl-menu xl-addmenu"; m.setAttribute("role", "menu");
-		m.innerHTML = '<button type="button" role="menuitem" data-am="new">&#65291; New blank workbook</button>' +
-			'<button type="button" role="menuitem" data-am="open">&#128194;&#xFE0E; Open a file&hellip;<small>.xlsx, .xls, .ods, .csv (with a password too). Or drop a file anywhere on the page.</small></button>';
-		// inside the Fill-window card (z-index near the max), or the menu opens hidden behind it
-		(btn.closest("#xl-app") || $("xl")).appendChild(m); btn.setAttribute("aria-expanded", "true");
-		var r = btn.getBoundingClientRect(), w = m.offsetWidth;
-		var want = { x: Math.max(6, Math.min(r.left, window.innerWidth - w - 6)), y: r.bottom + 4 };
-		m.style.position = "fixed"; m.style.top = Math.round(want.y) + "px"; m.style.left = Math.round(want.x) + "px";
-		// a transformed ancestor (Fill window) makes "fixed" relative to it: correct by what actually happened
-		var got = m.getBoundingClientRect(); m.style.left = Math.round(2 * want.x - got.left) + "px"; m.style.top = Math.round(2 * want.y - got.top) + "px";
-		function shut() { m.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", out, true); document.removeEventListener("keydown", key, true); window.removeEventListener("scroll", shut, true); }
-		function out(e) { if (!m.contains(e.target) && e.target !== btn) shut(); }
-		function key(e) {
-			var bs = [].slice.call(m.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
-			if (e.key === "Escape") { e.preventDefault(); shut(); btn.focus(); }
-			else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length].focus(); }
-		}
-		document.addEventListener("pointerdown", out, true); document.addEventListener("keydown", key, true); window.addEventListener("scroll", shut, true);
-		m.addEventListener("click", function (e) { var b = e.target.closest("[data-am]"); if (!b) return; shut(); if (b.getAttribute("data-am") === "new") newBook(); else pick(); });
-		m.querySelector("button").focus();
 	}
 	function tabsPaintSoon() { if (!tpT) tpT = requestAnimationFrame(function () { tpT = 0; renderTabs(); }); }
 	(function () {
@@ -7859,26 +7851,27 @@
 			var x = e.target.closest("[data-tx]"), a = e.target.closest("[data-tadd]"), b = e.target.closest("[data-ti]"), l = e.target.closest("[data-tl]");
 			if (x) { closeTab(tabs[+x.getAttribute("data-tx")]); return; }
 			if (l) { var tl = tabs[+l.getAttribute("data-tl")]; if (tl.lk) { if (tl !== cur) switchTab(tl); else lockPaint(true); } else lockTab(tl); return; }
-			if (a) { addMenu(a); return; }
+			if (e.target.closest("[data-tsx]")) { closeStart(); return; }
+			if (a || e.target.closest("[data-ts]")) { showStart(); return; }
 			if (b) switchTab(tabs[+b.getAttribute("data-ti")]);
 		});
 		box.addEventListener("contextmenu", function (e) { if (!e.target.closest("[data-tl]")) return; e.preventDefault(); lockAll(); });
-		box.addEventListener("auxclick", function (e) { var b = e.target.closest("[data-ti]"); if (b && e.button === 1) { e.preventDefault(); closeTab(tabs[+b.getAttribute("data-ti")]); } });
-		box.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest("[data-ti]")) e.preventDefault(); });
+		box.addEventListener("auxclick", function (e) { if (e.button === 1 && e.target.closest(".xl-ftab--start")) { e.preventDefault(); closeStart(); return; } var b = e.target.closest("[data-ti]"); if (b && e.button === 1) { e.preventDefault(); closeTab(tabs[+b.getAttribute("data-ti")]); } });
+		box.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest("[data-ti], .xl-ftab--start")) e.preventDefault(); });
 		var from = -1;
 		box.addEventListener("dragstart", function (e) { var t = e.target.closest(".xl-ftab"); if (!t) return; from = +t.getAttribute("data-ti"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/x-mes-tab", String(from)); } catch (er) { /* ignore */ } });
 		box.addEventListener("dragover", function (e) { if (from >= 0) { e.preventDefault(); e.stopPropagation(); } });
 		box.addEventListener("drop", function (e) {
 			if (from < 0) return; e.preventDefault(); e.stopPropagation();
-			var t = e.target.closest(".xl-ftab"), to = t ? +t.getAttribute("data-ti") : tabs.length - 1;
+			var t = e.target.closest(".xl-ftab"), to = t && t.hasAttribute("data-ti") ? +t.getAttribute("data-ti") : tabs.length - 1;
 			if (to !== from) { var m = tabs.splice(from, 1)[0]; tabs.splice(to, 0, m); renderTabs(); sessionSave(); }
 			from = -1;
 		});
 		box.addEventListener("dragend", function () { from = -1; });
 	})();
 	document.addEventListener("keydown", function (e) {
-		if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageUp" && e.key !== "PageDown") || tabs.length < 2) return;
-		e.preventDefault(); var i = tabs.indexOf(cur); switchTab(tabs[(i + (e.key === "PageDown" ? 1 : tabs.length - 1)) % tabs.length]);
+		if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageUp" && e.key !== "PageDown") || tabs.length < (cur ? 2 : 1)) return;
+		e.preventDefault(); var i = cur ? tabs.indexOf(cur) : e.key === "PageDown" ? -1 : tabs.length; switchTab(tabs[(i + (e.key === "PageDown" ? 1 : tabs.length - 1)) % tabs.length]);
 	});
 	function linkOut(l) { return l ? { p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir } : null; }
 	function sessionSoon() { clearTimeout(sesT); sesT = setTimeout(sessionSave, 700); }
@@ -7890,7 +7883,7 @@
 			tabs.forEach(function (t) {
 				var live = t === cur && wb && !t.lazy, f = tabFile(t);
 				if (f && f.kind === "new" && !f.dirty && !f.autosaved) return;   // an untouched blank sheet: nothing to bring back
-				if (t === cur) a = out.length;
+				if (t === cur || !cur && t === startFrom) a = out.length;
 				out.push({ k: t.key, n: f ? f.name : t.name, z: f ? f.size : t.size, p: live ? livePos() : t.pos || null, l: linkOut(f ? f.__mcl : t.link) });
 			});
 			plKeep(tabs.map(function (t) { return { f: tabFile(t), p: t === cur && wb && !t.lazy ? livePos() : t.pos }; }));
@@ -10503,7 +10496,7 @@
 	if (window.MESCmd) window.MESCmd.add(app, { btn: $("xl-findtool"), key: "k", busy: function () { return !!editing; }, toast: toast, eg: "freeze, percent, chart, pivot, gridlines, password", before: closeMenus,
 		scan: [[".xl-top", "File"], ["#xl-editmenu", "Edit"], ["#xl-rcmenu", "Rows and columns"], ["#xl-insmenu", "Insert"], ["#xl-frzmenu", "Freeze"], ["#xl-bdmenu", "Borders"], ["#xl-savemenu", "Save"], ["#xl-bar", "Tools"], ["#xl-fbar", "Format"], [".xl-sheets", "Sheets and zoom"]],
 		extra: function () { return [["One line of tools", "toolbar smaller compact ribbon", 1], ["Hide the toolbars", "ribbon collapse more room", 0], ["Show all toolbars", "ribbon expand", 2]].map(function (x) { return { l: x[0], g: "View", hay: (x[0] + " " + x[1]).toLowerCase(), run: function () { toolsSet(x[2]); } }; }).concat(ws() ? [{ l: "Format chart", g: "Chart", hay: "format chart axis labels orientation angle legend colours title gridlines line", run: formatAnyChart }] : []); } });
-	window.MESExcelApp = { S: S, showRecent: showRecent, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, borders: bdDialog, freeze: setFreeze, table: insertTable, total: totalHere, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
+	window.MESExcelApp = { S: S, showRecent: showRecent, start: showStart, closeStart: closeStart, get atStart() { return startOn && !cur; }, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, borders: bdDialog, freeze: setFreeze, table: insertTable, total: totalHere, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

@@ -323,6 +323,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* toolbar */
 	#nt .nt-bar {display:flex; flex-wrap:wrap; align-items:center; gap:0.2em; padding:0.35em 0.5em; background:var(--nt-bar); border-bottom:1px solid var(--nt-line); position:relative; z-index:20;}
 	#nt .nt-b {display:inline-flex; align-items:center; justify-content:center; gap:0.25em; min-width:2.2em; min-height:2.2em; padding:0 0.45em; border:1px solid transparent; border-radius:0.4em; background:none; color:var(--nt-ink); font:inherit; font-size:0.92em; cursor:pointer; white-space:nowrap; position:relative;}
+	#nt .nt-moon {vertical-align:-0.2em; flex:none;}
 	#nt .nt-b:hover, #nt .nt-b:focus-visible {background:var(--nt-hov);}
 	#nt .nt-b[aria-pressed="true"], #nt .nt-b.is-on {background:var(--nt-sel); border-color:var(--nt-acc);}
 	#nt .nt-sep {width:1px; align-self:stretch; background:var(--nt-line); margin:0.2em 0.25em;}
@@ -396,10 +397,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* recording = solid red, paused = amber with stripes over the whole toolbar: told apart from across the room, in light and dark */
 	html body #nt#nt .nt-recbar, html body.dark-mode #nt#nt .nt-recbar {background:#c81414; color:#fff;}
 	html body #nt#nt .nt-recbar :is(b, .nt-recsecn), html body.dark-mode #nt#nt .nt-recbar :is(b, .nt-recsecn) {color:inherit;}
-	html body #nt#nt .nt-recbar :is(#nt-recpause, #nt-recpip), html body.dark-mode #nt#nt .nt-recbar :is(#nt-recpause, #nt-recpip) {background:rgba(0,0,0,0.28); color:#fff; border-color:transparent;}
+	html body #nt#nt .nt-recbar :is(#nt-recpause, #nt-reccheck, #nt-recpip), html body.dark-mode #nt#nt .nt-recbar :is(#nt-recpause, #nt-reccheck, #nt-recpip) {background:rgba(0,0,0,0.28); color:#fff; border-color:transparent;}
 	html body #nt#nt .nt-recbar #nt-recstop, html body.dark-mode #nt#nt .nt-recbar #nt-recstop {background:#fff; color:#a80f0f; border-color:transparent; font-weight:700;}
 	html body #nt#nt .nt-recbar.is-paused, html body.dark-mode #nt#nt .nt-recbar.is-paused {background:#ffb300; color:#2b1b00;}
-	html body #nt#nt .nt-recbar.is-paused #nt-recpause, html body.dark-mode #nt#nt .nt-recbar.is-paused #nt-recpause {background:#2b1b00; color:#ffd36b;}
+	html body #nt#nt .nt-recbar.is-paused :is(#nt-recpause, #nt-reccheck), html body.dark-mode #nt#nt .nt-recbar.is-paused :is(#nt-recpause, #nt-reccheck) {background:#2b1b00; color:#ffd36b;}
 	#nt .nt-recstate {letter-spacing:0.05em; min-width:4.6em;}
 	#nt.nt-recording .nt-bar {box-shadow:inset 0 -4px 0 #e01b1b;}
 	#nt.nt-recording.nt-recpaused .nt-bar {box-shadow:inset 0 -4px 0 #ffb300; background-image:repeating-linear-gradient(135deg, rgba(255,179,0,0.26) 0 14px, transparent 14px 28px);}
@@ -679,7 +680,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-recwarn {font-size:0.82em; font-weight:700; background:#ffd27a; color:#4a2b00; border-radius:0.3em; padding:0.15em 0.4em; white-space:nowrap;}
 	html body.dark-mode #nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
 	html body.dark-mode #nt .nt-recwarn {background:#ffd27a; color:#4a2b00;}
-	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt .nt-recsecb .nt-lbl {display:inline;}}
+	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt :is(.nt-recsecb, #nt-reccheck) .nt-lbl {display:inline;}}
 	#nt .is-wide #nt-rvideo {max-height:min(60vh, 34em);}
 	#nt #nt-rvideo {width:100%; max-height:16em; background:#000; border-radius:0.4em;}
 	#nt .nt-impgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap:1em;}
@@ -797,6 +798,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-inking.nt-mtype .nt-page {cursor:auto; touch-action:auto;}
 	#nt.nt-inking.nt-mtype .nt-blk, #nt.nt-inking.nt-mtype .nt-head {pointer-events:auto;}
 	html body #nt button u, html body #nt button s, html body #nt button i {color:inherit;}
+	/* the picture that explains recording in sections (same block in notes, video and screen-recorder) */
+	html body .tu-seo .rsx {max-width:760px;margin:1em 0 1.3em;}
+	html body .tu-seo .rsx .rsx-h {margin:0.9em 0 0.35em;font-weight:600;font-size:15px;line-height:1.35;}
+	html body .tu-seo .rsx-r {display:flex;align-items:stretch;gap:3px;}
+	html body .tu-seo .rsx-r span {min-width:0;background:#6d3fc4;color:#fff !important;border-radius:7px;padding:8px 7px;font-size:13px;line-height:1.25;overflow-wrap:break-word;}
+	html body .tu-seo .rsx-r span b {color:#fff !important;margin-right:2px;}
+	html body .tu-seo .rsx-r i {font-style:normal;font-size:12px;align-self:center;flex:none;padding:0 2px;color:#b7791f !important;}
+	html body .tu-seo .rsx-r u {text-decoration:none;font-size:15px;align-self:center;flex:none;color:#8b5cf6 !important;}
+	html body .tu-seo .rsx-r .rsx-x {background:#b42318;}
+	html body .tu-seo .rsx-r .rsx-g {background:none;border:2px dashed #b42318;color:inherit !important;opacity:0.75;}
+	html body .tu-seo .rsx-r .rsx-g b {color:inherit !important;}
+	html body .tu-seo .rsx-ok span {background:#15803d;}
+	@media (max-width:560px) {html body .tu-seo .rsx .rsx-r {gap:2px;} html body .tu-seo .rsx .rsx-r span {font-size:12px;padding:6px 4px;} html body .tu-seo .rsx .rsx-r span b {display:block;}}
 
 
 	@media print {
@@ -1036,6 +1050,7 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 					<button type="button" data-ins="link">▶ Video or link (YouTube, Vimeo, Odysee…)</button>
 					<button type="button" data-ins="video">🎞 Video file…</button>
 					<button type="button" data-ins="math">∑ Equation (LaTeX)</button>
+					<button type="button" data-ins="symbol">Ω Symbols (≥ ≤ π → …)</button>
 					<button type="button" data-ins="pdf">📄 PDF pages to write on…</button>
 					<button type="button" data-ins="space">↕ Add space below</button>
 				</div>
@@ -1058,6 +1073,7 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 				<button type="button" class="nt-b" data-cmd="ntOutdent" title="Move the line left (Shift+Tab)" aria-label="Decrease indent">⇤</button>
 				<button type="button" class="nt-b" data-cmd="ntIndent" title="Move the line right (Tab)" aria-label="Increase indent">⇥</button>
 				<button type="button" class="nt-b" data-cmd="link" title="Link (Ctrl+K)">🔗</button>
+				<button type="button" class="nt-b" id="nt-symbtn" title="Symbols: ≥ ≤ ≠ π → and more, with the ones you used last" aria-label="Symbols">Ω</button>
 				<label class="nt-b nt-colb" title="Text colour"><span style="text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:3px">A</span><input type="color" id="nt-fc" value="#d62828"></label>
 				<label class="nt-b nt-colb" title="Highlight the text"><span style="background:#ffe066;color:#222;padding:0 0.2em">ab</span><input type="color" id="nt-hc" value="#ffe066"></label>
 				<button type="button" class="nt-b" data-cmd="removeFormat" title="Clear formatting">⌀</button>
@@ -1072,7 +1088,7 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 			<div class="nt-dd">
 				<button type="button" class="nt-b" id="nt-viewbtn" aria-expanded="false" aria-controls="nt-viewmenu">⚙ <span class="nt-lbl">View</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-viewmenu" hidden>
-					<button type="button" id="nt-theme">🌙 Switch to dark</button>
+					<button type="button" id="nt-theme"><svg class="nt-moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg> Switch to dark</button>
 					<div class="nt-mh">Page lines</div>
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Typing</div>
@@ -1091,8 +1107,8 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
 			<span class="nt-recquick" id="nt-recquick" hidden><button type="button" class="nt-b" id="nt-recnow" title="Record the same screen again: starts at once, nothing to pick">● <span class="nt-lbl">Record again</span></button><button type="button" class="nt-b" id="nt-recunshare" title="Stop sharing the screen" aria-label="Stop sharing the screen">✕</button></span>
-			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b class="nt-recstate" id="nt-recstate" role="status">REC</b><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
-			<button type="button" class="nt-b" id="nt-themeb" title="Switch to dark" aria-label="Switch to dark">🌙</button>
+			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b class="nt-recstate" id="nt-recstate" role="status">REC</b><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b" id="nt-reccheck" title="Check the recording so far: it pauses, plays the picture and the sound, and then goes on in the same file">👁 <span class="nt-lbl">Check</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
+			<button type="button" class="nt-b" id="nt-themeb" title="Switch to dark" aria-label="Switch to dark"><svg class="nt-moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg></button>
 			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
 			<button type="button" class="nt-b" id="nt-helpbtn" title="How Notes works: equations, headings, pens and more (?)" aria-label="Help">?</button>
@@ -1191,7 +1207,7 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 				<section><h3>✎ Pens</h3><ul>
 					<li>Pick a pen or press <kbd>1</kbd> to <kbd>9</kbd>. Press harder for a thicker line (⚙ View).</li>
 					<li>With a pen tablet (Huion, Wacom...): the pen writes and the mouse types and clicks, with no switching. Turn on "The mouse draws too" in ⚙ View to draw with the mouse.</li>
-					<li>The back of a pen erases. <b>Lasso</b> circles ink and boxes to move, copy or delete them.</li>
+					<li>The back of a pen erases. <b>Lasso</b> circles ink and boxes to move, copy, turn or delete them. The round handle below turns by single degrees (further from the middle = finer), with <kbd>Shift</kbd> by 15.</li>
 					<li>Hold the pen's <b>side button</b> (or drag with the right mouse button) to lasso; the next stroke goes back to your pen.</li>
 					<li><b>Laser</b> draws lines that fade: handy while you record. Pick it to set how long they stay (0.5 to 60 seconds).</li>
 					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on; two fingers pinch to zoom (or <kbd>Ctrl</kbd> + scroll), or type a size in the % box.</li>
@@ -1355,6 +1371,7 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
 <script src="js/num-step.js"></script>
 <script src="js/math-keys.js"></script>
 <script src="js/cmd-search.js"></script>
+<script src="js/symbol-picker.js"></script>
 <script src="js/notes.js"></script>
 <script>
 (function(){
@@ -1396,6 +1413,6 @@ html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin
   };
 })();
 </script>
-<script src="js/app-update.js" data-app="notes" data-ios="6851542052" data-android="fm.mes.notes" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="notes" data-ios="6851542052" data-android="fm.mes.notes" data-v-ios="1.1" data-v-android="1.1" data-code-android="3"></script>
 </body>
 </html>

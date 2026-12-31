@@ -15,6 +15,8 @@
 (function () {
   'use strict';
   if (window.MESPanel) return;
+  /* the card's padding is never less than the phone's camera cut-out / rounded corners (0 where there are none), so no button lies under them;
+     with the panel hidden the picture alone uses the whole width */
   var css = '.mes-pbtns{display:inline-flex;gap:.35em;flex-wrap:wrap}' +
     '.mes-pbtn,.mes-ptb{font:inherit;font-size:.82em;line-height:1.2;padding:.3em .7em;border-radius:999px;border:1px solid #b9c2cc;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}' +
     /* 2026-11-26: Fill window / Full screen stand out like /photo's: a solid pill in the page's accent (--accent on tool pages, else blue),
@@ -27,13 +29,13 @@
     'body.dark-mode .mes-pbtn{background:#6ea8fe;background:color-mix(in srgb,var(--accent,#6ea8fe) 85%,#fff);border-color:transparent;color:#111}' +
     'body.dark-mode .mes-pbtn[aria-pressed="true"]{box-shadow:0 0 0 2px #1a1a1a inset,0 0 0 2px var(--accent,#6ea8fe)}' +
     '.mes-pfill{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;max-width:none!important;width:auto!important;height:auto!important;' +
-    'border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;padding:12px 16px!important;background:#fff!important;display:flex!important;flex-direction:column}' +
+    'border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))!important;background:#fff!important;display:flex!important;flex-direction:column}' +
     'body.dark-mode .mes-pfill{background:#1a1a1a!important}' +
-    '.mes-pfill:fullscreen{padding:16px 20px!important}' +
+    '.mes-pfill:fullscreen{padding:max(16px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))!important}' +
     'html.mes-pfill-on,html.mes-pfill-on body{overflow:hidden!important}' +
     'html.mes-pfill-on ins.adsbygoogle[data-anchor-status],html.mes-pfill-on ins.adsbygoogle[data-vignette-loaded],html.mes-pfill-on .google-auto-placed,:fullscreen ins.adsbygoogle[data-anchor-status]{display:none!important}' +
     '@media (max-width:600px){.mes-pbtn{font-size:.78em;padding:.3em .55em}}' +
-    '@media (max-height:520px){.mes-pfill{padding:6px 10px!important}.mes-pfill:fullscreen{padding:8px 12px!important}}' +
+    '@media (max-height:520px){.mes-pfill{padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))!important}.mes-pfill:fullscreen{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))!important}}' +
     '.mes-ptools{display:none}' +
     '.mes-pside{display:grid!important;grid-template-columns:var(--mes-pw,240px) minmax(0,1fr)!important;grid-template-rows:repeat(40,min-content) 1fr;row-gap:0;column-gap:12px;align-content:start}' +
     '.mes-pside>*{grid-column:1;min-width:0;max-width:100%;margin-left:0!important;margin-right:0!important;box-sizing:border-box}' +
@@ -47,6 +49,8 @@
     '.mes-pside.mes-pmini>[data-mes-stage]{grid-column:1!important}' +
     '.mes-pside.mes-pmini>.mes-ptools{position:absolute;left:env(safe-area-inset-left,0px);top:50%;transform:translateY(-50%);z-index:30;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0!important;opacity:.55;transition:opacity .2s}' +
     '.mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:env(safe-area-inset-right,0px);align-items:flex-end}' +
+    /* Android keeps a strip free beside a small camera hole: the tab may sit there, right at the edge. iPhones have the wide notch: keep clear of it */
+    '@supports not (-webkit-touch-callout:none){.mes-pside.mes-pmini>.mes-ptools{left:0}.mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:0}}' +
     '.mes-pside.mes-pmini>.mes-ptools:hover,.mes-pside.mes-pmini>.mes-ptools:focus-within{opacity:1}' +
     '.mes-pmini>.mes-ptools>.mes-pflip,.mes-pmini>.mes-ptools>.mes-pgo{display:none!important}' +
     '.mes-pmini>.mes-ptools .mes-ptb{min-height:0;padding:0;width:26px;font-size:15px;line-height:1;border-radius:0 9px 9px 0;border-left:0}' +
@@ -314,7 +318,7 @@
   // a tap on the card's own buttons (Close / Back to full screen / Hide panel) does what that button says: resuming here first made
   // Close ask for full screen again, so the card came straight back (a phone after the screen was turned off and on)
   document.addEventListener('pointerup', function (e) {
-    if (!resumeP || document.hidden) return;
+    if (!resumeP || document.hidden || document.documentElement.dataset.mesRec) return;   // not in the middle of a recording: it would change the size of what is filmed
     var t = e.target; if (t && t.closest && t.closest('.mes-pbtns, .mes-ptb')) return;
     tryResume();
   }, true);
@@ -322,9 +326,17 @@
     if (document.hidden) { hidAt = Date.now(); return; }
     visAt = Date.now(); var el = fsEl(); if (fsP && el !== fsP.sec && !resumeP) armResume(fsP);
   });
+  /* the browser leaves full screen by itself to show its own window ("Choose what to share"): keepFull() just before keeps the card covering
+     the window meanwhile, backFull() afterwards asks for full screen again. If the browser wants a click for that, the next one does it. */
+  var keepTill = 0;
+  function keepFull() { if (fsP) keepTill = Date.now() + 180000; }
+  function backFull() {
+    keepTill = 0; var p = resumeP; if (!p || fsEl()) return Promise.resolve(false);
+    try { var r = (p.sec.requestFullscreen || p.sec.webkitRequestFullscreen).call(p.sec); return Promise.resolve(r).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
   function onFs() {
     var el = fsEl();
-    if (fsP && el !== fsP.sec && (document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
+    if (fsP && el !== fsP.sec && (Date.now() < keepTill || document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
     fsP = el && el.__mesPanel ? el.__mesPanel : null;
     if (el) resumeP = null;
     if (open && el !== open.sec) { var p = open; open = null; p.sec.classList.remove('mes-pfill'); document.documentElement.classList.remove('mes-pfill-on'); paint(p); changed(p); }
@@ -392,5 +404,5 @@
       close: function () { if (fsEl() === sec) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else setFill(p, false); } });
     return p;
   }
-  window.MESPanel = { add: add, side: side, close: function () { if (open) setFill(open, false); } };
+  window.MESPanel = { add: add, side: side, keepFull: keepFull, backFull: backFull, close: function () { if (open) setFill(open, false); } };
 })();

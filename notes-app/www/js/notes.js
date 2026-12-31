@@ -376,7 +376,7 @@ var MESRec = (function () {
 	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
 	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
 	R.steady = function (track, bg) {
-		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, flush: function () { /* no copy to send */ }, stop: function () { /* the capture's own track */ } };
 		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
 		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
 		function fit(f, ts) {
@@ -404,9 +404,20 @@ var MESRec = (function () {
 		return {
 			track: out, hold: function () { W = lw; H = lh; },
 			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			/* the picture that is showing now, sent once more: without it the file's last picture can be a second older than its last sound */
+			flush: function () { if (last && !over) put(last.clone(), sent + (performance.now() - at) * 1000).catch(function () { /* ending */ }); },
 			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
 		};
 	};
+
+	/* Right after MediaRecorder.start(): the device counts the first picture as time 0, and on a still screen the next one came up to a second
+	 * later, so the picture ran that much ahead of the voice in the whole file. Twice, in case the first is too early for the recorder. */
+	R.head = function (pic) { if (!pic || !pic.flush) return; pic.flush(); setTimeout(pic.flush, 33); };
+
+	/* Before a pause or a stop: sound reaches the recorder about 0.1 to 0.2 s after it was made, so what was said up to the click is still on
+	 * its way, and on a still screen the last picture can be up to a second old. Wait for the sound, send the picture of now, then call fn. */
+	R.TAIL = 250;
+	R.tail = function (pic, fn) { setTimeout(function () { if (pic && pic.flush) pic.flush(); setTimeout(fn, 50); }, R.TAIL); };
 
 	/* ---------- what can this device do ---------- */
 	R.caps = function (nav, win) {
@@ -870,7 +881,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	};
 	/* the angle a drag means: whole degrees in -179..180, held at every 45; step = only multiples of it (Shift) */
 	N.turnSnap = function (deg, step) {
-		deg = ((deg % 360) + 540) % 360 - 180; if (step) deg = Math.round(deg / step) * step; else { var n = Math.round(deg / 45) * 45; deg = Math.abs(deg - n) < 2.5 ? n : Math.round(deg); }
+		deg = ((deg % 360) + 540) % 360 - 180; step = step || 1; deg = Math.round(deg / step) * step;
 		return deg === -180 ? 180 : deg || 0;
 	};
 	/* the size the page has to be: its content plus room to keep writing */
@@ -1811,7 +1822,7 @@ var MESNotesRecs = (function () {
 	/* ---------- a take being recorded ---------- */
 	function lockName(id) { return "mes-notes-take:" + id; }
 	/* meta = {name, file, type, at, page, sec, book, pt}. keep false = memory only.
-	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
+	 * push(data) as it arrives · note({sc, pz, ms}) after a mark · peek() -> Promise of the file so far · finish({ms, ...}) -> {rec, blob} · drop() = throw it away. onFail(e) once, when the disk refuses. */
 	A.take = function (id, meta, keep, onFail) {
 		var pend = [], bytes = 0, last = Date.now(), n = 0, size = 0, mem = [], failed = false, over = false, chain = Promise.resolve(), info = {}, free = null;
 		if (keep && navigator.locks) navigator.locks.request(lockName(id), function () { return new Promise(function (r) { if (over) r(); else free = r; }); }).catch(function () { /* ignore */ });
@@ -1836,6 +1847,8 @@ var MESNotesRecs = (function () {
 			note: function (x) { info = x; if (keep && !over) flush(); },
 			bytes: function () { return size + mem.reduce(function (s, b) { return s + b.size; }, 0) + bytes; },
 			failed: function () { return failed; },
+			/* the file as far as it is written, while it goes on (rec-check/check.js) */
+			peek: function () { flush(); return chain.then(function () { return n ? A.blob({ id: id, parts: n, name: meta.name, type: meta.type }) : null; }).then(function (b) { return new Blob((b ? [b] : []).concat(mem), { type: meta.type }); }); },
 			finish: function (x) {
 				info = x; flush();
 				return chain.then(function () {
@@ -1937,6 +1950,138 @@ var MESNotesRecs = (function () {
 })();
 if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
+/* "Check": look at and listen to a recording that is still running (window.MESRecCheck). A js_parts file of /notes and /record.
+ * The page pauses its recorder, this plays what is really in the file so far, then the same recording goes on.
+ *  - ring(ms)      for a recording written straight to the disk: keeps the start of the file and its last ms, enough to play the end
+ *  - watch(list)   listens to each source while it records: [{name, stream | node, off}] -> {read() -> [{name, peak, off}], stop()}
+ *  - open(o)       the window: {host, get() -> Promise of Blob, video, ms, heard, onGo, onStop, onClose} -> {close(), go()}
+ * Tests: node tool_apps_src/rec-check-tests.js, desktop-shell/test/rec-check.js. Notes: claude-notes/rec-sections.md. */
+(function (root) {
+	"use strict";
+	/* ---------- the pure part: where a file that has only its start and its end can go on ---------- */
+	function u32(b, i) { return ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0; }
+	function name4(b, i) { return String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]); }
+	function isMp4(b) { return b.length > 8 && name4(b, 0) === "ftyp"; }
+	function cluster(b, from) { for (var i = from || 0; i + 4 <= b.length; i++) if (b[i] === 0x1f && b[i + 1] === 0x43 && b[i + 2] === 0xb6 && b[i + 3] === 0x75) return i; return -1; }
+	/* length of the header: everything before the first piece of picture and sound; -1 = not all here yet */
+	function headLen(b) {
+		if (!isMp4(b)) return cluster(b);
+		for (var i = 0; i + 8 <= b.length;) { if (name4(b, i) === "moof") return i; var n = u32(b, i); if (n < 8) return -1; i += n; }
+		return -1;
+	}
+	/* where the first whole piece starts in a stretch from the middle of the file; -1 = none. MP4 stretches start at a box (the recorder writes whole ones) */
+	function cutAt(b, mp4) {
+		if (!mp4) return cluster(b);
+		for (var i = 0; i + 8 <= b.length;) { var t = name4(b, i), n = u32(b, i); if (t === "moof") return i; if (n < 8 || !/^[a-z0-9 ]{4}$/i.test(t)) return -1; i += n; }
+		return -1;
+	}
+	function bytes(b) { return b.arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	function ring(ms) {
+		var head = [], tail = [], cut = false;
+		return {
+			push: function (b, t) {
+				if (head.length < 3) head.push(b);
+				tail.push({ b: b, t: t }); while (tail.length > 2 && tail[1].t < t - ms) { tail.shift(); cut = true; }
+			},
+			blob: function () {
+				var type = head[0] ? head[0].type : "", all = tail.map(function (x) { return x.b; });
+				if (!cut) return Promise.resolve(new Blob(all, { type: type }));
+				return Promise.all([bytes(new Blob(head)), bytes(new Blob(all))]).then(function (x) {
+					var h = headLen(x[0]), c = cutAt(x[1], isMp4(x[0])); if (h < 0 || c < 0) throw new Error("the end of the file can't be shown yet");
+					return new Blob([x[0].subarray(0, h), x[1].subarray(c)], { type: type });
+				});
+			}
+		};
+	}
+	/* how loud something was at its loudest (0..1) -> "ok" | "low" | "none" */
+	function verdict(peak) { return peak > 0.02 ? "ok" : peak > 0.002 ? "low" : "none"; }
+	function clock(s) { s = Math.max(0, Math.floor(s + 0.05)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	/* the lines about the sound: heard = [{name, peak, off}], off = why it is not in the recording */
+	function lines(heard) {
+		return (heard || []).map(function (h) {
+			if (h.off) return { k: "info", t: h.name + ": " + h.off };
+			var v = verdict(h.peak), sys = /computer|page|shared/i.test(h.name);
+			return { k: v === "none" && sys ? "info" : v, t: h.name + ": " + (v === "ok" ? "sound is coming in" : v === "low" ? "only very quiet sound so far" : sys ? "silent so far. That is normal when nothing was playing" : "nothing heard so far. Go on, say a few words and check again") };
+		});
+	}
+
+	/* ---------- in the device ---------- */
+	function watch(list) {
+		var ac = null, L = [];
+		function add(x) {
+			var y = { name: x.name, off: x.off || "", peak: 0, an: null };
+			if (x.stream && !y.off) try { var AC = root.AudioContext || root.webkitAudioContext; ac = ac || new AC(); y.an = ac.createAnalyser(); y.an.fftSize = 32768; y.src = ac.createMediaStreamSource(x.stream); y.src.connect(y.an); } catch (e) { y.an = null; }
+			if (x.node && !y.off) { y.an = x.node.context.createAnalyser(); y.an.fftSize = 32768; x.node.connect(y.an); y.node = x.node; }
+			L.push(y);
+		}
+		(list || []).forEach(add);
+		if (ac && ac.state === "suspended") ac.resume().catch(function () { /* the next press */ });
+		function look() { L.forEach(function (y) { if (!y.an) return; if (!y.buf) y.buf = new Float32Array(y.an.fftSize); y.an.getFloatTimeDomainData(y.buf); for (var i = 0; i < y.buf.length; i++) { var v = Math.abs(y.buf[i]); if (v > y.peak) y.peak = v; } }); }
+		var iv = setInterval(look, 400);   // the buffer holds 0.7 s, so nothing falls between two looks (a hidden tab looks once a second)
+		return { add: add, read: function () { look(); return L.map(function (y) { return { name: y.name, peak: y.peak, off: y.off }; }); }, reset: function () { L.forEach(function (y) { y.peak = 0; }); }, stop: function () { clearInterval(iv); L.forEach(function (y) { if (y.node) try { y.node.disconnect(y.an); } catch (e) { /* gone */ } }); if (ac) ac.close(); } };
+	}
+	var CSS = ".rck.rck.rck{position:fixed;inset:0;z-index:2147483000;background:rgba(8,10,14,.72);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}" +
+		".rck.rck.rck .rck-w{background:#1b1e25;color:#f1f3f6;border-radius:14px;padding:14px 16px;box-sizing:border-box;width:min(900px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;font:15px/1.4 system-ui,sans-serif;text-align:left;box-shadow:0 12px 50px rgba(0,0,0,.6)}" +
+		".rck.rck.rck :is(div,span,b,p,li,ul){color:inherit;margin:0;padding:0;background:none}.rck.rck.rck .rck-h{display:flex;align-items:center;gap:10px}.rck.rck.rck .rck-h b{font-size:18px;flex:1}" +
+		".rck.rck.rck :is(video,audio){width:100%;display:block;margin:0}.rck.rck.rck video{background:#000;border-radius:8px;min-height:120px;max-height:min(54vh,520px);object-fit:contain}" +
+		".rck.rck.rck .rck-m{height:10px;border-radius:5px;background:#343945;overflow:hidden}.rck.rck.rck .rck-m i{display:block;height:100%;width:0;background:#35c25e}" +
+		".rck.rck.rck ul{list-style:none;display:grid;gap:4px}.rck.rck.rck li{display:flex;gap:8px}.rck.rck.rck li::before{content:'✓';color:#4ade80;font-weight:700;flex:0 0 1em}.rck.rck.rck li.none::before,.rck.rck.rck li.low::before{content:'!';color:#fbbf24;text-align:center}.rck.rck.rck li.info::before{content:'i';color:#9db4ff;text-align:center}.rck.rck.rck li.bad{color:#ffb4b4}.rck.rck.rck li.bad::before{content:'✕';color:#ff7b7b}" +
+		".rck.rck.rck .rck-b{display:flex;flex-wrap:wrap;gap:8px}.rck.rck.rck button{font:inherit;font-weight:600;min-height:42px;padding:6px 14px;border-radius:9px;border:1px solid #59606f;background:#2b303b;color:#fff;cursor:pointer}.rck.rck.rck button:hover{border-color:#fff}.rck.rck.rck button.go{background:#c62828;border-color:#c62828}.rck.rck.rck .rck-h button{min-height:36px;min-width:36px;padding:0}.rck.rck.rck .sp{flex:1}" +
+		"@media (max-height:480px){.rck.rck.rck .rck-w{display:grid;grid-template-columns:1.1fr 1fr;width:100%;gap:8px 14px;padding:10px 12px}.rck.rck.rck .rck-h{grid-column:1/-1}.rck.rck.rck .rck-v{grid-row:2/5}.rck.rck.rck video{max-height:calc(100vh - 90px);min-height:0}.rck.rck.rck .rck-w{font-size:13px;line-height:1.3}.rck.rck.rck ul{gap:2px}.rck.rck.rck .rck-b{gap:6px}.rck.rck.rck .rck-b button{min-height:36px;padding:4px 10px}.rck.rck.rck .sp{display:none}}";
+	var cur = null;
+	function open(o) {
+		if (cur) cur.close(); var doc = root.document, over = false, url = "", ac = null, raf = 0, best = 0, end = 0;
+		if (!doc.getElementById("rck-css")) { var st = doc.createElement("style"); st.id = "rck-css"; st.textContent = CSS; doc.head.appendChild(st); }
+		var box = doc.createElement("div"); box.className = "rck"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Check the recording");
+		box.innerHTML = '<div class="rck-w"><div class="rck-h"><b>Check the recording (paused)</b><button type="button" data-r="close" title="Close, the recording stays paused (Esc)" aria-label="Close, stay paused">✕</button></div>' +
+			'<div class="rck-v">' + (o.video ? "<video playsinline controls></video>" : "<audio controls></audio>") + '</div><div><span class="rck-l">Sound in the file</span><div class="rck-m"><i></i></div></div><ul></ul>' +
+			'<div class="rck-b"><button type="button" class="go" data-r="go">● Go on recording</button><button type="button" data-r="last">↺ Last 10 seconds</button><button type="button" data-r="first">From the start</button><span class="sp"></span><button type="button" data-r="stop">■ Stop and keep it</button></div></div>';
+		var v = box.querySelector("video,audio"), ul = box.querySelector("ul"), bar = box.querySelector(".rck-m i"), $ = function (r) { return box.querySelector('[data-r="' + r + '"]'); };
+		function li(k, t) { var e = doc.createElement("li"); e.className = k; e.textContent = t; ul.appendChild(e); return e; }
+		function fail(t) { v.hidden = true; $("last").disabled = $("first").disabled = true; ul.insertBefore(li("bad", t), ul.firstChild); }
+		function seek(t) { return new Promise(function (r) { var tm = setTimeout(done, 2500); function done() { clearTimeout(tm); v.removeEventListener("seeked", done); r(); } v.addEventListener("seeked", done); v.currentTime = t; }); }
+		function play(from) { return seek(from).then(function () { if (over) return; hear(); return v.play().catch(function () { /* the play button is there */ }); }); }
+		/* the bar shows the sound of the file itself while it plays; a copy of the sound, so what you hear can't be lost by it */
+		function hear() {
+			if (ac || !v.captureStream) return;
+			try {
+				var s = v.captureStream(), at = s.getAudioTracks()[0]; if (!at) return; var AC = root.AudioContext || root.webkitAudioContext; ac = new AC(); if (ac.state === "suspended") ac.resume().catch(function () { /* stays empty */ });
+				var an = ac.createAnalyser(), d = new Float32Array(2048); an.fftSize = 2048; ac.createMediaStreamSource(new root.MediaStream([at])).connect(an);
+				(function f() { if (over) return; an.getFloatTimeDomainData(d); var m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); if (m > best) best = m; bar.style.width = (m > 0 ? Math.max(0, Math.min(100, (20 * Math.log10(m) + 60) / 60 * 100)) : 0) + "%"; raf = root.requestAnimationFrame(f); })();
+			} catch (e) { ac = null; }
+		}
+		function black() { try { var c = doc.createElement("canvas"); c.width = 48; c.height = 27; var g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(v, 0, 0, 48, 27); var d = g.getImageData(0, 0, 48, 27).data; for (var i = 0; i < d.length; i++) if (i % 4 < 3 && d[i] > 14) return false; return true; } catch (e) { return false; } }
+		function close(how) {
+			if (over) return; over = true; cur = null; root.removeEventListener("keydown", esc, true); root.cancelAnimationFrame(raf); v.pause(); v.removeAttribute("src"); v.load(); if (url) URL.revokeObjectURL(url); if (ac) ac.close(); box.remove();
+			if (o.onClose) o.onClose();
+			/* the screen must show the page without this window again before a picture is recorded */
+			if (how === "go") setTimeout(o.onGo, 350); else if (how === "stop") o.onStop();
+		}
+		function esc(e) { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+		root.addEventListener("keydown", esc, true);
+		box.addEventListener("keydown", function (e) { if (!/^F\d/.test(e.key)) e.stopPropagation(); });
+		box.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); var r = b.dataset.r; if (r === "last") play(Math.max(start, end - 10)); else if (r === "first") play(start); else close(r); });
+		o.host.appendChild(box); $("go").focus({ preventScroll: true });
+		lines(o.heard).forEach(function (x) { li(x.k, x.t); });
+		var start = 0;
+		o.get().then(function (b) {
+			if (over) return; if (!b || !b.size) throw new Error("early");
+			url = URL.createObjectURL(b); return new Promise(function (r, j) { v.onloadedmetadata = r; v.onerror = function () { j(new Error("early")); }; v.src = url; });
+		}).then(function () {
+			if (over || !url) return; return seek(1e7).then(function () {   // a file without a length: jump to its end to learn it
+				if (over) return; end = v.currentTime; if (!isFinite(end) || end > 9e6) end = 0; if (v.seekable.length) start = v.seekable.start(0); if (v.buffered.length && v.buffered.start(0) > start + 1 && o.part) start = v.buffered.start(0);
+				var to = Math.min(end, o.ms / 1000), miss = o.ms / 1000 - end;
+				if (o.video) { if (!v.videoWidth) li("bad", "Picture: there is none in the file"); else if (black()) li("none", "Picture: " + v.videoWidth + " × " + v.videoHeight + ", but it is all black"); else ul.insertBefore(li("ok", "Picture: " + v.videoWidth + " × " + v.videoHeight), ul.firstChild); }
+				li("info", "Recorded so far: " + clock(o.ms / 1000) + (o.part ? ". This shows the end of it, up to " + clock(to) : ". You can play it up to " + clock(to)) + (miss > 0.7 ? ". The newest " + Math.max(1, Math.round(miss)) + " s are safe and follow when you go on." : "."));
+				$("first").hidden = !!o.part || end <= 10; return play(Math.max(start, end - 10));
+			});
+		}).catch(function (e) { if (!over) fail(e && e.message === "early" ? "There is nothing to play yet: record for about 5 seconds, then check again." : "This can't be played yet: " + (e && e.message || e)); });
+		return (cur = { close: function () { close(); }, go: function () { close("go"); }, el: box, media: v, end: function () { return end; }, best: function () { return best; } });
+	}
+	var api = { ring: ring, watch: watch, open: open, lines: lines, verdict: verdict, headLen: headLen, cutAt: cutAt };
+	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESRecCheck = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* MES Notes: record a video (window.NTRecord(api)).
  * "This notes page" = share this tab (getDisplayMedia, preferCurrentTab) cropped to the page area with Region Capture where the device
  * has it (Chrome / Edge / Brave on a computer), so only the page, the pen dot and the camera circle are filmed.
@@ -1950,8 +2095,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false, dest: "", free: false, stay: true };
 		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
 		/* keyboard shortcuts for recording: MES's own default is F4 = pause / resume and F3 = new section, everything else off */
-		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
-		function mesKeys() { return { pause: "F4", section: "F3", start: "", restart: "", shot: "" }; }
+		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["check", "Check the recording so far (pauses it)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
+		function mesKeys() { return { pause: "F4", section: "F3", check: "", start: "", restart: "", shot: "" }; }
 		if (!o.keys || typeof o.keys !== "object") o.keys = mesKeys();
 		if (o.keys.section == null) o.keys.section = Object.keys(o.keys).some(function (a) { return o.keys[a] === "F3"; }) ? "" : "F3";   // settings saved before sections existed
 		function keyName(e) {
@@ -1991,7 +2136,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (typing && !/^F\d+$/.test(name) && !/^(Ctrl|Alt|Cmd)\+/.test(name)) return;
 			if (!rec && act !== "start") return;
 			e.preventDefault(); e.stopPropagation();
-			if (act === "pause") pause(); else if (act === "section") section(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
+			if (act === "pause") pause(); else if (act === "section") section(); else if (act === "check") check(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
 		}
 		/* the record keys, on <html> for the MES Recorder Keys extension, which passes them on from other tabs while recording */
 		function pubKeys() { var C = { pause: "pause", section: "section", start: "stop", restart: "restart", shot: "shot" }; document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(o.keys).filter(function (a) { return o.keys[a] && C[a]; }).map(function (a) { return { k: o.keys[a], c: C[a] }; })); }
@@ -2068,7 +2213,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		$("nt-rgo").onclick = start;
 		$("nt-recstop").onclick = function () { stop(); };
 		$("nt-recpause").onclick = function () { pause(); };
-		$("nt-recsec").onclick = function () { section(); };
+		$("nt-recsec").onclick = function () { section(); }; $("nt-reccheck").onclick = check;
 		$("nt-recpip").onclick = popOut;
 		api.recKey = function () { return false; };
 
@@ -2146,8 +2291,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			tracks = tracks.concat(audio);
 			var stream = new MediaStream(tracks), pick = R.pickType(o.fmt, true, function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); });
 			var st = vt0.getSettings ? vt0.getSettings() : {}, w = st.width || 1920, h = st.height || 1080;
-			/* a key frame every 4 s: the MP4 is written out piece by piece at key frames (so a crash loses little) and jumping around in it is quick */
-			var mr, mopt = pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 4000 } : {};
+			/* a key frame every 2 s: the MP4 is written out piece by piece at key frames (so a crash loses little, and "Check" can show nearly everything) and jumping around in it is quick */
+			var mr, mopt = pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 } : {};
 			try { mr = new MediaRecorder(stream, mopt); }
 			catch (e) { if (ac) ac.close(); throw e; }
 			var type = (pick && pick.type) || mr.mimeType || "video/webm", bps = R.bitrate(w, h, 30, 1) + 160000, again = false, self = null, take = null;
@@ -2167,15 +2312,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 						/* "start again": same screen, microphone and sound, a fresh recorder; the old take is thrown away */
 						again = false; take.drop(); newTake();
 						try { var m2 = new MediaRecorder(stream, mopt); } catch (x) { api.toast("Could not start again: " + x.message); finish(); return; }
-						hook(m2); if (rec) rec.mr = m2; m2.start(1000); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
+						hook(m2); if (rec) rec.mr = m2; m2.start(1000); R.head(pic); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
 						return;
 					}
 					finish();
 				};
 			}
 			hook(mr);
+			var ears = window.MESRecCheck.watch([mic ? { name: "Microphone", stream: mic } : { name: "Microphone", off: o.mic ? "not in the recording, it could not be opened" : "not in the recording (none is chosen)" },
+				da ? { name: what === "page" ? "Sound of the page" : "Computer sound", stream: new MediaStream([da]) } : { name: what === "page" ? "Sound of the page" : "Computer sound", off: o.sys ? "not in the recording, the device did not share it" : "not in the recording (switched off)" }]);
 			function finish() {
-				after();
+				ears.stop(); after();
 				/* keep the share for the next one: its tracks are only switched off (no pictures, no sound) */
 				if (o.stay !== false && vt0.readyState === "live") { pic.stop(); pic.track !== vt0 && pic.track.stop(); disp.getTracks().forEach(function (t) { t.enabled = false; }); held = { s: disp, what: what, sys: disp.getAudioTracks().length > 0 || o.sys, box: box }; }
 				else disp.getTracks().forEach(function (t) { t.stop(); });
@@ -2187,8 +2334,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					done(x.rec, x.blob);
 				}).catch(function (e) { api.toast("Could not finish the recording: " + (e && e.message || e) + ". What was saved comes back when you reload this page."); }).then(function () { saving--; });
 			}
-			rec = self = { mr: mr, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
-			mr.start(1000); timer.start(performance.now()); curStart();
+			rec = self = { ears: ears, mr: mr, pic: pic, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; ears.reset(); self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			mr.start(1000); R.head(pic); timer.start(performance.now()); curStart();
 			clearInterval(tick); tick = setInterval(paintBar, 250); roomAt = 0; roomNow = null;
 			paintBar(); mark();
 			if (pick && pick.fallback) api.toast("Recording as WebM (this device can't make MP4).");
@@ -2261,9 +2408,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			window.documentPictureInPicture.requestWindow({ width: 350, height: 128 }).then(function (w) {
 				pip = w; var d = w.document;
 				d.body.innerHTML = '<style>html,body{height:100%}body{margin:0;font:14px/1.2 system-ui,sans-serif;background:#16181d;color:#eee;padding:9px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden}.row{display:flex;align-items:center;gap:6px}button{font:inherit;border:0;border-radius:8px;padding:9px 11px;cursor:pointer;background:#2c313a;color:#fff}#n{flex:1;font-weight:700;background:#5b34ad}#x{background:#dc2626;font-weight:700}#t{font-size:1.3em;font-weight:700;font-variant-numeric:tabular-nums;color:#f87171}#t.p{color:#fbbf24}#s{color:#cbbcf5}#w{color:#fbbf24;font-size:12px;margin-left:auto}#k{font-size:12px;color:#9aa3ae}</style>' +
-					'<div class="row"><span id="t">0:00</span><span id="s"></span><span id="w"></span></div><div class="row"><button id="p" title="Pause / resume">❚❚</button><button id="n">⚑ New section</button><button id="x">■ Stop</button></div><div id="k"></div>';
+					'<div class="row"><span id="t">0:00</span><span id="s"></span><span id="w"></span></div><div class="row"><button id="p" title="Pause / resume">❚❚</button><button id="c" title="Check the recording so far">👁</button><button id="n">⚑ New section</button><button id="x">■ Stop</button></div><div id="k"></div>';
 				d.title = "MES Notes recording";
-				d.getElementById("p").onclick = function () { pause(); }; d.getElementById("n").onclick = function () { section(); }; d.getElementById("x").onclick = function () { stop(); };
+				d.getElementById("p").onclick = function () { pause(); }; d.getElementById("n").onclick = function () { section(); }; d.getElementById("c").onclick = function () { window.focus(); check(); }; d.getElementById("x").onclick = function () { stop(); };
 				d.addEventListener("keydown", onKey, true);
 				w.addEventListener("pagehide", function () { pip = null; $("nt-recpip").setAttribute("aria-pressed", "false"); });
 				$("nt-recpip").setAttribute("aria-pressed", "true"); paintBar();
@@ -2286,7 +2433,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
 			};
 		}
-		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
+		function restart() { if (!rec || !rec.again || tailing) return; if (chk) chk.close(); if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
 		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */
 		function shot() {
 			if (!rec) return; var vt = rec.disp.getVideoTracks()[0]; if (!vt) return;
@@ -2296,10 +2443,28 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				c.toBlob(function (b) { if (!b) return; var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; }; api.download(b, "Notes screenshot " + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "." + p(d.getMinutes()) + "." + p(d.getSeconds()) + ".png"); api.toast("Screenshot saved."); }, "image/png");
 			}).catch(function (e) { api.toast("Could not take the screenshot: " + (e.message || e)); });
 		}
-		function pause() {
-			if (!rec) return;
+		/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
+		var tailing = false, thenStop = false;
+		function ending(fn) { var r = rec; tailing = true; thenStop = false; R.tail(r.pic, function () { tailing = false; if (rec !== r) return; fn(); if (thenStop) { thenStop = false; stop(); } }); }
+		/* "Check" (rec-check/check.js): pause, play what is in the file so far with its sound, go on in the same file */
+		var chk = null;
+		function check() {
+			if (!rec || tailing || chk) return;
+			if (rec.mr.state === "recording") return ending(function () { pause(true); check(); });
+			var r = rec, ms = timer.elapsed(performance.now()); $("nt-reccheck").disabled = true;
+			chk = window.MESRecCheck.open({
+				host: $("nt"), video: true, ms: ms, heard: r.ears.read(),
+				/* what the recorder still holds is asked for first; it comes as an ordinary piece */
+				get: function () { return new Promise(function (res) { var t = setTimeout(res, 500); r.mr.addEventListener("dataavailable", function () { clearTimeout(t); setTimeout(res, 0); }, { once: true }); try { r.mr.requestData(); } catch (e) { /* what is there */ } }).then(function () { return r.take.peek(); }); },
+				onClose: function () { chk = null; $("nt-reccheck").disabled = false; },
+				onGo: function () { if (rec === r && r.mr.state === "paused") pause(); }, onStop: function () { stop(); }
+			});
+		}
+		function pause(now) {
+			if (!rec || tailing) return; if (chk) { chk.go(); return; }   // its sound must not get into the recording
+			if (rec.mr.state === "recording" && now !== true) return ending(function () { pause(true); });
 			if (rec.mr.state === "recording") { (rec.pz = rec.pz || []).push(Math.round(timer.elapsed(performance.now()))); rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
-			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
+			else if (rec.mr.state === "paused") { rec.mr.resume(); R.head(rec.pic); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
 			rec.take.note({ ms: Math.round(timer.elapsed(performance.now())), pz: rec.pz, sc: rec.sc });
 			mark(); paintBar();
 		}
@@ -2310,7 +2475,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			mark();
 		}
 		function stop() {
-			if (!rec) return; var r = rec; rec = null;
+			if (!rec) return; if (chk) chk.close(); if (tailing) { thenStop = true; return; }
+			if (rec.mr.state === "recording") ending(stopNow); else stopNow();
+		}
+		function stopNow() {
+			if (!rec) return; if (chk) chk.close(); var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick); if (pip) pip.close(); roomNow = null; $("nt-recwarn").hidden = true;
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
 			mark();
@@ -3918,9 +4087,19 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!page) return;
 		bctx.setTransform(dpr * z, 0, 0, dpr * z, -bx * dpr, -by * dpr);
 		var x0 = bx / z, y0 = by / z, x1 = (bx + bw) / z, y1 = (by + bh) / z;
+		inkIn(x0, y0, x1, y1);
+	}
+	function inkIn(x0, y0, x1, y1) {
 		page.ink.forEach(function (s) { if (s.k === "hl") draw(s); });
 		page.ink.forEach(function (s) { if (s.k !== "hl") draw(s); });
 		function draw(s) { var b = s._b || (s._b = N.strokeBox(s)); if (b.x > x1 || b.y > y1 || b.x + b.w < x0 || b.y + b.h < y0) return; strokeOn(bctx, s); }
+	}
+	/* one part of the band again, on whole pixels */
+	function bandPart(b, pad) {
+		var k = dpr * ui.z, ox = band.x * dpr, oy = band.y * dpr, l = Math.max(0, Math.floor((b.x - pad) * k - ox)), t = Math.max(0, Math.floor((b.y - pad) * k - oy)), rt = Math.min(band.cv.width, Math.ceil((b.x + b.w + pad) * k - ox)), bt = Math.min(band.cv.height, Math.ceil((b.y + b.h + pad) * k - oy));
+		if (rt <= l || bt <= t) return;
+		bctx.save(); bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.beginPath(); bctx.rect(l, t, rt - l, bt - t); bctx.clip(); bctx.clearRect(l, t, rt - l, bt - t);
+		bctx.setTransform(k, 0, 0, k, -ox, -oy); inkIn((l + ox) / k, (t + oy) / k, (rt + ox) / k, (bt + oy) / k); bctx.restore();
 	}
 	function blitInk() {
 		sizeCanvases();
@@ -3986,7 +4165,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = null; if (t === "lasso" && ui.tool !== "lasso") lassoPrev = { tool: /^(hand|eraser)$/.test(ui.tool) ? "pen" : ui.tool, pen: ui.pen }; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = lassoOnce = null; if (t === "lasso" && ui.tool !== "lasso") lassoPrev = { tool: /^(hand|eraser)$/.test(ui.tool) ? "pen" : ui.tool, pen: ui.pen }; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool === "eraser" && ui.tool === "eraser") { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); } /* again = show / hide its size */
@@ -4096,9 +4275,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	   browser decides between "scroll" and "draw" when the pen comes down, using the page's touch-action at that moment, so
 	   in Type mode the first stroke used to scroll the page or be cut off after a few millimetres (pointercancel).
 	   Moving the mouse or touchpad again after the pen switched itself on goes back to Type, so clicks reach the text. */
-	/* the tool before the lasso, however the lasso was picked. Once a selection was moved, resized, turned, duplicated or pasted, the next touch
-	   beside it goes back to that tool (the same way as after the pen's button, barrelPrev) */
-	var lassoPrev = null;
+	/* the tool before the lasso, however the lasso was picked. Once it has picked something, the next touch beside that goes back to that tool
+	   (the same way as after the pen's button, barrelPrev). A toolbar lasso that picked nothing stays on for another try.
+	   lassoOnce = the L key as a pen button sends it (down and up at once): good for one lasso, or a few seconds */
+	var lassoPrev = null, lassoOnce = null;
+	function once(back) { var o = lassoOnce = { tool: back.tool, pen: back.pen }; (function wait() { setTimeout(function () { if (lassoOnce !== o || barrelPrev) return; if (live) { wait(); return; } if (sel) { barrelPrev = o; return; } setTool(o.tool, o.pen); }, 4000); })(); }
+	/* the tool to go back to: not an eraser or a lasso that is only on for as long as its button is held */
+	function plainTool() {
+		if (ui.tool === "eraser" && tapErase) return tapErase.back;
+		if (ui.tool === "eraser" && holdKey && holdKey.back.tool !== "eraser") return holdKey.back;
+		return ui.tool === "lasso" && (barrelPrev || lassoOnce) || { tool: ui.tool, pen: ui.pen };
+	}
 	function lassoUsed() { if (ui.tool === "lasso" && !barrelPrev) barrelPrev = lassoPrev || { tool: "pen", pen: ui.pen }; }
 	var autoPen = false, penHoverT = 0;
 	stage.addEventListener("pointermove", function (e) {
@@ -4116,14 +4303,20 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	   scrolled or pinched. While the pen hovers, only big contacts (a palm, not a fingertip) are ignored. */
 	function palm(e) { return (live && live.pen) || now() - penDown < 450 || !!(e && e.pointerType === "touch" && now() - penSeen < 600 && Math.max(e.width || 0, e.height || 0) >= 40); }
 	/* right-click (the pen's side / barrel button, or the mouse's right button) dragged over the page = lasso, so the page's own menu is not wanted there */
-	stage.addEventListener("contextmenu", function (e) { if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (barrelPrev || now() - penSeen < 1500 || e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
+	stage.addEventListener("contextmenu", function (e) { if (barrelPrev || now() - penSeen < 1500) { e.preventDefault(); return; }   /* a pen's side button is a right click: that is the lasso, also over a text */
+		if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
 	/* the pen writes: it never picks up a picture or selected words (the device would drag them and cancel the stroke) */
 	pg.addEventListener("dragstart", function (e) { if ((live && live.pen) || now() - penDown < 1500 && lastDev === "pen") e.preventDefault(); });
 	pg.addEventListener("pointerdown", function (e) {
 		if (!page) return;
 		if (e.pointerType === "touch" && palm(e)) { e.preventDefault(); return; }
 		if (e.target.closest(".nt-dt")) return;   /* the page's date / time editor */
-		if (live && live.rb && live.id !== e.pointerId) endPointer({ pointerId: live.id, type: "pointercancel", pointerType: "mouse", clientX: 0, clientY: 0 });   // the pen button was let go over another window: that never arrived here
+		/* something is still going on whose end never arrived (the pen button was let go over another window, the pen's button came in the middle of
+		   a line): it ends here. A line that had only just begun is the pen landing with its button pressed, no writing */
+		if (live && e.pointerType !== "touch") {
+			if (live.s && e.button === 2 && Math.max(N.strokeBox(live.s).w, N.strokeBox(live.s).h) * ui.z < 8 + live.s.s * ui.z) { live = null; drawLive(); }
+			else endPointer({ pointerId: live.id, type: "pointercancel", pointerType: live.pen ? "pen" : "mouse", clientX: 1e6, clientY: 1e6 });
+		}
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") { penSeen = penDown = now(); if (panning && panning.touch) panning = null; }
 		if ((e.pointerType === "pen" || e.pointerType === "mouse") && e.pointerType !== lastDev) setDev(e.pointerType);
@@ -4132,7 +4325,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		   the tool it had. A right-drag with the mouse on the page does the same. */
 		var offSel = false;   // this touch only lets go of what the lasso picked, unless a line follows: a tap leaves no dot and no text box
 		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
-		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } else lassoUsed(); tool = "lasso"; }
+		if (barrel) { if (ui.tool !== "lasso") { var bp = plainTool(); if (bp.tool === "hand") bp = { tool: "type", pen: bp.pen }; setTool("lasso"); barrelPrev = bp; } else lassoUsed(); tool = "lasso"; }
 		else if (barrelPrev && ui.tool === "lasso" && (e.pointerType === "pen" || e.pointerType === "mouse") && e.button === 0) {
 			var p0 = toPage(e);
 			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; offSel = !!sel; setTool(back.tool, back.pen); tool = devTool(e.pointerType);
@@ -4164,7 +4357,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 		var p = toPage(e), isPen = e.pointerType === "pen";
-		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); if (hk.turn) $("nt-selbar").hidden = true; live = { tool: hk.turn ? "turn" : "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false, rb: barrel }; return; } }
+		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); if (hk.turn) $("nt-selbar").hidden = true; live = { tool: hk.turn ? "turn" : "scale", id: e.pointerId, pen: isPen, h: hk, p0: p, o: selOrig(), moved: false, rb: barrel }; return; } }
 		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false, rb: barrel }; return; }
 		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
 		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen || barrel, p: [p.x, p.y], rb: barrel }; return; }
@@ -4177,12 +4370,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (panning && e.pointerId === panning.id) { scroll.scrollLeft = panning.sl - (e.clientX - panning.x); scroll.scrollTop = panning.st - (e.clientY - panning.y); return; }
 		/* a Huion on a Mac sends the pen's side button as a mouse right-click, but the path drawn while it is held comes as pen moves
 		   (another pointer, buttons = 2): those moves belong to the lasso the right-click started */
+		/* ... and pen moves without the button after that: it was let go, though the right-click's own end did not come */
+		if (live && live.rb && e.pointerId !== live.id && e.pointerType === "pen") { if (e.buttons & 2) live.rbOn = 1; else if (live.rbOn && ++live.rbOn > 3) { endPointer({ pointerId: live.id, type: "pointerup", pointerType: "mouse", clientX: 1e6, clientY: 1e6 }); return; } }
 		if (!live || (e.pointerId !== live.id && !(live.rb && (e.buttons & 2)))) return;
 		if (isEraserEnd(e) && (live.tool === "pen" || live.tool === "laser")) toErase();   /* the pen reports its eraser button only once it moves */
 		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
 		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
-		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
+		if (live.tool === "eraser") { eraseAlong(evs.map(function (ev) { return toPage(ev, r); })); showCursor(e, true); return; }
 		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
 		if (live.tool === "turn") { turnDrag(live, toPage(e, r), e.shiftKey); return; }
 		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
@@ -4221,13 +4416,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (e.pointerType === "pen") penDown = now();
 		if (panning && e.pointerId === panning.id) { var pn = panning; panning = null; if (pn.tap && e.type === "pointerup" && Math.hypot(e.clientX - pn.x, e.clientY - pn.y) < 8 && ui.tool === "type") newTextAt(pn.tap); return; }
 		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && devTool(e.pointerType) === "type") newTextAt(td.p); return; }
-		if (!live || e.pointerId !== live.id) return;
+		if (!live || e.pointerId !== live.id && !(live.rb && e.pointerType === "pen")) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (tapErase) tapErase.arm(); if (!l.hit) dropSnap(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) dropSnap(); else { lassoUsed(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { lassoUsed(); layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
-		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
+		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; if (!barrelPrev && lassoOnce) barrelPrev = lassoOnce; if (sel) lassoUsed(); paintSel(); return; }
 		if (l.off && Math.hypot(e.clientX - l.x0, e.clientY - l.y0) < 5 && N.strokeBox(l.s).w * ui.z < 14 + l.s.s * ui.z && N.strokeBox(l.s).h * ui.z < 14 + l.s.s * ui.z) { drawLive(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
@@ -4238,7 +4433,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
 		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
 		inkAt = now(); page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
-		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live) drawLive(); }); });
+		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live || !live.s) drawLive(); }); });   /* also when erasing has begun: the line stayed visible until the next one was written */
 		touchPage(true);
 	}
 	var typeDown = null;
@@ -4277,11 +4472,24 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		laser.forEach(function (s) { var a = s.t ? N.laserAlpha(t - s.t, laserSecs() * 1000) : 1; if (a <= 0) return; lctx.save(); lctx.globalAlpha = Math.min(1, a); strokeOn(lctx, s); lctx.restore(); });
 	}
 	function fadeLaser() { if (fadeLaser.on) return; fadeLaser.on = 1; (function tick() { var t = now(); laser = laser.filter(function (s) { return t - s.t < laserSecs() * 1000; }); drawLive(); if (laser.length) { if (laser.some(function (s) { return N.laserAlpha(t - s.t, laserSecs() * 1000) < 1; })) requestAnimationFrame(tick); else setTimeout(tick, 60); } else fadeLaser.on = 0; })(); }
-	function eraseAt(p) {
-		var hits = N.eraseHits(page.ink, p.x, p.y, ui.es / 2 / ui.z);
-		if (!hits.length) return;
-		page.ink = page.ink.filter(function (s) { return hits.indexOf(s.id) < 0; }); live.hit += hits.length; drawInkNow();
+	function eraseAt(p) { eraseAlong([p]); }
+	/* the strokes near the way of the eraser are looked for once per move, and only the part of the page where one went is drawn again: on a full
+	   page every step used to look at each stroke and draw them all, so what was erased could be seen seconds later */
+	function eraseAlong(pts) {
+		var rad = ui.es / 2 / ui.z, from = live.lp || pts[0], x0 = from.x, y0 = from.y, x1 = x0, y1 = y0;
+		pts.forEach(function (q) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
+		var near = page.ink.filter(function (s) { var b = s._b || (s._b = N.strokeBox(s)); return b.x <= x1 + rad && b.y <= y1 + rad && b.x + b.w >= x0 - rad && b.y + b.h >= y0 - rad; }), gone = [];
+		function at(x, y) { if (!near.length) return; var hits = N.eraseHits(near, x, y, rad); if (hits.length) near = near.filter(function (s) { if (hits.indexOf(s.id) < 0) return true; gone.push(s); return false; }); }
+		pts.forEach(function (q) {
+			var lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st));
+			for (var k = 1; k <= n; k++) at(lp.x + (q.x - lp.x) * k / n, lp.y + (q.y - lp.y) * k / n); if (!n) at(q.x, q.y); live.lp = q;
+		});
+		if (!gone.length) return;
+		page.ink = page.ink.filter(function (s) { return gone.indexOf(s) < 0; }); live.hit += gone.length;
+		if (!band.ok || band.z !== ui.z || band.d !== dpr) { drawInkNow(); return; }
+		gone.forEach(function (s) { bandPart(s._b, 2 + s.s); }); blitInk();
 	}
+
 
 	/* ---------- lasso selection ---------- */
 	var sel = null;
@@ -4311,7 +4519,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		});
 	}
 	function turnDrag(l, q, shift) {
-		var h = l.h, d = N.turnSnap((Math.atan2(q.y - h.cy, q.x - h.cx) - Math.PI / 2) * 180 / Math.PI, shift ? 15 : 0); if (d === (l.deg || 0)) return;
+		if (!l.go && Math.hypot(q.x - l.p0.x, q.y - l.p0.y) < 3 / ui.z) return; l.go = true;   /* a tap on the handle turns nothing */
+		/* counted from where the handle was taken, so it does not jump when it was not taken in its middle */
+		var h = l.h, at = function (t) { return Math.atan2(t.y - h.cy, t.x - h.cx); }, d = N.turnSnap((at(q) - at(l.p0)) * 180 / Math.PI, shift ? 15 : 1); if (d === (l.deg || 0)) return;
 		l.deg = d; l.moved = d !== 0; turnSel(l.o, h.cx, h.cy, d); drawInkNow();
 	}
 	function turnBy(deg) { var b = sel && selBox(); if (!b) return; lassoUsed(); snap(); turnSel(selOrig(), b.x + b.w / 2, b.y + b.h / 2, deg); layout(); drawInkNow(); placeSelbar(); touchPage(true); }
@@ -4470,12 +4680,36 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (redrawing) return;
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
-		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
-		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
+		var spot = txSpot && txSpot.tx === tx ? rangeSpot(txSpot.r, tx) : null;
+		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink); if (spot) spotRange(spot);
+		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function gone() { if (SY && SY.busy()) { setTimeout(gone, 400); return; }   /* searching a symbol for this box */
+			if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
 	/* typing "- ", "* " or "1. " at the start of a line makes a bulleted / numbered list (also "- words" + Enter);
 	   Tab / Shift+Tab move a list item in / out; Enter on an empty item ends the list (the device does that). */
+	var SY = null;
+	/* leaving a box tidies it (typed addresses become links, empty spans go), and a range kept for a window that is open meanwhile then jumps to the
+	   start of the line. So its two ends are kept as "this line, after so many letters"; spotRange puts the range right again, if it moved */
+	function rangeSpot(rg, tx) {
+		function at(n, o) {
+			var b = n.nodeType === 1 ? n : n.parentNode; while (b !== tx && !BLOCKS.test(b.nodeName)) b = b.parentNode;
+			var r = document.createRange(); r.selectNodeContents(b); r.setEnd(n, o); return { b: b, n: r.toString().replace(/\u200B/g, "").length };
+		}
+		return { r: rg, tx: tx, at: at, a: at(rg.startContainer, rg.startOffset), z: at(rg.endContainer, rg.endOffset) };
+	}
+	function spotRange(k) {
+		var rg = k.r; if (!k.tx.isConnected) return rg;
+		function find(p, first) {
+			var w = document.createTreeWalker(p.b, NodeFilter.SHOW_TEXT), n, left = p.n, last = null;
+			while ((n = w.nextNode())) { last = n; if (left < n.nodeValue.length || !first && left === n.nodeValue.length) return [n, left]; left -= n.nodeValue.length; }
+			return last ? [last, last.nodeValue.length] : [p.b, 0];
+		}
+		function moved(n, o, p) { if (!k.tx.contains(n)) return true; var q = k.at(n, o); return q.b !== p.b || q.n !== p.n; }
+		var one = rg.collapsed && k.a.b === k.z.b && k.a.n === k.z.n, ms = moved(rg.startContainer, rg.startOffset, k.a), me = moved(rg.endContainer, rg.endOffset, k.z);
+		if (!ms && !me || !k.tx.contains(k.a.b) || !k.tx.contains(k.z.b)) return rg;
+		var e = find(k.z, false), b = one ? e : find(k.a, true); rg.setStart(b[0], b[1]); rg.setEnd(e[0], e[1]); return rg;
+	}
 	function caretRange() { var sl = getSelection(); return sl.rangeCount ? sl.getRangeAt(0) : null; }
 	function inList(node, tx) { for (var n = node; n && n !== tx; n = n.parentNode) if (n.nodeName === "LI") return n; return null; }
 	var BLOCKS = /^(DIV|P|LI|H1|H2|H3|H4|PRE|BLOCKQUOTE|UL|OL|TD|TH)$/;
@@ -4614,13 +4848,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var last = 0; now2.forEach(function (l) { if (Math.abs(l.d - last) < 0.5) return; last = l.d; var m = N.followMoves(page, hs, id, l.y, l.y, l.d || 1e-9); ["ink", "blocks"].forEach(function (k) { Object.keys(m[k]).forEach(function (i) { all[k][i] = m[k][i]; }); }); all.n++; });
 		shiftBy(all);
 	}
+	/* a change made to a text by this script (a link's menu, an equation): k = keepInk(tx) before it, k() after it */
+	function keepInk(tx) { var el = tx && tx.closest(".nt-blk"), b = el && N.find(page.blocks, el.dataset.id); if (!b || b.r || ui.follow === false) return function () {}; var ls = linesOf(tx), h = el.offsetHeight; return function () { if (el.isConnected && el.offsetHeight !== h) { followWidth(el, ls, h); layout(); } if (cap && cap.tx === tx) capText(tx); }; }
+	/* Cut, Paste ... from a menu come without a key: the box is measured whenever the cursor goes somewhere */
+	document.addEventListener("selectionchange", function () { var a = editing(), r = a && caretRange(); if (r && a.contains(r.startContainer)) capText(a); });
 	var txTimer = 0;
 	blocksEl.addEventListener("input", function (e) { var el = e.target.closest(".nt-t-text"); if (!el) return; clearTimeout(txTimer); txTimer = setTimeout(function () { if (syncText(el)) { touchPage(true); layout(); } }, 500); });
 	blocksEl.addEventListener("paste", function (e) {
 		var tx = e.target.closest(".nt-tx"); if (!tx) return;
 		var cd = e.clipboardData, files = cd && Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
 		if (files && files.length) { e.preventDefault(); picsIn(tx, files); return; }
-		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); drawEqs(tx); }
+		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); drawEqs(tx, true); }
 	});
 	/* a picture pasted while typing goes in the text, at the cursor, as wide as the text box at most (it can be taken out again: right-click it) */
 	function picsIn(tx, files, at) {
@@ -4809,7 +5047,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		t.b.w = t.bw; placeBlock(t.blk, t.b); var got = t.el.offsetWidth; if (got < w - 1) { t.b.w = Math.round(t.bw + w - got); placeBlock(t.blk, t.b); }
 	}
 	function picDrop(t) { var p = t.el.parentNode, tx = t.blk.querySelector(".nt-tx"); t.el.remove(); while (p && p !== tx && !p.textContent.trim() && !p.querySelector("img,br,hr,td,th")) { var q = p.parentNode; p.remove(); p = q; } }
-	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); picDrop(t); pickPic(null); picDone(t); }
+	/* deleted from a text: the cursor goes where the picture was. A picture alone on its line leaves that line, empty, to type on */
+	function picGone(t) {
+		var tx = t.blk.querySelector(".nt-tx"), at = document.createTextNode(""), p = t.el.parentNode, q, empty = function (n) { return n && n.nodeType === 3 && !n.data.replace(/[\u200B\n\r\t ]/g, "") || n && n.nodeType === 8; };
+		p.insertBefore(at, t.el); t.el.remove();
+		while (p !== tx && !/^(block|list-item|table-cell|flex|grid)$/.test(getComputedStyle(p).display) && !p.textContent.trim() && !p.querySelector("img,br,hr,.nt-eq")) { q = p.parentNode; q.insertBefore(at, p); p.remove(); p = q; }   // an emptied link or bold
+		var a = at.previousSibling, b = at.nextSibling; while (empty(a) && a.data !== " ") a = a.previousSibling; while (empty(b) && b.data !== " ") b = b.nextSibling;
+		var line = function (n) { return !n || n.nodeType === 1 && (n.tagName === "BR" || /^(block|list-item|table|flex|grid)$/.test(getComputedStyle(n).display)); };
+		if (line(a) && line(b) && !(b && b.tagName === "BR")) at.parentNode.insertBefore(document.createElement("br"), at.nextSibling);
+		return function () {
+			if (!at.isConnected) return; tx.focus({ preventScroll: true });
+			var r = document.createRange(), s = getSelection(), par = at.parentNode, i = Array.prototype.indexOf.call(par.childNodes, at), l = at.previousSibling;
+			if (l && l.nodeType === 3) { at.remove(); r.setStart(l, l.data.length); } else { at.remove(); r.setStart(par, i); }
+			r.collapse(true); s.removeAllRanges(); s.addRange(r); if (cap && cap.tx === tx) capText(tx);
+		};
+	}
+	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); var cur = picGone(t); pickPic(null); picDone(t); cur(); }
 	/* Tab / Shift+Tab with a picture picked: only the picture moves, and it stays picked */
 	function picIndent(t, out) {
 		if (!t.inline) { var x = Math.max(0, t.b.x + (out ? -30 : 30)); if (x === t.b.x) return; snap(); t.b.x = x; placeBlock(t.blk, t.b); placePic(); layout(); touchPage(true); return; }
@@ -4876,12 +5129,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!v) { toast("That is not a web address."); return; }
 			if (nw === w && v !== u && w.trim() === u) nw = v;   // the words are the address itself: they go along
 			if (v === u && nw === w) return;
-			snap(); a.setAttribute("href", v); if (nw !== w) a.textContent = nw; a.removeAttribute("data-al"); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true);
+			snap(); var k = keepInk(tx); a.setAttribute("href", v); if (nw !== w) a.textContent = nw; a.removeAttribute("data-al"); k(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true);
 		});
 	}
 	function linkMenu(a, at) {
 		var u = a.getAttribute("href") || "", tx = a.closest(".nt-tx"), inside = u[0] === "#";
-		function change(f) { return function () { if (!a.isConnected) return; snap(); f(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true); }; }
+		function change(f) { return function () { if (!a.isConnected) return; snap(); var k = keepInk(tx); f(); k(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true); }; }
 		var it = inside ? [{ head: "Link to a part of this page" }, { t: "Go there", f: function () { jumpTo(decodeURIComponent(u.slice(1))); } }]
 			: [{ head: "Link" }, { note: u.replace(/^mailto:/i, "") }, { t: /^mailto:/i.test(u) ? "Copy address" : "Copy link", f: function () { copyLink(u); } }, { t: "Open link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } }];
 		if (tx && !inside) it.push({ t: "Change the words or address…", f: function () { editLink(a); } });
@@ -4941,12 +5194,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
 			var la = rg && linkAtRange(rg, tx); if (la) { editLink(la); return; }
 			var w0 = rg ? rg.toString().replace(/\u200B/g, "") : "", many = /\n/.test(w0) || rg && !rg.collapsed && (!w0.trim() || rg.cloneContents().querySelector("img, div, li, .nt-eq"));   // more than words on one line: only the address
+			var spot = rg && rangeSpot(rg, tx);
 			ask({ title: "Link", text: many ? "Address for what is selected:" : "", words: many ? null : w0, value: "https://", ok: "Add link", refocus: false }).then(function (r) {
 				var u = many || r == null ? r : r.url, nw = many || r == null ? w0 : r.words.trim();
-				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
+				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { spotRange(spot); var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
 				if (!(u || "").trim()) return; u = linkUrl(u);
 				if (!u) { toast("That is not a web address."); return; }
-				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw)) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
+				/* words with an address in them, which has become a link of its own meanwhile: one link takes the place of all of it */
+				capText(tx);
+				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw || rg.cloneContents().querySelector("a") || linkAtRange(rg, tx))) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
 				else document.execCommand("createLink", false, u);
 				syncText(tx.closest(".nt-blk")); touchPage(true);
 			});
@@ -5224,6 +5480,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		});
 	});
 
+	/* ---------- symbols (main_js/symbol-picker.js) ---------- */
+	SY = window.MESSymbols ? MESSymbols.attach({ root: root, button: $("nt-symbtn"), area: stage, ready: function () { closeMenus(); if (!page) toast("Make a page first."); return !!page; },
+		before: function (el) { if (el.classList.contains("nt-tx")) capText(el); },
+		fallback: function (c) { if (!page) return; var s = spot(), el = newTextAt({ x: s.x + 6, y: s.y + 12 }); document.execCommand("insertText", false, c); syncText(el); touchPage(true); } }) : null;
 	/* ---------- insert ---------- */
 	$("nt-insmenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-ins]"); if (!b) return; closeMenus();
@@ -5234,6 +5494,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		else if (k === "video") $("nt-fvid").click();
 		else if (k === "pdf") $("nt-fpdf").click();
 		else if (k === "math") editMath(null);
+		else if (k === "symbol") { if (SY) SY.open($("nt-insbtn")); }
 		else if (k === "space") { snap(); var y = scroll.scrollTop / ui.z + stage.clientHeight / ui.z / 2; page.blocks.forEach(function (x) { if (x.y > y) x.y += 300; }); page.ink.forEach(function (s) { if (N.strokeBox(s).y > y) { for (var i = 1; i < s.p.length; i += 3) s.p[i] += 300; s._b = null; } }); renderPage(); touchPage(true); toast("Moved everything below the middle of the screen down."); }
 		else if (k === "link") { ask({ title: "Video or link", text: "Paste a link: YouTube, Vimeo, Odysee, Rumble (embed link) or any web page.", placeholder: "https://", ok: "Add" }).then(function (u) { if (u && u.trim()) addLink(u.trim()); }); }
 	});
@@ -5302,16 +5563,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	/* equations inside a text box: <span class="nt-eq" data-tex="...">. The drawing is made here; only the LaTeX is stored (N.cleanHtml) */
 	function eqHtml(tex) { return '<span class="nt-eq" contenteditable="false" data-tex="' + esc(tex) + '">' + esc(tex) + "</span>"; }
-	function drawEqs(tx) {
+	/* mine = just put in or changed by hand: the writing below goes along (when a page opens it is where it belongs already) */
+	function drawEqs(tx, mine) {
 		tx.querySelectorAll(".nt-eq").forEach(function (q) {
 			var t = q.getAttribute("data-tex") || ""; if (q.__tex === t && q.querySelector("svg")) return; q.__tex = t; q.title = "Double-click to change this equation";
-			mathjax().then(function (MJ) { try { var n = MJ.tex2svg(t, { display: /\\(frac|sum|int|prod|lim|begin|oint|iint)/.test(t) }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.removeAttribute("display"); q.innerHTML = ""; q.appendChild(n); layout(); } catch (e) { q.textContent = t; } }).catch(function () { /* the LaTeX stays readable */ });
+			mathjax().then(function (MJ) { try { var n = MJ.tex2svg(t, { display: /\\(frac|sum|int|prod|lim|begin|oint|iint)/.test(t) }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.removeAttribute("display"); var k = mine && q.isConnected && keepInk(tx); q.innerHTML = ""; q.appendChild(n); if (k) k(); layout(); } catch (e) { q.textContent = t; } }).catch(function () { /* the LaTeX stays readable */ });
 		});
 	}
 	function insertEq(tx, r, tex) {
 		if (!tx.isConnected) return false; snap(); tx.focus();
 		if (r && tx.contains(r.startContainer)) { var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
-		capText(tx); document.execCommand("insertHTML", false, eqHtml(tex) + "&nbsp;"); drawEqs(tx); syncText(tx.closest(".nt-blk")); layout(); touchPage(true); return true;
+		capText(tx); document.execCommand("insertHTML", false, eqHtml(tex) + "&nbsp;"); drawEqs(tx, true); syncText(tx.closest(".nt-blk")); layout(); touchPage(true); return true;
 	}
 	/* the window: plain typing or LaTeX, picture buttons (main_js/math-keys.js), a photo, copy as a picture */
 	var mathFor = null, eqFor = null, MK = window.MESMath, mPlain = ui.mplain !== false;
@@ -5335,7 +5597,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("nt-mok").onclick = function () {
 		var t = mTex(); closePop("nt-mathp"); if (!t) return;
 		if (mathFor) { snap(); mathFor.tex = t; var el = blockEl(mathFor.id); if (el) typeset(el.querySelector(".nt-math"), t); touchPage(true); return; }
-		if (eqFor) { var tx = eqFor.closest(".nt-tx"); if (!tx) return; snap(); eqFor.setAttribute("data-tex", t); drawEqs(tx); syncText(tx.closest(".nt-blk")); touchPage(true); return; }
+		if (eqFor) { var tx = eqFor.closest(".nt-tx"); if (!tx) return; snap(); eqFor.setAttribute("data-tex", t); drawEqs(tx, true); syncText(tx.closest(".nt-blk")); touchPage(true); return; }
 		if (mSpot && insertEq(mSpot.tx, mSpot.r, t)) return;   /* where the cursor was in the text */
 		var s = spot(), b = { t: "math", tex: t, x: s.x, y: s.y, w: 420 }, el2 = addBlock(b, true);
 		/* the box is as wide as the equation, so there is no empty space around it */
@@ -5381,8 +5643,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	root.querySelectorAll(".nt-pop [data-close]").forEach(function (b) { b.onclick = function () { b.closest(".nt-pop").hidden = true; }; });
 
 	/* ---------- view options ---------- */
-	/* two places: View, and the ☀ / 🌙 button that is always in sight in the toolbar */
-	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : "🌙"; $("nt-theme").textContent = i + " " + w; var b = $("nt-themeb"); b.textContent = i; b.title = w; b.setAttribute("aria-label", w); }
+	/* two places: View, and the ☀ / moon button that is always in sight in the toolbar. The moon is drawn in the colour of the text: the yellow emoji
+	   could hardly be seen on the white toolbar */
+	var MOON = '<svg class="nt-moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7 9.6 9.6 0 1 0 12.6 12.6.6.6 0 0 0-.7-.8z"/></svg>';
+	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : MOON; $("nt-theme").innerHTML = i + " " + w; var b = $("nt-themeb"); b.innerHTML = i; b.title = w; b.setAttribute("aria-label", w); }
 	$("nt-theme").onclick = $("nt-themeb").onclick = function () {
 		var b = document.getElementById("themeToggleBtn"), ph = document.getElementById("app-look");   // ph: the phone app's own menu, which remembers it and colours the clock bar
 		if (b) b.click(); else if (ph) { ph.value = document.body.classList.contains("dark-mode") ? "light" : "dark"; ph.dispatchEvent(new Event("change")); } else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };
@@ -5688,7 +5952,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		}
 		if (keyWait) return;
 		var k = e.key.toLowerCase(), act = keyAction(k);
-		var before = { tool: ui.tool, pen: ui.pen };
+		var before = plainTool();
 		if (act) { e.preventDefault(); if (e.repeat && !(act === "eraser" && ui.tool !== "eraser" && penNear())) return; if (tapErase) { tapErase.keep(act); if (act === "eraser") { holdKey = { code: e.code || k, at: now(), back: tapErase.back, used: false }; if (live && (live.tool === "pen" || live.tool === "laser")) toErase(); return; } } KEY_RUN[act](); }
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) { if (e.repeat) return; setTool("pen", +k - 1); }
 		/* a tool key held down is only for as long as it is held (like a pen's side button, which drivers such as Huion's
@@ -5711,13 +5975,19 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	document.addEventListener("keyup", function (e) {
 		if (e.key === " ") spaceHand = false;
 		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
+		letGo();
+	});
+	/* the key goes up in another program when this one is left meanwhile: that never arrives here, and the eraser or lasso stayed on */
+	window.addEventListener("blur", function () { spaceHand = false; if (holdKey) { holdKey.used = true; letGo(); } });
+	function letGo() {
 		var h = holdKey; holdKey = null;
-		if (ui.tool === "lasso" && sel) { barrelPrev = h.back; return; }   // what was picked while the key was held stays picked; the next touch beside it goes back
+		if (ui.tool === "lasso" && !h.used && now() - h.at < 45 && penNear() && h.back.tool !== "lasso") { once(h.back); return; }
+		if (ui.tool === "lasso" && (sel || live && live.tool === "lasso")) { barrelPrev = h.back; return; }   // what was picked while the key was held stays picked; the next touch beside it goes back
 		if (ui.tool === "eraser" && now() - h.at < 45 && penNear() && h.back.tool !== "eraser") { eraseTap(h.back); return; }
 		/* the eraser key works only while held: a quick press of a pen button mapped to it (Huion) used to leave the eraser
 		   on. To keep the eraser on, click its button on the toolbar. */
 		if (h.used || now() - h.at > 350 || ui.tool === "eraser") { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
-	});
+	}
 
 	/* ---------- save menu ---------- */
 	/* The toolbar button says where the notes are: "Open / Save" (highlighted) until a notes file in OneDrive, Dropbox,

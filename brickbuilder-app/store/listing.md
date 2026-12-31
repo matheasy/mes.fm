@@ -51,3 +51,10 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/brick-builder  Privac
 ## App Review notes
 
 Works fully offline; no account, no sign-in, no network needed. Open the app: it starts with a house on the baseplate in a full-screen 3D view. Tap Examples to load another build, tap on the baseplate to preview a part and tap "Place here" to add it, Smash to crash it. No ads, no in-app purchases, no personal data collected (builds and settings stay on the device).
+
+## What's new in 1.2
+
+• Build it yourself: a glowing brick shows where the next piece goes.
+• Mirror builds both sides at once, and Move shifts what you built.
+• My builds keeps several builds.
+• Five new models: cat, Christmas tree, birthday cake, helicopter and fire truck.

@@ -66,7 +66,8 @@
 		return job;
 	}
 	// A.saved: set by a tool right after its "download"; called once the file really is somewhere, not on Cancel (the edits then stay "unsaved")
-	function run(blob, name, mode, ok) { return send(blob, name, mode).then(function (r) { if (r && r.msg) toast(r.msg); if (ok && r && r.saved === true) ok(); return r; }).catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); }); }
+	// A.shareCounts: Android can't say whether a share was finished; go on anyway
+	function run(blob, name, mode, ok) { return send(blob, name, mode).then(function (r) { if (r && r.msg) toast(r.msg); if (ok && r && (r.saved === true || A.shareCounts && mode === "share" && r.saved !== false)) ok(); return r; }).catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); }); }
 	function sheet(name, items) {
 		var old = document.getElementById("as-scrim"); if (old) old.remove();
 		var s = document.createElement("div"); s.id = "as-scrim"; s.innerHTML = '<div id="as-box" role="dialog" aria-label="Save"><div class="t"></div></div>';

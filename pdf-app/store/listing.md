@@ -49,3 +49,8 @@ No data collected, no data shared. Files are processed only on the device; they 
 ## Play app content answers
 Ads: No · Target audience: 13+ · Content rating questionnaire: all "No" (utility) · Government / financial / health / news: No ·
 Advertising ID: No · Sign-in: not needed.
+
+## What's new in 1.4
+
+• Every PDF opens on the page where you stopped.
+• The start screen always shows the PDFs you opened last.

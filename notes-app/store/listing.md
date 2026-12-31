@@ -44,3 +44,10 @@ First release: write, draw and type on the same page, mark up PDFs and pictures,
 
 ## Privacy answers (both stores)
 No data collected, no data shared. Play: no ads, 13+, all content questions No, no advertising id, no sign-in.
+
+## What's new in 1.1
+
+• A window with symbols, with search.
+• After you delete a picture inside a text, the cursor stays where the picture was.
+• The light / dark button is easier to see.
+• Many small fixes for writing with a pen.

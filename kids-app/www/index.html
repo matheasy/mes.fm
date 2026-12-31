@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -617,6 +619,71 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* the "Tap to start" button sits on the picture of a story page, not on its words */
 	#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-start {top:26% !important;bottom:auto !important;white-space:nowrap;}
 
+	/* ---------- Groups (All / Farm / Wild ...) and the sound board ---------- */
+	#kd .kd-sets {display:flex;gap:.35em;overflow-x:auto;scrollbar-width:thin;padding:2px;}
+	#kd .kd-sets button {flex:0 0 auto;min-height:44px;border:2px solid var(--kd-btn-line);background:var(--kd-btn);color:var(--kd-btn-ink);border-radius:2em;padding:.25em .85em;font-size:1em;font-weight:700;cursor:pointer;}
+	#kd .kd-sets button[aria-pressed="true"] {background:var(--kd-snd);border-color:var(--kd-snd);color:var(--kd-snd-ink);}
+	#kd .kd-off {display:none;}
+	#kd .kd-stage.kd-bmode {align-items:flex-start;overflow-y:auto;max-height:none;touch-action:pan-y;}
+	#kd .kd-board {display:grid;grid-template-columns:repeat(auto-fill, minmax(clamp(6.4em, 13vw, 9.5em), 1fr));gap:clamp(.4em, 1vw, .8em);width:100%;padding:clamp(.5em, 1.4vw, 1em);box-sizing:border-box;}
+	#kd .kd-tl2 {position:relative;display:flex;flex-direction:column;border:4px solid var(--kd-card);background:var(--kd-card);color:var(--kd-word);border-radius:1.1em;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 .2em .6em rgba(0,0,0,.16);transition:transform .12s;}
+	#kd .kd-tl2:focus-visible {outline:4px solid var(--kd-sel);outline-offset:2px;}
+	#kd .kd-tl2:active {transform:scale(.95);}
+	#kd .kd-tl2.is-on {border-color:var(--kd-go);background:var(--kd-go);animation:kd-tile .5s ease-in-out infinite alternate;z-index:1;}
+	#kd .kd-tl2.is-on .kd-tl2-w {color:var(--kd-go-ink);}
+	@keyframes kd-tile {from {transform:rotate(-1.5deg) scale(1.02);} to {transform:rotate(1.5deg) scale(1.06);}}
+	#kd .kd-tl2-p {display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;overflow:hidden;}
+	#kd .kd-tl2-p .kd-photo {width:100%;height:100%;max-width:none;max-height:none;border-radius:.8em .8em 0 0;box-shadow:none;}
+	#kd .kd-tl2-p svg {width:80%;height:80%;}
+	#kd .kd-tl2-e {font-size:clamp(3.4em, 8vw, 5.4em);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	#kd .kd-tl2-w {display:block;font-weight:800;font-size:1.05em;line-height:1.15;padding:.35em .2em .45em;text-align:center;color:var(--kd-word);}
+	#kd .kd-tl2-l {position:absolute;left:.12em;top:.12em;min-width:1.5em;padding:.02em .22em;border-radius:.35em;background:var(--kd-sel);color:var(--kd-sel-ink);font-size:1.7em;font-weight:900;line-height:1.25;text-align:center;}
+	#kd .kd-ctl:not(:has(> :not([hidden]):not(.kd-off))) {display:none;}
+	@media (prefers-reduced-motion:reduce) {#kd .kd-tl2.is-on {animation:none;}}
+	@media (max-width:480px) {#kd .kd-board {grid-template-columns:repeat(3, minmax(0, 1fr));} #kd .kd-tl2-w {font-size:.95em;} #kd .kd-tl2-l {font-size:1.35em;} #kd .kd-sets button {padding:.2em .7em;font-size:.95em;}}
+	@media (orientation:landscape) and (max-height:620px) and (min-width:480px) {
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) {grid-template-rows:auto auto minmax(0, 1fr) auto;grid-template-areas:"top top" "sets sets" "stage ctl" "hint hint";}
+		#kd .kd-sets {grid-area:sets;} #kd .kd-sets button {min-height:36px;font-size:.85em;padding:.1em .7em;}
+		/* the board: the page itself scrolls (not a small box inside it), icons without words, the buttons below */
+		#kd .kd-wrap:has(.kd-stage.kd-bmode):not(.kd-on) {height:auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) {grid-template-columns:minmax(0, 1fr);grid-template-areas:"top" "sets" "stage" "ctl" "hint";grid-template-rows:auto auto minmax(0, 1fr) auto auto;}
+		#kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-ctl {width:auto;flex-direction:row;} #kd .kd-wrap:has(.kd-stage.kd-bmode) .kd-big {flex:0 0 auto;min-height:40px;}
+		#kd .kd-wrap.kd-on:has(.kd-stage.kd-bmode) .kd-ctl {display:none;}
+		#kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-grown .kd-tl {display:none;} #kd .kd-wrap:has(> .kd-sets:not([hidden])) .kd-exit .kd-tl {display:inline;}
+		#kd .kd-board {grid-template-columns:repeat(auto-fill, minmax(6.2em, 1fr));}
+	}
+
+	/* ---------- Print flash cards: .kp-* = one sheet, used for the preview in the window and for the paper (#kd-paper) ---------- */
+	.kp-s {display:grid;box-sizing:border-box;background:#fff;color:#1b1b2b;font-family:ui-rounded,"Arial Rounded MT Bold","Varela Round","Comic Sans MS",system-ui,sans-serif;container-type:size;}
+	.kp-c {box-sizing:border-box;border:1px dashed #9a9a9a;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;gap:1.5cqh;padding:1cqh;text-align:center;min-width:0;min-height:0;font-size:9cqh;}
+	.kp-c--no {border-color:transparent;}
+	.kp-c .kp-p {flex:0 1 auto;display:flex;align-items:center;justify-content:center;height:var(--kp-h);aspect-ratio:1;min-height:0;}
+	.kp-c .kp-p--e {font-size:calc(var(--kp-h) * .82);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	:is(#kd, #kd-paper) .kp-c .kp-p img.kd-photo {width:100%;height:100%;object-fit:cover;border-radius:6%;box-shadow:none;max-width:none;max-height:none;}
+	.kp-c .kp-p > svg {width:100%;height:100%;}
+	.kp-c .kp-p .kd-count {display:grid;gap:1cqh;width:100%;font-size:calc(var(--kp-h) * .16);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+	.kp-c .kp-p .kd-cimg {width:100%;height:auto;}
+	.kp-c .kp-L {font-size:calc(var(--kp-f) * 1.7);line-height:1;font-weight:900;color:#5b21b6;}
+	.kp-c .kp-w {font-size:var(--kp-f);line-height:1.1;font-weight:800;color:#1b1b2b;}
+	.kp-back {display:flex;flex-direction:column;align-items:center;gap:1cqh;} .kp-back .kp-L {font-size:calc(var(--kp-f) * 3.2);} .kp-back .kp-w {font-size:calc(var(--kp-f) * 1.5);}
+	.kp-n1 {--kp-h:62cqh;--kp-f:8cqh;} .kp-n2 {--kp-h:31cqh;--kp-f:4.6cqh;} .kp-n4 {--kp-h:31cqh;--kp-f:4.4cqh;} .kp-n6 {--kp-h:19.5cqh;--kp-f:3.3cqh;} .kp-n9 {--kp-h:18.5cqh;--kp-f:2.9cqh;}
+	.kp-two.kp-n1 {--kp-h:70cqh;} .kp-two.kp-n2 {--kp-h:41cqh;} .kp-two.kp-n4 {--kp-h:34cqh;} .kp-two.kp-n6 {--kp-h:28cqh;} .kp-two.kp-n9 {--kp-h:22.5cqh;}
+	/* paper stays white in dark mode (the derived dark block would turn it dark, on the printer too) */
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-s {background:#ffffff;color:#1b1b2b;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c {background:transparent;border-color:#9a9a9a;color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c--no {border-color:transparent;}
+	body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-w {color:#1b1b2b;} body.dark-mode :is(#kd.kd, #kd-paper) .kp-c .kp-L {color:#5b21b6;}
+	#kd .kd-prev {display:flex;gap:.8em;flex-wrap:wrap;justify-content:center;margin:.6em 0;}
+	#kd .kd-prev .kp-s {width:min(100%, 15em);aspect-ratio:195/255;border:1px solid #bbb;border-radius:4px;}
+	#kd-paper {display:none;}
+	@media print {
+		@page {margin:9mm;}
+		html.kd-printing, html.kd-printing body {background:#fff !important;margin:0 !important;padding:0 !important;height:auto !important;overflow:visible !important;}
+		html.kd-printing body > *:not(#kd-paper) {display:none !important;}
+		html.kd-printing #kd-paper {display:block !important;}
+		html.kd-printing .kp-s {width:100%;height:255mm;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+		html.kd-printing .kp-s:last-child {break-after:auto;}
+	}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -742,6 +809,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #kd .kd-photo{background:#292215}
 	body.dark-mode #kd .kd-mbtn--rec{color:#e87973}
 	body.dark-mode #kd .kd-mbtn--rec.is-on{border-color:#da2e25}
+	body.dark-mode .kp-s{background:#1a1a1a;color:#d8d8e0}
+	body.dark-mode .kp-c{border:1px dashed #6b6b6b}
+	body.dark-mode .kp-c .kp-L{color:#a175e6}
+	body.dark-mode .kp-c .kp-w{color:#d8d8e0}
+	body.dark-mode #kd .kd-prev .kp-s{border:1px solid #535353}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -806,8 +878,8 @@ html.kd-lock #app-bar,html.kd-lock #app-foot{display:none !important;}
 <div class="tu kd" id="kd" data-mode="hub">
 		<div class="kd-hub">
 			<a class="kd-tile kd-t1" href="flashcards.html"><span class="kd-te kd-te--ph" aria-hidden="true"><img src="/kids/img/animals/dog.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/food/apple.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/vehicles/car.jpg?v=1" alt="" loading="lazy" width="96" height="96"></span><b>Flashcards</b><span>Animals, colours, shapes, food, things and more, shuffled</span></a>
-			<a class="kd-tile kd-t2" href="animal-sounds.html"><span class="kd-te kd-te--ph" aria-hidden="true"><img src="/kids/img/animals/cow.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/animals/pig.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/animals/lion.jpg?v=1" alt="" loading="lazy" width="96" height="96"></span><b>Animal Sounds</b><span>Real recordings of 30 animals</span></a>
-			<a class="kd-tile kd-t3" href="abc.html"><span class="kd-te kd-te--abc" aria-hidden="true">A B C</span><b>ABC</b><span>A is for apple, B is for ball...</span></a>
+			<a class="kd-tile kd-t2" href="animal-sounds.html"><span class="kd-te kd-te--ph" aria-hidden="true"><img src="/kids/img/animals/cow.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/animals/pig.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/animals/lion.jpg?v=1" alt="" loading="lazy" width="96" height="96"></span><b>Animal Sounds</b><span>Tap 45 animals and hear their real sounds</span></a>
+			<a class="kd-tile kd-t3" href="abc.html"><span class="kd-te kd-te--abc" aria-hidden="true">A B C</span><b>ABC</b><span>A is for apple, or an animal with its sound for every letter</span></a>
 			<a class="kd-tile kd-t4" href="shapes.html"><span class="kd-te kd-te--ph" aria-hidden="true"><img src="/kids/img/shapes/circle.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/shapes/square.jpg?v=1" alt="" loading="lazy" width="96" height="96"><img src="/kids/img/shapes/triangle.jpg?v=1" alt="" loading="lazy" width="96" height="96"></span><b>Shapes &amp; Colours</b><span>Circle, square, star, red, blue, green...</span></a>
 			<a class="kd-tile kd-t5" href="numbers.html"><span class="kd-te kd-te--abc" aria-hidden="true">1 2 3</span><b>Numbers</b><span>Count from 1 to 10 (or 20) with pictures</span></a>
 			<a class="kd-tile kd-t6" href="math.html"><span class="kd-te kd-te--abc" aria-hidden="true">1 + 2</span><b>Math</b><span>Count, more or less, add, take away and patterns, for ages 2 to 7</span></a>
@@ -821,6 +893,7 @@ html.kd-lock #app-bar,html.kd-lock #app-foot{display:none !important;}
 				<li><b>Settings are hidden from little fingers:</b> hold the ⚙️ Grown-ups button for 2 seconds to choose categories, letter case, show or hide the word, the voice, speed and pitch.</li>
 				<li><b>Sound on or off:</b> the 🔊 Sound on / 🔇 Sound off button (or the grown-ups' settings) turns every voice and animal recording off; the words and pictures still show. It is hidden in Fill window and Full screen, so little fingers can't change it.</li>
 				<li><b>Real photos or cartoon pictures:</b> every card shows a real photo (shapes as wooden toy shapes, colours as paint splashes); the 📷 button switches to the cartoon emoji pictures instead.</li>
+				<li><b>Paper flash cards:</b> 🖨 Print cards makes cards of the animals, the alphabet, shapes, numbers and more to cut out.</li>
 				<li><b>Kid-proof screen:</b> Fill window or Full screen hides everything else; to leave, hold ✕ for 2 seconds. The menu ☰ also opens only after a 2-second hold.</li>
 				<li><b>No ads, no sign-up, nothing uploaded.</b> Settings stay on this device. Everything is built into the app, so it works offline.</li>
 			</ul>
