@@ -203,6 +203,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-add-tool-page-controls.md`: `add_tool_page_controls.py`
 - `script-brand-header-names.md`: `brand_header_names.py`
 - `script-build-all-apps.md`: `build_all_apps.py`
+- `script-build-code-zips.md`: Download the code of a simulator; Copyright text = the "License / usage" part of README.md, read from th; `hf32-simulator`
 - `script-build-comments-archive.md`: `build_comments_archive.py`
 - `script-build-hive-mirrors.md`: `build_hive_mirrors.py`
 - `script-build-links-page.md`: `build_links_page.py`

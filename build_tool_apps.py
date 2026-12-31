@@ -3166,6 +3166,12 @@ def run_followups(slugs):
     r = subprocess.run([sys.executable, str(ROOT / "add_cross_links.py"), "--apply"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print("!! add_cross_links.py failed: run it by hand\n" + r.stderr[-1500:])
+    from build_code_zips import SLUGS as CODE_SLUGS
+    zips = [k for k in slugs if k in CODE_SLUGS]
+    if zips:                             # the "Download the code" zip + box of the physics simulators
+        r = subprocess.run([sys.executable, str(ROOT / "build_code_zips.py"), "--only=" + ",".join(zips), "--apply"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            print("!! build_code_zips.py failed: run it by hand\n" + r.stderr[-1500:])
     for k, pg in zip(slugs, pages):      # pages for secrets: no foreign or inline code (after every script that adds some)
         if APPS[k].get("secure"):
             from harden_page import harden
