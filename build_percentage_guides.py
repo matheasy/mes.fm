@@ -176,6 +176,12 @@ def ex_between(a, b, x):
             1, round(x - a, 10), round(b - a, 10))
 
 
+def grid_table(h, corner, rows, cols, cell, eq):
+    """amounts down, percents across; each cell = (big, small), linked to the main calculator"""
+    return ('<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcg-scroll"><table class="pcg-t"><thead><tr><th>%s</th>%s</tr></thead><tbody>%s</tbody></table></div></div>'
+            % (h, corner + " ($)", "".join("<th>%s%%</th>" % fmt(p) for p in cols), "".join("<tr><td>%s</td>%s</tr>" % (money2(a), "".join('<td><a href="%s">%s</a><br><small>%s</small></td>' % ((deep2(MAIN, eq, a, p),) + cell(a, p)) for p in cols)) for a in rows)))
+
+
 GUIDES = [
     dict(
         slug="what-is-x-percent-of-y", kind="of", eq=2, tab="X% of Y",
@@ -282,6 +288,7 @@ GUIDES = [
                "Subtract it from the price. 80 − 24 = $56.",
                "Or in one step: multiply by what you still pay. 30% off means you pay 70%: 80 × 0.70 = $56."],
         examples=[ex_discount(80, 30), ex_discount(49.99, 15), ex_discount(250, 40), ex_discount(1200, 12.5), ex_discount(19.5, 50)],
+        tables=lambda: grid_table("Sale prices: what you pay and what you save", "Price", [10, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 150, 200, 250, 300, 400, 500, 1000], [10, 20, 25, 30, 50], lambda a, p: (money2(a * (1 - p / 100)), "save " + money2(a * p / 100)), 10),
         faq=[("How do I calculate 20% off?", "Multiply the price by 0.80. 20% off $45 = 45 × 0.8 = $36 (you save $9)."),
              ("Is 20% off and then another 10% off the same as 30% off?", "No. Discounts in a row multiply: 0.80 × 0.90 = 0.72, so you pay 72%, a 28% total discount, not 30%."),
              ("How do I find the original price from the sale price?", "Divide the sale price by (1 − discount ÷ 100). $56 after 30% off: 56 ÷ 0.7 = $80. See our reverse percentage calculator."),
@@ -380,6 +387,7 @@ GUIDES = [
              ("What percent did I tip?", "Divide the tip by the bill and multiply by 100: $12 on $60 = 12 ÷ 60 × 100 = 20%. That is calculation 1 on the Percentage Calculator."),
              ("Do I tip on the amount before or after tax?", "Customs differ, and many people tip on the amount before tax. The maths is the same either way; only the bill you start from changes."),
              ("How do I split the bill and the tip?", "Work out the total with the tip, then divide it by the number of people. Our Tip Calculator does both steps.")],
+        tables=lambda: grid_table("Tip table: tip and total", "Bill", [10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 85, 90, 100, 120, 150, 200, 250, 300], [10, 15, 18, 20, 25], lambda a, p: (money2(a * p / 100), money2(a * (1 + p / 100))), 9),
         see=[("/tip-calculator", "Tip Calculator (split the bill)")],
     ),
     dict(
@@ -454,26 +462,53 @@ def ex_tax(p, t):
             "%s × %s = <b>%s</b>, which is %s plus %s%% (%s)." % (fmt(p), fmt(1 + t / 100), money2(p + tax), fmt(p), fmt(t), money2(tax)), 9, p, t)
 
 
-GUIDES.append(dict(   # 2026-12-23, /edits 76c459b7550b: Search Console shows many "120*1.13", "65*1.13" searches = adding 13% tax. ONE page with a table, not one thin page per number.
-    slug="add-13-percent-tax", tab="Add 13% tax (× 1.13)", kind="tax", eq=9, extra=True,
-    title="× 1.13 Calculator: Add 13% Tax (Ontario HST)",
-    h1="Multiply by 1.13: Add 13% Tax (HST)",
-    desc="Multiplying by 1.13 adds 13%, like Ontario HST: 120 × 1.13 = 135.60, 65 × 1.13 = 73.45, 90 × 1.13 = 101.70. Table of amounts and a calculator for any tax rate.",
-    labels=("Price before tax", "Tax %"), default=(120, 13),
-    intro="Multiplying a price by 1.13 adds 13% to it, the harmonized sales tax (HST) in Ontario, Canada. Type any price here, change the rate if yours is different, or look the amount up in the table.",
-    answer="<b>Total = price × 1.13</b>, and the tax alone is price × 0.13. Example: 120 × 1.13 = <b>135.60</b> ($120 plus $15.60 HST). To go back from a total that includes the tax, divide by 1.13.",
-    formula="Total = Price × (1 + Tax% ÷ 100) = Price × 1.13",
+def ex_untax(total, t):
+    net = total / (1 + t / 100)
+    return ("%s with %s%% tax inside: what was the price?" % (money2(total), fmt(t)),
+            "%s ÷ %s = <b>%s</b> before tax, so the tax was %s − %s = <b>%s</b>." % (fmt(total), fmt(1 + t / 100), money2(net), money2(total), money2(net), money2(total - round(net, 2))), 3, total, 100 + t)
+
+
+def tax_tables():
+    rows = "".join('<tr><td><a href="%s">%s</a></td><td>%s</td><td><b>%s</b></td></tr>' % (deep2(MAIN, 9, n, 13), money2(n), money2(n * .13), money2(n * 1.13)) for n in HST_AMOUNTS)
+    back = "".join('<tr><td><a href="%s">%s</a></td><td><b>%s</b></td><td>%s</td></tr>' % (deep2(MAIN, 3, n, 113), money2(n), money2(n / 1.13), money2(n - round(n / 1.13, 2))) for n in UNTAX_AMOUNTS)
+    # rates: canada.ca GST/HST calculator page (date modified 2025-04-01), read 2026-12-30
+    prov = [("Ontario", "13% HST", 13), ("Nova Scotia", "14% HST", 14), ("New Brunswick, Newfoundland and Labrador, Prince Edward Island", "15% HST", 15), ("Quebec", "5% GST + 9.975% QST", 14.975),
+            ("British Columbia, Manitoba", "5% GST + 7% PST", 12), ("Saskatchewan", "5% GST + 6% PST", 11), ("Alberta, Northwest Territories, Nunavut, Yukon", "5% GST", 5)]
+    pr = "".join("<tr><td>%s</td><td>%s</td><td>× %s</td><td><b>%s</b></td></tr>" % (a, b, fmt(1 + c / 100) if c != 14.975 else "1.14975", money2(100 + c)) for a, b, c in prov)
+    T = lambda h, head, body, note="": '<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s<div class="pcg-scroll"><table class="pcg-t"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div></div>' % (h, note, "".join("<th>%s</th>" % x for x in head), body)
+    return (T("Add 13%: price, tax and total", ["Price ($)", "13% tax", "Total"], rows, '<p class="pcg-note">Tap a price to open it in the Percentage Calculator.</p>') +
+            T("Take 13% out: total back to the price", ["Total with tax ($)", "Price before tax", "Tax inside"], back, '<p class="pcg-note">For a receipt or an ad that shows one price with the tax already in it.</p>') +
+            T("Sales tax in every province and territory", ["Where", "Tax", "Multiply by", "$100 is"], pr,
+              '<p class="pcg-note">Rates from the <a class="link" href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html" rel="noopener">Canada Revenue Agency</a>, checked December 30, 2026. Nova Scotia went from 15% to 14% on April 1, 2025. Where there is a separate provincial tax, the total assumes both apply to the item.</p>'))
+
+
+UNTAX_AMOUNTS = [10, 20, 25, 30, 40, 50, 60, 75, 80, 100, 113, 120, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 5000]
+
+GUIDES.append(dict(   # 2026-12-23, /edits 76c459b7550b: Search Console shows many "120*1.13", "65*1.13" searches = adding 13% tax. ONE page with tables, not one thin page per number.
+    slug="add-13-percent-tax", tab="Add 13% tax (× 1.13)", kind="tax", eq=9, extra=True,   # 2026-12-30, /edits b5f550a1854e: both directions, three tables, more examples
+    title="Add 13% Tax or Take It Out (× 1.13 HST Calculator)",
+    h1="Add 13% Tax (HST), or Take It Out",
+    desc="Add 13%: multiply by 1.13, so $120 becomes $135.60. Take 13% out of a total: divide by 1.13, so $113 was $100. Calculator, tables and the tax rate of every province.",
+    labels=("Amount", "Tax %"), default=(120, 13),
+    intro="Type an amount and see both answers: what it comes to with 13% added, and what it was before tax if the 13% is already inside. 13% is the harmonized sales tax (HST) in Ontario, Canada; change the rate if yours is different.",
+    answer="<b>Add 13%:</b> multiply by 1.13. $120 × 1.13 = <b>$135.60</b> ($15.60 tax).<br><b>Take 13% out:</b> divide by 1.13. $113 ÷ 1.13 = <b>$100</b> ($13 tax).",
+    chips=[(5, "5% GST"), (12, "12%"), (13, "13% Ontario"), (14, "14% Nova Scotia"), (15, "15%")],
+    formula="Total = Price × 1.13;   Price = Total ÷ 1.13;   Tax = Price × 0.13",
     steps=["Turn the tax rate into a decimal: 13% = 0.13.",
            "Add 1 for the price itself: 1 + 0.13 = 1.13.",
-           "Multiply the price by it: 120 × 1.13 = 135.60. The tax is the difference, 15.60."],
-    table=HST_AMOUNTS,
-    examples=[ex_tax(120, 13), ex_tax(65, 13), ex_tax(90, 13), ex_tax(50, 13), ex_tax(45, 13), ex_tax(29.99, 13), ex_tax(100, 15)],
-    faq=[("What is 120 times 1.13?", "135.60. It is $120 plus 13% tax: 120 × 0.13 = 15.60, and 120 + 15.60 = 135.60."),
-         ("Why multiply by 1.13?", "The 1 keeps the whole price and the 0.13 adds 13% of it, so one multiplication gives the price with tax. For 5% use 1.05, for 15% use 1.15."),
+           "To add the tax, multiply the price by it: 120 × 1.13 = 135.60. The tax is the difference, 15.60.",
+           "To take the tax out of a total, divide by it: 135.60 ÷ 1.13 = 120."],
+    tables=tax_tables,
+    examples=[ex_tax(120, 13), ex_tax(65, 13), ex_tax(29.99, 13), ex_tax(1299, 13), ex_tax(25000, 13), ex_untax(50, 13), ex_untax(226, 13), ex_tax(100, 15)],
+    faq=[("How do I add 13% to a price?", "Multiply it by 1.13. $80 × 1.13 = $90.40, which is $80 plus $10.40 tax. The 1 keeps the whole price and the 0.13 adds 13% of it."),
          ("How do I take 13% HST off a total?", "Divide by 1.13; do not subtract 13%. A total of $113 was 113 ÷ 1.13 = $100 before tax, while 113 minus 13% would wrongly give $98.31."),
-         ("How do I add 13% in my head?", "Take 10%, then 3% (three times 1%). For $60: 6 + 1.80 = 7.80, so the total is $67.80."),
-         ("Who pays 13%?", "Ontario charges 13% HST on most goods and services. Other provinces have other rates, and some goods are taxed less or not at all. Our VAT, GST and HST calculator has the rates of many countries.")],
-    see=[("/vatcalculator", "VAT, GST and HST calculator (add or remove tax)"), ("/percentagecalculator/reverse-percentage-calculator", "Find the price before the percent"), ("/percentagecalculator/discount-calculator", "Discount")],
+         ("Why is subtracting 13% wrong?", "The tax was 13% of the smaller price, not of the total. Inside a total with tax, the tax is 13 ÷ 113 = about 11.5% of it."),
+         ("How much HST is in a total?", "Multiply the total by 13 ÷ 113. For $200: 200 × 13 ÷ 113 = $23.01 tax, and $176.99 before tax."),
+         ("How do I add 13% in my head?", "Take 10%, then 3% (three times 1%). For $60: 6 + 1.80 = 7.80, so the total is $67.80. For a quick guess, an eighth of the price (12.5%) is close."),
+         ("I have several items. Do I add the tax to each one?", "Add up the prices first, then multiply once by 1.13. Taxing and rounding each item separately can end up a cent or two different."),
+         ("A discount and 13% tax: which comes first?", "For the total it makes no difference: 20% off $100 and then tax is 100 × 0.80 × 1.13 = $90.40, and tax first is 100 × 1.13 × 0.80 = $90.40. Shops normally take the discount off first and tax the lower price."),
+         ("Is everything in Ontario taxed at 13%?", "No. Basic groceries are taxed at 0% everywhere in Canada. For some things, such as printed books and children's clothing, Ontario gives its 8% part back at the till, so you pay 5%: type 5 as the rate for those.")],
+    see=[("/vatcalculator", "VAT, GST and HST calculator (add or remove tax)"), ("/percentagecalculator/reverse-percentage-calculator", "Find the price before the percent"), ("/percentagecalculator/discount-calculator", "Discount"), ("/tip-calculator", "Tip calculator")],
 ))
 
 KIND_JS = {"tax", "of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade", "between"}
@@ -557,14 +592,28 @@ html body.dark-mode .pcg-more-l {color:#c8c8c8;}
 [dir=rtl] .pcg-steps-list {margin:0.4em 1.6em 0.4em 0;}
 [dir=rtl] .pcg-li {text-align:right;}
 [dir=rtl] .pcg-row input {direction:ltr;text-align:right;}
-.pcg-tbl {display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr));gap:0.35em;margin:0.6em 0;}
-.pcg-tbl a {display:flex;justify-content:space-between;gap:0.6em;padding:0.45em 0.7em;border:1px solid #dde6ef;border-radius:0.35em;color:#333;text-decoration:none;}
-.pcg-tbl a:hover {background:#eef6fd;}
-.pcg-tbl span {color:inherit;}
-.pcg-tbl b {color:#0b4f88;}
-html body.dark-mode .pcg-tbl a {color:#e6e6e6;border-color:#3a3a3a;}
-html body.dark-mode .pcg-tbl a:hover {background:#2f3b48;}
-html body.dark-mode .pcg-tbl b {color:#9fcbf2;}
+.pcg-scroll {max-height:27em;overflow:auto;border:1px solid #dde6ef;border-radius:0.35em;margin:0.6em 0;}
+.pcg-t {width:100%;border-collapse:collapse;font-size:0.98em;color:#333;font-variant-numeric:tabular-nums;}
+.pcg-t th {position:sticky;top:0;background:#eef6fd;color:#0b4f88;text-align:left;padding:0.5em 0.7em;font-weight:700;}
+.pcg-t td {padding:0.42em 0.7em;border-top:1px solid #dde6ef;color:inherit;}
+.pcg-t tr:hover td {background:#f5f9fd;}
+.pcg-t a {color:#1479c7;}
+.pcg-t b {color:#0b4f88;}
+@media (max-width:480px) {.pcg-t {font-size:0.86em;} .pcg-t th, .pcg-t td {padding:0.42em 0.4em;}}
+.pcg-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.2em 0 0.4em;}
+.pcg-chips .pcg-btn[aria-pressed=true] {background:#1479c7;border-color:#1479c7;color:#fff;}
+.pcg-two {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:0.7em;margin:0.7em 0 0.4em;}
+.pcg-two > div {border:1px solid #b9cbe0;border-radius:0.5em;padding:0.7em 0.9em;line-height:1.45;color:#444;}
+.pcg-two h3 {font-size:0.95em;margin:0 0 0.2em;font-weight:700;color:#444;}
+.pcg-two b {display:block;font-size:1.5em;color:#0b4f88;}
+html body.dark-mode .pcg-scroll {border-color:#3a3a3a;}
+html body.dark-mode .pcg-t {color:#e6e6e6;}
+html body.dark-mode .pcg-t th {background:#26384a;color:#cfe5fa;}
+html body.dark-mode .pcg-t td, html body.dark-mode .pcg-t td small {border-color:#3a3a3a;color:#e6e6e6 !important;}
+html body.dark-mode .pcg-t tr:hover td {background:#2a333d;}
+html body.dark-mode .pcg-t a, html body.dark-mode .pcg-t b, html body.dark-mode .pcg-two b {color:#9fcbf2;}
+html body.dark-mode .pcg-two > div {border-color:#4a5868;color:#d8d8d8;}
+html body.dark-mode .pcg-two h3 {color:#e6e6e6;}
 /* 2026-12-04: chart (js/pc-kit.js), chart toggle + Fill window row, and Fill window itself */
 .pcg-row .pck-w {display:block;width:100%;}
 .pcg-chart {margin:0.7em 0 0.2em;}
@@ -745,6 +794,8 @@ def body(C, G, g, urls):
     if lc is not None:
         row += '<label>%s<input class="pcg-c" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(lc), mode, dv(g["default"][2]))
     out.append('<div class="pcg-row">%s</div>' % row)
+    if g.get("chips"):
+        out.append('<div class="pcg-chips" role="group" aria-label="%s">%s</div>' % (e(lb), "".join('<button type="button" class="pcg-btn" data-b="%s">%s</button>' % (raw(v), e(x)) for v, x in g["chips"])))
     out.append('<div class="pcg-out" aria-live="polite"%s></div><div class="pcg-steps"%s></div>' % (auto, auto))
     d_eq, d_a, d_b = g.get("deep") or (g["eq"], a, b)
     out.append('<a class="pcg-open" href="%s">%s</a>' % (deep2(M, d_eq, d_a, d_b), U["open"]))
@@ -754,9 +805,8 @@ def body(C, G, g, urls):
     out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol>%s</div>'
                % (U["formula"], e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"]),
                   ('<p class="pcg-note">See also: %s</p>' % " &middot; ".join('<a class="link" href="%s">%s</a>' % (u, e(x)) for u, x in g["see"])) if g.get("see") else ""))
-    if g.get("table"):
-        out.append('<div class="box-border"><h2 class="header2 header2--top">Table: amount &times; 1.13</h2><div class="pcg-tbl">%s</div></div>'
-                   % "".join('<a href="%s"><span>%s &times; 1.13</span> <b>%s</b></a>' % (deep2(M, 9, n, 13), fmt(n), money2(n * 1.13)) for n in g["table"]))
+    if g.get("tables"):
+        out.append(g["tables"]())
     exs = ['<div class="pcg-ex"><b>%s</b> %s <a href="%s">%s</a></div>' % (e(q), how, deep2(M, eq, xa, xb), U["open_short"]) for q, how, eq, xa, xb in g["examples"]]
     out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s</div>' % (U["examples"], "".join(exs)))
     out.append('<div class="box-border pcg-faq"><h2 class="header2 header2--top">%s</h2>%s</div>'
@@ -821,7 +871,7 @@ def build(shell, code, g):
     rep(r"</head>", CSS + alt_head + jsonld(C, g, url) + "</head>")
     rep(r'<h1 class="page-title">.*?</div>(?=\s*<!-- PC \(Responsive/Rectangle\) Matched Content -->)',
         '<h1 class="page-title"%s>%s</h1>%s' % (' dir="rtl"' if C.get("rtl") else "", e(g["h1"]), body(C, G, g, urls)), 1, re.S)
-    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=7" defer></script></body>' % js, 1)
+    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=8" defer></script></body>' % js, 1)
     assert "guides.js" in h
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_guides.py: do not edit by hand -->", 1)
     return h
