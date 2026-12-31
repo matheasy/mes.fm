@@ -175,12 +175,12 @@
 	}
 	/* closing one tab: the same three answers as closing a window */
 	function closeTab(d) {
-		d = d || A.doc(); if (!d) return Promise.resolve(true);
+		d = d || A.doc(); if (!d) return Promise.resolve(A.closeStart ? A.closeStart() : null).then(function () { report(); return true; });
 		return (dirty(d) ? Promise.resolve(A.show(d)).then(function () { return call("ask", { type: "warning", message: "Save the changes to “" + (A.nameOf ? A.nameOf(d) : d.name) + "”?", detail: "Your changes are lost if you don't save them.", buttons: ["Save", "Cancel", "Don't Save"], def: 0, cancel: 1 }); }) : Promise.resolve(2)).then(function (n) {
 			return n === 1 ? false : n === 2 ? true : save();
 		}).then(function (ok) { if (!ok) return false; return Promise.resolve(A.close(d)).then(function () { report(); return true; }); });
 	}
-	function step(n) { var l = all(), i = l.indexOf(A.doc()); if (l.length > 1) return A.show(l[(i + n + l.length) % l.length]); }
+	function step(n) { var l = all(), i = l.indexOf(A.doc()); if (i < 0 && l.length) return A.show(l[n > 0 ? 0 : l.length - 1]); if (l.length > 1) return A.show(l[(i + n + l.length) % l.length]); }
 	/* Printing a layout of its own (A.paper() gives a whole page as text): it goes into a box that only the printer sees (#desk-paper, base CSS) */
 	function ready(on) {
 		var old = document.getElementById("desk-paper"), css = document.getElementById("desk-page"); if (old) old.remove(); if (css) css.remove(); document.body.classList.remove("desk-paper");
