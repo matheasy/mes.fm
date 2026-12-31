@@ -1183,7 +1183,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			transparent: op < 0.99, opacity: op, depthWrite: op >= 0.99, shininess: 35, specular: 0x262626,
 			polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 	}
-	function lineColor(r) { var c = new T.Color(r.style === 'h' ? '#202020' : r.color); if (r.style !== 'h') c.multiplyScalar(0.45); return c; }
+	/* grid lines: darker than the surface, but lighter in dark mode, where dark ones drown in it */
+	function lineColor(r) { var h = r.style === 'h', c = new T.Color(isDark() ? r.color : h ? '#202020' : r.color); if (isDark()) c.lerp(new T.Color('#ffffff'), h ? 1 : 0.7); else if (!h) c.multiplyScalar(0.45); return c; }
 	// geometry key: anything that changes the shape. Colour, opacity, style and grid lines only restyle.
 	function geoKey(r, busy) {
 		var d = r.desc, vals = d.params.map(function (n) { return n + '=' + P[n]; }).join(',');
