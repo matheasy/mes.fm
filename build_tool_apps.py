@@ -2388,6 +2388,13 @@ APPS = {
                 desc="A free rock blasting game. Slide your cannon cart under bouncing rocks and shoot their numbers down to zero: every rock breaks into two smaller ones. 60 levels in six places, six bosses, ice, lava, iron and boom rocks, power-ups, and a workshop for the coins you catch. Put your own MES avatar in the cart. Today's Rumble and Endless have Hive leaderboards. Nothing to buy, works offline.",
                 meta_desc="Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.",
                 js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+    # MES Jet Ski Racing (2026-12-31, mes.fm/jet-ski-racing): 3D jet ski and speedboat racing on real waves. tool_apps_src/jet-ski-racing (lib.js = MESJet:
+    # waves, hull physics, computer riders, ranked time trials; view.js = three.js; sound.js; app.js). Tests: jet-ski-racing-tests.js.
+    "jet-ski-racing": dict(title="MES Jet Ski Racing", page_title="Jet Ski Racing: 3D Boat Racing on Real Waves",
+                tag="Read the waves. Hit the gates. Fly.", accent="#0b6fa4", dark="#084f76", tint="#dff2fb",
+                desc="A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Race five rivals through a lagoon, a smuggler's cave, a neon harbour, a glacier and a storm. Gates and flips charge the boost. Four jet skis, two boats, a cup, and time trials with a ghost and a Hive leaderboard.",
+                meta_desc="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.",
+                js_v="1", js_parts=["view.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Landsnip (2026-12-23, mes.fm/landsnip): land-capture game (leave your land, draw a loop, come home). tool_apps_src/landsnip (lib.js = MESSnip rules + maps +
     # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
     "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",

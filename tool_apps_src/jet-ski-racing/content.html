@@ -1,0 +1,60 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu js-root" id="jt">
+		<div class="js-tabs" role="tablist" aria-label="Jet Ski Racing sections">
+			<button type="button" class="js-tab" role="tab" data-t="play" aria-selected="true" aria-controls="js-p-play">Play</button><button type="button" class="js-tab" role="tab" data-t="lb" aria-selected="false" aria-controls="js-p-lb" tabindex="-1">Leaderboard</button>
+		</div>
+		<section id="js-p-play" role="tabpanel" aria-label="Play">
+			<div class="js-view" id="js-view">
+				<div class="js-vbar" id="js-vbar"><span class="js-vbtns"></span></div>
+				<div class="js-stage" id="js-stage" tabindex="0" aria-label="Jet Ski Racing. Arrow keys steer, Space is boost and flips." data-mes-grip="mes-jetski:h" data-mes-grip-min="420">
+					<div class="js-hud" id="js-hud" hidden>
+						<div class="js-pl" id="js-pl"><b></b><sup></sup><span></span></div>
+						<div class="js-tm"><b id="js-time">0:00.00</b><span id="js-lapt"></span></div>
+						<div class="js-map"><canvas id="js-map" width="264" height="264"></canvas></div>
+						<div class="js-sp"><b id="js-spd">0</b><span>km/h</span><i class="js-bo" id="js-bo"><i></i></i></div>
+						<div class="js-touch"><div class="js-pad" id="js-pad"><i></i><b>↔</b></div><button type="button" class="js-tb br" id="js-tbr" tabindex="-1">Brake</button><button type="button" class="js-tb bo" id="js-tbo" tabindex="-1">Boost</button></div>
+						<div class="js-btns"><button type="button" class="js-q" id="js-cam" title="Camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button type="button" class="js-q" id="js-pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500"/></svg></button></div>
+					</div>
+					<div class="js-say" id="js-say" role="status" aria-live="polite"></div>
+					<div class="js-ov" id="js-ov"><div class="js-load" id="js-load">Filling the sea with water…</div></div>
+				</div>
+			</div>
+		</section>
+		<section id="js-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
+			<div class="tu-card">
+				<div class="js-lbtop"><div class="tu-seg" id="js-lbk" role="group" aria-label="Which course"></div><button type="button" class="tu-btn" id="js-lbref">↻ Refresh</button></div>
+				<p class="js-sub" id="js-lbnote"></p>
+				<div id="js-lb"></div>
+			</div>
+			<div class="tu-card" style="margin-top:0.9em"><h2 class="js-h">Your Hive account</h2><div id="js-login"></div><p class="tu-note">Only time trials saved to Hive appear here, and only after mes.fm has driven the whole ride again from your moves and got exactly the same time. Races are not ranked, because the rivals change them.</p></div>
+		</section>
+		<div class="tu-toast" id="js-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>A jet ski game where the water matters</h2>
+			<p>The sea in this game is not a flat road painted blue. Every hull is carried by the waves under its nose, its tail and both sides. Ride down the back of a wave and it pushes you on, climb one and you lose speed, cross one fast and you fly.</p>
+			<h3>How to race</h3>
+			<dl>
+				<dt>Steer</dt><dd><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. On a phone slide your left thumb. The jet at the back does the turning, so you turn better with gas than without.</dd>
+				<dt>Gas and brake</dt><dd>The gas is on by itself (you can change that in Settings; then <kbd>↑</kbd> or <kbd>W</kbd> is the gas). <kbd>↓</kbd> or <kbd>S</kbd> brakes: use it to swing round a tight bend.</dd>
+				<dt>Gates</dt><dd>Go between the two yellow buoys under the yellow arrows. Each gate charges the boost, more if you go through the middle.</dd>
+				<dt>Boost</dt><dd>Hold <kbd>Space</kbd> or <kbd>Shift</kbd>, or the orange button.</dd>
+				<dt>Flips</dt><dd>Press the same button in the air for a flip, and steer left or right for a roll. Land it and the boost fills up. Come down too early and you fall in.</dd>
+				<dt>Slipstream</dt><dd>Close behind another rider you go a little faster.</dd>
+				<dt>Other keys</dt><dd><kbd>C</kbd> camera, <kbd>B</kbd> look back, <kbd>P</kbd> pause, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window. A gamepad works too.</dd>
+			</dl>
+			<h3>The five courses</h3>
+			<dl id="js-courses"></dl>
+			<h3>Race, Cup and Time trial</h3>
+			<p><b>Race</b> is against five rivals at three levels. The <b>Cup</b> is all five courses in a row with points for every place. In a <b>Time trial</b> you are alone with the ghost of your own best ride, and you can put your time on the Hive leaderboard.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>It is slow on my device</dt><dd>The picture gets a little coarser by itself when a device cannot keep up. A smaller window also helps.</dd>
+				<dt>What does saving a time to Hive do?</dt><dd>It sends one small public message (a custom_json operation with the id mes_jetski) signed with your posting key through Hive Keychain. It holds your moves, so the time can be checked. It costs no HIVE and stays public for good.</dd>
+				<dt>Does it need the internet?</dt><dd>Yes, to start: the 3D part (three.js) is loaded from a public library server. After that only the leaderboard and the cloud need it.</dd>
+				<dt>Is there anything to buy?</dt><dd>No. All craft and courses are open from the start.</dd>
+			</dl>
+			<p>Related: <a href="/hover-racer">Hover Racer</a> &middot; <a href="/rock-rumble">Rock Rumble</a> &middot; <a href="/clicker">Clicker</a> &middot; <a href="/games">All MES games</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

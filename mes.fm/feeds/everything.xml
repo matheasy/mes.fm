@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 31 Dec 2026 06:14:40 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 06:26:05 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Rock Rumble: Blast the Rocks</title>
+    <link>https://mes.fm/rock-rumble</link>
+    <guid isPermaLink="true">https://mes.fm/rock-rumble</guid>
+    <pubDate>Thu, 31 Dec 2026 06:26:05 GMT</pubDate>
+    <category>Tools</category>
+    <description>Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.</description>
+    <media:thumbnail url="https://mes.fm/img/rock-rumble-logo.png"/>
+  </item>
   <item>
     <title>Clicker: Design Your Own</title>
     <link>https://mes.fm/clicker</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>In 911Truth Part 12 I have uploaded the infamous March 2, 2007 interview between Democracy Now’s Amy Goodman and Retired US General Wesley Clark regarding…</description>
     <media:thumbnail url="https://cdn.steemitimages.com/DQmXHy3h4rPzhZkyfbBs42PzagPAjoTNSfVK5DZJv3PsYFK/#911Truth%20Part%2012%20General%20Wesley%20Clark%207%20Countries%205%20Years.jpeg"/>
-  </item>
-  <item>
-    <title>Part 11: Feature Documentary: 9/11 Alchemy – Facing Reality by Wolf Clan Media</title>
-    <link>https://mes.fm/911truth-11-alchemy-facing-reality</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-11-alchemy-facing-reality</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>In 911Truth Part 11, I have uploaded (with permission) Christian Hampton’s epic and game changing documentary on 9/11, the advanced technology involved, and…</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmQ9zi1NtAqMYWQ29pn4eVCPxfvthv8zoxySpcx2hHMLNv/#911Truth%20Part%2011%20911%20Alchemy%20Documentary.jpeg"/>
   </item>
 </channel>
 </rss>

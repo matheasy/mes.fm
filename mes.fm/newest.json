@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/jet-ski-racing",
+   "title": "MES Jet Ski Racing",
+   "icon": "/img/jet-ski-racing-logo.png",
+   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/rock-rumble",
    "title": "Rock Rumble: Blast the Rocks",
    "icon": "/img/rock-rumble-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/falling-plank-simulator",
-   "title": "Falling Plank Simulator",
-   "icon": "/img/falling-plank-simulator-logo.png",
-   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/jet-ski-racing",
+   "title": "MES Jet Ski Racing",
+   "icon": "/img/jet-ski-racing-logo.png",
+   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
   {
    "href": "/rock-rumble",
    "title": "Rock Rumble: Blast the Rocks",
@@ -250,14 +258,6 @@
    "title": "Taxi Fare Calculator",
    "icon": "/img/taxi-fare-calculator-logo.png",
    "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
-   "href": "/shared-dna-calculator",
-   "title": "Shared DNA Calculator",
-   "icon": "/img/shared-dna-calculator-logo.png",
-   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
    "added": "2026-12-28",
    "kind": "calculator"
   }
