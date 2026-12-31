@@ -1047,10 +1047,11 @@
 			if (isSide) {
 				if (side.parentNode !== sim) sim.insertBefore(side, sim.firstChild);
 				side.appendChild(head);
+				head.insertBefore($('gy-tgc'), $('gy-simctl'));   // its show / hide button stays reachable: a panel with everything hidden would be blank
 				if (where === 'panel') { side.appendChild(pg); side.appendChild(uses); } else { sim.appendChild(pg); sim.appendChild(uses); }
 				if (swg.parentNode !== sim) sim.insertBefore(swg, side.nextSibling);
 			} else {
-				sim.insertBefore(head, sim.firstChild);
+				sim.insertBefore(head, sim.firstChild); sim.insertBefore($('gy-tgc'), grid);
 				if (side.parentNode) side.parentNode.removeChild(side);
 				if (swg.parentNode) swg.parentNode.removeChild(swg);
 				sim.appendChild(pg); sim.appendChild(uses);

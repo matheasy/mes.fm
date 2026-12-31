@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-30",
+"generated":"2026-12-31",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -603,7 +603,7 @@
 },
 "/gyroscope-simulator":{
 "added":"2026-11-24",
-"updated":"2026-12-28",
+"updated":"2026-12-31",
 "type":"Simulation"
 },
 "/half-life-simulator":{

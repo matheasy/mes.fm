@@ -98,7 +98,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `graphing-calculators.md`: 3D: the Transparency slider can be moved; Drag bar, one label's size, arrows on the lines, switches, Reset; 3D: see-through surfaces, Format, labels; 3D: graphed region and point; Typeset equations, whole edges, 3D sharing; Table of values (2D), value at a point (3D), phone sizes; Hide / Move right ...
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters; Search titles + answers for real queries
-- `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator
+- `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator; Blank side panel
 - `half-life-simulator.md`: Half-Life Simulator
 - `hand-anatomy.md`: MES How Your Hand Works
 - `hands.md`: Illuminati Hand Signs Database
