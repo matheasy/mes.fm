@@ -40,6 +40,9 @@ for (const t of ["z = tan(x)", "z = 1/x", "z = ⌊x⌋"]) { const g = G3.surface
 	is(nm("P(L, K) = 1.01 L^0.75 K^0.25"), "LKP", "P(L, K)"); is(nm("a = 2", "", "P(L,K) = a L K"), "LKP", "after a slider"); is(nm("P(L, K) = 1.01 L^"), "LKP", "half typed"); is(nm("T(x, y) = x y"), "xyT", "T(x, y)");
 	is(nm("f(x, y) = x y"), null, "f(x, y)"); is(nm("z = x y", "P(L, K) = L K"), null, "x, y, z first"); is(nm({ text: "z = x y", show: false }, "P(L, K) = L K"), "LKP", "hidden first"); is(nm("P(L) = L^2", "z = x"), null, "one letter"); is(nm("P(L, L) = L"), null, "twice the same"); is(nm(""), null, "empty");
 	ok(G3.styleOf().an === 1 && G3.decodeLink("?" + G3.encodeLink({ rows: [{ text: "P(L, K) = L K" }], st: G3.styleOf({ an: 0 }) })).st.an === 0, "switched off stays off in a link"); }
+/* bars in line */
+{ const S = L => JSON.stringify(G3.shareTracks(L)); ok(S([[-30, 30], [-10, 10], [-5, 5]]) === "[[-30,30],[-30,30],[-5,5]]", "similar bars share a scale"); ok(S([[-1, 1], [-1000, 1000], [90, 120]]) === "[[-1,1],[-1000,1000],[90,120]]", "different ones do not"); ok(S([[-5, 5], [-5, 5], [-8, 8]]) === "[[-8,8],[-8,8],[-8,8]]", "the widest wins");
+	ok(G3.snapTo(-6.7, [-6.88, -6.5, 13], 0.5) === -6.88 && G3.snapTo(-6.6, [-6.88, -6.5], 0.5) === -6.5 && G3.snapTo(3, [5], 1) === null && G3.snapTo(5, [5], -1) === null, "the nearest number, or none"); }
 /* the number of grid lines */
 ok([4, 6, 20, 30, 38, 46, 60].every(N => [28, 44, 70, 140].every(n => { const e = G3.evenly(n, N); return e % N === 0 && e >= N && e <= Math.max(N, n * 1.5); })), "the samples fit the lines");
 { const g = G3.implicitMesh(an("x^2+y^2+z^2=9"), D5, 60), cut = N => G3.sliceLines(g.pos, g.idx, [-5, -5, -5], [5, 5, 5], N), l = cut(20); ok(l.length % 6 === 0 && l.length > 600 && l.every(isFinite), "a ball has lines: " + l.length);

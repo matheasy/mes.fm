@@ -254,7 +254,7 @@ APPS = {
     "3d-graphing-calculator": dict(title="MES 3D Graphing Calculator", page_title="3D Graphing Calculator",
                                    tag="Plot surfaces in 3D and rotate them", accent="#6a3fc4", dark="#4c2a94", tint="#ece6fa",
                                    desc="Free online 3D graphing calculator: plot surfaces z = f(x, y), equations in x, y and z like spheres and tori, parametric curves and surfaces, with sliders. Rotate, zoom, colour by height, share a link or save a PNG.",
-                                   js_v="17", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1", "/main_js/color-pick.js?v=1", "/main_js/graph-mark.js?v=1"]),
+                                   js_v="18", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1", "/main_js/color-pick.js?v=1", "/main_js/graph-mark.js?v=1"]),
     # days between two dates: own lib.js (DC, date maths) + the calendar's holiday engine (MESCal) via lib_from. Real page at the keyword URL; /days etc. redirect (mes.fm/vercel.json).
     # Ovulation / period / due date: one source (tool_apps_src/ovulation-calculator: lib.js = MESCycle, app.js, app.css, content.html with {{VIEWS}} / {{SEO}}),
     # three pages; tests: node tool_apps_src/ovulation-calculator-tests.js. Dates live only in localStorage mes-cycle:v1 (shared by the three pages).

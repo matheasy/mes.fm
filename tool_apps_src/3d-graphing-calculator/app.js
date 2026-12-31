@@ -333,42 +333,60 @@
 	}
 	function evalConst(s) { try { var c = G3.compile(s, { P: {}, F: {}, M: M, userFns: {} }); if (c.used.params.length || c.used.x || c.used.y || c.used.z || c.used.u || c.used.v || c.used.t) return NaN; return c.fn(0, 0, 0, 0, 0, 0); } catch (e) { return NaN; } }
 	/* The region: a Size slider for all of it, a bar with two ends per axis, boxes to type in, and (rz) the zoom of the graph */
-	var RZ = 'mes-graph3d:rz2', rz = false, sizing = null, tracks = {};
+	var RZ = 'mes-graph3d:rz2', rz = false, sizing = null, tracks = {}, held = false, SNAP = 'mes-graph3d:snap', snapOn = true;
+	try { snapOn = localStorage.getItem(SNAP) !== '0'; } catch (e) {}
 	try { rz = localStorage.getItem(RZ) === '1'; } catch (e) {}
 	function setDom(d, busy, zoomed) { dom = d; if (!zoomed) homeDom = null; renderDom(); domChanged(busy); saveSoon(); }
 	function sizePos(h) { return Math.round((Math.log10(h) + 2) / 6 * 1000); }   // 0.01 ... 10,000
 	function domPaint() {
 		var h = G3.halfOf(dom), z = $('g3-size'); if (!sizing) z.value = sizePos(h); $('g3-sizev').textContent = '±' + G3.fmtn(G3.sig(h, 3)); z.setAttribute('aria-valuetext', 'plus or minus ' + G3.sig(h, 3));
+		if (!held) G3.shareTracks(['x', 'y', 'z'].map(function (a) { return G3.trackOf(dom[a][0], dom[a][1]); })).forEach(function (t, i) { tracks['xyz'[i]] = t; });   // the scales stay while a handle is held
 		Array.prototype.forEach.call($('g3-domain').querySelectorAll('.g3-dual'), function (el) {
-			var a = el.dataset.ax, d = dom[a], t = tracks[a] && tracks[a].held ? tracks[a].t : G3.trackOf(d[0], d[1]), f = function (v) { return Math.max(0, Math.min(100, (v - t[0]) / (t[1] - t[0]) * 100)); }; tracks[a] = tracks[a] && tracks[a].held ? tracks[a] : { t: t };
+			var a = el.dataset.ax, d = dom[a], t = tracks[a], f = function (v) { return Math.max(0, Math.min(100, (v - t[0]) / (t[1] - t[0]) * 100)); };
 			var b = el.querySelectorAll('button'), bar = el.querySelector('i'); [0, 1].forEach(function (i) { b[i].style.left = f(d[i]) + '%'; b[i].setAttribute('aria-valuemin', t[0]); b[i].setAttribute('aria-valuemax', t[1]); b[i].setAttribute('aria-valuenow', d[i]); }); bar.style.left = f(d[0]) + '%'; bar.style.width = (f(d[1]) - f(d[0])) + '%';
 		});
 	}
 	function snap(t) { var q = G3.niceStep((t[1] - t[0]) / 160); return function (v) { return +(Math.round(v / q) * q).toPrecision(12); }; }
+	/* Handles stop at the numbers of the other bars, and at the opposite of the other end of their own bar */
+	function others(a) { var L = []; ['x', 'y', 'z'].forEach(function (b) { if (b !== a) L.push(dom[b][0], dom[b][1]); }); return L; }
+	function snapEnd(a, i, v, t, near) {
+		var g = G3.niceStep((t[1] - t[0]) / 160), o = dom[a][1 - i], s = G3.snapTo(v, others(a).concat(-o).filter(function (q) { return q >= t[0] && q <= t[1] && (i ? q - o : o - q) >= g; }), near);
+		if (s === null) { moveEnd(a, i, v, t); return; } var n = cloneDom(dom); n[a][i] = s; setDom(n, true);
+	}
+	/* while dragging: the handles that have the same number light up, with a line between them when their bars have one scale */
+	function snapMarks(a, ends) {
+		var box = $('g3-domain'), line = $('g3-snapline'), B = function (b, i) { return box.querySelector('.g3-dual[data-ax=' + b + '] button[data-i="' + i + '"]'); }, seen = [];
+		Array.prototype.forEach.call(box.querySelectorAll('.g3-dual button'), function (b) { b.classList.remove('is-snap'); }); line.hidden = true; if (!a) return;
+		ends.forEach(function (i) { ['x', 'y', 'z'].forEach(function (b) { if (b !== a) [0, 1].forEach(function (j) { if (dom[b][j] !== dom[a][i]) return; B(a, i).classList.add('is-snap'); B(b, j).classList.add('is-snap'); if (tracks[b][0] === tracks[a][0] && tracks[b][1] === tracks[a][1] && (!seen.length || seen[0] === B(a, i))) seen.push(B(a, i), B(b, j)); }); }); });
+		if (dom[a][0] === -dom[a][1]) { B(a, 0).classList.add('is-snap'); B(a, 1).classList.add('is-snap'); }
+		if (!seen.length) return; var o = box.getBoundingClientRect(), R = seen.map(function (b) { return b.getBoundingClientRect(); }), top = Math.min.apply(0, R.map(function (r) { return r.top; })) - 6, end = Math.max.apply(0, R.map(function (r) { return r.bottom; })) + 6;
+		line.style.left = R[0].left + R[0].width / 2 - o.left - box.clientLeft - 1 + 'px'; line.style.top = top - o.top - box.clientTop + 'px'; line.style.height = end - top + 'px'; line.hidden = false;
+	}
 	function moveEnd(a, i, v, t) { var R = snap(t), g = G3.niceStep((t[1] - t[0]) / 160), d = dom[a].slice(); d[i] = R(Math.max(t[0], Math.min(t[1], v))); if (i ? d[1] - d[0] < g : d[1] - d[0] < g) d[i] = R(d[1 - i] + (i ? g : -g)); var n = cloneDom(dom); n[a] = d; setDom(n, true); }
 	Array.prototype.forEach.call($('g3-domain').querySelectorAll('.g3-dual'), function (el) {
 		var a = el.dataset.ax, d = null;
 		el.addEventListener('pointerdown', function (e) {
-			if (e.button) return; var w = el.getBoundingClientRect(), t = tracks[a].t, at = t[0] + (e.clientX - w.left) / w.width * (t[1] - t[0]), px = (t[1] - t[0]) / w.width, i = e.target.dataset.i;
+			if (e.button) return; var w = el.getBoundingClientRect(), t = tracks[a], at = t[0] + (e.clientX - w.left) / w.width * (t[1] - t[0]), px = (t[1] - t[0]) / w.width, i = e.target.dataset.i;
 			if (i == null) { if (at > dom[a][0] + 12 * px && at < dom[a][1] - 12 * px) i = 'both'; else i = Math.abs(at - dom[a][0]) < Math.abs(at - dom[a][1]) ? 0 : 1; }
-			e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} d = { i: i, at: at, from: dom[a].slice(), t: t, w: w }; tracks[a].held = true; if (i !== 'both') { el.querySelectorAll('button')[+i].focus(); moveEnd(a, +i, at, t); }
+			e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} d = { i: i, at: at, from: dom[a].slice(), t: t, w: w, near: px * (e.pointerType === 'touch' ? 9 : 7), off: e.target.dataset.i == null ? 0 : dom[a][+i] - at }; held = true; if (i !== 'both') { el.querySelectorAll('button')[+i].focus(); if (e.target.dataset.i == null) { snapEnd(a, +i, at, t, snapOn && !e.altKey ? d.near : -1); snapMarks(a, [+i]); } }   // off: a handle does not jump to the pointer
 		});
 		el.addEventListener('pointermove', function (e) {
-			if (!d) return; var at = d.t[0] + (e.clientX - d.w.left) / d.w.width * (d.t[1] - d.t[0]);
-			if (d.i !== 'both') { moveEnd(a, +d.i, at, d.t); return; }
-			var R = snap(d.t), s = R(at - d.at); s = Math.max(d.t[0] - d.from[0], Math.min(d.t[1] - d.from[1], s)); var n = cloneDom(dom); n[a] = [+(d.from[0] + s).toPrecision(12), +(d.from[1] + s).toPrecision(12)]; setDom(n, true);
+			if (!d) return; var near = snapOn && !e.altKey ? d.near : -1, at = d.t[0] + (e.clientX - d.w.left) / d.w.width * (d.t[1] - d.t[0]);
+			if (d.i !== 'both') { snapEnd(a, +d.i, at + d.off, d.t, near); snapMarks(a, [+d.i]); return; }
+			var R = snap(d.t), s = R(at - d.at), go = others(a), L = go.map(function (q) { return q - d.from[0]; }).concat(go.map(function (q) { return q - d.from[1]; }), -(d.from[0] + d.from[1]) / 2), hit = G3.snapTo(at - d.at, L, near); if (hit !== null) s = hit; s = Math.max(d.t[0] - d.from[0], Math.min(d.t[1] - d.from[1], s)); var n = cloneDom(dom); n[a] = [+(d.from[0] + s).toPrecision(12), +(d.from[1] + s).toPrecision(12)]; setDom(n, true); snapMarks(a, [0, 1]);
 		});
-		function end() { if (!d) return; d = null; tracks[a].held = false; domPaint(); }
+		function end() { if (!d) return; d = null; held = false; snapMarks(); domPaint(); }
 		el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 		el.addEventListener('keydown', function (e) {
 			var i = e.target.dataset.i, k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (i == null || !k) return; e.preventDefault();
-			var t = tracks[a].t; moveEnd(a, +i, dom[a][i] + k * G3.niceStep((t[1] - t[0]) / 160), [t[0] - (t[1] - t[0]), t[1] + (t[1] - t[0])]);
+			var t = tracks[a]; moveEnd(a, +i, dom[a][i] + k * G3.niceStep((t[1] - t[0]) / 160), [t[0] - (t[1] - t[0]), t[1] + (t[1] - t[0])]);
 		});
 	});
 	$('g3-domain').addEventListener('input', function (e) {
 		var inp = e.target;
 		if (inp.id === 'g3-size') { if (!sizing) sizing = cloneDom(dom); var h = Math.pow(10, inp.value / 1000 * 6 - 2), n = G3.scaleDom(sizing, G3.sig(h, 2) / G3.halfOf(sizing)); if (n) setDom(n, true); return; }
 		if (inp.id === 'g3-rz') { setRz(inp.checked); return; }
+		if (inp.id === 'g3-snap') { snapOn = inp.checked; try { localStorage.setItem(SNAP, snapOn ? '1' : '0'); } catch (x) {} return; }
 		if (!inp.dataset.ax) return;
 		var ax = inp.dataset.ax, row = inp.parentNode.querySelectorAll('input'), lo = evalConst(row[0].value), hi = evalConst(row[1].value);
 		var good = isFinite(lo) && isFinite(hi) && lo < hi && hi - lo < 1e7;
@@ -386,7 +404,7 @@
 	});
 	function setRz(on) { rz = on; try { localStorage.setItem(RZ, on ? '1' : '0'); } catch (e) {} rzPaint(); }
 	function rzPaint() { var b = $('g3-rzb'); $('g3-rz').checked = rz; b.textContent = rz ? 'Zoom: region' : 'Zoom: view'; b.setAttribute('aria-pressed', String(rz)); b.title = rz ? 'Scrolling shows more or less of the graph; Shift + scroll moves you closer. Click to swap.' : 'Scrolling moves you closer; Shift + scroll shows more or less of the graph. Click to swap.'; }
-	$('g3-rzb').addEventListener('click', function () { setRz(!rz); }); rzPaint();
+	$('g3-rzb').addEventListener('click', function () { setRz(!rz); }); rzPaint(); $('g3-snap').checked = snapOn;
 
 	/* ---------- 3D engine ---------- */
 	var T = null, renderer = null, scene, camera, plotGroup, helperGroup, clips = [], hoverDot, raycaster;

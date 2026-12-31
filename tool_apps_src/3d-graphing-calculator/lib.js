@@ -648,6 +648,14 @@ var G3 = (function () {
 		var c = (lo + hi) / 2, w = hi - lo, M; if (Math.abs(c) > w * 1.5) return [sig(c - 1.5 * w, 3), sig(c + 1.5 * w, 3)];
 		M = Math.max(Math.abs(lo), Math.abs(hi)) * 1.6; var p = Math.pow(10, Math.floor(Math.log10(M))), m = M / p; M = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : m <= 8 ? 8 : 10) * p; return [-M, M];
 	}
+	/** bars of about the same size get one scale, so handles in line have the same number; a much smaller one keeps its own */
+	function shareTracks(L) {
+		var tops = L.filter(function (t) { return t[0] === -t[1]; }).map(function (t) { return t[1]; }).sort(function (a, b) { return b - a; }), heads = [];
+		tops.forEach(function (m) { if (!heads.some(function (h) { return h / m <= 3.4; })) heads.push(m); });
+		return L.map(function (t) { if (t[0] !== -t[1]) return t; var h = heads.filter(function (q) { return q >= t[1] && q / t[1] <= 3.4; })[0]; return [-h, h]; });
+	}
+	/** the number of the list closest to v, when it is nearer than near; otherwise null */
+	function snapTo(v, list, near) { var b = null; list.forEach(function (q) { var e = Math.abs(q - v); if (e <= near && (b === null || e < Math.abs(b - v))) b = q; }); return b; }
 	/** z from ... to that shows the surfaces z = f(x, y) over the x and y of the region, or null. A few spikes (1/x) don't count. */
 	function fitZ(ds, d) {
 		var zs = [], N = 48;
@@ -662,7 +670,7 @@ var G3 = (function () {
 		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
 		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
 	}
-	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, evenly: evenly, sliceLines: sliceLines, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, shareTracks: shareTracks, snapTo: snapTo, fitZ: fitZ, STYLE: STYLE, evenly: evenly, sliceLines: sliceLines, styleOf: styleOf, axisNames: axisNames, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
