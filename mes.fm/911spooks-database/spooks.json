@@ -2,7 +2,7 @@
  "title": "9/11 Spooks Database",
  "updated": "2026-12-31",
  "source": "https://docs.google.com/spreadsheets/d/1-pBVHR4KCT2nVngaWkUhjpHOw0KoJIqehDT3ah5yCSk/edit?gid=686862064",
- "count": 82,
+ "count": 83,
  "groups": {
   "ae911": "AE911Truth & thermite",
   "truth": "9/11 Truth circles",
@@ -57,6 +57,10 @@
    ],
    "img": null,
    "posts": [
+    {
+     "title": "9/11 Spooks Clay Wright and Adam Eisenberg's Walls of Text",
+     "href": "https://mes.fm/clay-wright-adam-eisenberg-walls-text"
+    },
     {
      "title": "Alleged 9/11 Pentagon Adam Eisenberg wildin' and pushin' thermite nonsense",
      "href": "https://mes.fm/adam-eisenberg-thermite-disinfo"
@@ -718,6 +722,10 @@
    "img": null,
    "posts": [
     {
+     "title": "9/11 Spooks Clay Wright and Adam Eisenberg's Walls of Text",
+     "href": "https://mes.fm/clay-wright-adam-eisenberg-walls-text"
+    },
+    {
      "title": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "href": "https://mes.fm/jerm-warfare-911-spook"
     },
@@ -1076,6 +1084,21 @@
     {
      "title": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "href": "https://mes.fm/jerm-warfare-911-spook"
+    }
+   ]
+  },
+  {
+   "name": "Clay Wright",
+   "group": "truth",
+   "note": "Harasses MES with walls of text defending Norman aka 9/11 Revisionist and Adam Eisenberg",
+   "links": [
+    "https://mes.fm/clay-wright-adam-eisenberg-walls-text"
+   ],
+   "img": null,
+   "posts": [
+    {
+     "title": "9/11 Spooks Clay Wright and Adam Eisenberg's Walls of Text",
+     "href": "https://mes.fm/clay-wright-adam-eisenberg-walls-text"
     }
    ]
   },

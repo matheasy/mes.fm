@@ -4,7 +4,7 @@
 
 </center>
 
-The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (82 as of December 31, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
+The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (83 as of December 31, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
 
 **Searchable version with filters, pictures and the MES posts about each person:** https://mes.fm/911spooks-database
 
@@ -33,13 +33,14 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Wayne Coste** | Boston 9/11 Truth | [Telegram](https://t.me/meslinks/27460) |
 
 
-## 9/11 Truth circles (29)
+## 9/11 Truth circles (30)
 
 | Name | Notes | Links |
 |---|---|---|
 | **Ace Baker** |  | [MES.fm](https://mes.fm/hutchison-debunking-debunkers) |
-| **Adam Eisenberg** | Alleged 9/11 Pentagon Old Guard responder | [YouTube](https://youtu.be/nQ7cUEVqq-I) · [MES posts (1)](https://mes.fm/911spooks-database#adam-eisenberg) |
+| **Adam Eisenberg** | Alleged 9/11 Pentagon Old Guard responder | [YouTube](https://youtu.be/nQ7cUEVqq-I) · [MES posts (2)](https://mes.fm/911spooks-database#adam-eisenberg) |
 | **Christopher Bollyn** |  | [Telegram](https://t.me/meslinks/30626) |
+| **Clay Wright** | Harasses MES with walls of text defending Norman aka 9/11 Revisionist and Adam Eisenberg | [MES.fm](https://mes.fm/clay-wright-adam-eisenberg-walls-text) · [MES posts (1)](https://mes.fm/911spooks-database#clay-wright) |
 | **Dan Noel** | French Santa Claus | [Telegram](https://t.me/meslinks/29024) |
 | **Dave von Kleist** |  | [Telegram](https://t.me/meslinks/32464) |
 | **David Hughes** | Jim Fetzer 2.0 | [MES.fm](https://mes.fm/david-hughes-fetzer-2.0) · [Hive](https://peakd.com/hive-113182/@mes/dear-dr-david-a-fetzer-j1c) · [MES posts (4)](https://mes.fm/911spooks-database#david-hughes) |
@@ -56,7 +57,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Massimo Mazzucco** | The New Pearl Harbor, American Moon | [Telegram](https://t.me/meslinks/29650) |
 | **Matt Campbell** | Brother of Geophrey that died on 9/11. Krusty the Clown. | [Telegram](https://t.me/meslinks/17479) |
 | **Miles Mathis** |  | [Telegram](https://t.me/meslinks/32026) |
-| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (15)](https://mes.fm/911spooks-database#norman-swaneopoel) |
+| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (16)](https://mes.fm/911spooks-database#norman-swaneopoel) |
 | **Peggy Carter?** | Mark Conlin mentioned this I think? | [Wikipedia](https://en.wikipedia.org/wiki/Peggy_Carter) |
 | **Petra Liverani** | Psyop Detective | [Substack](https://substack.com/@petraliverani/p-150440529) |
 | **Rebekah Roth** | Methodical Deception | [Telegram](https://t.me/meslinks/26647) |

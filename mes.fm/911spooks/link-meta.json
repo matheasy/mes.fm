@@ -189,6 +189,20 @@
     "watchLinks": [],
     "namedLinks": []
   },
+  "https://mes.fm/clay-wright-adam-eisenberg-walls-text": {
+    "image": "https://mes.fm/clay-wright-adam-eisenberg-walls-text/img/og.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/@mestruth/911-spooks-clay-wright-and-adam-eisenbergs-walls-of-text-jf2"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35795"
+      }
+    ]
+  },
   "https://mes.fm/david-chandler-not-seismologist": {
     "image": "https://mes.fm/david-chandler-not-seismologist/img/poster.jpg",
     "watchLinks": [
