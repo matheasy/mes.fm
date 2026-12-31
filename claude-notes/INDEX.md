@@ -280,7 +280,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; Checked on 29 December 2026; `next`; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
 - `telegram.md`: MES Telegram Archive
-- `terms.md`: Terms of Use, DRAFT
+- `terms.md`: Terms of Use
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar

@@ -122,7 +122,7 @@ def main():
         lines += ["", "## " + titles[k], ""]
         for title, path, desc in groups[k]:
             lines.append("- [%s](%s%s)%s" % (title, BASE, path, (": " + desc) if desc else ""))
-    lines += ["", "## Optional", "", "- [Privacy policy](" + BASE + "/privacy-policy)", "- [Contact](" + BASE + "/contact)", ""]
+    lines += ["", "## Optional", "", "- [Privacy policy](" + BASE + "/privacy-policy)", "- [Terms of use](" + BASE + "/terms)", "- [Contact](" + BASE + "/contact)", ""]
     text = "\n".join(lines)
 
     old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else None
