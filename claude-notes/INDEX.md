@@ -171,7 +171,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce; Room and reach
 - `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
-- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login; Writing an edit
+- `qc.md`: MES Quality Control; Three sources; For Claude, with curl and the middleware.js login; Writing an edit; ✕ in the search boxes
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller

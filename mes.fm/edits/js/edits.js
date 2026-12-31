@@ -1194,6 +1194,7 @@
                 }, function () { res.hidden = false; res.innerHTML = '<a class="ed-note" style="grid-column:1/-1" href="/emoji?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Search on the Emoji Copier ↗</a>'; });
             }, 150);
         };
+        addClear($("ed-iconq"), function () { $("ed-iconq").oninput(); });
         $("ed-iconq").onkeydown = function (ev) { if (ev.key === "Enter") { var b = $("ed-iconres").querySelector("[data-ic]"); if (b) set(b.getAttribute("data-ic")); } };
         $("ed-iconok").onclick = function () { set($("ed-iconown").value); };
         $("ed-icondef").onclick = function () { set(""); };
