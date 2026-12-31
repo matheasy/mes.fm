@@ -593,7 +593,41 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	/* ----- the graphed region (the box) ----- */
+	/** v with n significant digits, without the noise of a sum of decimals */
+	function sig(v, n) { return v === 0 || !isFinite(v) ? 0 : +v.toPrecision(n || 4); }
+	/** the region k times as wide around its own middle; the ratio of its sides stays. Null when it would be too small or too big to draw */
+	function scaleDom(d, k) {
+		var o = {}, ok = true;
+		['x', 'y', 'z'].forEach(function (a) {
+			var c = (d[a][0] + d[a][1]) / 2, h = (d[a][1] - d[a][0]) / 2 * k; if (!(h > 5e-5 && h < 5e6)) ok = false;
+			if (Math.abs(c) < h * 1e-6) c = 0; var q = Math.pow(10, Math.floor(Math.log10(h)) - 2), R = function (v) { return +(Math.round(v / q) * q).toPrecision(12); };
+			o[a] = [R(c - h), R(c + h)]; if (!(o[a][0] < o[a][1])) ok = false;
+		});
+		return ok ? o : null;
+	}
+	/** half of the widest side: what the Size slider shows */
+	function halfOf(d) { return Math.max(d.x[1] - d.x[0], d.y[1] - d.y[0], d.z[1] - d.z[0]) / 2; }
+	/** the ends of an axis' slider: room to grow on both sides, round zero unless the region is far from it */
+	function trackOf(lo, hi) {
+		var c = (lo + hi) / 2, w = hi - lo, M; if (Math.abs(c) > w * 1.5) return [sig(c - 1.5 * w, 3), sig(c + 1.5 * w, 3)];
+		M = Math.max(Math.abs(lo), Math.abs(hi)) * 1.6; var p = Math.pow(10, Math.floor(Math.log10(M))), m = M / p; M = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : m <= 8 ? 8 : 10) * p; return [-M, M];
+	}
+	/** z from ... to that shows the surfaces z = f(x, y) over the x and y of the region, or null. A few spikes (1/x) don't count. */
+	function fitZ(ds, d) {
+		var zs = [], N = 48;
+		ds.forEach(function (q) {
+			if (!q || q.kind !== 'surface' || q.axis !== 'z') return;
+			for (var i = 0; i <= N; i++) for (var j = 0; j <= N; j++) { var x = d.x[0] + (d.x[1] - d.x[0]) * i / N, y = d.y[0] + (d.y[1] - d.y[0]) * j / N, v; try { v = q.f(x, y, 0, 0, 0, 0); } catch (e) { v = NaN; } if (isFinite(v) && !(q.cond && !q.cond(x, y, v))) zs.push(v); }
+		});
+		if (!zs.length) return null; zs.sort(function (a, b) { return a - b; });
+		var at = function (t) { return zs[Math.round((zs.length - 1) * t)]; }, lo = zs[0], hi = zs[zs.length - 1], a = at(0.04), b = at(0.96);
+		if (hi - lo > 8 * Math.max(b - a, 1e-9) && b > a) { lo = a - (b - a) * 0.1; hi = b + (b - a) * 0.1; }
+		if (hi - lo < 1e-9) { var u = Math.max(1, Math.abs(lo) / 2); lo -= u; hi += u; }
+		if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0;   // the floor z = 0 stays in view when it is near
+		var st = niceStep((hi - lo) / 8); return [+(Math.floor(lo / st + 1e-9) * st).toPrecision(12), +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12)];
+	}
+	return { sig: sig, scaleDom: scaleDom, halfOf: halfOf, trackOf: trackOf, fitZ: fitZ, STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
@@ -635,7 +669,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	];
 	var DEFAULT_ROWS = ['a = 1', 'z = a sin(x) cos(y)'];
 
-	var rows = [], nextId = 1, activeId = null, deg = false, dom = cloneDom(DEF_DOM);
+	var rows = [], nextId = 1, activeId = null, deg = false, dom = cloneDom(DEF_DOM), homeDom = null;
 	var opts = { box: true, grid: true, spin: false }, St = G3.styleOf();   // St = the look (Format)
 	var cam = { theta: 30, phi: 24, dist: 0, tx: 0, ty: 0, tz: 0 };   // degrees; dist 0 = fit
 	var P = {}, pmeta = {}, F = {}, M = G3.makeM(), env = { P: P, F: F, M: M, userFns: {} };
@@ -658,7 +692,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			b: [dom.x[0], dom.x[1], dom.y[0], dom.y[1], dom.z[0], dom.z[1]], c: [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz].map(function (v) { return +(+v).toFixed(4); }),
 			o: [opts.box ? 1 : 0, opts.grid ? 1 : 0] };
 	}
-	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
+	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { homeDom = null; dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
 	function restore(s) {
 		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], !s.st && a[5] === 1 ? null : a[5], a[6], a[7], a[8], a[9], a[10]); }); St = G3.styleOf(s.st);   // before the look was kept, 1 only meant nobody had touched it
 		deg = !!s.d; M.deg = deg; Object.keys(P).forEach(function (k) { delete P[k]; }); pmeta = {};
@@ -839,7 +873,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function loadExample(e) {
 		rows = []; resetParams();
 		e[1].forEach(function (t) { if (Array.isArray(t)) addRow(t[0], null, true, t[1]); else addRow(t); });
-		dom = cloneDom(DEF_DOM); if (e[2]) setDomArr(e[2]);
+		dom = cloneDom(DEF_DOM); homeDom = null; if (e[2]) setDomArr(e[2]);
 		if (e[3]) Object.keys(e[3]).forEach(function (n) { var q = e[3][n]; pmeta[n] = { min: q[0], max: q[1], step: q[2], play: false }; });
 		shownParams = '';
 		deg = false; setDeg();   // the examples are written in radians (π ranges)
@@ -908,18 +942,65 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 
 	/* ---------- box (domain) inputs ---------- */
 	function renderDom() {
-		Array.prototype.forEach.call($('g3-domain').querySelectorAll('input[data-ax]'), function (inp) { inp.value = G3.fmtn(dom[inp.dataset.ax][+inp.dataset.i]); inp.classList.remove('is-err'); });
+		Array.prototype.forEach.call($('g3-domain').querySelectorAll('input[data-ax]'), function (inp) { if (document.activeElement !== inp) inp.value = G3.fmtn(dom[inp.dataset.ax][+inp.dataset.i]); inp.classList.remove('is-err'); });
+		domPaint();
 	}
 	function evalConst(s) { try { var c = G3.compile(s, { P: {}, F: {}, M: M, userFns: {} }); if (c.used.params.length || c.used.x || c.used.y || c.used.z || c.used.u || c.used.v || c.used.t) return NaN; return c.fn(0, 0, 0, 0, 0, 0); } catch (e) { return NaN; } }
+	/* The region: a Size slider for all of it, a bar with two ends per axis, boxes to type in, and (rz) the zoom of the graph */
+	var RZ = 'mes-graph3d:rz', rz = true, sizing = null, tracks = {};
+	try { rz = localStorage.getItem(RZ) !== '0'; } catch (e) {}
+	function setDom(d, busy, zoomed) { dom = d; if (!zoomed) homeDom = null; renderDom(); domChanged(busy); saveSoon(); }
+	function sizePos(h) { return Math.round((Math.log10(h) + 2) / 6 * 1000); }   // 0.01 ... 10,000
+	function domPaint() {
+		var h = G3.halfOf(dom), z = $('g3-size'); if (!sizing) z.value = sizePos(h); $('g3-sizev').textContent = '±' + G3.fmtn(G3.sig(h, 3)); z.setAttribute('aria-valuetext', 'plus or minus ' + G3.sig(h, 3));
+		Array.prototype.forEach.call($('g3-domain').querySelectorAll('.g3-dual'), function (el) {
+			var a = el.dataset.ax, d = dom[a], t = tracks[a] && tracks[a].held ? tracks[a].t : G3.trackOf(d[0], d[1]), f = function (v) { return Math.max(0, Math.min(100, (v - t[0]) / (t[1] - t[0]) * 100)); }; tracks[a] = tracks[a] && tracks[a].held ? tracks[a] : { t: t };
+			var b = el.querySelectorAll('button'), bar = el.querySelector('i'); [0, 1].forEach(function (i) { b[i].style.left = f(d[i]) + '%'; b[i].setAttribute('aria-valuemin', t[0]); b[i].setAttribute('aria-valuemax', t[1]); b[i].setAttribute('aria-valuenow', d[i]); }); bar.style.left = f(d[0]) + '%'; bar.style.width = (f(d[1]) - f(d[0])) + '%';
+		});
+	}
+	function snap(t) { var q = G3.niceStep((t[1] - t[0]) / 160); return function (v) { return +(Math.round(v / q) * q).toPrecision(12); }; }
+	function moveEnd(a, i, v, t) { var R = snap(t), g = G3.niceStep((t[1] - t[0]) / 160), d = dom[a].slice(); d[i] = R(Math.max(t[0], Math.min(t[1], v))); if (i ? d[1] - d[0] < g : d[1] - d[0] < g) d[i] = R(d[1 - i] + (i ? g : -g)); var n = cloneDom(dom); n[a] = d; setDom(n, true); }
+	Array.prototype.forEach.call($('g3-domain').querySelectorAll('.g3-dual'), function (el) {
+		var a = el.dataset.ax, d = null;
+		el.addEventListener('pointerdown', function (e) {
+			if (e.button) return; var w = el.getBoundingClientRect(), t = tracks[a].t, at = t[0] + (e.clientX - w.left) / w.width * (t[1] - t[0]), px = (t[1] - t[0]) / w.width, i = e.target.dataset.i;
+			if (i == null) { if (at > dom[a][0] + 12 * px && at < dom[a][1] - 12 * px) i = 'both'; else i = Math.abs(at - dom[a][0]) < Math.abs(at - dom[a][1]) ? 0 : 1; }
+			e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} d = { i: i, at: at, from: dom[a].slice(), t: t, w: w }; tracks[a].held = true; if (i !== 'both') { el.querySelectorAll('button')[+i].focus(); moveEnd(a, +i, at, t); }
+		});
+		el.addEventListener('pointermove', function (e) {
+			if (!d) return; var at = d.t[0] + (e.clientX - d.w.left) / d.w.width * (d.t[1] - d.t[0]);
+			if (d.i !== 'both') { moveEnd(a, +d.i, at, d.t); return; }
+			var R = snap(d.t), s = R(at - d.at); s = Math.max(d.t[0] - d.from[0], Math.min(d.t[1] - d.from[1], s)); var n = cloneDom(dom); n[a] = [+(d.from[0] + s).toPrecision(12), +(d.from[1] + s).toPrecision(12)]; setDom(n, true);
+		});
+		function end() { if (!d) return; d = null; tracks[a].held = false; domPaint(); }
+		el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+		el.addEventListener('keydown', function (e) {
+			var i = e.target.dataset.i, k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (i == null || !k) return; e.preventDefault();
+			var t = tracks[a].t; moveEnd(a, +i, dom[a][i] + k * G3.niceStep((t[1] - t[0]) / 160), [t[0] - (t[1] - t[0]), t[1] + (t[1] - t[0])]);
+		});
+	});
 	$('g3-domain').addEventListener('input', function (e) {
-		var inp = e.target; if (!inp.dataset.ax) return;
+		var inp = e.target;
+		if (inp.id === 'g3-size') { if (!sizing) sizing = cloneDom(dom); var h = Math.pow(10, inp.value / 1000 * 6 - 2), n = G3.scaleDom(sizing, G3.sig(h, 2) / G3.halfOf(sizing)); if (n) setDom(n, true); return; }
+		if (inp.id === 'g3-rz') { setRz(inp.checked); return; }
+		if (!inp.dataset.ax) return;
 		var ax = inp.dataset.ax, row = inp.parentNode.querySelectorAll('input'), lo = evalConst(row[0].value), hi = evalConst(row[1].value);
 		var good = isFinite(lo) && isFinite(hi) && lo < hi && hi - lo < 1e7;
 		row[0].classList.toggle('is-err', !good); row[1].classList.toggle('is-err', !good);
 		if (!good) return;
-		dom[ax] = [lo, hi]; domChanged(); saveSoon();
+		dom[ax] = [lo, hi]; homeDom = null; domPaint(); domChanged(); saveSoon();
 	});
-	$('g3-dom-reset').addEventListener('click', function () { dom = cloneDom(DEF_DOM); renderDom(); domChanged(); saveSoon(); });
+	$('g3-size').addEventListener('change', function () { sizing = null; domPaint(); });
+	function sizeBy(k) { var n = G3.scaleDom(dom, k); if (n) setDom(n, false); }
+	$('g3-smaller').addEventListener('click', function () { sizeBy(0.8); }); $('g3-bigger').addEventListener('click', function () { sizeBy(1.25); });
+	$('g3-dom-reset').addEventListener('click', function () { setDom(cloneDom(DEF_DOM)); });
+	$('g3-dom-fit').addEventListener('click', function () {
+		var z = G3.fitZ(rows.filter(function (r) { return r.show && !r.err; }).map(function (r) { return r.desc; }), dom); if (!z) { toast('Type a surface such as z = x^2 - y^2 first.'); return; }
+		var n = cloneDom(dom); n.z = z; setDom(n); toast('z from ' + G3.fmtn(z[0]) + ' to ' + G3.fmtn(z[1]));
+	});
+	function setRz(on) { rz = on; try { localStorage.setItem(RZ, on ? '1' : '0'); } catch (e) {} rzPaint(); }
+	function rzPaint() { var b = $('g3-rzb'); $('g3-rz').checked = rz; b.textContent = rz ? 'Zoom: region' : 'Zoom: view'; b.setAttribute('aria-pressed', String(rz)); b.title = rz ? 'Zooming shows more or less of the graph. Click: zoom only moves you closer.' : 'Zooming moves you closer. Click: zoom shows more or less of the graph.'; }
+	$('g3-rzb').addEventListener('click', function () { setRz(!rz); }); rzPaint();
 
 	/* ---------- 3D engine ---------- */
 	var T = null, renderer = null, scene, camera, plotGroup, helperGroup, clips = [], hoverDot, raycaster;
@@ -980,10 +1061,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	var headLight = null;
 
 	/* ----- Value at a point: a pin on every surface z = f(x, y), with its slopes ----- */
-	var pin = { x: null, y: null }, pinGroup = null;
+	var pin = { x: null, y: null, on: null, row: 0 }, pinGroup = null, pinTop = null, pinClick = true, pinHidden = false;   // on = a point of a surface that is not z = f(x, y)
+	try { pinClick = localStorage.getItem('mes-graph3d:pinclick') !== '0'; pinHidden = localStorage.getItem('mes-graph3d:pinhide') === '1'; } catch (e) {}
+	function pinPrefs() { try { localStorage.setItem('mes-graph3d:pinclick', pinClick ? '1' : '0'); localStorage.setItem('mes-graph3d:pinhide', pinHidden ? '1' : '0'); } catch (e) {} $('g3-pclick').checked = pinClick; $('g3-probe').hidden = pinHidden; if (pinHidden) $('g3-probe').open = false; }
+	function hidePin(on) { pinHidden = on; pinPrefs(); fmtPaint(); }
+	$('g3-phide').addEventListener('click', function (e) { e.preventDefault(); hidePin(true); toast('Hidden. Format > Show brings it back.'); });
+	$('g3-pclick').addEventListener('change', function () { pinClick = this.checked; pinPrefs(); });
+	function pinDot(x, y, z) { var s = new T.Mesh(new T.SphereGeometry(0.14, 18, 12), new T.MeshBasicMaterial({ color: isDark() ? 0xffffff : 0x111111, depthTest: false })); s.renderOrder = 11; s.position.copy(V(x, y, z)); pinGroup.add(s); return s; }
+	function pinPlace() {   // the little label beside the point
+		var el = $('g3-pinlab'); if (!pinTop) { el.hidden = true; return; } var v = pinTop.at.clone().project(camera), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; el.hidden = v.z > 1 || x < 0 || y < 0 || x > W || y > H;
+		if (!el.hidden) { el.textContent = pinTop.t; el.style.transform = 'translate(' + Math.min(x + 12, W - el.offsetWidth - 4).toFixed(1) + 'px,' + Math.max(4, y - 30).toFixed(1) + 'px)'; }
+	}
 	function pinFix() { ['x', 'y'].forEach(function (a) { var d = dom[a]; if (pin[a] == null) pin[a] = +(d[0] + (d[1] - d[0]) * 0.65).toPrecision(3); pin[a] = Math.max(d[0], Math.min(d[1], pin[a])); }); }
 	function pinPaint() {
-		if (pinGroup) { pinGroup.children.slice().forEach(function (c) { c.geometry.dispose(); c.material.dispose(); }); scene.remove(pinGroup); pinGroup = null; }
+		if (pinGroup) { pinGroup.children.slice().forEach(function (c) { c.geometry.dispose(); c.material.dispose(); }); scene.remove(pinGroup); pinGroup = null; } pinTop = null;
 		var on = $('g3-probe').open; if (!on) { requestRender(); return; } pinFix();
 		['x', 'y'].forEach(function (a) { var d = dom[a], r = $('g3-p' + a), n = $('g3-p' + a + 'n'); if (document.activeElement !== r) r.value = Math.round((pin[a] - d[0]) / (d[1] - d[0]) * 1000); if (document.activeElement !== n) n.value = G3.fmtn(pin[a]); });
 		var L2 = rows.filter(function (r) { return r.show && !r.err && r.desc && r.desc.kind === 'surface' && r.desc.axis === 'z'; }), html = '';
@@ -991,16 +1082,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		L2.forEach(function (r) {
 			var p = G3.probe(r.desc, pin.x, pin.y); html += '<p><i style="background:' + inkColor(r.color) + '"></i>' + (p ? 'z = <b>' + G3.fmtn(+p.z.toPrecision(6)) + '</b><br><span>slope along x ' + (isFinite(p.dx) ? G3.fmtn(+p.dx.toPrecision(5)) : '&ndash;') + ', along y ' + (isFinite(p.dy) ? G3.fmtn(+p.dy.toPrecision(5)) : '&ndash;') + '</span>' : 'no value here') + '</p>';
 			if (!p || !pinGroup || p.z < dom.z[0] || p.z > dom.z[1]) return;
-			var s = new T.Mesh(new T.SphereGeometry(0.14, 18, 12), new T.MeshBasicMaterial({ color: isDark() ? 0xffffff : 0x111111, depthTest: false })); s.renderOrder = 11; s.position.copy(V(pin.x, pin.y, p.z)); pinGroup.add(s);
+			var s = pinDot(pin.x, pin.y, p.z); if (!pinTop || r.id === pin.row) pinTop = { at: s.position, t: '(' + G3.fmtn(pin.x) + ', ' + G3.fmtn(pin.y) + ', ' + G3.fmtn(G3.sig(p.z, 5)) + ')' };
 		});
+		var o = pin.on && rowById(pin.on.id); if (o && (!o.show || o.err)) o = null;
+		if (o) { html += '<p><i style="background:' + inkColor(o.color) + '"></i><b>(' + G3.fmtn(pin.on.x) + ', ' + G3.fmtn(pin.on.y) + ', ' + G3.fmtn(pin.on.z) + ')</b><br><span>the point you clicked</span></p>'; if (pinGroup && inBox(pin.on.x, pin.on.y, pin.on.z)) pinTop = { at: pinDot(pin.on.x, pin.on.y, pin.on.z).position, t: '(' + G3.fmtn(pin.on.x) + ', ' + G3.fmtn(pin.on.y) + ', ' + G3.fmtn(pin.on.z) + ')' }; }
 		if (pinGroup && L2.length) { var a = V(pin.x, pin.y, dom.z[0]), b = V(pin.x, pin.y, dom.z[1]), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([a.x, a.y, a.z, b.x, b.y, b.z]), 3)); var ln = new T.Line(g, new T.LineBasicMaterial({ color: isDark() ? 0xffffff : 0x111111, transparent: true, opacity: 0.55, depthTest: false })); ln.renderOrder = 10; pinGroup.add(ln); }
-		$('g3-pout').innerHTML = html || '<p>Type a surface such as z = x^2 - y^2 first.</p>'; requestRender();
+		$('g3-pout').innerHTML = html || '<p>Type a surface such as z = x^2 - y^2, or click any surface.</p>'; requestRender();
 	}
 	$('g3-probe').addEventListener('toggle', pinPaint);
 	$('g3-probe').addEventListener('input', function (e) {
+		if (e.target.id === 'g3-pclick') return;
 		var a = /^g3-px/.test(e.target.id) ? 'x' : 'y', d = dom[a], v;
 		if (e.target.type === 'range') v = d[0] + (d[1] - d[0]) * e.target.value / 1000; else { v = evalConst(e.target.value); if (v == null || !isFinite(v)) return; }
-		pin[a] = +(+v).toPrecision(4); pinPaint();
+		pin[a] = +(+v).toPrecision(4); pin.on = null; pinPaint();
 	});
 
 	/* ----- meshes ----- */
@@ -1343,7 +1437,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		draw();
 		if (tween || opts.spin) requestRender(); else lastFrame = 0;
 	}
-	function draw() { updateCamera(); sortBlend(); renderer.render(scene, camera); placeLabels(); }
+	function draw() { updateCamera(); sortBlend(); renderer.render(scene, camera); placeLabels(); pinPlace(); }
 
 	function resize(force) {
 		var r = stage.getBoundingClientRect(), nw = Math.max(50, Math.round(r.width)), nh = Math.max(50, Math.round(r.height));
@@ -1354,9 +1448,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 
 	/* ----- interaction: orbit / pan / zoom / pinch, hover readout ----- */
-	var pointers = {}, drag = null, pinch = null, dragging = false;
+	var press = null, pointers = {}, drag = null, pinch = null, dragging = false;
 	function localPos(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-	function zoomBy(f) { if (!T) return; var d = (cam.dist || fitDist()) * f, R = radius(); cam.dist = Math.max(R * 0.15, Math.min(R * 30, d)); tween = null; requestRender(); saveSoon(); }
+	/* one turn of the wheel or one pinch = one step from where it began, so rounding never adds up */
+	var turn = null, turnT = 0;
+	function regionBy(k) {   // k = how much wider since the zoom began
+		if (!turn) turn = { d: cloneDom(dom), k: 1 }; clearTimeout(turnT); turnT = setTimeout(function () { turn = null; }, 350);
+		var n = G3.scaleDom(turn.d, k); if (!n) return; var home = homeDom || cloneDom(dom); turn.k = k; setDom(n, true, true); homeDom = home; hideHover();
+	}
+	function zoomBy(f) {
+		if (!T) return; if (rz) { regionBy((turn ? turn.k : 1) * f); return; } var d = (cam.dist || fitDist()) * f, R = radius(); cam.dist = Math.max(R * 0.15, Math.min(R * 30, d)); tween = null; requestRender(); saveSoon();
+	}
 	function panBy(dx, dy) {
 		var d = cam.dist || fitDist(), per = 2 * d * Math.tan(camera.fov * Math.PI / 360) / H;
 		var right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
@@ -1367,10 +1469,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	canvas.addEventListener('pointerdown', function (e) {
 		if (!T) return;
 		try { canvas.setPointerCapture(e.pointerId); } catch (err) {} var p = localPos(e); pointers[e.pointerId] = p; canvas.focus({ preventScroll: true });
-		tween = null; dragging = true; hideHover();
+		tween = null; dragging = true; hideHover(); press = { x: p.x, y: p.y, t: Date.now() };
 		var ids = Object.keys(pointers);
 		if (ids.length === 1) drag = { x: p.x, y: p.y, pan: e.button === 2 || e.button === 1 || e.shiftKey || e.ctrlKey || e.metaKey };
-		else if (ids.length === 2) { var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, dist: cam.dist || fitDist(), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; }
+		else if (ids.length === 2) { press = null; turn = null; var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, dist: cam.dist || fitDist(), dom: cloneDom(dom), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; }
 	});
 	canvas.addEventListener('pointermove', function (e) {
 		if (!T) return;
@@ -1379,7 +1481,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			var old = pointers[e.pointerId]; pointers[e.pointerId] = p; var ids = Object.keys(pointers);
 			if (ids.length === 2 && pinch) {
 				var a = pointers[ids[0]], b = pointers[ids[1]], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, R = radius();
-				cam.dist = Math.max(R * 0.15, Math.min(R * 30, pinch.dist * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1)));
+				var by = pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1);
+				if (rz) { turn = turn || { d: pinch.dom, k: 1 }; regionBy(by); } else cam.dist = Math.max(R * 0.15, Math.min(R * 30, pinch.dist * by));
 				panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my;
 			} else if (drag) {
 				if (drag.pan) panBy(p.x - old.x, p.y - old.y); else rotateBy(p.x - old.x, p.y - old.y);
@@ -1392,7 +1495,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		delete pointers[e.pointerId]; var ids = Object.keys(pointers); pinch = null;
 		if (ids.length === 1) drag = { x: pointers[ids[0]].x, y: pointers[ids[0]].y, pan: false }; else { drag = null; dragging = false; saveSoon(); }
 	}
-	canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+	canvas.addEventListener('pointerup', function (e) {
+		var p = localPos(e), c = press; press = null; endPointer(e);
+		if (T && c && !e.button && !e.shiftKey && Date.now() - c.t < 600 && Math.hypot(p.x - c.x, p.y - c.y) < (e.pointerType === 'touch' ? 10 : 5)) pinAt(p);
+	}); canvas.addEventListener('pointercancel', endPointer);
 	canvas.addEventListener('pointerleave', function () { hideHover(); });
 	canvas.addEventListener('wheel', function (e) { if (!T) return; e.preventDefault(); zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); }, { passive: false });
 	canvas.addEventListener('keydown', function (e) {
@@ -1400,23 +1506,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var k = e.key;
 		if (k === 'ArrowLeft') rotateBy(-12, 0); else if (k === 'ArrowRight') rotateBy(12, 0); else if (k === 'ArrowUp') rotateBy(0, -12); else if (k === 'ArrowDown') rotateBy(0, 12);
 		else if (k === '+' || k === '=') { zoomBy(0.85); return; } else if (k === '-' || k === '_') { zoomBy(1 / 0.85); return; }
-		else if (k === '0') { homeView(); return; } else return;
+		else if (k === '0') { $('g3-home').click(); return; } else return;
 		e.preventDefault(); tween = null; requestRender(); saveSoon();
 	});
 	var hoverPending = null;
 	function hideHover() { $('g3-readout').textContent = ''; if (hoverDot && hoverDot.visible) { hoverDot.visible = false; requestRender(); } }
+	/** the first surface or curve under a spot of the picture, inside the region */
+	function pickAt(q) {
+		var meshes = []; rows.forEach(function (r) { if (r.show && r.obj) r.obj.children.forEach(function (c) { if (c.userData.pick) meshes.push(c); }); });
+		if (!meshes.length) return null;
+		raycaster.setFromCamera(new T.Vector2(q.x / W * 2 - 1, -(q.y / H) * 2 + 1), camera);
+		var hits = raycaster.intersectObjects(meshes, false), e = 1e-3 * S;
+		for (var i = 0; i < hits.length; i++) { var h = hits[i].point; if (Math.abs(h.x) <= L.hx + e && Math.abs(h.y) <= L.hy + e && Math.abs(h.z) <= L.hz + e) return { r: rowById(hits[i].object.userData.row), point: h, x: h.x / L.kx + L.cx, y: h.y / L.ky + L.cy, z: h.z / L.kz + L.cz }; }
+		return null;
+	}
+	function pinAt(p) {
+		if (!pinClick || pinHidden) return; var h = pickAt(p); if (!h || !h.r) return;
+		var d = function (a) { return Math.pow(10, Math.floor(Math.log10((dom[a][1] - dom[a][0]) / 400))); }, R = function (v, a) { var q = d(a); return +(Math.round(v / q) * q).toPrecision(12); };
+		var flat = h.r.desc && h.r.desc.kind === 'surface' && h.r.desc.axis === 'z';
+		pin.x = Math.max(dom.x[0], Math.min(dom.x[1], R(h.x, 'x'))); pin.y = Math.max(dom.y[0], Math.min(dom.y[1], R(h.y, 'y')));
+		pin.on = flat ? null : { id: h.r.id, x: R(h.x, 'x'), y: R(h.y, 'y'), z: R(h.z, 'z') }; pin.row = h.r.id;
+		if (document.activeElement && /^g3-p[xy]/.test(document.activeElement.id)) document.activeElement.blur();
+		if (!$('g3-probe').open) $('g3-probe').open = true; else pinPaint();   // opening it paints
+	}
 	function hoverAt(p) {
 		if (hoverPending) { hoverPending = p; return; }
 		hoverPending = p;
 		requestAnimationFrame(function () {
 			var q = hoverPending; hoverPending = null; if (!q || dragging) return;
-			var meshes = []; rows.forEach(function (r) { if (r.show && r.obj) r.obj.children.forEach(function (c) { if (c.userData.pick) meshes.push(c); }); });
-			if (!meshes.length) { hideHover(); return; }
-			raycaster.setFromCamera(new T.Vector2(q.x / W * 2 - 1, -(q.y / H) * 2 + 1), camera);
-			var hits = raycaster.intersectObjects(meshes, false), e = 1e-3 * S, hit = null;
-			for (var i = 0; i < hits.length; i++) { var h = hits[i].point; if (Math.abs(h.x) <= L.hx + e && Math.abs(h.y) <= L.hy + e && Math.abs(h.z) <= L.hz + e) { hit = hits[i]; break; } }
-			if (!hit) { hideHover(); return; }
-			var r = rowById(hit.object.userData.row), X = hit.point.x / L.kx + L.cx, Y = hit.point.y / L.ky + L.cy, Z = hit.point.z / L.kz + L.cz;
+			var hit = pickAt(q); if (!hit) { hideHover(); return; }
+			var r = hit.r, X = hit.x, Y = hit.y, Z = hit.z;
 			hoverDot.position.copy(hit.point); hoverDot.material.color.set(isDark() ? 0xffffff : 0x111111); hoverDot.visible = true;
 			$('g3-readout').textContent = '(' + fmt4(X) + ', ' + fmt4(Y) + ', ' + fmt4(Z) + ')' + (r ? '   row ' + (rows.indexOf(r) + 1) : '');
 			requestRender();
@@ -1424,7 +1543,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 
 	/* ---------- toolbar ---------- */
-	$('g3-home').addEventListener('click', function () { homeView(); });
+	$('g3-home').addEventListener('click', function () { if (homeDom) setDom(homeDom); homeView(); });
+	$('g3-zin').addEventListener('click', function () { zoomBy(0.8); }); $('g3-zout').addEventListener('click', function () { zoomBy(1.25); });
 	Array.prototype.forEach.call(document.querySelectorAll('.g3-toolbar [data-view]'), function (b) { b.addEventListener('click', function () { goView(b.dataset.view); }); });
 	function paintToggles() {
 		$('g3-spin').setAttribute('aria-pressed', String(opts.spin));
@@ -1528,7 +1648,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
 			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep this slider on the graph</label>' + sl('gl', 'Grid lines', 5) + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
 			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, its corner dot to resize it (double-click the dot: normal size), click it to change the words.</p>' +
-			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') +
+			'<h4>Show</h4>' + sw('box', 'Box around the graph') + sw('grid', 'Grid on the xy plane') + ck('al', 'Axis lines') + ck('nm', 'Names of the axes') + ck('nu', 'Numbers') + '<label class="g3-ck"><input type="checkbox" data-pin="1"> &ldquo;Value at a point&rdquo; in the list</label>' +
 			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
 			'<h4>Numbers</h4>' + sl('fs', 'Size', 1) + ck('b', 'Bold') +
 			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
@@ -1540,7 +1660,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		trPaint(); if (openP !== 'fmt') return;
 		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
 		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
-		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
+		['box', 'grid'].forEach(function (k) { panel.querySelector('[data-opt=' + k + ']').checked = opts[k]; }); panel.querySelector('[data-bar]').checked = trShown; panel.querySelector('[data-pin]').checked = !pinHidden; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
 		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = G3.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return WORDS.indexOf(k) >= 0 || s[k] === St[k]; }))); });
 	}
 	function styled(o) { var cw = St.cw; St = G3.styleOf(o); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
@@ -1548,6 +1668,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	panel.addEventListener('input', function (e) {
 		var i = e.target; if (openP !== 'fmt') return;
 		if (i.dataset.opt) { opts[i.dataset.opt] = i.checked; paintToggles(); buildHelpers(); saveSoon(); return; }
+		if (i.dataset.pin) { hidePin(!i.checked); if (i.checked) $('g3-probe').open = true; return; }
 		if (i.dataset.bar) { setTrBar(i.checked); return; }
 		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) { r.lx = r.ly = null; r.lz = 0; } }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
 		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
@@ -1760,7 +1881,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 
 	/* ---------- change pipeline ---------- */
 	function changed() { compileAll(); rows.forEach(updateMsg); renderParams(false); scheduleBuild(false); saveSoon(); }
-	function domChanged() { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(false); } }
+	function domChanged(busy) { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(!!busy); } }
 
 	/* ---------- start-up ---------- */
 	var q = new URLSearchParams(location.search), s = null, own = G3.decodeLink(location.search);
@@ -1772,8 +1893,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true);
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
-	trPaint(); saveNow();
-	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, get style() { return St; }, get labels() { return pointLabels; }, get blend() { return blend; }, sort: function () { sortedAt = ''; sortBlend(); }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
+	trPaint(); pinPrefs(); saveNow();
+	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, get pin() { return pin; }, zoom: zoomBy, pinAt: pinAt, get style() { return St; }, get labels() { return pointLabels; }, get blend() { return blend; }, sort: function () { sortedAt = ''; sortBlend(); }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
 	// three.js is only fetched once the page is interactive
 	(window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(boot, { timeout: 700 });
 })();
