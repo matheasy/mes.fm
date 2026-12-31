@@ -5,13 +5,22 @@
   <link>https://mes.fm/conspiracy</link>
   <description>New MES Conspiracy posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 06:21:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/conspiracy.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Conspiracy Posts</title><link>https://mes.fm/conspiracy</link></image>
   <podcast:guid>c6365fa1-fb56-5f6b-bd3a-07535c18f2b2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
+    <link>https://mes.fm/usa-bombs-cuba</link>
+    <guid isPermaLink="true">https://mes.fm/usa-bombs-cuba</guid>
+    <pubDate>Wed, 30 Dec 2026 06:21:39 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>WW3 checkup: the USA drops 32 bombs on Havana, Trump accuses Cuba of funding Black Lives Matter in Minnesota, and Israeli intelligence allegedly warned of &quot;Iranian drones&quot; in Cuba.</description>
+    <media:thumbnail url="https://mes.fm/usa-bombs-cuba/img/trump-cuba-black-lives-matter-minnesota.jpg"/>
+  </item>
   <item>
     <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
     <link>https://mes.fm/wesley-clark-ai-911-2027</link>

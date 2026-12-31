@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 30 Dec 2026 06:04:36 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 06:21:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺</title>
+    <link>https://mes.fm/usa-bombs-cuba</link>
+    <guid isPermaLink="true">https://mes.fm/usa-bombs-cuba</guid>
+    <pubDate>Wed, 30 Dec 2026 06:21:39 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>WW3 checkup: the USA drops 32 bombs on Havana, Trump accuses Cuba of funding Black Lives Matter in Minnesota, and Israeli intelligence allegedly warned of &quot;Iranian drones&quot; in Cuba.</description>
+    <media:thumbnail url="https://mes.fm/usa-bombs-cuba/img/trump-cuba-black-lives-matter-minnesota.jpg"/>
+  </item>
   <item>
     <title>New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault &amp; More (Android Testers Wanted)</title>
     <link>https://mes.fm/new-hive-apps</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I show a rare 2006 Hutchison Effect experiment involving a steel and rubber composite slowly melting without heat, which I have sped up by up…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgFPodnECy1f1zMCY7if4Mbe1BD5FsnzcGk2B3KhNThcFdfJqSAhL46KJbqFGrcfWxf.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Solid Block of Iron Warping and Twisting (Two Experiments)</title>
-    <link>https://mes.fm/hutchison-iron-block-warping</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-iron-block-warping</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have made a compilation of all known footage of the famous iron block Hutchison Effect experiment (including a RARE earlier experiment) in…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u67TyDiLoRNjSSrjgpXuKbYf8ogHYr3kYirR3iLiDU67vECxwLH7bomGGck2ECwaxiy.jpeg"/>
   </item>
 </channel>
 </rss>

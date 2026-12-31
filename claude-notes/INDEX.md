@@ -39,6 +39,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `chess.md`: MES Chess; Share my score on Hive
 - `chords.md`: Chords & Scales
 - `circuit-simulator.md`: Circuit Simulator
+- `clicker.md`: MES Clicker; Source; Decision: nothing about style is locked; What is ranked; Saving; Drawing traps; Debug; Icon and share picture
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake; Wide by default
@@ -252,6 +253,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
 - `shared-dna-calculator.md`: MES Shared DNA Calculator; `SEEN`
+- `shared-game-kit.md`: `main_js/game-kit.js` + `api/arcade.js`; `MESGameKit.make({game, name, lib, toast, desc})`; The lib contract; Add a game
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel

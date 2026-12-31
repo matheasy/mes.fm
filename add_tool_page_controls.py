@@ -182,6 +182,9 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("landsnip", "Landsnip"),   # 2026-12-23
     ("avatar", "Avatar Maker"),   # 2026-12-23
     ("dyeburst", "Bubble Burst"),   # 2026-12-21
+    ("clicker", "Clicker"),   # 2026-12-30
+    ("rock-rumble", "Rock Rumble"),   # 2026-12-30
+    ("jet-ski-racing", "Jet Ski Racing"),   # 2026-12-30
     ("click-test", "Click Speed Test"),   # 2026-11-18
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23
