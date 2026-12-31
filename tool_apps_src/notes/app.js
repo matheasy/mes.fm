@@ -1603,7 +1603,22 @@
 		t.b.w = t.bw; placeBlock(t.blk, t.b); var got = t.el.offsetWidth; if (got < w - 1) { t.b.w = Math.round(t.bw + w - got); placeBlock(t.blk, t.b); }
 	}
 	function picDrop(t) { var p = t.el.parentNode, tx = t.blk.querySelector(".nt-tx"); t.el.remove(); while (p && p !== tx && !p.textContent.trim() && !p.querySelector("img,br,hr,td,th")) { var q = p.parentNode; p.remove(); p = q; } }
-	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); picDrop(t); pickPic(null); picDone(t); }
+	/* deleted from a text: the cursor goes where the picture was. A picture alone on its line leaves that line, empty, to type on */
+	function picGone(t) {
+		var tx = t.blk.querySelector(".nt-tx"), at = document.createTextNode(""), p = t.el.parentNode, q, empty = function (n) { return n && n.nodeType === 3 && !n.data.replace(/[\u200B\n\r\t ]/g, "") || n && n.nodeType === 8; };
+		p.insertBefore(at, t.el); t.el.remove();
+		while (p !== tx && !/^(block|list-item|table-cell|flex|grid)$/.test(getComputedStyle(p).display) && !p.textContent.trim() && !p.querySelector("img,br,hr,.nt-eq")) { q = p.parentNode; q.insertBefore(at, p); p.remove(); p = q; }   // an emptied link or bold
+		var a = at.previousSibling, b = at.nextSibling; while (empty(a) && a.data !== " ") a = a.previousSibling; while (empty(b) && b.data !== " ") b = b.nextSibling;
+		var line = function (n) { return !n || n.nodeType === 1 && (n.tagName === "BR" || /^(block|list-item|table|flex|grid)$/.test(getComputedStyle(n).display)); };
+		if (line(a) && line(b) && !(b && b.tagName === "BR")) at.parentNode.insertBefore(document.createElement("br"), at.nextSibling);
+		return function () {
+			if (!at.isConnected) return; tx.focus({ preventScroll: true });
+			var r = document.createRange(), s = getSelection(), par = at.parentNode, i = Array.prototype.indexOf.call(par.childNodes, at), l = at.previousSibling;
+			if (l && l.nodeType === 3) { at.remove(); r.setStart(l, l.data.length); } else { at.remove(); r.setStart(par, i); }
+			r.collapse(true); s.removeAllRanges(); s.addRange(r); if (cap && cap.tx === tx) capText(tx);
+		};
+	}
+	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); var cur = picGone(t); pickPic(null); picDone(t); cur(); }
 	/* Tab / Shift+Tab with a picture picked: only the picture moves, and it stays picked */
 	function picIndent(t, out) {
 		if (!t.inline) { var x = Math.max(0, t.b.x + (out ? -30 : 30)); if (x === t.b.x) return; snap(); t.b.x = x; placeBlock(t.blk, t.b); placePic(); layout(); touchPage(true); return; }
