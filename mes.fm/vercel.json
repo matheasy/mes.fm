@@ -676,6 +676,7 @@
     { "source": "/hashtag-android", "destination": "https://play.google.com/store/apps/details?id=com.mike.HashtagEverythingLite", "permanent": true },
     { "source": "/hashtag-android-plus", "destination": "https://play.google.com/store/apps/details?id=com.mike.HashtagEverything", "permanent": true },
     { "source": "/pizzagate", "destination": "https://1drv.ms/f/s!As32ynv0LoaIhthnOEvWhPJeVQlh7w", "permanent": true },
+    { "source": "/pizzagate-drive", "destination": "https://1drv.ms/f/s!As32ynv0LoaIhthnOEvWhPJeVQlh7w", "permanent": true },
     { "source": "/pizzagate-voat", "destination": "https://voat.co/v/pizzagate/1593888", "permanent": true },
     { "source": "/pizzagate-steemit", "destination": "https://steemit.com/pizzagate/@mes/pizzagate-video-tutorial-series-on-youtube-easy-to-follow-and-fully-sourced", "permanent": true },
     { "source": "/pizzagate-playlist", "destination": "https://www.youtube.com/playlist?list=PLai3U8-WIK0EixsL8XC7xkfGi6Moxlk8Z", "permanent": true },

@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-29T23:04:36-07:00",
-   "newest": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
+   "updated": "2026-12-29T23:21:39-07:00",
+   "newest": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
    "latest": [
+    {
+     "t": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
+     "l": "https://mes.fm/usa-bombs-cuba",
+     "d": "2026-12-29"
+    },
     {
      "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
      "l": "https://mes.fm/new-hive-apps",
@@ -31,11 +36,6 @@
      "t": "MES Keys",
      "l": "https://mes.fm/keys",
      "d": "2026-12-29"
-    },
-    {
-     "t": "Vancouver Train Ride",
-     "l": "https://mes.fm/vancouver-train-ride",
-     "d": "2026-12-28"
     }
    ]
   },
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-29T23:04:36-07:00",
-   "newest": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
+   "updated": "2026-12-29T23:21:39-07:00",
+   "newest": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
    "latest": [
+    {
+     "t": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
+     "l": "https://mes.fm/usa-bombs-cuba",
+     "d": "2026-12-29"
+    },
     {
      "t": "New Hive Apps on mes.fm: Hive Comments, Security Check, Encrypted Email, a Key Vault & More (Android Testers Wanted)",
      "l": "https://mes.fm/new-hive-apps",
@@ -109,11 +114,6 @@
      "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "l": "https://mes.fm/jerm-warfare-911-spook",
      "d": "2026-12-17"
-    },
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-dust-baggie-question",
-     "d": "2026-12-14"
     }
    ]
   },
@@ -359,10 +359,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/conspiracy.xml",
-   "count": 42,
-   "updated": "2026-12-18T23:31:15-07:00",
-   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
+   "count": 43,
+   "updated": "2026-12-29T23:21:39-07:00",
+   "newest": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
    "latest": [
+    {
+     "t": "WW3 Checkup: USA Bombs Cuba, and Trump Accuses Cuba of Funding Black Lives Matter 💣🇨🇺",
+     "l": "https://mes.fm/usa-bombs-cuba",
+     "d": "2026-12-29"
+    },
     {
      "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
      "l": "https://mes.fm/wesley-clark-ai-911-2027",
@@ -382,11 +387,6 @@
      "t": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
      "l": "https://mes.fm/space-hands-race",
      "d": "2026-12-06"
-    },
-    {
-     "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
-     "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
-     "d": "2026-12-05"
     }
    ]
   },
