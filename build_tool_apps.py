@@ -248,7 +248,7 @@ APPS = {
     "2d-graphing-calculator": dict(title="MES 2D Graphing Calculator", page_title="2D Graphing Calculator",
                                    tag="Plot functions, equations and inequalities.", accent="#2160d0", dark="#1646a0", tint="#e3ecfb",
                                    desc="Free online 2D graphing calculator: plot functions, equations, inequalities, parametric and polar curves, use sliders, and find zeros, maximums, minimums and intersections. Zoom, pan, share a link or save a PNG.",
-                                   js_v="14", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1", "/main_js/color-pick.js?v=1", "/main_js/graph-mark.js?v=1", "/main_js/key-names.js?v=1", "/main_js/graph-help.js?v=1"]),
+                                   js_v="14", logo_v="3", pre_js=["/main_js/mes-ask.js?v=1", "/main_js/eq-view.js?v=1", "/main_js/color-pick.js?v=1", "/main_js/graph-mark.js?v=1", "/main_js/key-names.js?v=1", "/main_js/graph-help.js?v=1"]),
     # 3D graphing calculator: lib.js = the 2D page's whitelist compiler extended to x,y,z,u,v,t + meshing (grid surfaces with jump detection,
     # surface nets for implicit F(x,y,z)=G, curve pieces; node-testable), app.js = UI + three.js renderer (core module imported lazily from jsDelivr).
     "3d-graphing-calculator": dict(title="MES 3D Graphing Calculator", page_title="3D Graphing Calculator",
@@ -3112,6 +3112,8 @@ def build_from_source(slug, cfg, tpl):
         page = page.replace("<title>%s | Math Easy Solutions</title>" % cfg["title"], "<title>%s</title>" % dt, 1)
         page = page.replace('<meta property="og:title" content="%s | Math Easy Solutions" />' % cfg["title"], '<meta property="og:title" content="%s" />' % dt, 1)
         page = page.replace('<meta name="twitter:title" content="%s">' % cfg["title"], '<meta name="twitter:title" content="%s">' % dt, 1)
+    if cfg.get("logo_v"):             # a new picture in <slug>/img/logo.png: browsers fetch it again
+        page = page.replace("/%s/img/logo.png?v=2" % slug, "/%s/img/logo.png?v=%s" % (slug, cfg["logo_v"]))
     if cfg.get("logo_from"):          # the same brand's logo / favicon / share image, but this page's own name, links and Home
         page = page.replace("/%s/img/logo" % slug, "/%s/img/logo" % cfg["logo_from"])
     page = add_app_links(page, slug)
