@@ -330,7 +330,6 @@
 	var recentBox = $("sym-recent"), recentList = $("sym-recent-list");
 	var builderInput = $("sym-builder-input"), toastEl = $("sym-toast");
 	var mode = "symbol";
-	var builderChars = []; // raw characters clicked, independent of `mode` -- see renderBuilder()
 
 	function htmlEntity(ch) {
 		return Array.from(ch).map(function (c) { return "&#" + c.codePointAt(0) + ";"; }).join("");
@@ -508,12 +507,10 @@
 
 	// the builder box always shows -- and "Copy all" always copies -- the
 	// SAME format the mode toggle currently selects, not just raw glyphs
-	function renderBuilder() {
-		builderInput.value = builderChars.map(function (ch) {
-			var item = findItem(ch);
-			return item ? copyTextFor(item) : ch;
-		}).join("");
-	}
+	var strip = window.MESPickStrip({ input: builderInput, noun: "symbol", nouns: "symbols", view: function (ch) {
+		var item = findItem(ch);
+		return item ? copyTextFor(item) : ch;
+	} });
 
 	// tile subtitles double as a live preview of what a click will copy --
 	// the symbol's name in Symbol mode, the actual LaTeX/HTML code otherwise
@@ -536,8 +533,7 @@
 			toast("Couldn't copy — press Ctrl/Cmd+C");
 		});
 		flash(tile);
-		builderChars.push(item.c);
-		renderBuilder();
+		strip.add(item.c);
 		pushRecent(item.c);
 	}
 
@@ -556,7 +552,7 @@
 			b.classList.toggle("sym__mode--active", b === btn);
 		});
 		refreshTileLabels();
-		renderBuilder();
+		strip.draw();
 	});
 
 	/* ---- search + builder wiring ---------------------------------------- */
@@ -576,7 +572,7 @@
 	// where a command would otherwise run into the next letter (\\alpha o)
 	function builderLatex() {
 		var out = "";
-		builderChars.forEach(function (ch) {
+		strip.arr.forEach(function (ch) {
 			var item = findItem(ch);
 			var t = item ? (item.l || item.c) : ch;
 			if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t)) out += " ";
@@ -593,8 +589,7 @@
 	});
 
 	$("sym-builder-clear").addEventListener("click", function () {
-		builderChars = [];
-		renderBuilder();
+		strip.clear();
 		builderInput.focus();
 	});
 

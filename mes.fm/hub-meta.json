@@ -433,7 +433,7 @@
 },
 "/emoji":{
 "added":"2026-09-17",
-"updated":"2026-12-23",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/enigma":{
@@ -1338,7 +1338,7 @@
 },
 "/symbols":{
 "added":"2026-09-15",
-"updated":"2026-12-23",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/taxi-fare-calculator":{
