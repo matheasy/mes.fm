@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (379)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (77)</button><button type="button" data-c="tools" aria-pressed="false">Tools (131)</button><button type="button" data-c="games" aria-pressed="false">Games (38)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (64)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (47)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (22)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (382)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (77)</button><button type="button" data-c="tools" aria-pressed="false">Tools (131)</button><button type="button" data-c="games" aria-pressed="false">Games (41)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (64)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (47)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (22)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -2312,66 +2312,82 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		        </td>
 			</tr>
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/connect-four">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/clicker">
+					<div class="calc__img-container"><img class="calc__img" src="img/clicker-logo.png?v=1" alt="MES Clicker logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Clicker: Design Your Own</span>
+						<span class="calc__text--desc">Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/connect-four">
 					<div class="calc__img-container"><img class="calc__img" src="img/connect-four-logo.png?v=2" alt="MES Connect Four logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Connect Four</span>
 						<span class="calc__text--desc">Connect 3, 4, 5 or 6 on any board, against the computer, a friend or a Hive player.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/droplet">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/droplet">
 					<div class="calc__img-container"><img class="calc__img" src="img/droplet-logo.png?v=1" alt="MES Droplet logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Droplet</span>
 						<span class="calc__text--desc">Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/blocks">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/blocks">
 					<div class="calc__img-container"><img class="calc__img" src="img/blocks-logo.png?v=1" alt="MES Falling Blocks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Falling Blocks</span>
 						<span class="calc__text--desc">Marathon, Sprint 40, Ultra and Zen with T-spins, hold and ghost, in 2D or 3D; daily race, live races and a Hive leaderboard.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/flight-simulator">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/flight-simulator">
 					<div class="calc__img-container"><img class="calc__img" src="img/flight-simulator-logo.png?v=1" alt="MES Flight Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Flight Simulator</span>
 						<span class="calc__text--desc">Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/gta">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/gta">
 					<div class="calc__img-container"><img class="calc__img" src="img/gta-logo.png?v=1" alt="MES GTA 6 Hub logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">GTA 6 Hub</span>
 						<span class="calc__text--desc">Unofficial GTA 6 tools: the unlock time in your time zone, how long the 212 GB download takes, a stunt jump simulator and the latest news.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/hover-racer">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/hover-racer">
 					<div class="calc__img-container"><img class="calc__img" src="img/hover-racer-logo.png?v=1" alt="MES Hover Racer logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Hover Racer</span>
 						<span class="calc__text--desc">Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/landsnip">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/landsnip">
 					<div class="calc__img-container"><img class="calc__img" src="img/landsnip-logo.png?v=1" alt="MES Landsnip logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Landsnip</span>
 						<span class="calc__text--desc">Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/math-duel">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/math-duel">
 					<div class="calc__img-container"><img class="calc__img" src="img/math-duel-logo.png?v=1" alt="MES Math Duel logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Math Duel: Make 24</span>
 						<span class="calc__text--desc">Make 24 from four cards, alone, against the computer or a friend on one screen. Every hand can be solved; special cards add squares, roots and powers.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/jet-ski-racing">
+					<div class="calc__img-container"><img class="calc__img" src="img/jet-ski-racing-logo.png?v=1" alt="MES Jet Ski Racing logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Jet Ski Racing</span>
+						<span class="calc__text--desc">3D jet ski and speedboat races on real waves: five courses, five rivals, time trials</span>
 					</div></a>
 		        </td>
 			</tr>
@@ -2415,32 +2431,39 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span class="calc__text--desc">29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/solitaire">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/rock-rumble">
+					<div class="calc__img-container"><img class="calc__img" src="img/rock-rumble-logo.png?v=1" alt="MES Rock Rumble logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Rock Rumble: Blast the Rocks</span>
+						<span class="calc__text--desc">Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/solitaire">
 					<div class="calc__img-container"><img class="calc__img" src="img/solitaire-logo.png?v=1" alt="MES Solitaire logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Solitaire</span>
 						<span class="calc__text--desc">Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/spider-solitaire">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/spider-solitaire">
 					<div class="calc__img-container"><img class="calc__img" src="img/spider-solitaire-logo.png?v=1" alt="Spider Solitaire logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Spider Solitaire</span>
 						<span class="calc__text--desc">Play with 1, 2 or 4 suits: undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/spook-calculator">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/spook-calculator">
 					<div class="calc__img-container"><img class="calc__img" src="img/spook-calculator-logo.png?v=1" alt="MES Spook Calculator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Spook Calculator</span>
 						<span class="calc__text--desc">How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/tic-tac-toe">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/tic-tac-toe">
 					<div class="calc__img-container"><img class="calc__img" src="img/tic-tac-toe-logo.png?v=3" alt="MES Tic-Tac-Toe logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Tic-Tac-Toe</span>

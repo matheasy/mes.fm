@@ -2389,6 +2389,27 @@ APPS = {
                 desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 100 full boards that can all be won without spending, hearts, blocks, clear glass and other bubble looks, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
                 meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins, repaint the board. 100 levels, hearts, blocks and glass looks, a daily board. Works offline.",
                 js_v="4", js_parts=["levels.js", "ink.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+    # MES Clicker (2026-12-30, mes.fm/clicker, /edits beb2fa41a80d): tool_apps_src/clicker (lib.js = MESClick: the long game + the ranked 60 second Rush, byte-identical
+    # copy mes.fm/api/_clicker-lib.js for api/arcade.js; art.js = every drawing; sound.js = every sound). Leaderboard + save copies: main_js/game-kit.js. Tests: clicker-tests.js.
+    "clicker": dict(title="MES Clicker", page_title="Clicker Game: Design Your Own Cookie, Key or Duck and Tap Away",
+                tag="Design it. Tap it. Watch the sprinkles fly.", accent="#c2255c", dark="#8f1a43", tint="#ffe3ec",
+                desc="A free clicker game where you design the thing you click: a cookie, a donut, a rubber duck, a clicky key cap, a paw and more, in any colours, with toppings, faces, 26 sounds and tunes that play as you tap. Hire helpers from a puppy to a star whale, catch lucky stars, finish goals, throw parties, and come back to the sprinkles they made while you were away. Play the 60 second Rush for the Hive leaderboard. Nothing to buy, works offline, and your game can be saved to a file, your cloud or Hive.",
+                meta_desc="Free clicker game you design yourself: cookies, donuts, key caps, any colours, 26 sounds and tunes. Helpers, offline progress and a 60 second Rush.",
+                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+    # MES Rock Rumble (2026-12-30, mes.fm/rock-rumble): cannon cart against bouncing numbered rocks, riders from /avatar. tool_apps_src/rock-rumble
+    # (lib.js = MESRock rules + bot + ranked records, art.js, sound.js, app.js). Tests: rock-rumble-tests.js.
+    "rock-rumble": dict(title="MES Rock Rumble", page_title="Rock Rumble: Blast the Bouncing Rocks, 60 Levels",
+                tag="Slide the cart. Break the rocks. Mind your head.", accent="#b4430f", dark="#83300a", tint="#ffe8db",
+                desc="A free rock blasting game. Slide your cannon cart under bouncing rocks and shoot their numbers down to zero: every rock breaks into two smaller ones. 60 levels in six places, six bosses, ice, lava, iron and boom rocks, power-ups, and a workshop for the coins you catch. Put your own MES avatar in the cart. Today's Rumble and Endless have Hive leaderboards. Nothing to buy, works offline.",
+                meta_desc="Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.",
+                js_v="1", js_parts=["art.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
+    # MES Jet Ski Racing (2026-12-31, mes.fm/jet-ski-racing): 3D jet ski and speedboat racing on real waves. tool_apps_src/jet-ski-racing (lib.js = MESJet:
+    # waves, hull physics, computer riders, ranked time trials; view.js = three.js; sound.js; app.js). Tests: jet-ski-racing-tests.js.
+    "jet-ski-racing": dict(title="MES Jet Ski Racing", page_title="Jet Ski Racing: 3D Boat Racing on Real Waves",
+                tag="Read the waves. Hit the gates. Fly.", accent="#0b6fa4", dark="#084f76", tint="#dff2fb",
+                desc="A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Race five rivals through a lagoon, a smuggler's cave, a neon harbour, a glacier and a storm. Gates and flips charge the boost. Four jet skis, two boats, a cup, and time trials with a ghost and a Hive leaderboard.",
+                meta_desc="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.",
+                js_v="1", js_parts=["view.js", "sound.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5", "/main_js/score-share.js?v=1", "/main_js/game-kit.js?v=1"]),
     # MES Landsnip (2026-12-23, mes.fm/landsnip): land-capture game (leave your land, draw a loop, come home). tool_apps_src/landsnip (lib.js = MESSnip rules + maps +
     # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
     "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",

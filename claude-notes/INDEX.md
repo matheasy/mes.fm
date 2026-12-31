@@ -39,6 +39,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `chess.md`: MES Chess; Share my score on Hive
 - `chords.md`: Chords & Scales
 - `circuit-simulator.md`: Circuit Simulator
+- `clicker.md`: MES Clicker; Source; Decision: nothing about style is locked; What is ranked; Saving; Drawing traps; Debug; Icon and share picture
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake; Wide by default
@@ -118,6 +119,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default; Android note under the day chart
 - `iq-test.md`: MES IQ Test; `lib.js` and `bank.js` are copied byte for byte to `mes.fm/api/_iq-lib; Questions; Score; Server data (Upstash)
 - `iran-war-tracker.md`: MES Iran War Tracker
+- `jet-ski-racing.md`: MES Jet Ski Racing; Different from /hover-racer; Rules; Mirror; Water; Speed; Not offline; Boards; Testing without requestAnimationFrame; CSS
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
 - `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (own...
@@ -184,6 +186,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2
 - `reynolds-number-calculator.md`: Reynolds Number Calculator + Sum of Integers Calculator
+- `rock-rumble.md`: MES Rock Rumble; Source; Two arenas; Exact arithmetic; Levels are not ranked; Balance; Avatars; Rocks turn but the light does not; Debug; Icon and share picture
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
 - `school-physics.md`: School Physics hub + simulators; Shared kit
@@ -255,6 +258,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: BMI pages sign in on the page itself; The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
 - `shared-dna-calculator.md`: MES Shared DNA Calculator; `SEEN`
+- `shared-game-kit.md`: `main_js/game-kit.js` + `api/arcade.js`; `MESGameKit.make({game, name, lib, toast, desc})`; The lib contract; Add a game
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel

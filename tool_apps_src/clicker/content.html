@@ -1,0 +1,67 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ck" id="ck">
+		<div class="ck-tabs" role="tablist" aria-label="Clicker sections">
+			<button type="button" class="ck-tab" role="tab" data-t="play" aria-selected="true" aria-controls="ck-p-play">Play</button><button type="button" class="ck-tab" role="tab" data-t="lb" aria-selected="false" aria-controls="ck-p-lb" tabindex="-1">Leaderboard</button>
+		</div>
+		<section id="ck-p-play" role="tabpanel" aria-label="Play">
+			<div class="ck-view" id="ck-view">
+				<div class="ck-vbar" id="ck-vbar"><span class="ck-vbtns"></span></div>
+				<div class="ck-stage" id="ck-stage" data-mes-grip="mes-clicker:h" data-mes-grip-min="460">
+					<div class="ck-play" id="ck-play" tabindex="0" role="button" aria-label="Tap to make sprinkles. Space also taps.">
+						<canvas id="ck-cv" class="ck-cv"></canvas>
+						<div class="ck-hud" id="ck-hud"><b id="ck-n">0</b><span id="ck-u">sprinkles</span><small id="ck-r"></small><div class="ck-buffs" id="ck-buffs"></div></div>
+						<div class="ck-qk" id="ck-qk"><button type="button" class="ck-q" id="ck-snd" title="Sound on / off (M)" aria-label="Sound"></button><button type="button" class="ck-q" id="ck-safe" title="Save, move or back up your game" aria-label="Save and back up"></button><button type="button" class="ck-q" id="ck-set" title="Settings" aria-label="Settings"></button></div>
+						<div class="ck-combo" id="ck-combo" aria-hidden="true"><i></i><b></b></div>
+						<button type="button" class="ck-star" id="ck-star" hidden aria-label="Lucky star: catch it!"></button>
+						<div class="ck-team" id="ck-team" aria-hidden="true"></div>
+						<button type="button" class="ck-rushb" id="ck-rushb" title="A 60 second game for the leaderboard (R)">⏱ 60 second Rush</button>
+						<div class="ck-tip" id="ck-tip" hidden></div>
+					</div>
+					<div class="ck-panel" id="ck-panel">
+						<div class="ck-ptabs" id="ck-ptabs" role="tablist" aria-label="Shop and style"></div>
+						<div class="ck-body" id="ck-body"></div>
+					</div>
+					<div class="ck-ov" id="ck-ov" hidden></div>
+					<div class="ck-news" id="ck-news" role="status" aria-live="polite"></div>
+				</div>
+			</div>
+		</section>
+		<section id="ck-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
+			<div class="tu-card">
+				<div class="ck-lbtop"><div class="tu-seg" id="ck-lbk" role="group" aria-label="Which leaderboard"><button type="button" data-v="d" aria-pressed="true">Today's Rush</button><button type="button" data-v="r" aria-pressed="false">Best Rush ever</button></div><button type="button" class="tu-btn" id="ck-lbref">↻ Refresh</button></div>
+				<p class="ck-sub" id="ck-lbnote"></p>
+				<div id="ck-lb"></div>
+			</div>
+			<div class="tu-card" style="margin-top:0.9em"><h2 class="ck-h">Your Hive account</h2><div id="ck-login"></div><p class="tu-note">Only 60 second Rushes saved to Hive appear here, and only after mes.fm has replayed every tap and got exactly the same score. The long game is not ranked, because nobody could check it.</p></div>
+		</section>
+		<div class="tu-toast" id="ck-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>A clicker game where you design the thing you click</h2>
+			<p>Tap a cookie, a donut, a rubber duck, a clicky key cap or a paw, and sprinkles fly out. Spend the sprinkles on helpers who keep tapping for you: a puppy, a toy robot, a snack van, and later a whale that swims through the Milky Way. The more helpers, the faster it goes, even while you are away.</p>
+			<h3>Make it yours</h3>
+			<p>Everything about the look and the sound is free from the start, nothing has to be unlocked. Open <b>Style</b> and choose from 18 things to tap, any colours you like, toppings, faces, a finish (shiny, jelly, metal, sugar), your pointer and the background. There are 26 sounds, from a cookie crunch and a mechanical key to a meow, plus tunes: with "Twinkle Twinkle" on, every tap plays the next note. You can also record a sound of your own. It stays on your device.</p>
+			<h3>How the long game works</h3>
+			<dl>
+				<dt>Tap fast</dt><dd>The combo bar fills while you tap and makes each tap worth up to three times as much.</dd>
+				<dt>Hire helpers</dt><dd>Each kind makes sprinkles every second. The price goes up 15% with each one you have. At 1, 10, 25, 50 and more of a kind, an upgrade that doubles them appears.</dd>
+				<dt>Catch lucky stars</dt><dd>They float in every minute or two and bring a sprinkle storm, a tap frenzy or a present. If you miss one, nothing is lost.</dd>
+				<dt>Finish goals</dt><dd>Each goal makes everything 1% better for good.</dd>
+				<dt>Throw a big party</dt><dd>When your helpers slow down, start again and get golden sprinkles. Each one makes everything 2% better, and they buy things you keep.</dd>
+				<dt>Go away</dt><dd>Your helpers carry on for up to 8 hours at half speed. The party shop has a night shift (full speed) and a bigger lunch box (24 hours).</dd>
+			</dl>
+			<h3>The 60 second Rush</h3>
+			<p>A short game with its own shop, the same for everybody: start with nothing, and make as many sprinkles as you can in one minute. Early helpers pay back many times, late ones do not, so it matters what you buy and when. "Today's Rush" has the stars at the same moments for everyone in the world. At most 14 taps a second count, so an auto-clicker does not help much.</p>
+			<h3>Your game is kept safe</h3>
+			<p>The game is saved every few seconds and whenever you leave the page, in two copies and with a check that notices a damaged save. The disk button also saves it to a file, as text, to your own Dropbox, OneDrive or Google Drive, or to Hive, locked with your key. Use one of these before you clear your browser or change to another phone.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can I buy sprinkles with money?</dt><dd>No. There is nothing to buy.</dd>
+				<dt>What does saving a Rush to Hive do?</dt><dd>It sends one small public message (a custom_json operation with the id mes_clicker) signed with your posting key through Hive Keychain. It holds the time of every tap so the score can be checked. It costs no HIVE and stays public for good.</dd>
+				<dt>Which keys can I use?</dt><dd><kbd>Space</kbd> or <kbd>Enter</kbd> taps, <kbd>1</kbd> to <kbd>9</kbd> hires a helper, <kbd>S</kbd> catches the star, <kbd>R</kbd> starts a Rush, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window, <kbd>Esc</kbd> closes a window. Holding a key down counts once.</dd>
+				<dt>Does it work without internet?</dt><dd>Yes, once you have opened the page. Only the leaderboard and the cloud need a connection.</dd>
+			</dl>
+			<p>Related: <a href="/dyeburst">Bubble Burst</a> &middot; <a href="/rock-rumble">Rock Rumble</a> &middot; <a href="/avatar">Avatar maker</a> &middot; <a href="/click-test">Click speed test</a> &middot; <a href="/games">All MES games</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

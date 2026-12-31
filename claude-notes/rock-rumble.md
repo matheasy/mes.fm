@@ -1,0 +1,12 @@
+# rock-rumble
+
+- **MES Rock Rumble** (2026-12-30, /edits c949e16f7cdb, the owner's nephew: "rock blast like on Snapchat, with levels and avatars from /avatar"; `mes.fm/rock-rumble`, rust `#b4430f`; sidebar `Game`, bottom ad, Wide default, offline). No public page describes a Snapchat game called "Rock Blast", so it follows the well-known kind of game (a cannon that slides under bouncing numbered rocks that split in two). Name, art, levels and bosses are our own.
+- **Source** `tool_apps_src/rock-rumble/`: `lib.js` = `MESRock` (rules, 60 levels, workshop, computer player, ranked records), `art.js` = `MESRockArt` (all drawing), `sound.js`, `app.js`. Tests `node tool_apps_src/rock-rumble-tests.js` (plays every level in both arenas with what can be bought by then). `cp` lib.js to `mes.fm/api/_rock-rumble-lib.js` after editing.
+- **Two arenas**: tall 100 x 140 (phone upright) and wide 176 x 104 (computer, phone sideways), chosen when a game starts from the shape of the picture. They are not equally hard, so each has its own leaderboard (`e:0`, `e:1`, `d:<date>:0|1`).
+- **Exact arithmetic**: only + - * / sqrt floor imul in `lib.js`; the server replays the game from one character every 4 ticks (64 cart positions, at most 7,200 = 8 minutes, so the record stays under Hive's 8 KB). Any changed number in the ranked part (rocks, spawn, `rankGun`) needs a new `V`.
+- **Levels are not ranked** (the workshop makes cannons different). Ranked games start with the same small cannon that grows with coins picked up.
+- **Balance**: tuned with the test's computer player and a slowed, shaky one. Level strength = `hard` and `sum` in `plan()`; the row `[1, 1.35, 1.45, 1.4, 1.15, 0.92]` flattens the worlds because coins make the cannon grow faster in the middle.
+- **Avatars**: `/main_js/avatar-kit.js` read only (`current`, `list`, `decode`, `encode`, `normalize`, `draw` with `crop: "bust"`). One drawing costs about 35 ms: `picture()` keeps them, nothing draws a person per frame. No people on the device = one of ours (Juno, Milo, Bea, Gus) or the robot. The kit's `?v=` is in `app.js`.
+- **Rocks turn but the light does not**: `rock()` shades a small 3D shape again for each of 12 angles and keeps the pictures (260, least used goes first).
+- **Debug**: `MESRockDebug` (`level(n)`, `ranked("d"|"e")`, `run(ticks)` plays with the computer player, `set({...})` the save, `levels()`, `workshop()`, `rider()`).
+- **Icon and share picture** come from the page's own drawings. An AI-made icon is still wanted if an app is built.

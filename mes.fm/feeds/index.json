@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-30T23:17:40-07:00",
-   "newest": "Password Strength Checker",
+   "updated": "2026-12-30T23:33:16-07:00",
+   "newest": "Math Duel: Make 24",
    "latest": [
+    {
+     "t": "Math Duel: Make 24",
+     "l": "https://mes.fm/math-duel",
+     "d": "2026-12-30"
+    },
     {
      "t": "Password Strength Checker",
      "l": "https://mes.fm/password-strength",
@@ -31,11 +36,6 @@
      "t": "BMI Tracker",
      "l": "https://mes.fm/bmi-tracker",
      "d": "2026-12-29"
-    },
-    {
-     "t": "MES Setup for Brave",
-     "l": "https://mes.fm/brave-setup",
-     "d": "2026-12-29"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-30T23:17:40-07:00",
-   "newest": "Password Strength Checker",
+   "updated": "2026-12-30T23:33:16-07:00",
+   "newest": "Math Duel: Make 24",
    "latest": [
+    {
+     "t": "Math Duel: Make 24",
+     "l": "https://mes.fm/math-duel",
+     "d": "2026-12-30"
+    },
     {
      "t": "Password Strength Checker",
      "l": "https://mes.fm/password-strength",
@@ -70,11 +75,6 @@
      "t": "MES Keys",
      "l": "https://mes.fm/keys",
      "d": "2026-12-29"
-    },
-    {
-     "t": "Vancouver Train Ride",
-     "l": "https://mes.fm/vancouver-train-ride",
-     "d": "2026-12-28"
     }
    ]
   },

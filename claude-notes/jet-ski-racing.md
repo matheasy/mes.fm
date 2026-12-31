@@ -1,0 +1,12 @@
+# jet-ski-racing
+
+- **MES Jet Ski Racing** (2026-12-31, /edits 004a852747da, mes.fm/jet-ski-racing): 3D jet ski and speedboat racing. Source `tool_apps_src/jet-ski-racing/` (`lib.js` = `MESJet` rules, `view.js` = `MESJetView` three.js, `sound.js`, `app.js`, `app.css`, `content.html`). Build `python3 build_tool_apps.py --only=jet-ski-racing --apply`; tests `node tool_apps_src/jet-ski-racing-tests.js`; after a change of `lib.js`: `cp` it to `mes.fm/api/_jet-ski-lib.js`, and raise `L.V` when old records would replay differently.
+- **Different from /hover-racer**: that one runs on a spline track; here the craft steers freely on water with waves, buoyancy, air time, flips and gates.
+- **Rules**: one tick = 1/60 s, inputs are read every 4th tick after the go, only exact arithmetic (own `sin` / `cos`), so the server replays a time trial move by move. The same wave formula is in `lib.js` `wave()` and in the shader (`GL_WAVE`): change both. `calm` = 0.62 less wave under rock (`q`), also in both.
+- **Mirror**: the rules have x to the right of +z, three.js the other way. Every x is turned (three x = -x, turn = -heading). The shaders use `r = vec2(-P.x, P.z)`. The depth map (`uMap`: red = depth, green = rock above) is in the rules' x and z.
+- **Water** = rings of points round the camera (`water()`), so the detail is where you look; no reflection pass, the shader paints the sky, the sun and at night made-up neon stripes. Tunnel walls are lit by vertex colours (MeshBasicMaterial), the scene lights are turned down inside.
+- **Speed**: about 3 ms a frame on an M2 Max (2026-12-31). `draw()` lowers the pixel ratio when frames take longer than 23 ms and puts it back when that does not help (a device that holds 30 frames a second by itself).
+- **Not offline**: three.js 0.170.0 comes from jsDelivr / unpkg, so the page is not in `OFFLINE_PAGES`. A phone app must bundle it.
+- **Boards** = the course id, time in ms, less is better; all craft on one board. Races and the Cup are not ranked. Hive id `mes_jetski`. The best ride per course is kept as the ghost in `mes-jetski:v1`.
+- **Testing without requestAnimationFrame**: `MESJetDebug.begin("race" | "time", course, level)`, `.run(ticks)` drives with a computer rider and draws the last frames, `.touch(1)` shows the touch buttons, `.crafts()`, `.setup("cup")`, `.keep()`, `.page("lb")`.
+- **CSS** came from rock-rumble with another prefix (`js-`, root `#jt`). Table cells and `sup` need `!important` colours: the site's dark theme and reset paint them.

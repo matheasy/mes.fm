@@ -246,6 +246,11 @@
 "updated":"2026-11-18",
 "type":"Game"
 },
+"/clicker":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
+"type":"Game"
+},
 "/clock":{
 "added":"2026-10-06",
 "updated":"2026-12-24",
@@ -711,6 +716,11 @@
 "updated":"2026-12-22",
 "type":"Tool"
 },
+"/jet-ski-racing":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
+"type":"Game"
+},
 "/julia-set-explorer":{
 "added":"2026-10-14",
 "updated":"2026-12-24",
@@ -1163,7 +1173,7 @@
 },
 "/reminder":{
 "added":"2026-10-21",
-"updated":"2026-12-27",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/reverse-image-search":{
@@ -1175,6 +1185,11 @@
 "added":"2026-10-09",
 "updated":"2026-12-24",
 "type":"Calculator"
+},
+"/rock-rumble":{
+"added":"2026-12-30",
+"updated":"2026-12-30",
+"type":"Game"
 },
 "/scan":{
 "added":"2026-12-12",
@@ -1273,7 +1288,7 @@
 },
 "/sp500":{
 "added":"2026-12-27",
-"updated":"2026-12-29",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{
@@ -1523,7 +1538,7 @@
 },
 "/world-war-odds":{
 "added":"2026-12-11",
-"updated":"2026-12-27",
+"updated":"2026-12-30",
 "type":"Tool"
 },
 "/youngs-modulus-calculator":{

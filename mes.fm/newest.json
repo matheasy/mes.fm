@@ -100,6 +100,30 @@
  ],
  "tools": [
   {
+   "href": "/clicker",
+   "title": "Clicker: Design Your Own",
+   "icon": "/img/clicker-logo.png",
+   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/jet-ski-racing",
+   "title": "MES Jet Ski Racing",
+   "icon": "/img/jet-ski-racing-logo.png",
+   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
    "href": "/math-duel",
    "title": "Math Duel: Make 24",
    "icon": "/img/math-duel-logo.png",
@@ -170,33 +194,33 @@
    "desc": "Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/files",
-   "title": "Files",
-   "icon": "/img/files-logo.png",
-   "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/golf",
-   "title": "MES Golf",
-   "icon": "/img/golf-logo.png",
-   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/falling-plank-simulator",
-   "title": "Falling Plank Simulator",
-   "icon": "/img/falling-plank-simulator-logo.png",
-   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/clicker",
+   "title": "Clicker: Design Your Own",
+   "icon": "/img/clicker-logo.png",
+   "desc": "Design a cookie, donut, duck or key cap with your own colours and sounds, tap it, hire helpers, and play a 60 second Rush for the leaderboard.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/rock-rumble",
+   "title": "Rock Rumble: Blast the Rocks",
+   "icon": "/img/rock-rumble-logo.png",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/jet-ski-racing",
+   "title": "MES Jet Ski Racing",
+   "icon": "/img/jet-ski-racing-logo.png",
+   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "added": "2026-12-30",
+   "kind": "tool"
+  },
   {
    "href": "/math-duel",
    "title": "Math Duel: Make 24",
@@ -236,30 +260,6 @@
    "desc": "Encrypted vault for private keys, recovery phrases and key PDFs. Several passwords, USB and paper copies with QR codes, works offline.",
    "added": "2026-12-29",
    "kind": "tool"
-  },
-  {
-   "href": "/vancouver-train-ride",
-   "title": "Vancouver Train Ride",
-   "icon": "/img/vancouver-train-ride-logo.png",
-   "desc": "Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.",
-   "added": "2026-12-28",
-   "kind": "tool"
-  },
-  {
-   "href": "/taxi-fare-calculator",
-   "title": "Taxi Fare Calculator",
-   "icon": "/img/taxi-fare-calculator-logo.png",
-   "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
-   "href": "/shared-dna-calculator",
-   "title": "Shared DNA Calculator",
-   "icon": "/img/shared-dna-calculator-logo.png",
-   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
-   "added": "2026-12-28",
-   "kind": "calculator"
   }
  ]
 }
