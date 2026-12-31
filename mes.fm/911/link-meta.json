@@ -679,6 +679,24 @@
       }
     ]
   },
+  "https://mes.fm/david-chandler-not-seismologist": {
+    "image": "https://mes.fm/david-chandler-not-seismologist/img/poster.jpg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mestruth/--source-httpsyoutubeo3mr0y-503"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/RvICe7tcBog"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35002"
+      }
+    ],
+    "namedLinks": []
+  },
   "https://mes.fm/david-hughes-ai-ambulance": {
     "image": "https://mes.fm/david-hughes-ai-ambulance/img/og-ambulance.jpg",
     "watchLinks": [],

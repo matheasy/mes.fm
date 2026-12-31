@@ -2,6 +2,7 @@
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/david-chandler-seismologist", "destination": "/david-chandler-not-seismologist", "permanent": true },
     { "source": "/judy-wood-asks-dust-baggie", "destination": "/judy-wood-dust-baggie-question", "permanent": true },
     { "source": "/:k(turf|land-snip|land-game|land-capture|land-capture-game|capture-land|territory-game|territory-capture|area-capture)", "destination": "/landsnip", "permanent": true },
     { "source": "/:k(avatars|avatar-maker|avatar-creator|avatar-generator|create-avatar|create-your-own-avatar|make-an-avatar|cartoon-avatar|my-avatar|dress-up|dressup|dress-up-game|doll-maker|character-creator|character-maker|profile-picture-maker|pfp-maker)", "destination": "/avatar", "permanent": true },

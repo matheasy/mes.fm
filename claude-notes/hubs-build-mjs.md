@@ -127,3 +127,11 @@ Before running `npm run build` on any of these pages, `git diff --stat` (or a fu
 previously committed `index.html` and confirm you're not losing lines you don't recognize — don't assume success.
 If a rebuild does drop a patch that isn't back-ported into that page's `build.mjs`, re-run the matching repo-wide
 script afterward (e.g. `python3 add_lightbox_zoom.py`) rather than hand-editing the generated HTML.
+
+### Adding one card without losing the other cards' links (2026-12-31)
+
+`npm run build` re-scrapes every item and can overwrite good `link-meta.json` entries (Hive / Telegram links vanish from existing cards).
+Seed the new page's entry by hand in the committed `link-meta.json`, then build with fetch switched off, so every card comes from the cache:
+`node --import 'data:text/javascript,globalThis.fetch=async()=>{throw new Error("offline")}' build.mjs`. A page listed in 911 or 911spooks
+also needs the `conspiracy` build (`check_hub_all.py` says so). Pillow may be missing: crop a tile with
+`sips -c <h> <w> --cropOffset <y> <x>`, then `sips -z 600 900`.

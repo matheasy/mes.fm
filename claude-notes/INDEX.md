@@ -110,7 +110,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hookes-law-simulator.md`: Hooke's Law & Springs Simulator
 - `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
-- `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first
+- `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first; Adding one card without losing the other cards' links
 - `hubs.md`: MES Science sections; PizzaGate hub; Debunking the "Debunkers" mirror; MES Experiments hub; MES Anti-Gravity hub; MES Free Energy hub + cross-hub tiles; Cross-hub tiles trimmed; MH370 Posts; Hub pages: Standard | Wide | Theatre, Wide default, sidebar in Standar; YouTube hubs; EyesIsWatchin; MES Trut...
 - `hutchison-effect-simulator.md`: Hutchison Effect Simulator; Hutchison Effect Simulator round 2
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
