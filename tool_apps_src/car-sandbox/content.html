@@ -224,6 +224,7 @@
 					<ul>
 						<li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys · <kbd>S</kbd> at a stop = reverse</li>
 						<li><kbd>Space</kbd> handbrake (drift) · <kbd>Shift</kbd> boost</li>
+						<li>Forklift: <kbd>E</kbd> forks up · <kbd>Q</kbd> forks down. Put them all the way down, drive under a load, then lift</li>
 						<li><kbd>R</kbd> back on your wheels · <kbd>X</kbd> 🔧 repair · <kbd>T</kbd> ⟲ restart at the start · <kbd>C</kbd> camera · <kbd>Tab</kbd> drive another car</li>
 						<li>Laps are timed on the track: cross the chequered line, keep to the track, sector times show how you compare with your best, and a see-through ghost car drives your best lap</li>
 						<li>Flip or roll in the air and land on your wheels for a stunt</li>
@@ -259,6 +260,11 @@
 					<div class="cs-edmain"><canvas id="cs-edc" aria-label="Map of the world, top view"></canvas><div class="cs-edside" id="cs-edside"></div></div>
 					<div class="cs-edhint" id="cs-edhint"></div>
 				</div>
+				<div class="cs-fork" id="cs-fork" hidden role="group" aria-label="Forks">
+					<button type="button" id="cs-forkdn" title="Forks down (Q)" aria-label="Forks down">▼<kbd>Q</kbd></button>
+					<span><b>Forks <i id="cs-forkh"></i></b><small id="cs-forkl"></small></span>
+					<button type="button" id="cs-forkup" title="Forks up (E)" aria-label="Forks up">▲<kbd>E</kbd></button>
+				</div>
 				<div class="cs-touch" id="cs-touch" hidden>
 					<div class="cs-tfly" id="cs-tfly">
 						<div class="cs-stick" id="cs-stick" aria-label="Control stick: drag to turn and climb"><i id="cs-knob"></i><span class="cs-sk cs-sk-u">climb</span><span class="cs-sk cs-sk-d">dive</span><span class="cs-sk cs-sk-l">◀</span><span class="cs-sk cs-sk-r">▶</span></div>
@@ -271,7 +277,7 @@
 						</div>
 					</div>
 					<div class="cs-tl"><button type="button" id="cs-t-left" aria-label="Steer left">◀</button><button type="button" id="cs-t-right" aria-label="Steer right">▶</button></div>
-					<div class="cs-tr"><button type="button" id="cs-t-launch" class="cs-t-launch" aria-label="Launch" hidden>🚀<small>Launch</small></button><div class="cs-tcol"><button type="button" id="cs-t-reset" class="cs-t-sm cs-t-reset" aria-label="Reset: put the car back on its wheels">↺<small>Reset</small></button><button type="button" id="cs-t-boost" class="cs-t-sm" aria-label="Boost">⚡<small>Boost</small></button><button type="button" id="cs-t-hb" class="cs-t-sm" aria-label="Handbrake">HB<small>Drift</small></button></div><button type="button" id="cs-t-brake" class="cs-pedal" aria-label="Brake or reverse"><span class="cs-parr">▼</span><b>BRAKE</b><small>hold = reverse</small></button><button type="button" id="cs-t-gas" class="cs-pedal" aria-label="Gas: accelerate"><span class="cs-parr">▲</span><b>GAS</b></button></div>
+					<div class="cs-tr"><div class="cs-tcol cs-tfork"><button type="button" id="cs-t-fku" aria-label="Forks up">▲<small>Forks</small></button><button type="button" id="cs-t-fkd" aria-label="Forks down">▼<small>Forks</small></button></div><button type="button" id="cs-t-launch" class="cs-t-launch" aria-label="Launch" hidden>🚀<small>Launch</small></button><div class="cs-tcol"><button type="button" id="cs-t-reset" class="cs-t-sm cs-t-reset" aria-label="Reset: put the car back on its wheels">↺<small>Reset</small></button><button type="button" id="cs-t-boost" class="cs-t-sm" aria-label="Boost">⚡<small>Boost</small></button><button type="button" id="cs-t-hb" class="cs-t-sm" aria-label="Handbrake">HB<small>Drift</small></button></div><button type="button" id="cs-t-brake" class="cs-pedal" aria-label="Brake or reverse"><span class="cs-parr">▼</span><b>BRAKE</b><small>hold = reverse</small></button><button type="button" id="cs-t-gas" class="cs-pedal" aria-label="Gas: accelerate"><span class="cs-parr">▲</span><b>GAS</b></button></div>
 				</div>
 			</div>
 			<div class="cs-panel">
@@ -292,7 +298,7 @@
 				<div class="cs-card cs-mscard">
 					<div class="cs-ch">🏆 Missions <span class="cs-gname" id="cs-mscardn"></span></div>
 					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-msopen>🏆 Open the missions</button></div>
-					<p class="tu-note">19 missions in three chapters: a sprint on the oval, a bread delivery, a coin hunt, a barn fire, a police chase, a country rally, a mine rescue, an airport taxi run and a stunt show; then in the air a first flight, an airport hop, a helicopter mountain rescue, an engine failure, an airliner trip round the world, the sound barrier in a fighter and a dogfight; and coin hunts and jumps on the Moon, Mars and Ceres. Faster times, softer landings and more tricks win up to 3 stars each, and stars open the next chapter. T starts a mission again.</p>
+					<p class="tu-note">20 missions in three chapters: a sprint on the oval, a forklift shift in the warehouse yard, a bread delivery, a coin hunt, a barn fire, a police chase, a country rally, a mine rescue, an airport taxi run and a stunt show; then in the air a first flight, an airport hop, a helicopter mountain rescue, an engine failure, an airliner trip round the world, the sound barrier in a fighter and a dogfight; and coin hunts and jumps on the Moon, Mars and Ceres. Faster times, softer landings and more tricks win up to 3 stars each, and stars open the next chapter. T starts a mission again.</p>
 				</div>
 				<div class="cs-card" id="cs-pcard">
 					<div class="cs-ch">✈ Fly a plane <span class="cs-gname" id="cs-pname"></span></div>

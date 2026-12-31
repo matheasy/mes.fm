@@ -488,6 +488,14 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	bp.steps.forEach(function (s) { for (var j = 0; j < 30 && !bs.done; j++) tick({ p: [s.x, 0, s.z], v: 0, ground: true, g: 1 }); });
 	ok(bs.done && bs.stars === 3, "quick delivery = 3 stars (" + bs.stars + ")");
 	near(C.missionStars(bm, { time: 70 }), 2, 0, "70 s = 2 stars"); near(C.missionStars(bm, { time: 170 }), 1, 0, "slow = 1 star");
+	// the forklift: lift speed and limits, what it can carry, the warehouse mission
+	{ var F = C.CARS.forklift, st = { h: 0.2, v: 0, tilt: 0 }, n = 0; while (st.h < F.fork.max && n < 2000) { C.forkStep(st, F.fork, 1, 1 / 60); n++; } ok(st.h === F.fork.max && n / 60 > 3.5 && n / 60 < 6, "up to the top in a few seconds: " + n / 60);
+		for (n = 0; n < 60; n++) C.forkStep(st, F.fork, 0, 1 / 60); ok(st.h === F.fork.max && st.v === 0 && st.on && st.tilt > 0.05, "stays up, tilted back");
+		for (n = 0; n < 600; n++) C.forkStep(st, F.fork, -1, 1 / 60); ok(st.h === F.fork.low && !st.on && st.tilt < 0.01, "all the way down: prongs let go"); C.forkStep(st, F.fork, 1, 1 / 60); ok(st.on, "solid again as soon as they rise");
+		ok(C.forkLimit(F, 1.5) > 1700 && C.forkLimit(F, 1.5) < C.CARS.bus.mass && C.forkLimit(F, 2) < C.forkLimit(F, 1), "a car yes, a bus no");
+		var wm = C.mission("forklift"), wp = C.missionPlan(wm, T), ws = C.missionNew(wm, wp), z = wp.steps[0]; ok(wm.cargo.length === z.n && wm.cargo.every(function (q) { return Math.hypot(q[0] - z.x, q[1] - z.z) > z.r + 5; }), "the pallets start outside the circle");
+		var W1 = function (tt, c) { return C.missionStep(ws, wm, wp, { t: tt, dt: 0.1, p: [0, 0, 0], v: 0, ground: true, g: 1, cargo: c }); }; W1(0, 0); var e1 = W1(1, 1); ok(e1.some(function (e) { return e.t === "cargo" && e.n === 1; }) && /1 \/ 3/.test(C.missionGoalText(wm, wp, ws)), "one delivered"); W1(2, 0); ok(ws.n === 0, "taken out again: not counted"); for (n = 0; n < 8; n++) W1(60 + n * 0.1, 3); ok(ws.done && ws.stars === 3, "all three: done"); }
+	Object.keys(C.OBJECTS).forEach(function (k) { var o = C.OBJECTS[k]; if (o.shape === "multi") o.cols.forEach(function (b) { [0, 1, 2].forEach(function (i) { ok(Math.abs(b[i + 3]) + b[i] <= o.size[i] / 2 + 0.36, k + " box inside its size"); }); }); });
 	// flying through an air gate: the closest point of the move counts
 	var fm = C.mission("first"), fp = C.missionPlan(fm, T), fs = C.missionNew(fm, fp), g0 = fp.steps[0];
 	C.missionStep(fs, fm, fp, { t: 0, p: [g0.x - 50, g0.y, g0.z], ground: false });
@@ -526,7 +534,7 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 (function () {
 	var d = C.CARS.heli, A = d.fly, H = A.heli, m = d.mass;
 	ok(C.isPlane("heli") && C.isHeli("heli") && !C.isHeli("plane"), "heli is an aircraft with a rotor");
-	ok(C.NET.TYPES[C.NET.TYPES.length - 1] === "heli" && C.NET.TYPES.indexOf("fighter") === 21 && C.NET.TYPES.indexOf("airliner") === 22, "heli on the end of the network types, old indexes kept");
+	ok(C.NET.TYPES.indexOf("heli") === 23 && C.NET.TYPES[C.NET.TYPES.length - 1] === "forklift" && C.NET.TYPES.indexOf("fighter") === 21 && C.NET.TYPES.indexOf("airliner") === 22, "new vehicles on the end of the network types, old indexes kept");
 	ok(C.runwayFor("heli") === C.RUNWAY, "heli starts at the small runway");
 	ok(C.stallSpeed(A, m, 9.81, 1.225, 0) === 0 && C.topSpeed(A, m, 9.81, 1.225) === H.vMax, "needs no speed to fly, tops out near " + H.vMax + " m/s");
 	near(C.heliHover(H, m, 9.81, 1.225, 99), 0.57, 0.03, "hover takes about 57% collective at sea level");

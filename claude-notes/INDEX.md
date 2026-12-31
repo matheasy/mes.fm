@@ -35,7 +35,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
 - `calendar.md`: Calendar; MES Calendar, the app; Today is a holiday, dark mode
-- `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
+- `car-sandbox.md`: Car Sandbox: forklift, toy animals, birds; MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
 - `chords.md`: Chords & Scales
