@@ -38,6 +38,16 @@ async function start(files) {
 		await a.ev("document.querySelector('#pd-recmenu [data-rx=\"" + f[6] + "\"]').click()"); await a.until("!document.querySelector('[data-rk=\"" + f[6] + "\"]')", "one taken off"); ok(saved().list.length === 10 && fs.existsSync(f[7]), "taken off the list");
 		await a.ev("document.querySelector('#pd-recmenu [data-rclear]').click(); await new Promise(r => setTimeout(r, 100)); document.querySelector('[data-ask=yes]').click()"); await a.until("!document.querySelectorAll('.pd-rec').length", "Clear all"); ok(saved().list.length === 0 && fs.existsSync(f[0]), "Clear all empties the list, not the disk");
 		await a.ev("const c = document.getElementById('pd-reckeep'); c.checked = false; c.dispatchEvent(new Event('change'))"); await sleep(300); await a.ev("return PD.saveHome()"); ok(saved().off && !saved().list.length, "Remember off: nothing is noted");
+		// the page you were on: closed and opened again, and after a restart (before that "Remember" is switched on again)
+		await a.ev("const c = document.getElementById('pd-reckeep'); c.checked = true; c.dispatchEvent(new Event('change'))"); await sleep(300);
+		{
+			const L2 = await L.PDFDocument.create(); for (let i = 0; i < 15; i++) L2.addPage([600, 800]); const long = path.join(dir, "Long.pdf"); fs.writeFileSync(long, await L2.save());
+			await a.stop(); a = await start([long]); await a.until("PD.doc && PD.doc.name === 'Long.pdf' && PD.doc._placed", "the long PDF");
+			await a.ev("const v = document.getElementById('pd-view'); v.scrollTop = document.getElementById('pd-pages').children[8].offsetTop + 40"); await sleep(900); ok(await a.ev("return PD.cur") === 8, "on page 9");
+			await a.ev("await PD.closeTab()"); await a.until("/page 9 of 15/.test(document.getElementById('pd-recent').textContent)", "the page in the list"); ok(true, "the start screen lists it with its page");
+			await a.ev("document.querySelector('#pd-recent .pd-rec-o').click()"); await a.until("PD.doc && PD.doc._placed", "opened again"); ok(await a.ev("return PD.cur") === 8, "opens on that page again");
+			await sleep(6000); await a.stop(); a = await start([long]); await a.until("PD.doc && PD.doc._placed", "opened after a restart"); ok(await a.ev("return PD.cur") === 8, "and after a restart of the program", await a.ev("return [PD.cur, localStorage['mes-pdf-editor:places']]"));
+		}
 		await a.ev("return MESPdfDesk.help()"); ok(/make default/.test(fs.readFileSync(path.join(dir, "data", "outside.log"), "utf8")), "the default button reaches the program");
 		ok(typeof (await a.ev("return MESPdfDesk.isDefault()")) === (MAC ? "boolean" : "object"), "it knows whether it is the default");
 	} catch (e) { bad++; console.log("FAIL", e.message); }

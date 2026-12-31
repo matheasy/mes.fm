@@ -126,6 +126,9 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 {
 	// recent PDFs
 	const L = { n: 3, one: 50, total: 100 }, r = (key, size) => ({ key, size });
+	var pl = P.placePut(P.placePut([], { k: "/a.pdf", n: "a.pdf", p: 9, cur: 4 }), { k: "/b.pdf", n: "b.pdf", p: 3, cur: 1 });
+	eq(pl.map(function (x) { return x.k; }), ["/b.pdf", "/a.pdf"], "places: newest first"); eq(P.placePut(pl, { k: "/a.pdf", n: "a.pdf", p: 9, cur: 7 }).map(function (x) { return x.cur; }), [7, 1], "one place per file"); eq(P.placePut(pl, { k: "c" }, 2).length, 2, "the oldest places go");
+	eq(P.placeFind(pl, "/a.pdf").cur, 4, "found by the file"); eq(P.placeFind(pl, "/new/a.pdf", "a.pdf", 9).cur, 4, "moved or saved again: by name and pages"); eq(P.placeFind(pl, "/new/a.pdf", "a.pdf", 8), null, "other number of pages: another PDF"); eq(P.placeFind(null, "x", "y", 1), null, "nothing kept");
 	eq(P.recentPrune([r("a", 10), r("b", 10)], L), [], "a short list stays"); eq(P.recentPrune([r("a", 1), r("b", 1), r("c", 1), r("d", 1)], L), ["d"], "the oldest goes");
 	eq(P.recentPrune([r("a", 60), r("b", 60), r("c", 30)], L), ["b"], "too much together: the one that does not fit goes, a smaller older one stays"); eq(P.recentPrune([r("a", 500), r("b", 0)], L), ["b"], "the newest always stays");
 	const nm = P.recentNorm("R\u00e9sum\u00e9 Final 2026.pdf"); eq([P.recentHit(nm, "resume 2026"), P.recentHit(nm, "R\u00c9S"), P.recentHit(nm, ""), P.recentHit(nm, "resume 2025")], [true, true, true, false], "find: every word, accents and capitals ignored");

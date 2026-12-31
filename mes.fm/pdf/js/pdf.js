@@ -391,12 +391,19 @@
 	function recentNorm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 	// every typed word is somewhere in the (already normalised) name
 	function recentHit(name, q) { return recentNorm(q).split(/\s+/).every(function (w) { return name.indexOf(w) >= 0; }); }
+	/* where you were in each PDF: [{ k (the file), n (its name), p (pages), cur, off, z (0 = fitted to the width), t }], newest first. A PDF saved with
+	   changes or moved has another key: then the name with the same number of pages counts */
+	function placePut(list, r, max) { return [r].concat((list || []).filter(function (x) { return x && x.k !== r.k; })).slice(0, max || 300); }
+	function placeFind(list, k, name, pages) {
+		list = (list || []).filter(function (x) { return x && x.k; }); var a = list.filter(function (x) { return x.k === k; })[0] || (name ? list.filter(function (x) { return x.n === name && (!pages || x.p === pages); })[0] : null);
+		return a || null;
+	}
 	function ago(t, now) {
 		var m = Math.floor((now - t) / 60000), a = new Date(t), b = new Date(now); if (m < 1) return "just now"; if (m < 60) return m + " min ago";
 		var days = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5), hm = a.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 		return days < 1 ? "today " + hm : days === 1 ? "yesterday " + hm : a.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
 	}
-	var PDM = { RECENT: RECENT, recentPrune: recentPrune, recentNorm: recentNorm, recentHit: recentHit, ago: ago, maxZoom: maxZoom, zoomStep: zoomStep, pageScale: pageScale, viewPart: viewPart, appLink: appLink, webLink: webLink, fromHash: fromHash, deviceOf: deviceOf, WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { placePut: placePut, placeFind: placeFind, RECENT: RECENT, recentPrune: recentPrune, recentNorm: recentNorm, recentHit: recentHit, ago: ago, maxZoom: maxZoom, zoomStep: zoomStep, pageScale: pageScale, viewPart: viewPart, appLink: appLink, webLink: webLink, fromHash: fromHash, deviceOf: deviceOf, WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -1997,7 +2004,8 @@
 	/* ---------- the state of one tab ---------- */
 	function newTab() { var T = { id: M.newId("t"), name: "PDF", doc: null, images: {}, hist: new M.History(80), cur: 0, dirty: false, zoom: 1, fit: true, off: 0 }; tabs.push(T); return T; }
 	function offset() { var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
-	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; }
+	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; if (PD.notePlace) PD.notePlace(); }
+	PD.placeOffset = offset;
 	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.cur = 0; PD.dirty = false; PD.layout(); }
 	function apply(T) {
 		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.cur = Math.min(T.cur || 0, T.doc.pages.length - 1); PD.dirty = T.dirty; PD.zoom = T.zoom || 1; PD.fitMode = T.fit !== false;
@@ -2005,7 +2013,7 @@
 		$("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%";
 		PD.switching = true; try { PD.layout(); PD.emit("open"); PD.emit("history"); } finally { PD.switching = false; }
 		if (PD.fitMode && api) api.refit();
-		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent();
+		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent(); T.doc._placed = true;
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
@@ -2201,10 +2209,36 @@
 	}
 	function forget(key) { return store("readwrite", function (s) { if (key) s.delete(key); else s.clear(); }); }
 
+	/* ---------- the place in each PDF: localStorage "mes-pdf-editor:places", kept while "Remember the PDFs I open" is on ---------- */
+	var PL = "mes-pdf-editor:places", noteT, lastNote = "";
+	function places() { try { var l = JSON.parse(localStorage.getItem(PL) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+	function setPlaces(l) { try { if (l.length) localStorage.setItem(PL, JSON.stringify(l)); else localStorage.removeItem(PL); } catch (e) {} }
+	function dropPlace(key) { lastNote = ""; setPlaces(key ? places().filter(function (x) { return x.k !== key; }) : []); }
+	function placeKey(d) { return d.home && d.home.path || d._pk || (d.srcs[0] ? PD.srcKey(d.srcs[0]) : ""); }
+	// with unsaved changes the file still has its old pages: the page is counted in the file, not in what is on the screen
+	function filePage(d, i) { if (!PD.dirty) return i; for (; i >= 0; i--) { var p = d.pages[i]; if (p && !p.blank && p.src === 0) return p.index; } return 0; }
+	PD.notePlace = function () {
+		var d = PD.doc; if (off || !kept || !d || !d._placed) return; var k = placeKey(d); if (!k) return;
+		var r = { k: k, n: d.name, p: PD.dirty && d.srcs[0] ? d.srcs[0].proxies.length : d.pages.length, cur: filePage(d, PD.cur), off: Math.round(PD.placeOffset()), z: PD.fitMode ? 0 : Math.round(PD.zoom * 1000) / 1000 }, s = JSON.stringify(r);
+		if (s === lastNote) return; lastNote = s; r.t = Date.now(); setPlaces(M.placePut(places(), r));
+	};
+	function noteSoon() { clearTimeout(noteT); noteT = setTimeout(PD.notePlace, 500); }
+	PD.on("cur", noteSoon); PD.on("layout", noteSoon); PD.on("saved", function () { lastNote = ""; noteSoon(); }); $("pd-view").addEventListener("scroll", noteSoon, { passive: true });
+	window.addEventListener("pagehide", function () { PD.notePlace(); }); document.addEventListener("visibilitychange", function () { if (document.hidden) PD.notePlace(); });
+	function goBack(d) {
+		var r = off || !kept ? null : M.placeFind(places(), placeKey(d), d.name, d.pages.length), el, v = $("pd-view");
+		if (r) {
+			if (!r.z) PD.emit("room"); else if (Math.abs(r.z - PD.zoom) > 0.001) PD.setZoom(r.z);   // "room" = fit to the width now, not in a moment: that would move the page
+			el = $("pd-pages").children[Math.min(r.cur || 0, d.pages.length - 1)];
+			if (el && (r.cur || r.off > 0)) { v.scrollTop = el.offsetTop + (r.off || 0) * PD.zoom; PD.trackCurrent(); if (r.cur > 0) PD.toast("Back on page " + (r.cur + 1) + " of " + d.pages.length + ", where you were", 3000); }
+		}
+		d._placed = true;
+	}
+
 	/* ---------- every opened PDF is noted ---------- */
 	var open0 = PD.open, home0 = PD.openHome;
-	PD.open = async function (file) { var was = PD.doc; await open0.apply(PD, arguments); if (PD.doc && PD.doc !== was) remember(file).catch(function () {}); };
-	PD.openHome = function (file, home) { if (home.handle) file.mesHandle = home.handle; return home0.call(PD, file, home); };
+	PD.open = async function (file) { var was = PD.doc; await open0.apply(PD, arguments); if (PD.doc && PD.doc !== was) { if (file.mesPath) PD.doc._pk = file.mesPath; try { goBack(PD.doc); } catch (e) { PD.doc._placed = true; console.warn(e); } remember(file).catch(function () {}); } };
+	PD.openHome = function (file, home) { if (home.handle) file.mesHandle = home.handle; if (home.path) file.mesPath = home.path; return home0.call(PD, file, home); };
 
 	async function reopen(key) {
 		var r = await store("readonly", function (s) { return s.get(key); }); if (!r) return show();
@@ -2232,9 +2266,10 @@
 	/* ---------- the two lists ---------- */
 	var box = $("pd-recent"), menu = $("pd-recmenu"), btn = $("pd-recbtn"), list = [], kept = true;
 	function rows(l) {
+		var pl = places();
 		return l.map(function (r) {
-			var k = M.esc(r.key), n = M.esc(r.name);
-			return '<div class="pd-rec" data-n="' + M.esc(M.recentNorm(r.name + " " + (r.note || ""))) + '"><button type="button" class="pd-rec-o" data-rk="' + k + '" title="' + n + (desk ? "\n" + M.esc(r.note || "") : "") + '"><b>' + n + "</b><small>" + M.esc((r.note ? r.note + " \u00b7 " : "") + M.ago(r.time, Date.now())) + '</small></button><button type="button" class="pd-rec-x" data-rx="' + k + '" aria-label="Take ' + n + ' off the list" title="Take it off the list">\u2715</button></div>';
+			var k = M.esc(r.key), n = M.esc(r.name), at = M.placeFind(pl, r.key), pg = at && at.p > 1 ? "page " + (at.cur + 1) + " of " + at.p + " \u00b7 " : "";
+			return '<div class="pd-rec" data-n="' + M.esc(M.recentNorm(r.name + " " + (r.note || ""))) + '"><button type="button" class="pd-rec-o" data-rk="' + k + '" title="' + n + (desk ? "\n" + M.esc(r.note || "") : "") + '"><b>' + n + "</b><small>" + M.esc(pg + M.ago(r.time, Date.now()) + (r.note ? " \u00b7 " + r.note : "")) + '</small></button><button type="button" class="pd-rec-x" data-rx="' + k + '" aria-label="Take ' + n + ' off the list" title="Take it off the list">\u2715</button></div>';
 		}).join("");
 	}
 	function fill(el, head) {
@@ -2248,7 +2283,7 @@
 	async function show() {
 		try { list = await host().list(); kept = await host().on(); } catch (e) { list = []; }
 		var c = $("pd-reckeep"); if (c) c.checked = kept;
-		box.hidden = !list.length; fill(box, '<div class="pd-rec-h">Recent PDFs</div>');
+		box.hidden = !list.length && !kept; fill(box, '<div class="pd-rec-h">Recent PDFs</div>' + (list.length ? "" : '<div class="pd-rec-none">PDFs you open show up here, and open again on the page where you were.</div>'));
 		fill(menu, '<div class="pd-rec-h">Recent PDFs</div>' + (list.length ? "" : '<div class="pd-rec-none">' + (kept ? "PDFs you open show up here." : "Nothing is kept: \u201cRemember the PDFs I open\u201d is off on the start screen.") + "</div>"));
 		if (!menu.hidden) place();
 	}
@@ -2270,8 +2305,8 @@
 		el.addEventListener("click", function (e) {
 			var o = e.target.closest("[data-rk]"), x = e.target.closest("[data-rx]"), again = function () { return show().then(function () { var n = el.querySelector(".pd-rec-q, .pd-rec-o"); if (n && !el.hidden) n.focus({ preventScroll: true }); }); };
 			if (o) { shut(); Promise.resolve(host().open(o.dataset.rk)).catch(fail); }
-			else if (x) host().forget(x.dataset.rx).then(again).catch(fail);
-			else if (e.target.closest("[data-rclear]")) PD.ask("Clear the list of recent PDFs?", desk ? "Your PDF files stay where they are." : "The copies kept on this device are deleted too. Your own PDF files stay where they are.", [["yes", "Clear all", 1], ["no", "Cancel", 0]]).then(function (a) { if (a === "yes") return host().forget("").then(show); }).catch(fail);
+			else if (x) dropPlace(x.dataset.rx), host().forget(x.dataset.rx).then(again).catch(fail);
+			else if (e.target.closest("[data-rclear]")) PD.ask("Clear the list of recent PDFs?", desk ? "Your PDF files stay where they are." : "The copies kept on this device are deleted too. Your own PDF files stay where they are.", [["yes", "Clear all", 1], ["no", "Cancel", 0]]).then(function (a) { if (a === "yes") { dropPlace(""); return host().forget("").then(show); } }).catch(fail);
 		});
 		el.addEventListener("input", function () { sift(el); });
 		el.addEventListener("keydown", function (e) {
@@ -2282,8 +2317,8 @@
 			else if (e.key === "ArrowUp" && i > 0) { e.preventDefault(); os[i - 1].focus(); }
 		});
 	});
-	var keep = $("pd-reckeep"); if (keep) keep.addEventListener("change", function () { Promise.resolve(host().on(keep.checked)).then(show); });
-	PD.on("open", function () { shut(); if (!PD.doc) show(); });
+	var keep = $("pd-reckeep"); if (keep) keep.addEventListener("change", function () { if (!keep.checked) dropPlace(""); Promise.resolve(host().on(keep.checked)).then(show); });
+	PD.on("open", function () { shut(); if (!PD.doc) show().then(function () { var e = $("pd-empty"); if (e) e.scrollTop = 0; }); });
 	if (!desk) show();
 })();
 

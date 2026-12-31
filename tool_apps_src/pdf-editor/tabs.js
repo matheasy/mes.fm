@@ -38,7 +38,8 @@
 	/* ---------- the state of one tab ---------- */
 	function newTab() { var T = { id: M.newId("t"), name: "PDF", doc: null, images: {}, hist: new M.History(80), cur: 0, dirty: false, zoom: 1, fit: true, off: 0 }; tabs.push(T); return T; }
 	function offset() { var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
-	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; }
+	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; if (PD.notePlace) PD.notePlace(); }
+	PD.placeOffset = offset;
 	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.cur = 0; PD.dirty = false; PD.layout(); }
 	function apply(T) {
 		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.cur = Math.min(T.cur || 0, T.doc.pages.length - 1); PD.dirty = T.dirty; PD.zoom = T.zoom || 1; PD.fitMode = T.fit !== false;
@@ -46,7 +47,7 @@
 		$("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%";
 		PD.switching = true; try { PD.layout(); PD.emit("open"); PD.emit("history"); } finally { PD.switching = false; }
 		if (PD.fitMode && api) api.refit();
-		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent();
+		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent(); T.doc._placed = true;
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
