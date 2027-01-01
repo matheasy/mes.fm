@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { cached, cacheKey } from '@/lib/cache';
 import { getCadRates } from '@/lib/cadRate';
 import { apiErrorResponse } from '@/lib/errors';
+import { SWAP_BTC_BACKING } from '@/apps/assets/lib/pegs';
 import { getSnapshot } from '@/apps/assets/lib/snapshot';
 import type { ApiResult, SovAsset, SovSnapshot } from '@/lib/types';
 
@@ -52,7 +53,7 @@ async function tgld(): Promise<SovAsset | null> {
 }
 
 
-/** Same allowlist as assets/src/lib/btc.ts: every 1:1 wrapped form of Bitcoin, summed as BTC */
+/** Same allowlist as assets/src/lib/btc.ts: every wrapped form of Bitcoin, summed as BTC (SWAP.BTC by its backing, see GET) */
 const BTC_SYMBOLS = new Set(['BTC', 'BTCB', 'WBTC', 'CBBTC', 'RENBTC', 'HBTC', 'TBTC', 'SWAP.BTC']);
 
 function assetOf(symbol: string): SovAsset['asset'] | null {
@@ -100,9 +101,11 @@ export async function GET(request: Request) {
         if (!asset || asset === 'TGLD' || h.kind === 'lp' || !(h.amount > 0)) continue; // LP shares aren't the coin itself; TGLD: see tgld()
         if (h.group === 'ai' || h.group === 'mfa') continue; // those two wallets are their own sections (AI Trading, MikeFA), never counted twice
         const a = byAsset.get(asset) ?? { asset, amount: 0, valueUsd: 0, lines: [] };
-        a.amount += h.amount;
+        // SWAP.BTC counts as the Bitcoin it should pay out, so value / amount stays the real Bitcoin price
+        const amount = h.symbol.toUpperCase() === 'SWAP.BTC' ? h.amount * SWAP_BTC_BACKING : h.amount;
+        a.amount += amount;
         a.valueUsd += h.valueUsd ?? 0;
-        a.lines.push({ where: groupLabel.get(h.group) ?? h.group, source: h.source, symbol: h.symbol, label: h.label ?? h.symbol, amount: h.amount, valueUsd: h.valueUsd });
+        a.lines.push({ where: groupLabel.get(h.group) ?? h.group, source: h.source, symbol: h.symbol, label: amount === h.amount ? (h.label ?? h.symbol) : 'SWAP.BTC (expected payout)', amount, valueUsd: h.valueUsd });
         byAsset.set(asset, a);
       }
       for (const a of byAsset.values()) a.lines.sort((x, y) => (y.valueUsd ?? 0) - (x.valueUsd ?? 0));

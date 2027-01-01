@@ -27,8 +27,10 @@ import {
   makePlan,
   normalize3,
   normTargets3,
+  growthOf,
   review,
   schedule,
+  startRow,
   taxLines,
   type Action,
   type Settings3,
@@ -303,23 +305,13 @@ export default function StrategyPage() {
         return null;
       };
       const ALIAS: Record<string, string> = { 'SWAP.HIVE': 'HIVE', BTCB: 'BTC', WBTC: 'BTC', 'SWAP.BTC': 'BTC', WETH: 'ETH', WBNB: 'BNB', LEO: 'LEO' };
-      const g = (items: { key: string; valueUsd: number }[], d0: string, d1: string) => {
-        let w = 0;
-        let x = 0;
-        for (const it of items) {
-          const k = ALIAS[it.key.toUpperCase()] ?? it.key.toUpperCase();
-          const a = at(k, d0);
-          const b = at(k, d1);
-          if (a && b) {
-            w += it.valueUsd;
-            x += it.valueUsd * (b / a);
-          }
-        }
-        return w > 0 ? x / w : null;
-      };
+      const priceAt = (key: string, d: string) => at(ALIAS[key.toUpperCase()] ?? key.toUpperCase(), d);
+      // prices from the day the start row was saved, not the quarter's first day: they can be weeks apart
+      const first = startRow(hist, startDay)?.d ?? startDay;
+      const g = (items: { key: string; valueUsd: number }[]) => growthOf(items, first, last, priceAt);
       const last = hist[hist.length - 1]?.d ?? sch.today;
       const lpLegs = (lpq.data?.positions ?? []).flatMap((p) => p.legs.map((l) => ({ key: l.symbol, valueUsd: l.valueUsd ?? 0 })));
-      growth = { cash: 1, lp: lpLegs.length ? g(lpLegs, startDay, last) : null, tokens: g(holdings.items.filter((i) => i.bucket === 'tokens'), startDay, last), sov: g(holdings.items.filter((i) => i.bucket === 'sov'), startDay, last) };
+      growth = { cash: 1, lp: lpLegs.length ? g(lpLegs) : null, tokens: g(holdings.items.filter((i) => i.bucket === 'tokens')), sov: g(holdings.items.filter((i) => i.bucket === 'sov')) };
     }
     return review(hist, startDay, log, s.targets, growth);
   }, [sch, holdings, market.data, hist, log, s.targets, lpq.data]);
@@ -588,7 +580,7 @@ export default function StrategyPage() {
               />
               <Stat label="Moves" value={String(rev.moves)} sub={usd0(rev.movedUsd)} />
             </div>
-            <p className="text-xs text-gray-500">Deposits and withdrawals count as gains / losses here. &ldquo;Just holding&rdquo; = the start mix with each section&apos;s coins at today&apos;s prices. Biggest drift this quarter: {rev.maxOffPts.toFixed(1)} pts.</p>
+            <p className="text-xs text-gray-500">Deposits and withdrawals count as gains / losses here. &ldquo;Just holding&rdquo; = the start mix with each section&apos;s coins at today&apos;s prices, and Cash at its start value. Biggest drift this quarter: {rev.maxOffPts.toFixed(1)} pts.</p>
             {sch?.kind === 'quarter' && (
               <ul className="flex flex-col gap-1 text-sm text-gray-200">
                 <li>☐ Targets still right? Most drift was {rev.maxOffPts.toFixed(0)} pts.</li>

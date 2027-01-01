@@ -595,15 +595,38 @@ export interface Review {
 
 const tot = (r: HistRow) => r.cash + r.lp + r.tokens + r.sov;
 
+/** The history row a review starts from: the one closest to the start day (a row from long before would make it a different period) */
+export function startRow(rows: HistRow[], startDay: string): HistRow | null {
+  const sorted = [...rows].sort((a, b) => a.d.localeCompare(b.d));
+  const before = [...sorted].reverse().find((r) => r.d <= startDay) ?? null;
+  const after = sorted.find((r) => r.d >= startDay) ?? null;
+  const gap = (r: HistRow | null) => (r ? Math.abs(new Date(r.d).getTime() - new Date(startDay).getTime()) : Infinity);
+  return gap(before) <= Math.min(gap(after), 10 * 86_400_000) ? before : after;
+}
+
+/**
+ * How much a set of coins grew between two days (1.1 = +10%), from what each is worth NOW: each coin is taken
+ * back to its start value and the totals compared (averaging the growths by today's values would favour the
+ * winners). `priceAt` gives a price or null; coins without prices are left out, null when none has one.
+ */
+export function growthOf(items: { key: string; valueUsd: number }[], d0: string, d1: string, priceAt: (key: string, d: string) => number | null): number | null {
+  let now = 0;
+  let then = 0;
+  for (const it of items) {
+    const a = priceAt(it.key, d0);
+    const b = priceAt(it.key, d1);
+    if (!a || !b || !(it.valueUsd > 0)) continue;
+    now += it.valueUsd;
+    then += (it.valueUsd * a) / b;
+  }
+  return then > 0 ? now / then : null;
+}
+
 /** `growth[b]` = how much a section's coins rose over the period (1.1 = +10%), null when unknown */
 export function review(rows: HistRow[], startDay: string, log: LogEntry[], targets: Record<Bucket, number>, growth: Record<Bucket, number | null> | null): Review | null {
   if (rows.length < 2) return null;
   const sorted = [...rows].sort((a, b) => a.d.localeCompare(b.d));
-  // the row closest to the start day (a row from long before it would make it a different period)
-  const before = [...sorted].reverse().find((r) => r.d <= startDay) ?? null;
-  const after = sorted.find((r) => r.d >= startDay) ?? null;
-  const gap = (r: HistRow | null) => (r ? Math.abs(new Date(r.d).getTime() - new Date(startDay).getTime()) : Infinity);
-  const from = gap(before) <= Math.min(gap(after), 10 * 86_400_000) ? before : after;
+  const from = startRow(sorted, startDay);
   const to = sorted[sorted.length - 1]!;
   if (!from || from.d >= to.d) return null;
   const startTotal = tot(from);

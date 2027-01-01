@@ -1,5 +1,6 @@
 import { FETCH_FLOOR_USD, HIVE_ACCOUNT, HIVE_ENGINE_RPC } from '../config';
 import { fetchJson } from '../http';
+import { SWAP_BTC_BACKING } from '../pegs';
 import { getSpot } from '../prices';
 import type { LpLeg, RawHolding, SourceResult } from '../types';
 import { constantProductValueUsd } from './poolValue';
@@ -121,6 +122,8 @@ export async function fetchHiveEngine(account = HIVE_ACCOUNT): Promise<SourceRes
   const usdPrice = (symbol: string): { usd: number; thin: boolean; change: number | null } | null => {
     if (symbol === 'SWAP.HIVE') return { usd: hiveUsd, thin: false, change: spot.hive.change24h };
     if (symbol === 'SWAP.HBD') return { usd: hbdUsd, thin: false, change: spot.hive_dollar.change24h };
+    // markets are paused and the bridge is closed: worth the payout share, not the last trade
+    if (symbol === 'SWAP.BTC') return { usd: spot.bitcoin.usd * SWAP_BTC_BACKING, thin: false, change: spot.bitcoin.change24h };
     const p = prices[symbol];
     return p ? { usd: p.hive * hiveUsd, thin: p.thin, change: p.change24hPct } : null;
   };
@@ -135,6 +138,7 @@ export async function fetchHiveEngine(account = HIVE_ACCOUNT): Promise<SourceRes
     if (valueUsd < FETCH_FLOOR_USD) continue;
 
     const parts = [
+      o.symbol === 'SWAP.BTC' ? `valued at the ${(SWAP_BTC_BACKING * 100).toFixed(2)}% still backed after the Dec 2026 hack` : '',
       o.liquid > 0 ? `liquid ${o.liquid.toLocaleString('en-US', { maximumFractionDigits: 4 })}` : '',
       o.staked > 0 ? `staked ${o.staked.toLocaleString('en-US', { maximumFractionDigits: 4 })}` : '',
       o.unstaking > 0 ? `unstaking ${o.unstaking.toLocaleString('en-US', { maximumFractionDigits: 4 })}` : '',

@@ -1,6 +1,7 @@
-import { cacheGet, cacheKey, cacheSet, cached } from './cache';
-import { TTL } from './config';
+import { cacheGet, cacheKey, cacheSet, cached, cachedStale } from './cache';
+import { HIVE_RPC_NODES, TTL } from './config';
 import { fetchJson } from './http';
+import { hbdValue, type FeedHistory } from './pegs';
 
 const API_BASE = 'https://api.coingecko.com/api/v3';
 
@@ -21,7 +22,32 @@ export const SPOT_IDS = ['hive', 'hive_dollar', 'bitcoin', 'ethereum', 'binancec
 export type SpotId = (typeof SPOT_IDS)[number];
 export type Spot = Record<SpotId, Quote>;
 
-/** One CoinGecko call prices every base asset; shared by all sources for the TTL */
+/** Hive's own price feed (see pegs.ts); the last good answer is kept when every node fails */
+async function hiveFeed(): Promise<FeedHistory> {
+  const r = await cachedStale<FeedHistory>(cacheKey('price', 'hive-feed'), TTL.spotPrice, async () => {
+    let lastErr: unknown;
+    for (const node of HIVE_RPC_NODES) {
+      try {
+        const res = await fetchJson<{ result?: FeedHistory }>(node, {
+          method: 'POST',
+          body: { jsonrpc: '2.0', method: 'condenser_api.get_feed_history', params: [], id: 1 },
+          retries: 1,
+          timeoutMs: 15_000,
+        });
+        const f = res.result;
+        // only the two prices: the answer also carries days of price history
+        if (f?.current_median_history && f.market_median_history) return { current_median_history: f.current_median_history, market_median_history: f.market_median_history };
+        lastErr = new Error('Hive answered without a price feed');
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new Error('all Hive nodes failed');
+  });
+  return r.value;
+}
+
+/** One CoinGecko call prices every base asset (HBD by Hive's conversion rule instead); shared by all sources for the TTL */
 export async function getSpot(): Promise<Spot> {
   return cached(cacheKey('price', 'spot'), TTL.spotPrice, async () => {
     const json = await fetchJson<Record<string, { usd?: number; usd_24h_change?: number | null }>>(
@@ -33,6 +59,8 @@ export async function getSpot(): Promise<Spot> {
       const e = json[id];
       out[id] = { usd: e?.usd ?? 0, change24h: e?.usd_24h_change ?? null };
     }
+    const hbd = await hiveFeed().then((f) => hbdValue(out.hive.usd, f)).catch(() => null);
+    if (hbd) out.hive_dollar = { usd: hbd.usd, change24h: hbd.limited && hbd.usd < 1 ? out.hive.change24h : 0 };
     return out;
   });
 }

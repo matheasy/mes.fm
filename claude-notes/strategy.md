@@ -4,3 +4,7 @@
   - One price a day: a limit touched within a day is not seen, and a loss can end past the limit (−17 % with a 10 % limit). Only the six coins of the market data can be tested.
   - The totals count finished ideas only and call fewer than 20 "mostly luck". Keep that wording honest; the page never says what to buy.
 - Local run: `npm run dev` in `crypto/`, page at `/finance/strategy`; without a database everything is kept in the browser.
+- **HBD, SWAP.BTC and "just holding"** (2027-01-01, first quarter review). Tests: `node --experimental-strip-types scripts/strategy-tests.ts` in `crypto/`.
+  - HBD is valued by Hive's own conversion rule (`crypto/src/apps/assets/lib/pegs.ts`, feed fetched in `prices.ts`): $1, or HIVE market price / chain price while the 30 % debt limit holds the chain price up. Not CoinGecko's HBD price, which can be weeks old. It applies to every finance page; Taxes keep their own historical market prices.
+  - SWAP.BTC is worth `SWAP_BTC_BACKING` (22.45 %, Hive Engine's reserve report after the 2026-12-10 hack) of Bitcoin. **Change that one number when the final payout rate is published, and drop it once paid.** On /sov and /strategy its amount is the expected payout too, so sell amounts use the real Bitcoin price.
+  - "vs just holding" measured prices from the quarter's first day while the start mix came from a later saved row (showed +$6,650, really about level). `startRow()` now gives both, and `growthOf()` takes each coin back to its start value.

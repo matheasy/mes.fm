@@ -286,7 +286,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
 - `storage.md`: MES Storage for Mac and Windows; MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
-- `strategy.md`: Pretend-money tests
+- `strategy.md`: Pretend-money tests; HBD, SWAP.BTC and "just holding"
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `taxi-fare-calculator.md`: MES Taxi Fare Calculator; Never show Uber or Lyft prices or compare with them; Rates only from an official source; Checked on 29 December 2026; `next`; `both: 1`; Trip box: pickup, destination, map, route; Airports first in the place search
