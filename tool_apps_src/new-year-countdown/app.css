@@ -49,3 +49,11 @@
 	@media (max-width:600px) {#ny .ny-stage {height:min(62vh,27em);} #ny .ny-f {flex:1 1 9em;} #ny .ny-btns {width:100%;} #ny .ny-btns .tu-btn {flex:1 1 auto;justify-content:center;padding:.5em .6em;} #ny .ny-slide {grid-template-columns:1fr 1fr;} #ny .ny-slide input, #ny .ny-ticks {grid-column:1/-1;} #ny .ny-ticks {grid-row:auto;} #ny .ny-list {grid-template-columns:1fr;} #ny .ny-sim {font-size:.8rem;}}
 	@media (prefers-reduced-motion:reduce) {#ny .ny-num.is-last b {animation:none;}}
 	@media print {#ny .ny-bar, #ny .ny-share, #ny .ny-slide {display:none !important;}}
+/* order of the countries (text below the tool) */
+.ny-order { width: 100%; }
+table.tu-table.ny-order th, table.tu-table.ny-order td { text-align: left; white-space: normal; }
+table.tu-table.ny-order th:nth-child(n+3), table.tu-table.ny-order td:nth-child(n+3) { white-space: nowrap; }
+@media (max-width: 600px) {
+	table.tu-table.ny-order th, table.tu-table.ny-order td { padding: 6px 5px; font-size: 13px; }
+	table.tu-table.ny-order th:nth-child(n+4), table.tu-table.ny-order td:nth-child(n+4) { white-space: normal; }
+}

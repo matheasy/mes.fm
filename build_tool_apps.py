@@ -2102,7 +2102,7 @@ APPS = {
                       tag="Build 3D models from shapes and print them. No sign-up.", accent="#2563eb", dark="#1d4ed8", tint="#e0ecff",
                       desc="Free online 3D modeling app for beginners and 3D printing: add boxes, cylinders, spheres, 3D text and more, cut holes, group shapes, revolve and extrude your own drawings, start from templates like a name keychain, phone stand or gear, check that it fits your printer and is watertight, estimate filament and cost, and export STL, 3MF, OBJ or GLB. Runs in your browser: nothing is uploaded.",
                       meta_desc="Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF. Runs in your browser, nothing uploaded.",
-                      js_v="10", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
+                      js_v="11", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
     # MES 9/11 3D (2026-12-20, /edits bab03e8c099b): the WTC before / after 3D print models in one viewer (wipe, side by side, ghost, measure, heights),
     # photos of MES's prints and print-ready 3MF / STL downloads (+ "Open in 3D Studio"). Models are made by build_911_3d.py from the owner's
     # OneDrive "3D Model/LiDAR/Trade Files.zip"; lib.js = MES911 (node tool_apps_src/911-3d-tests.js). three.js via the page's import map.
@@ -2239,11 +2239,11 @@ APPS = {
                 lib_from=["birthday-personality"], nav_extra=BPA_NAV_INFO, menu_extra=BPA_NAV_MENU, js_v="2"),
     # MES Random Generators (2026-12-25, /edits a2520caf7b99): 29 generators on one engine (lib.js MESRG, data.js word lists); the random numbers = random/lib.js (MESRand)
     # New Year pair (2026-12-27, /edits 804dfbc32acd): countdown lib.js = NY (on the Clock's CK and the Calendar's MESCal), resolutions lib.js = NR; tests tool_apps_src/new-year-countdown-tests.js, new-years-resolutions-tests.js; notes claude-notes/new-year-countdown.md, new-years-resolutions.md
-    "new-year-countdown": dict(title="MES New Year Countdown", page_title="New Year Countdown: Time Until Midnight in Your City",
+    "new-year-countdown": dict(title="MES New Year Countdown", page_title="New Year Countdown: Live New Year's Eve Clock for Any City", doc_title="New Year Countdown: Live New Year's Eve Clock, Any City",
                 tag="How long until midnight?", accent="#4338a8", dark="#2f2780", tint="#e8e6fa",
                 desc="Free New Year countdown: the days, hours, minutes and seconds until midnight in your time zone or any city, full screen with fireworks at zero. See which place gets the new year next on a world map, share it with your own message, or count down to the Lunar New Year, Nowruz and other New Years.",
-                meta_desc="Live New Year countdown for your time zone or any city: full screen with fireworks, a world map of who gets midnight next, and a link to share.",
-                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, lib_from=["clock", "calendar"], pre_js=["/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
+                meta_desc="How long until New Year? Live countdown clock to midnight in your time zone or any city. Full screen for the TV, with fireworks. See who celebrates first.",
+                js_v="2", vars={"SEO": "@seo.html"}, faq_ld=True, lib_from=["clock", "calendar"], pre_js=["/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/new-years-resolutions'>Resolutions</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/countdown-to-date'>Date Countdown</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/new-years-resolutions\">Resolutions</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/countdown-to-date\">Date Countdown</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     "new-years-resolutions": dict(title="MES New Year's Resolutions", page_title="New Year's Resolutions Tracker: Ideas, Streaks and a Printable Card",
@@ -2312,6 +2312,15 @@ APPS = {
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/dice-roller'>Dice</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/dice-roller\">Dice Roller</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li>",
                 content="content.html", js_v="4", vars={"MODE": "numbers", "SEO": "@seo/numbers.html"}),
+    # MES Dice Templates (2026-12-31, /edits 59ddce7a4241, mes.fm/dice-templates): printable nets for d3 to d120, glue tabs or no-glue slits, giant dice over
+    # several sheets, PDF / SVG / STL, 3D folding view. lib.js = MESDice; tests tool_apps_src/dice-templates-tests.js; notes claude-notes/dice-templates.md
+    "dice-templates": dict(title="MES Dice Templates", page_title="Printable Dice Templates: d4, d6, d20 and Giant Paper Dice (PDF)",
+                tag="Print, fold and roll your own dice.", accent="#0f766e", dark="#0b5a54", tint="#ddf3f0",
+                desc="Free printable dice templates: 29 kinds of paper dice from d3 to d120, with glue tabs or folds that need no glue. Any paper size, exact size, or a giant die over many sheets. Numbers, dots, your own words, emoji or photos on the sides, a 3D view that folds the paper into the die, and a true-to-size PDF. Nothing is uploaded.",
+                meta_desc="Free printable dice templates: d4 to d120, no-glue or glue tabs, giant dice over several sheets, your own words or photos. True-to-size PDF.",
+                js_v="1", vars={"SEO": "@seo.html"}, pre_js=["/main_js/select-search.js?v=3", "/main_js/panel-view.js"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/dice-roller'>Dice Roller</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/3d-studio'>3D Studio</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/dice-roller\">Dice Roller</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/3d-studio\">3D Studio</a></li>"),
     "dice-roller": dict(title="MES Dice Roller", page_title="Dice Roller: Roll Any Dice Online (d4, d6, d20, 2d6+3)",
                 tag="Roll any dice, see the odds.", accent="#be185d", dark="#9d174d", tint="#fde4ef", src="random", js_path="random-number-generator/js/random-number-generator.js",
                 brand=dict(slug="random-number-generator", title="MES Random Number Generator", tag="Fair random numbers, dice, coins, cards and picks."), tab=1,

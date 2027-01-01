@@ -515,7 +515,10 @@
 		if (last && p.s !== bigN) { bigN = p.s; tock(p.s); }
 		if (done && !tick.party) { tick.party = true; boomUntil = Date.now() + 90000; }
 		if (!done) tick.party = false;
-		if (!still || force) try { document.title = done ? cur.greet + "!" : (p.d ? p.d + "d " : "") + CK.pad(p.h) + ":" + CK.pad(p.m) + ":" + CK.pad(p.s) + " to " + (ny ? cur.y : NY.event(S.e).name.replace(/ \(.*/, "")) + " | MES"; } catch (e) {}
+		// the running clock goes in the tab's name only while another tab is open: Google keeps the name it sees, so the visible page keeps its real title with the year
+		var ev = NY.event(S.e).name.replace(/ \(.*/, ""), real2 = ny ? "New Year Countdown " + cur.y + ": Live New Year's Eve Clock" : ev + " Countdown" + (cur.label && !/^\d+$/.test(cur.label) ? " " + cur.day[0] + ": " + cur.label : " " + cur.y), run = done ? cur.greet + "!" : (p.d ? p.d + "d " : "") + CK.pad(p.h) + ":" + CK.pad(p.m) + ":" + CK.pad(p.s) + " to " + (ny ? cur.y : ev), want = document.hidden ? run : real2;
+		if (document.title !== want) document.title = want;
+		var an = $("ny-ans"); if (an && (force || p.s === 0)) an.textContent = done ? cur.greet + (ny ? " " + cur.y : "") + "! It is past midnight in " + placeName() + "." : "It is " + NY.words(left) + " until " + (ny ? "New Year " + cur.y : ev) + " in " + placeName() + ". The clock at the top of this page counts the seconds.";
 	}
 	function names(g, n) { var a = g.cities.map(function (i) { return NY.CITIES[i][0]; }); return a.slice(0, n).join(" and ") + (a.length > n ? " (+" + (a.length - n) + ")" : ""); }
 
@@ -595,7 +598,7 @@
 	/* ---------- fill window / full screen, screen stays awake ---------- */
 	var lock = null, filled = false;
 	function awake(on) { filled = on; if (on && navigator.wakeLock && !lock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); if (!filled) l.release(); }, function () {}); if (!on && lock) lock.release(); }
-	document.addEventListener("visibilitychange", function () { if (!document.hidden) { if (filled) awake(true); tick(true); worldDraw(); go(); } });
+	document.addEventListener("visibilitychange", function () { if (document.hidden) tick(true); else { if (filled) awake(true); tick(true); worldDraw(); go(); } });
 	if (window.MESPanel) {
 		MESPanel.add($("ny-view"), { bar: $("ny-bar"), stage: $("ny-stage"), title: "Countdown", onChange: function (on) { awake(on); size(); } });
 		MESPanel.add($("ny-world"), { bar: root.querySelector(".ny-wh"), title: "Around the world", onChange: function () { worldDraw(); } });

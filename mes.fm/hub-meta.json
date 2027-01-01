@@ -381,6 +381,11 @@
 "updated":"2026-12-24",
 "type":"Game"
 },
+"/dice-templates":{
+"added":"2026-12-31",
+"updated":"2026-12-31",
+"type":"Game"
+},
 "/docx":{
 "added":"2026-10-26",
 "updated":"2026-12-29",
@@ -918,7 +923,7 @@
 },
 "/new-year-countdown":{
 "added":"2026-12-27",
-"updated":"2026-12-28",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/new-years-resolutions":{
