@@ -262,12 +262,12 @@
   }
  },
  "keys": {
-  "v": "1.0.0",
-  "what": "First release.",
+  "v": "1.0.1",
+  "what": "Autosave really saves now and has its own bar at the top. New: folders inside folders, Move items, and a lock timer you can change.",
   "sha": {
-   "mac": "99310dbe7080174323e0eb062f72a39bb033d7476c5d8740261a5650886b3b94",
-   "mac-intel": "4d67338f5abca60aeac8034fa8147d474b7750d35e4a23b48e6b448ea22de7db",
-   "windows": "c89d8e6ddcbac6a81a89da0970c4b7a777a3face5287c0eddba074dfe45706ec"
+   "mac": "d8ec7a1be4b04365e398ddd1e431a6b691c59e9a20ace27fd6f81eb1ac08e0b7",
+   "mac-intel": "2fed1cce4438117918721ed700cd54a00fb730b1b897846f960bcb3c46c8e0cc",
+   "windows": "8ac3551bee618e64b0565f866de191da78251191b802118af1e6b0e444d61c8c"
   }
  }
 }
