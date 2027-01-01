@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 01 Jan 2027 06:18:29 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 06:37:06 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Parking Game</title>
+    <link>https://mes.fm/parking-game</link>
+    <guid isPermaLink="true">https://mes.fm/parking-game</guid>
+    <pubDate>Fri, 01 Jan 2027 06:37:06 GMT</pubDate>
+    <category>Tools</category>
+    <description>400 levels: parallel parking, then pick people up with your bus and drop them off</description>
+    <media:thumbnail url="https://mes.fm/img/parking-game-logo.png"/>
+  </item>
   <item>
     <title>Dice Templates</title>
     <link>https://mes.fm/dice-templates</link>
@@ -36,7 +45,7 @@
     <guid isPermaLink="true">https://mes.fm/jet-ski-racing</guid>
     <pubDate>Thu, 31 Dec 2026 06:41:38 GMT</pubDate>
     <category>Tools</category>
-    <description>3D jet ski and speedboat races on real waves: five courses, five rivals, time trials</description>
+    <description>3D jet ski and speedboat races on real waves: ten courses, two cups, your avatar drives, time trials</description>
     <media:thumbnail url="https://mes.fm/img/jet-ski-racing-logo.png"/>
   </item>
   <item>
@@ -54,7 +63,7 @@
     <guid isPermaLink="true">https://mes.fm/rock-rumble</guid>
     <pubDate>Thu, 31 Dec 2026 06:26:05 GMT</pubDate>
     <category>Tools</category>
-    <description>Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.</description>
+    <description>Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 120 levels, 12 bosses, online teams, and your own avatar in the cart.</description>
     <media:thumbnail url="https://mes.fm/img/rock-rumble-logo.png"/>
   </item>
   <item>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.</description>
     <media:thumbnail url="https://mes.fm/img/optical-illusions-logo.png"/>
-  </item>
-  <item>
-    <title>Paste</title>
-    <link>https://mes.fm/paste</link>
-    <guid isPermaLink="true">https://mes.fm/paste</guid>
-    <pubDate>Tue, 22 Dec 2026 06:34:12 GMT</pubDate>
-    <category>Tools</category>
-    <description>A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.</description>
-    <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
   </item>
 </channel>
 </rss>

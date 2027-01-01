@@ -212,7 +212,7 @@ Notes for AI tools:
 - [MES Investment Tracker](https://mes.fm/investment-tracker): Free private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, tax-year realized gains, wallet balances, CSV import. No sign-up.
 - [MES IQ Test](https://mes.fm/iq-test): Free IQ test for fun: 36 fresh puzzles, instant score, every answer explained, leaderboard. No sign-up, no e-mail. Not a clinical test.
 - [MES Iran War Tracker](https://mes.fm/iran-war-tracker): Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.
-- [MES Jet Ski Racing](https://mes.fm/jet-ski-racing): Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.
+- [MES Jet Ski Racing](https://mes.fm/jet-ski-racing): Free 3D jet ski racing game: real waves, jumps and flips, 10 courses, two cups, your avatar drives, online leaderboard. Keyboard, touch or gamepad.
 - [MES Julia Set Explorer](https://mes.fm/julia-set-explorer): A free Julia set explorer: drag a point on a map of the Mandelbrot set and watch its Julia set change live, type any constant c, walk c around the cardioid, zoom and...
 - [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
 - [MES Keys](https://mes.fm/keys): Free encrypted vault for private keys, recovery phrases and key files. Locked in your browser; keep it on USB, on paper or in your own cloud. Works offline.
@@ -253,6 +253,7 @@ Notes for AI tools:
 - [MES Optical Illusions](https://mes.fm/optical-illusions): 49 interactive optical illusions: see each one, prove it with a slider, colour picker and ruler, learn why your brain is fooled, then take the quiz.
 - [MES Orbit Simulator](https://mes.fm/orbit-simulator): A free orbit and gravity simulator: launch planets and comets by dragging, watch the inner planets, Halley's comet, Jupiter's Trojans, the Moon, a gravity assist and the...
 - [MES Package Tracker](https://mes.fm/tracking): Universal package tracker: paste or scan any tracking number and open the right carrier's tracking page: USPS, UPS, FedEx, DHL, Royal Mail, Canada Post and 50 more.
+- [MES Parking Game](https://mes.fm/parking-game): Free parking game with 400 levels: parallel parking, then pick people up with your bus and drop them off. 12 vehicles, Easy to Hard. No download.
 - [MES Party](https://mes.fm/party): Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.
 - [MES Password Breach Check](https://mes.fm/password-check): Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.
 - [MES Password Strength Checker](https://mes.fm/password-strength): Free private password strength checker: time to crack for real attackers, 25 examples, quantum computers explained, and a strong password maker. Nothing is sent.
@@ -276,7 +277,7 @@ Notes for AI tools:
 - [MES Read Aloud](https://mes.fm/read-aloud): Free MES Read Aloud browser extension for Chrome, Brave and Edge: reads any web page or selected text aloud and highlights the word and sentence being read, right on the...
 - [MES Redshift & Blueshift Simulator](https://mes.fm/redshift-simulator): Free redshift and blueshift simulator: watch light shift near and far from a heavy mass (gravitational redshift, clocks and refractive-index view), moving sources with...
 - [MES Reverse Image Search](https://mes.fm/reverse-image-search): Free reverse image search on Google Lens, Bing, TinEye, Yandex, Baidu, SauceNAO and more at once: paste an image link or upload, drop or paste a picture, search just...
-- [MES Rock Rumble](https://mes.fm/rock-rumble): Free rock blasting game: slide the cannon, break bouncing rocks, beat 60 levels and 6 bosses with your own avatar in the cart. No sign-up.
+- [MES Rock Rumble](https://mes.fm/rock-rumble): Free rock blasting game: slide the cannon, break bouncing rocks, beat 120 levels and 12 bosses, alone or online as a team, with your own avatar. No sign-up.
 - [MES S&P 500 Tracker](https://mes.fm/sp500): All S&P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.
 - [MES Scanner](https://mes.fm/scan): Free document scanner: scan pages to PDF with your phone or webcam. Auto edges, flatten, remove shadows, black and white, searchable text. Nothing uploaded.
 - [MES School Physics](https://mes.fm/school-physics): School physics by topic, for GCSE, A-Level and high school: a checklist of forces, energy, electricity, waves, light, matter, radioactivity, fields and space, each with...

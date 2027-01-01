@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-31",
+"generated":"2027-01-01",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -223,7 +223,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -488,7 +488,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/file-check":{
@@ -563,7 +563,7 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/golf":{
@@ -723,7 +723,7 @@
 },
 "/jet-ski-racing":{
 "added":"2026-12-30",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Game"
 },
 "/julia-set-explorer":{
@@ -1218,7 +1218,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/search-engines":{
@@ -1268,7 +1268,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/site-traffic":{

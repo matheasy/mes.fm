@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "calculators": [
   {
    "href": "/bmi-tracker",
@@ -119,7 +119,7 @@
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
    "icon": "/img/jet-ski-racing-logo.png",
-   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "desc": "3D jet ski and speedboat races on real waves: ten courses, two cups, your avatar drives, time trials",
    "added": "2026-12-30",
    "kind": "tool"
   },
@@ -135,7 +135,7 @@
    "href": "/rock-rumble",
    "title": "Rock Rumble: Blast the Rocks",
    "icon": "/img/rock-rumble-logo.png",
-   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 120 levels, 12 bosses, online teams, and your own avatar in the cart.",
    "added": "2026-12-30",
    "kind": "tool"
   },
@@ -217,7 +217,7 @@
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
    "icon": "/img/jet-ski-racing-logo.png",
-   "desc": "3D jet ski and speedboat races on real waves: five courses, five rivals, time trials",
+   "desc": "3D jet ski and speedboat races on real waves: ten courses, two cups, your avatar drives, time trials",
    "added": "2026-12-30",
    "kind": "tool"
   },
@@ -233,7 +233,7 @@
    "href": "/rock-rumble",
    "title": "Rock Rumble: Blast the Rocks",
    "icon": "/img/rock-rumble-logo.png",
-   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 60 levels, 6 bosses, a workshop, and your own avatar in the cart.",
+   "desc": "Slide a cannon cart under bouncing rocks and shoot their numbers to zero. 120 levels, 12 bosses, online teams, and your own avatar in the cart.",
    "added": "2026-12-30",
    "kind": "tool"
   },
