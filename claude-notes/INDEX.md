@@ -159,7 +159,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
-- `parking-game.md`: MES Parking Game; Source; `lib.js` and `view.js` are also joined into `/avatar`; Levels are rules, not data; Tests; Physics; Traps hit; Save; Debug; Logos are placeholders; Related
+- `parking-game.md`: MES Parking Game; Source; `lib.js` and `view.js` are also joined into `/avatar`; Levels are rules, not data; Tests; Physics; Traps hit; Save; Debug; Art; Related
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art

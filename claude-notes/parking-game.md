@@ -9,5 +9,5 @@
 - **Traps hit**: a pulled-over car must stay pulled over until it has been passed (it drifted back into the lane); road works stand more than 110 m apart or waiting cars lock up the street; the top pills wrap on narrow phones (`is-two` moves the hint down).
 - **Save** in `localStorage["mes-parking:v1"]` and through `MESGameKit.backup`. People at the stops are avatars, the player's own first. Two fails in a row offer "skip".
 - **Debug** `MESParkDebug`: `begin(n, demo)`, `run(seconds, auto)`, `menu()`, `garage()`, `levels()`, `settings()`, `touch(1)`, `set({...})`.
-- **Logos are placeholders** drawn from the game's own picture (`img/logo.png`, `img/logo-big.png`, `mes.fm/img/parking-game-logo.png`).
+- **Art** (2027-01-01): icon from ChatGPT, share picture from Gemini, put in with `import_grok_art.py parking-game`.
 - **Related**: two road missions in `/car-sandbox` (parking test, bus round), see `car-sandbox.md`.
