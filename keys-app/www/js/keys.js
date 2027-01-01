@@ -402,7 +402,7 @@
 		var file = s.file;
 		return unseal(s.vk, file.index, idxAad(file)).catch(function () { throw fail("tampered", "The password is right, but this vault file has been changed or damaged since it was saved, so it was not opened. Use another copy."); })
 			.then(function (b) {
-				s.index = unframe(b).head; var ix = s.index; ix.items = ix.items || []; ix.locks = ix.locks || []; ix.backups = ix.backups || []; ix.set = ix.set || {}; ix.gone = ix.gone || {};
+				s.index = unframe(b).head; var ix = s.index; ix.items = ix.items || []; ix.locks = ix.locks || []; ix.backups = ix.backups || []; ix.set = ix.set || {}; ix.gone = ix.gone || {}; ix.folders = ix.folders || {};
 				var a = ix.locks.map(function (l) { return l.id; }).sort().join(), c = file.locks.map(function (l) { return l.id; }).sort().join();
 				if (a !== c) s.warnings.push({ code: "locks", msg: "The list of passwords in this file is not the one that was saved: somebody or something changed the file." });
 				ix.items.forEach(function (it) { if (it.blob && !file.blobs[it.blob]) { it.lost = true; s.warnings.push({ code: "blob", msg: "\"" + it.title + "\" is missing from this file." }); } });
@@ -436,6 +436,48 @@
 		});
 	};
 	S.removeItem = function (s, id) { (s.index.gone = s.index.gone || {})[id] = Date.now(); s.index.items = s.index.items.filter(function (x) { return x.id !== id; }); };
+
+	/* ---------- folders ----------
+	   An item's folder is a path: "Hive/mes" = the folder mes inside Hive. Folders exist because an item is in them or because they are in
+	   index.folders = {path: {at, off}} (so that an empty one stays; off = taken away at that time, for copies that are joined later).
+	   MES Keys 1.0 shows the path as one name and keeps index.folders as it is. */
+	function parts(p) { return String(p || "").split("/").map(function (x) { return x.replace(/\s+/g, " ").trim().slice(0, 60).trim(); }).filter(Boolean).slice(0, 10); }
+	function within(p, top) { return p === top || p.indexOf(top + "/") === 0; }
+	function low(s) { return s.toLowerCase(); }
+	S.folderName = function (p) { return parts(p).join("/"); };
+	S.inFolder = function (it, top) { return within(S.folderName(it.folder), top); };
+	/* every folder in the order of the tree: [{path, name, depth, own: items right in it, all: with its subfolders}] */
+	S.folderTree = function (s) {
+		var o = Object.create(null), add = function (p, n) { var a = parts(p), i; for (i = 1; i <= a.length; i++) { var k = a.slice(0, i).join("/"), f = o[k] = o[k] || { path: k, name: a[i - 1], depth: i - 1, own: 0, all: 0, a: a.slice(0, i) }; f.all += n; if (i === a.length) f.own += n; } }, m = s.index.folders || {};
+		Object.keys(m).forEach(function (k) { if (!m[k].off) add(k, 0); }); s.index.items.forEach(function (i) { add(i.folder, 1); });
+		return Object.keys(o).map(function (k) { return o[k]; }).sort(function (x, y) { for (var i = 0; i < x.a.length && i < y.a.length; i++) { var c = x.a[i].localeCompare(y.a[i], undefined, { numeric: true }) || (x.a[i] < y.a[i] ? -1 : x.a[i] > y.a[i] ? 1 : 0); if (c) return c; } return x.a.length - y.a.length; });
+	};
+	/* "hive / Mes" when there is a folder "Hive": "Hive/Mes", so that capitals never make a second one */
+	S.folderFit = function (s, p) {
+		var t = S.folderTree(s), out = ""; parts(p).forEach(function (x) { var w = out ? out + "/" + x : x, f = t.filter(function (y) { return y.path === w; })[0] || t.filter(function (y) { return low(y.path) === low(w); })[0]; out = f ? f.path : w; }); return out;
+	};
+	S.addFolder = function (s, p) { p = S.folderFit(s, p); var m = s.index.folders = s.index.folders || {}, a = parts(p), i, k; for (i = 1; i <= a.length; i++) { k = a.slice(0, i).join("/"); if (!m[k] || m[k].off) m[k] = { at: Date.now() }; } return p; };
+	function shift(s, from, to) {      // to = where a path under "from" goes; items only get another path, they are not sealed again
+		var m = s.index.folders = s.index.folders || {}, now = Date.now(), all = S.folderTree(s).filter(function (f) { return within(f.path, from); }).map(function (f) { return f.path; });
+		s.index.items.forEach(function (i) { var p = S.folderName(i.folder); if (within(p, from)) { i.folder = to(p); i.edited = Math.max(now, i.edited + 1); } });
+		all.forEach(function (k) { m[k] = { at: now, off: 1 }; }); all.forEach(function (k) { if (to(k)) m[to(k)] = { at: now }; });
+	}
+	/* another name and / or another place; its subfolders come along */
+	S.moveFolder = function (s, from, to) {
+		from = S.folderName(from); var a = parts(to), name = a.pop(), up = S.folderFit(s, a.join("/")); if (!name) throw fail("folder", "Give the folder a name."); to = up ? up + "/" + name : name; if (to === from) return to;
+		if (up && within(up, from)) throw fail("folder", "A folder can't go inside itself."); if (low(to) !== low(from) && S.folderTree(s).some(function (f) { return low(f.path) === low(to); })) throw fail("folder", "There is already a folder with this name here.");
+		if (up) S.addFolder(s, up); shift(s, from, function (p) { return to + p.slice(from.length); }); return to;
+	};
+	/* the folder goes, what is in it moves one level up: nothing is ever deleted with a folder */
+	S.dropFolder = function (s, path) {
+		var a = parts(path), from = a.join("/"), up = (a.pop(), a.join("/")), map = {}; S.folderTree(s).forEach(function (f) { if (within(f.path, from)) { var rest = f.path.slice(from.length + 1); map[f.path] = rest ? S.folderFit(s, up ? up + "/" + rest : rest) : up; } });
+		if (map[from] !== undefined) shift(s, from, function (p) { return map[p]; }); return up;
+	};
+	/* the folders used last, newest first */
+	S.recentFolders = function (s, n) {
+		var o = Object.create(null), m = s.index.folders || {}; s.index.items.forEach(function (i) { var p = S.folderName(i.folder); if (p) o[p] = Math.max(o[p] || 0, i.edited || 0); }); Object.keys(m).forEach(function (k) { if (!m[k].off) o[k] = Math.max(o[k] || 0, m[k].at || 0); });
+		return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || b.length - a.length || a.localeCompare(b); }).slice(0, n || 5);
+	};
 
 	/* ---------- passwords ---------- */
 	/* o.kfs = key files at hand (for the current password), o.kf = the new password needs this key file too */
@@ -497,6 +539,7 @@
 				if (a.vk === b.vk) { b.file = Object.assign({}, b.file, { rev: Math.max(a.file.rev, b.file.rev) }); if ((a.index.locksAt || 0) > (b.index.locksAt || 0)) { b.file.locks = a.file.locks; b.index.locks = a.index.locks; b.index.locksAt = a.index.locksAt; } }
 				(a.index.backups || []).forEach(function (x) { if (!b.index.backups.some(function (y) { return y.t === x.t; })) b.index.backups.push(x); });
 			}
+			var bf = b.index.folders = b.index.folders || {}, af = a.index.folders || {}; Object.keys(af).forEach(function (k) { var x = af[k], y = bf[k]; if (twin ? !y || x.at > y.at : !x.off && (!y || y.off)) bf[k] = twin && x.off ? { at: x.at, off: 1 } : { at: x.at }; });
 			return out;
 		});
 	};
@@ -875,15 +918,40 @@ var MESBip39 = (
 		});
 	};
 	var worker = null, onOcr = null;
-	I.ocr = function (canvas, say) {
+	I.ocrWorker = function (say) {
 		onOcr = say;
 		return load("tesseract.min.js", function () { return !!window.Tesseract; }).then(function () {
 			if (!worker) worker = window.Tesseract.createWorker("eng", 1, { workerPath: V + "worker.min.js", corePath: V + "tesseract-core-simd-lstm.wasm.js", langPath: V.replace(/\/$/, ""), workerBlobURL: false, gzip: false, logger: function (m) { if (onOcr && m.status === "recognizing text") onOcr(m.progress); }, errorHandler: function () { } });
 			return worker;
-		}).then(function (w) {
+		}).catch(ocrFail);
+	};
+	function ocrFail(e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); }
+	I.ocr = function (canvas, say) {
+		return I.ocrWorker(say).then(function (w) {
 			var k = Math.max(canvas.width, canvas.height) < 1400 ? 2 : 1, c = canvas; if (k > 1) { c = I.canvas(canvas.width * k, canvas.height * k); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height); }
 			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" }).then(function () { return w.recognize(c, {}, { text: true, blocks: true }); }).then(function (r) { return keyLines(w, c, r.data, say).then(function (t) { return t; }); });
-		}).catch(function (e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); });
+		}).catch(function (e) { if (/^Reading the picture/.test(e && e.message)) throw e; ocrFail(e); });
+	};
+	/* a password in a picture: every sign is possible and there is no checksum, so it is read at two sizes, and every different reading is given
+	   back for the person to compare. Not through keyLines: that knows only the letters of a key (no dash, no 0). -> [text, ...] */
+	I.ocrPass = function (canvas, say) {
+		function prep(k) {
+			var c = I.canvas(Math.max(1, Math.round(canvas.width * k)), Math.max(1, Math.round(canvas.height * k))), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height);
+			var d = g.getImageData(0, 0, c.width, c.height), b = d.data, sum = 0, i, y; for (i = 0; i < b.length; i += 4) { y = b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11; b[i] = b[i + 1] = b[i + 2] = y; sum += y; }
+			if (sum / (b.length / 4) < 115) for (i = 0; i < b.length; i += 4) b[i] = b[i + 1] = b[i + 2] = 255 - b[i];      // light letters on a dark sheet
+			g.putImageData(d, 0, 0); return c;
+		}
+		return I.ocrWorker(say).then(function (w) {
+			var base = Math.max(0.4, Math.min(3, 1500 / canvas.width)), seen = [];
+			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" }).then(function () {
+				return [base, base * 0.66].reduce(function (p, k) { return p.then(function () { var c = prep(k); return w.recognize(c).then(function (r) { c.width = c.height = 1; I.passLines(r.data.text).forEach(function (t) { if (seen.indexOf(t) < 0) seen.push(t); }); }); }); }, Promise.resolve());
+			}).then(function () { return seen.slice(0, 8); });
+		});
+	};
+	/* the lines of a reading that can be a password; "Helper: abc" also gives "abc" */
+	I.passLines = function (text) {
+		var out = []; function add(t) { t = t.replace(/[\u2010-\u2015]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/^[\s|[\]]+|[\s|]+$/g, ""); if (t.length > 3 && /[a-z0-9]{2}/i.test(t) && out.indexOf(t) < 0) out.push(t); }
+		String(text || "").split(/\n+/).forEach(function (l) { var m = /^[^:]{2,30}:\s+(\S.*)$/.exec(l.trim()); if (m) add(m[1]); add(l); }); return out;
 	};
 	/* lines with one very long word are probably keys: each is read again alone, at several sizes, with only the letters a key can have, and the
 	   readings are put together (MESVault.fuse). A line that comes out right replaces the first reading in the text. */
@@ -978,10 +1046,10 @@ var MESBip39 = (
 	if (window.hashwasm) S.argon2 = window.hashwasm.argon2id;
 	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 	var G = window.KVRole, KINDS = { key: ["🔑", "Private key"], phrase: ["🌱", "Recovery phrase"], password: ["🔒", "Password"], ssh: ["🖥️", "SSH / server key"], note: ["📝", "Note"], file: ["📄", "File"], picture: ["🖼️", "Picture"] };
-	var PREF = "mes-keys:prefs", prefs = { idle: 5, hide: true, clip: 30, last: "" }; try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF) || "{}")); } catch (e) { }
+	var PREF = "mes-keys:prefs", prefs = { idle: 10, hide: true, clip: 30, last: "" }; try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF) || "{}")); } catch (e) { }
 	function savePrefs() { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) { } }
 	var D = null, v = null, demo = false;         // D = the vault file that is loaded (sealed), v = the open session or null
-	var ui = { view: "items", sel: "", q: "", f: "", open: null, shown: false };
+	var ui = { view: "items", sel: "", q: "", f: "", open: null, shown: false, tw: {} };
 	var last = Date.now(), quietUntil = 0, cloud = null, urls = [];
 	var phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1), ios = phone && !/Android/.test(navigator.userAgent);
 	function d8(t) { return t ? new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : ""; }
@@ -1001,16 +1069,16 @@ var MESBip39 = (
 	function win(o) {
 		var w = document.createElement("div"), from = document.activeElement; w.className = "kv-modal" + (o.cls ? " " + o.cls : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", o.title);
 		w.innerHTML = '<div class="kv-box' + (o.wide ? " is-wide" : "") + '"><div class="kv-bar"><h3>' + esc(o.title) + '</h3><button type="button" class="kv-x" data-a="x" aria-label="Close">✕</button></div><div class="kv-in">' + o.html + "</div></div>";
-		var me = { el: w, find: function (q) { return w.querySelector(q); }, close: function (val) { var i = stack.indexOf(me); if (i < 0) return; stack.splice(i, 1); w.remove(); if (o.close) o.close(val); if (from && from.isConnected) try { from.focus({ preventScroll: true }); } catch (e) { } } };
+		var me = { el: w, add: !!o.add, find: function (q) { return w.querySelector(q); }, close: function (val) { var i = stack.indexOf(me); if (i < 0) return; stack.splice(i, 1); w.remove(); if (o.close) o.close(val); if (from && from.isConnected) try { from.focus({ preventScroll: true }); } catch (e) { } } };
 		w.addEventListener("click", function (e) { if (e.target === w && !o.sticky) return me.close(); var b = e.target.closest("[data-a]"); if (!b || !w.contains(b) || b.disabled) return; var a = b.getAttribute("data-a"); if (a === "x") return me.close(); if (/^(INPUT|SELECT|TEXTAREA)$/.test(b.tagName)) return; if (o.act) o.act(a, b, me, e); });
 		w.addEventListener("submit", function (e) { e.preventDefault(); if (o.act) o.act("ok", e.target, me, e); });
 		w.addEventListener("keydown", function (e) { if (e.key !== "Tab") return; var f = [].filter.call(w.querySelectorAll("button,input,select,textarea,a[href]"), function (x) { return !x.disabled && x.getClientRects().length; }); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } });
 		DL.appendChild(w); stack.push(me); if (o.ready) o.ready(me);
 		var f = w.querySelector("[autofocus]") || (phone ? null : w.querySelector(".kv-in input:not([type=checkbox]):not([type=radio]):not([type=file]),.kv-in textarea,.kv-in button")); if (f) f.focus(); return me;
 	}
-	document.addEventListener("keydown", function (e) { if (e.key === "Escape" && stack.length && !document.querySelector(".mes-pp, #mes-pp")) { e.preventDefault(); e.stopImmediatePropagation(); stack[stack.length - 1].close(); } }, true);
+	document.addEventListener("keydown", function (e) { if (e.key === "Escape" && stack.length && !document.querySelector(".mes-pp, #mes-pp, .ss-panel:not([hidden])")) { e.preventDefault(); e.stopImmediatePropagation(); stack[stack.length - 1].close(); } }, true);
 	function ask(title, html, yes, danger) { return new Promise(function (res) { win({ title: title, html: "<div>" + html + '</div><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button type="button" class="tu-btn tu-btn--primary' + (danger ? " kv-danger" : "") + '" data-a="yes">' + esc(yes) + "</button></div>", act: function (a, b, w) { if (a === "yes") { res(true); w.close(true); } }, close: function (x) { if (!x) res(false); } }); }); }
-	function pwField(id, label, o) { o = o || {}; return '<div class="kv-f"><label for="' + id + '">' + esc(label) + '</label><div class="kv-pw"><input class="tu-input" type="password" id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore' + (o.auto ? " autofocus" : "") + '><button type="button" class="kv-eye" data-eye="' + id + '" aria-label="Show or hide what is typed">Show</button></div></div>'; }
+	function pwField(id, label, o) { o = o || {}; return '<div class="kv-f"><label for="' + id + '">' + esc(label) + '</label><div class="kv-pw"><input class="tu-input" type="password" id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore' + (o.auto ? " autofocus" : "") + ">" + (o.fresh ? "" : '<button type="button" class="kv-eye kv-pwcam" data-pwcam="' + id + '" title="Read the password with the camera" aria-label="Read the password with the camera">📷</button>') + '<button type="button" class="kv-eye" data-eye="' + id + '" aria-label="Show or hide what is typed">Show</button></div></div>'; }
 	R.addEventListener("click", function (e) { var b = e.target.closest("[data-eye]"); if (!b) return; var i = $(b.getAttribute("data-eye")), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; });
 	/* ---------- the key file (optional): a password can need a small file as well, see lib.js ----------
 	   KF_LIVE: the button that turns it on. MES Keys 1.0 can't open such a vault, so it stays off until 1.1 is out on every platform
@@ -1044,7 +1112,7 @@ var MESBip39 = (
 		var a = PW.analyze(p), sec = Math.pow(10, a.lg) / 2 / 1e5, lvl = !p ? 0 : a.lg < 9 ? 1 : a.lg < 12 ? 2 : a.lg < 15.5 ? 3 : a.lg < 19 ? 4 : 5;
 		return { lvl: lvl, lg: a.lg, word: ["", "Far too weak", "Weak", "Fair", "Strong", "Very strong"][lvl], time: PW.timeText(sec), tips: a.tips || [] };
 	}
-	function newPass(id, label) { return pwField(id, label || "Password") + '<div class="kv-meter" id="' + id + '-m" data-l="0"><i></i><i></i><i></i><i></i><i></i></div><p class="kv-hint" id="' + id + '-t">A few random words are best: easy to write down, very hard to guess.</p><div class="kv-row"><button type="button" class="tu-btn tu-btn--ghost" data-make="' + id + '">🎲 Make a passphrase for me</button></div>' + pwField(id + "2", "The same password again") + '<p class="kv-hint" id="' + id + '-s"></p>'; }
+	function newPass(id, label) { return pwField(id, label || "Password", { fresh: true }) + '<div class="kv-meter" id="' + id + '-m" data-l="0"><i></i><i></i><i></i><i></i><i></i></div><p class="kv-hint" id="' + id + '-t">A few random words are best: easy to write down, very hard to guess.</p><div class="kv-row"><button type="button" class="tu-btn tu-btn--ghost" data-make="' + id + '">🎲 Make a passphrase for me</button></div>' + pwField(id + "2", "The same password again", { fresh: true }) + '<p class="kv-hint" id="' + id + '-s"></p>'; }
 	R.addEventListener("click", function (e) { var b = e.target.closest("[data-make]"); if (!b) return; var id = b.getAttribute("data-make"), p = PW.passphrase({ words: 7, sep: "-" }); [id, id + "2"].forEach(function (x, n) { var i = $(x); i.value = n ? "" : p; i.type = "text"; var y = R.querySelector('[data-eye="' + x + '"]'); if (y) y.textContent = "Hide"; i.dispatchEvent(new Event("input", { bubbles: true })); }); $(id).focus(); toast("Write it on paper now, then type it once more."); });
 	R.addEventListener("input", function (e) {
 		var id = (e.target.id || "").replace(/2$/, ""), m = $(id + "-m"); if (!m) return; var p = $(id).value, s = strength(p), q = $(id + "2").value; m.setAttribute("data-l", s.lvl);
@@ -1121,19 +1189,24 @@ var MESBip39 = (
 		var was = !!v; v = null; dropOpen(); ui.sel = ""; ui.q = ""; while (stack.length) stack[stack.length - 1].close(); stopPrint(); I.forget(); G.forget(); if (demo) { demo = false; D = null; }
 		if (was) { clipClear(); if (X.shield) X.shield(false); } if (!silent) { draw(); if (why) toast(why); }
 	}
-	["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (k) { window.addEventListener(k, function () { last = Date.now(); }, { capture: true, passive: true }); });
+	["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "dragover", "drop"].forEach(function (k) { window.addEventListener(k, function () { last = Date.now(); }, { capture: true, passive: true }); });
 	/* a file window, the camera app or a sign-in covers the page: that is not "gone" */
 	function quiet(ms) { quietUntil = Date.now() + (ms || 180000); }
 	var hidAt = 0;
 	document.addEventListener("visibilitychange", function () { if (document.hidden) { hidAt = Date.now(); return; } var gone = hidAt ? Date.now() - hidAt : 0; hidAt = 0; tick(gone); });
 	/* leaving the page locks AND draws the locked screen: the browser may keep the page as it is and show it again later (back button, tab groups) */
 	window.addEventListener("pagehide", function () { if (v && !D.loose) lock(); }); window.addEventListener("pageshow", function (e) { if (!e.persisted) return; if (v) lock("Locked."); else if (D) draw(); });
+	/* how long the vault stays open without use. While something is being put in (its window is open) at least 15 minutes, because then you are
+	   busy in other windows too; whoever chose less than 5 minutes means it. */
+	var TIMES = [[1, "1 minute"], [2, "2 minutes"], [5, "5 minutes"], [10, "10 minutes"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [120, "2 hours"], [0, "Never (not safe)"]];
+	function adding() { return prefs.idle >= 5 && stack.some(function (w) { return w.add; }); }
+	function idleMs() { return (adding() ? Math.max(15, prefs.idle) : prefs.idle) * 60000; }
 	function tick(gone) {
 		if (!v) { if (R.classList.contains("is-open")) draw(); return; }      // never an open screen without an open vault
-		var now = Date.now(); if (hidAt && !gone) gone = now - hidAt;
-		if (prefs.hide && gone > 20000 && now > quietUntil) return lock("Locked, because you left the app.");
-		if (prefs.idle && now - last > prefs.idle * 60000) return lock("Locked after " + many(prefs.idle, "minute") + " without use.");
-		var e = $("kv-left"); if (e && prefs.idle) { var s = Math.max(0, Math.round((prefs.idle * 60000 - (now - last)) / 1000)); e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+		barNow(); var now = Date.now(); if (hidAt && !gone) gone = now - hidAt;
+		if (prefs.hide && gone > 20000 && now > quietUntil && !adding()) return lock("Locked, because you left the app.");
+		if (prefs.idle && now - last > idleMs()) return lock("Locked after " + many(idleMs() / 60000, "minute") + " without use.");
+		var e = $("kv-left"); if (e && prefs.idle) { var s = Math.max(0, Math.round((idleMs() - (now - last)) / 1000)); e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
 	}
 	setInterval(tick, 1000);
 	window.addEventListener("beforeunload", function (e) { if (D && D.loose) { e.preventDefault(); e.returnValue = ""; } });
@@ -1188,7 +1261,7 @@ var MESBip39 = (
 	function unlock(secret) { return S.open(D.file, secret, KFS).then(function (s) { opened(s); }); }
 	var pend = null, pendAt = 0;
 	function opened(s) {
-		v = s; last = Date.now(); ui.view = "items"; ui.f = ""; if (X.shield) X.shield(true); draw(); if (cloud && D.__mcl) cloud.check(D); later();
+		v = s; last = Date.now(); ui.view = "items"; ui.f = ""; if (X.shield) X.shield(true); draw(); if (cloud && D.__mcl) { cloud.check(D); if (!demo && D.cloudSum !== D.file.sum) cloud.changed(D); } later();      // a change from just before the program was closed
 		if (s.warnings.length) win({ title: "Something is wrong with this file", html: s.warnings.map(function (w) { return "<p>⚠️ " + esc(w.msg) + "</p>"; }).join("") + "<p>The vault is open so that you can save what is there. Compare it with another copy (USB or paper) before you trust it.</p>" });
 	}
 	function bioOpen() { X.bio.get(D.file.id).then(function (b) { if (b) return unlock(b); }).catch(function (e) { if (e && e.code === "wrong") toast("This phone's key was removed from the vault. Use the password.", true); else oops(e); }); }
@@ -1201,33 +1274,77 @@ var MESBip39 = (
 		var l = D.__mcl, w = l ? (l.p === "file" ? "file " + l.name : { onedrive: "OneDrive", dropbox: "Dropbox", gdrive: "Google Drive" }[l.p]) : "", bad = l && l.code; if (bad) return '<button type="button" class="kv-chip is-bad" data-a="cloud">⚠ ' + esc(l.code === "perm" ? "Allow the file again" : l.code === "auth" ? "Sign in again" : l.err || "Not saved") + "</button>";
 		return '<button type="button" class="kv-chip is-ok" data-a="places">✓ ' + (D.here ? "In this app" : "") + (w ? (D.here ? " + " : "Kept in ") + esc(w) : "") + "</button>";
 	}
+	/* autosave, always in sight above the tabs: off = one button to turn it on, on = where and whether the last change is there */
+	var barWas = "";
+	function autoBar() {
+		if (demo || !cloud || X.noFs) return ""; var l = D.__mcl, on = l && cloud.auto(), w = l && ({ onedrive: "OneDrive", dropbox: "Dropbox", gdrive: "Google Drive" }[l.p] || "file"), bad = l && l.code, done = l && D.cloudSum === D.file.sum, can = window.showSaveFilePicker || !X.noCloud; if (!l && !can) return "";
+		return '<div class="kv-auto' + (bad ? " is-bad" : on ? " is-on" : "") + '"><i aria-hidden="true">' + (bad ? "⚠️" : "☁️") + "</i><span><b>" + (bad ? "Autosave needs you" : on ? "Autosave is on" : "Autosave is off") + "</b> <small>" + (bad ? esc(l.code === "perm" ? "Allow the file again: " + l.name : l.code === "auth" ? "Sign in to " + w + " again" : l.err || "The last change was not saved") : l ? esc((w === "file" ? "" : w + ": ") + l.name) + (done ? " · ✓ everything is saved" : on ? " · saving…" : " · <b>the last changes are not in it yet</b>") : X.desk ? "Keep this vault in a file in your OneDrive, iCloud Drive or Dropbox folder. Every change is then saved there, locked." : "Keep this vault in OneDrive, Dropbox, Google Drive or a file. Every change is then saved there, locked.") + "</small></span>" + btn(on || bad ? "cloud" : "autosave", bad ? "Fix it" : on ? "Change" : "Turn on autosave", on && !bad ? "" : "tu-btn--primary") + "</div>";
+	}
+	function barNow() { var e = A.querySelector(".kv-auto"), h = e ? autoBar() : ""; if (h && h !== barWas) { barWas = h; e.outerHTML = h; } }
 	function drawOpen() {
 		var t = document.activeElement, keepQ = t && t.id === "kv-q", b = lastBackup(), n = v.index.items.length;
-		A.innerHTML = '<div class="kv-top"><b class="kv-name">🔓 ' + esc(v.index.name) + "</b>" + saveChip() + net() + '<span class="kv-sp"></span><button type="button" class="tu-btn tu-btn--primary kv-locknow" data-a="lock">🔒 Lock now' + (prefs.idle ? ' <small id="kv-left"></small>' : "") + "</button></div>" +
+		A.innerHTML = '<div class="kv-top"><b class="kv-name">🔓 ' + esc(v.index.name) + "</b>" + (D.__mcl && !demo && cloud && !X.noFs ? "" : saveChip()) + net() + '<span class="kv-sp"></span><button type="button" class="tu-btn tu-btn--primary kv-locknow" data-a="lock">🔒 Lock now</button><button type="button" class="tu-btn tu-btn--ghost kv-time" data-a="locktime" aria-label="Change when the vault locks by itself">⏱ ' + (prefs.idle ? '<span id="kv-left"></span>' : "Never") + ' <i aria-hidden="true">▾</i></button></div>' + (barWas = autoBar()) +
 			'<div class="kv-tabs" role="tablist">' + VIEWS.map(function (x) { return '<button type="button" role="tab" data-v="' + x[0] + '" aria-selected="' + (ui.view === x[0]) + '"><i>' + x[1] + "</i> <span>" + x[2] + "</span></button>"; }).join("") + "</div>" +
-			(!demo && n && Date.now() - b > 365 * 864e5 && ui.view === "items" ? '<div class="kv-banner"><span>' + (b ? "⏰ The last checked backup is from " + d8(b) + ". Check it once a year: paper fades and USB sticks die." : "💾 There is no backup outside this phone yet. If the phone is lost or the app is deleted, everything here is gone.") + "</span>" + btn("backup", b ? "Check a backup" : "Make a backup", "tu-btn--primary") + "</div>" : "") +
+			(!demo && n && Date.now() - b > 365 * 864e5 && ui.view === "items" ? '<div class="kv-banner"><span>' + (b ? "⏰ The last checked backup is from " + d8(b) + ". Check it once a year: paper fades and USB sticks die." : D.__mcl && cloud && cloud.auto() ? "💾 Autosave keeps one copy, and every mistake is saved there too. Make a separate backup on a USB stick or paper." : "💾 There is no backup outside this phone yet. If the phone is lost or the app is deleted, everything here is gone.") + "</span>" + btn("backup", b ? "Check a backup" : "Make a backup", "tu-btn--primary") + "</div>" : "") +
 			'<div class="kv-view" id="kv-view"></div>';
 		({ items: vItems, places: vPlaces, backup: vBackup, pass: vPass, set: vSet }[ui.view])($("kv-view")); tick(); if (keepQ && $("kv-q")) { $("kv-q").focus({ preventScroll: true }); $("kv-q").setSelectionRange(99, 99); }
 	}
-	function folders() { var o = {}; v.index.items.forEach(function (i) { if (i.folder) o[i.folder] = (o[i.folder] || 0) + 1; }); return Object.keys(o).sort(function (a, b) { return a.localeCompare(b); }).map(function (k) { return [k, o[k]]; }); }
+	/* ---------- folders: paths like "Hive/mes", see lib.js ---------- */
+	function fp(p) { return S.folderName(p).replace(/\//g, " / "); }
+	function inF() { return ui.f.slice(0, 2) === "d:" ? ui.f.slice(2) : ""; }      // the folder that is open in the list
+	/* the folders beside the list: with many of them only the top ones and the way to the chosen one are open, until an arrow is pressed */
+	function sideFolders() {
+		var t = S.folderTree(v), cur = inF(), open = function (p) { return p in ui.tw ? ui.tw[p] : t.length <= 12 || cur === p || cur.indexOf(p + "/") === 0; };
+		return t.filter(function (f) { var a = f.path.split("/"); for (var i = 1; i < a.length; i++) if (!open(a.slice(0, i).join("/"))) return false; return true; }).map(function (f) {
+			var kids = t.some(function (x) { return x.path.indexOf(f.path + "/") === 0; }), o = open(f.path);
+			return '<div class="kv-fd' + (cur.indexOf(f.path + "/") === 0 ? " is-way" : "") + '" data-d="' + Math.min(f.depth, 5) + '">' + (kids ? '<button type="button" class="kv-tw" data-tw="' + esc(f.path) + '" aria-expanded="' + o + '" aria-label="' + (o ? "Close " : "Open ") + esc(f.name) + '">' + (o ? "▾" : "▸") + "</button>" : '<i class="kv-tw0"></i>') + '<button type="button" class="kv-fil" data-f="d:' + esc(f.path) + '" aria-pressed="' + (cur === f.path) + '">📁 ' + esc(f.name) + " <small>" + f.all + "</small></button></div>";
+		}).join("");
+	}
+	function folderOpts(cur, none, skip) { return '<option value="">' + none + "</option>" + S.folderTree(v).filter(function (f) { return !skip || f.path !== skip && f.path.indexOf(skip + "/") !== 0; }).map(function (f) { return '<option value="' + esc(f.path) + '"' + (f.path === cur ? " selected" : "") + ">" + esc(fp(f.path)) + "</option>"; }).join(""); }
+	function longSelect(s) { if (s && s.options.length >= 10 && window.MESSelect) window.MESSelect.enhance(s, { placeholder: "Search folders…", noun: "folders" }); }
+	/* a new folder (path = ""), or another name or place for one */
+	function folderWin(path) {
+		var a = path.split("/"), name = path ? a.pop() : "", up = path ? a.join("/") : inF();
+		win({ title: path ? "Rename or move the folder" : "Add a folder", html: '<form><div class="kv-f"><label for="kv-dn">Name</label><input class="tu-input" id="kv-dn" maxlength="60" autocomplete="off" spellcheck="false" autofocus placeholder="for example: Hive" value="' + esc(name) + '"></div><div class="kv-f"><label for="kv-di">Inside</label><select class="tu-select" id="kv-di">' + folderOpts(up, "Nothing: at the top", path) + '</select></div><p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + (path ? "Save" : "Add the folder") + "</button></div></form>",
+			ready: function (w) { longSelect(w.find("#kv-di")); },
+			act: function (x, b, w) {
+				if (x !== "ok") return; var n = S.folderName(w.find("#kv-dn").value), i = w.find("#kv-di").value, to = (i ? i + "/" : "") + n, er = w.find(".kv-err"); if (!n) { er.textContent = "Give the folder a name."; return; }
+				try { if (path) to = S.moveFolder(v, path, to); else { var fit = S.folderFit(v, to); if (S.folderTree(v).some(function (f) { return f.path === fit; })) throw new Error("There is already a folder with this name here."); to = S.addFolder(v, to); } } catch (e) { er.textContent = e.message; return; }
+				w.close(true); dropOpen(); ui.view = "items"; ui.sel = ""; ui.q = ""; ui.f = "d:" + to; save(path ? "Saved." : "Folder added.").catch(oops);
+			} });
+	}
+	function folderDel(path) {
+		var f = S.folderTree(v).filter(function (x) { return x.path === path; })[0], up = path.split("/").slice(0, -1).join("/"); if (!f) return;
+		ask("Remove the folder?", "<p><b>" + esc(fp(path)) + "</b></p><p>" + (f.all ? "Only the folder goes. " + (f.all === 1 ? "The item" : "The " + f.all + " items") + " in it " + (f.all === 1 ? "is" : "are") + " kept and " + (f.all === 1 ? "moves" : "move") + " " + (up ? "to <b>" + esc(fp(up)) + "</b>" : "to the top, outside any folder") + "." : "It holds no items.") + "</p>", "Remove the folder").then(function (y) { if (!y || !v) return; S.dropFolder(v, path); dropOpen(); ui.sel = ""; ui.f = up ? "d:" + up : ""; return save("Folder removed."); }).catch(oops);
+	}
+	/* many items into another folder at once; inside a folder only its own items are offered */
+	function moveWin() {
+		var cur = inF(), one = ui.sel; chooser("Move items to a folder", "<p>" + (cur ? "These are the items in <b>" + esc(fp(cur)) + "</b>. " : "") + "Tick the ones to move, then choose the folder below.</p>", folderField("", "Move to"), "Move them", function (ids, w) {
+			var to = folderVal(w); if (to) to = S.addFolder(v, to); ids.forEach(function (id) { var i = S.find(v, id); if (i) { i.folder = to; i.edited = Math.max(Date.now(), i.edited + 1); } }); w.close(true); dropOpen(); ui.sel = ""; ui.q = ""; ui.f = to ? "d:" + to : ""; return save(many(ids.length, "item") + " moved.");
+		}, { only: function (i) { return !cur || S.inFolder(i, cur); }, on: function (i) { return i.id === one; }, say: function (i) { return [fp(i.folder), i.acct].filter(Boolean).join(" · "); }, ready: folderReady });
+	}
 	function tags() { var o = {}; v.index.items.forEach(function (i) { (i.tags || []).forEach(function (t) { o[t] = (o[t] || 0) + 1; }); }); return Object.keys(o).sort().map(function (k) { return [k, o[k]]; }); }
 	function vItems(el) {
 		var c = function (f, t, n) { return '<button type="button" class="kv-fil" data-f="' + esc(f) + '" aria-pressed="' + (ui.f === f) + '">' + t + " <small>" + n + "</small></button>"; }, ks = {}; v.index.items.forEach(function (i) { ks[i.kind] = (ks[i.kind] || 0) + 1; });
-		el.innerHTML = '<div class="kv-tools"><input type="search" class="tu-input" id="kv-q" placeholder="Search names, folders, tags" aria-label="Search" autocomplete="off" spellcheck="false" value="' + esc(ui.q) + '">' + btn("text", "✍️ Type or paste", "tu-btn--primary") + btn("file", "📄 File or PDF", "tu-btn--primary") + btn("photo", "📷 Photo or QR code", "tu-btn--primary") + "</div>" +
-			'<div class="kv-main' + (ui.sel ? " has-sel" : "") + '"><nav class="kv-side" aria-label="Folders">' + c("", "All", v.index.items.length) + [["new", "🟢 In use"], ["old", "🗄 Old"]].map(function (e) { var n = v.index.items.filter(function (i) { return i.era === e[0]; }).length; return n ? c("e:" + e[0], e[1], n) : ""; }).join("") + folders().map(function (f) { return c("d:" + f[0], "📁 " + esc(f[0]), f[1]); }).join("") + Object.keys(KINDS).filter(function (k) { return ks[k]; }).map(function (k) { return c("k:" + k, KINDS[k][0] + " " + KINDS[k][1], ks[k]); }).join("") + tags().map(function (t) { return c("t:" + t[0], "# " + esc(t[0]), t[1]); }).join("") + '</nav><div class="kv-list" id="kv-list"></div><section class="kv-det" id="kv-det" aria-live="polite"></section></div>';
+		el.innerHTML = '<div class="kv-tools"><input type="search" class="tu-input" id="kv-q" placeholder="Search names, folders, tags" aria-label="Search" autocomplete="off" spellcheck="false" value="' + esc(ui.q) + '">' + btn("text", "✍️ Type or paste", "tu-btn--primary") + btn("file", "📄 File or PDF", "tu-btn--primary") + btn("photo", "📷 Photo or QR code", "tu-btn--primary") + btn("fadd", "📁 Add folder") + (v.index.items.length ? btn("fmove", "📂 Move items") : "") + "</div>" +
+			'<div class="kv-main' + (ui.sel ? " has-sel" : "") + '"><nav class="kv-side" aria-label="Folders">' + c("", "All", v.index.items.length) + [["new", "🟢 In use"], ["old", "🗄 Old"]].map(function (e) { var n = v.index.items.filter(function (i) { return i.era === e[0]; }).length; return n ? c("e:" + e[0], e[1], n) : ""; }).join("") + sideFolders() + Object.keys(KINDS).filter(function (k) { return ks[k]; }).map(function (k) { return c("k:" + k, KINDS[k][0] + " " + KINDS[k][1], ks[k]); }).join("") + tags().map(function (t) { return c("t:" + t[0], "# " + esc(t[0]), t[1]); }).join("") + '</nav><div class="kv-list" id="kv-list"></div><section class="kv-det" id="kv-det" aria-live="polite"></section></div>';
 		drawList(); drawItem();
 	}
 	function drawList() {
-		var l = $("kv-list"); if (!l) return; var q = ui.q.trim().toLowerCase(), f = ui.f, x = f.slice(2);
-		var a = v.index.items.filter(function (i) { return (!f || (f[0] === "e" ? (i.era || "") === x : f[0] === "d" ? i.folder === x : f[0] === "k" ? i.kind === x : (i.tags || []).indexOf(x) >= 0)) && (!q || [i.title, i.folder, i.fname, i.acct, (i.tags || []).join(" "), (KINDS[i.kind] || [])[1]].join(" ").toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0) || (a.era === "old" ? 1 : 0) - (b.era === "old" ? 1 : 0) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
-		l.innerHTML = a.length ? a.map(function (i) { return '<button type="button" class="kv-it' + (i.era === "old" ? " is-old" : "") + '" data-i="' + i.id + '" aria-current="' + (ui.sel === i.id) + '"><i>' + (KINDS[i.kind] || KINDS.note)[0] + "</i><span><b>" + (i.star ? "⭐ " : "") + esc(i.title) + "</b><small>" + esc([i.folder, i.fname && i.fname !== i.title ? i.fname : "", i.data ? kb(i.size) : "", d8(i.edited)].filter(Boolean).join(" · ")) + "</small></span>" + eraTag(i) + (i.own ? '<em title="Has its own password">🔐</em>' : "") + "</button>"; }).join("") :
-			v.index.items.length ? '<p class="kv-empty">Nothing matches.</p>' : '<div class="kv-empty"><p><b>The vault is empty.</b></p><p>Drop files here, paste a key, or take a photo. From a PDF or a photo, just the keys can be picked out.</p></div>'; if (unknown().length) l.insertAdjacentHTML("beforeend", '<div class="kv-more">' + btn("findout", "🏷 What are these keys?") + "</div>");
+		var l = $("kv-list"); if (!l) return; var q = ui.q.trim().toLowerCase(), f = ui.f, x = f.slice(2), cur = inF(), head = "", kids = [];
+		if (cur) {      // inside a folder: the way to it, its folders, then its own items; a search looks through everything below it
+			var tree = S.folderTree(v), way = cur.split("/"); head = '<div class="kv-way"><div><button type="button" class="kv-link" data-f="">All</button>' + way.map(function (n, k) { return " › " + (k < way.length - 1 ? '<button type="button" class="kv-link" data-f="d:' + esc(way.slice(0, k + 1).join("/")) + '">' + esc(n) + "</button>" : "<b>" + esc(n) + "</b>"); }).join("") + '</div><div class="kv-row">' + btn("fadd", "➕ Folder in here") + btn("fren", "✏️ Rename or move") + btn("fdel", "🗑 Remove") + "</div></div>";
+			if (!q) kids = tree.filter(function (t) { return t.path.indexOf(cur + "/") === 0 && t.depth === way.length; });
+		}
+		var a = v.index.items.filter(function (i) { return (!f || (f[0] === "e" ? (i.era || "") === x : f[0] === "d" ? (q ? S.inFolder(i, x) : S.folderName(i.folder) === x) : f[0] === "k" ? i.kind === x : (i.tags || []).indexOf(x) >= 0)) && (!q || [i.title, i.folder, fp(i.folder), i.fname, i.acct, (i.tags || []).join(" "), (KINDS[i.kind] || [])[1]].join(" ").toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return (b.star ? 1 : 0) - (a.star ? 1 : 0) || (a.era === "old" ? 1 : 0) - (b.era === "old" ? 1 : 0) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
+		l.innerHTML = head + kids.map(function (t) { return '<button type="button" class="kv-it kv-sub" data-f="d:' + esc(t.path) + '"><i>📁</i><span><b>' + esc(t.name) + "</b><small>" + many(t.all, "item") + "</small></span><em>›</em></button>"; }).join("") + (a.length ? a.map(function (i) { return '<button type="button" class="kv-it' + (i.era === "old" ? " is-old" : "") + '" data-i="' + i.id + '" aria-current="' + (ui.sel === i.id) + '"><i>' + (KINDS[i.kind] || KINDS.note)[0] + "</i><span><b>" + (i.star ? "⭐ " : "") + esc(i.title) + "</b><small>" + esc([cur && !q ? "" : fp(i.folder), i.fname && i.fname !== i.title ? i.fname : "", i.data ? kb(i.size) : "", d8(i.edited)].filter(Boolean).join(" · ")) + "</small></span>" + eraTag(i) + (i.own ? '<em title="Has its own password">🔐</em>' : "") + "</button>"; }).join("") :
+			kids.length ? "" : cur && !q ? '<p class="kv-empty">This folder is empty. Drop files here, or use the buttons above.</p>' : v.index.items.length ? '<p class="kv-empty">Nothing matches.</p>' : '<div class="kv-empty"><p><b>The vault is empty.</b></p><p>Drop files here, paste a key, or take a photo. From a PDF or a photo, just the keys can be picked out.</p></div>'); if (unknown().length) l.insertAdjacentHTML("beforeend", '<div class="kv-more">' + btn("findout", "🏷 What are these keys?") + "</div>");
 	}
 	function eraTag(i) { return i.era === "new" ? '<em class="kv-era is-new">In use</em>' : i.era === "old" ? '<em class="kv-era is-gone">Old</em>' : ""; }
 	function dots(n) { return "•".repeat(Math.min(24, Math.max(8, n))); }
 	function drawItem() {
 		var el = $("kv-det"); if (!el) return; var i = ui.sel && S.find(v, ui.sel); if (!i) { ui.sel = ""; el.innerHTML = '<p class="kv-empty">' + (v.index.items.length ? "Choose an item to see it." : "") + "</p>"; return; }
-		var o = ui.open, h = '<div class="kv-dh"><button type="button" class="tu-btn tu-btn--ghost kv-back" data-a="back">‹ List</button><h3>' + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + "</h3>" + eraTag(i) + "</div>" + '<p class="kv-mut">' + esc([i.folder && "📁 " + i.folder, (i.tags || []).map(function (t) { return "#" + t; }).join(" "), "Changed " + d8(i.edited)].filter(Boolean).join(" · ")) + "</p>";
+		var o = ui.open, h = '<div class="kv-dh"><button type="button" class="tu-btn tu-btn--ghost kv-back" data-a="back">‹ List</button><h3>' + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + "</h3>" + eraTag(i) + "</div>" + '<p class="kv-mut">' + esc([i.folder && "📁 " + fp(i.folder), (i.tags || []).map(function (t) { return "#" + t; }).join(" "), "Changed " + d8(i.edited)].filter(Boolean).join(" · ")) + "</p>";
 		if (!o || o.id !== i.id) { el.innerHTML = h + (i.own ? "<p>🔐 This item has its own password.</p>" + btn("itemopen", "Open the item", "tu-btn--primary") : '<p class="kv-mut">Opening…</p>'); if (!i.own) openItem(i); return; }
 		var x = o.head, row = function (lab, val, key) { return val ? '<div class="kv-val"><small>' + lab + "</small><code>" + esc(val) + '</code><button type="button" class="tu-btn tu-btn--ghost" data-copy="' + key + '">Copy</button></div>' : ""; };
 		var ab = x.about && x.secret && x.about.of === G.id(x.secret) ? x.about : null;
@@ -1251,32 +1368,49 @@ var MESBip39 = (
 	function pdfPass(again) { return askPass("This PDF has a password", "<p>" + (again ? "That was not it. " : "") + "The PDF's own password is needed to read it.</p>", function (p) { return p; }, "Read it").then(function (r) { return r ? r[0] : null; }); }
 
 	/* ---------- add and edit ---------- */
-	function folderField(val) { return '<div class="kv-f"><label for="kv-fo">Folder (optional)</label><input class="tu-input" id="kv-fo" list="kv-fol" autocomplete="off" maxlength="60" placeholder="for example: Server" value="' + esc(val || "") + '"><datalist id="kv-fol">' + folders().map(function (f) { return '<option value="' + esc(f[0]) + '">'; }).join("") + "</datalist></div>"; }
+	/* where it goes: the folders used last as buttons, all of them in a list, or a new one (inside the chosen one). In the window: ready: folderReady, then folderVal(w). */
+	function folderField(val, label) {
+		val = S.folderName(val); var rec = S.recentFolders(v, 5); if (val && rec.indexOf(val) < 0) rec.unshift(val);
+		return '<div class="kv-f kv-fold"><label for="kv-fo">' + (label || "Folder (optional)") + "</label>" + (rec.length ? '<div class="kv-rec" role="group" aria-label="Folders used last"><small>Used last:</small>' + rec.map(function (p) { return '<button type="button" class="kv-chip" data-fo="' + esc(p) + '" aria-pressed="' + (p === val) + '">📁 ' + esc(fp(p)) + "</button>"; }).join("") + "</div>" : "") +
+			'<div class="kv-fr"><select class="tu-select" id="kv-fo">' + folderOpts(val, "No folder") + '</select><button type="button" class="tu-btn tu-btn--ghost" data-fonew aria-expanded="false">➕ New folder</button></div><div class="kv-fnew" hidden><label for="kv-fn">Name of the new folder</label><input class="tu-input" id="kv-fn" maxlength="120" autocomplete="off" spellcheck="false" placeholder="for example: Hive"></div><p class="kv-hint kv-fsay" aria-live="polite" hidden></p></div>';
+	}
+	function folderReady(w) { var x = w.find ? w.find("#kv-fo") : null; if (x) { longSelect(x); folderSay(x.closest(".kv-fold")); } }
+	function folderVal(w) { var b = w.find(".kv-fold"), n = b.querySelector(".kv-fnew").hidden ? "" : S.folderName(b.querySelector("#kv-fn").value), s = b.querySelector("#kv-fo").value; return S.folderFit(v, (s ? s + "/" : "") + n); }
+	function folderSay(b) {
+		if (!v || !b) return; var s = b.querySelector("#kv-fo").value, nw = b.querySelector(".kv-fnew"), to = folderVal({ find: function () { return b; } }), p = b.querySelector(".kv-fsay"), isNew = to && !S.folderTree(v).some(function (f) { return f.path === to; });
+		[].forEach.call(b.querySelectorAll("[data-fo]"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-fo") === s); }); nw.firstChild.textContent = s ? "Name of the new folder in " + fp(s) : "Name of the new folder"; p.hidden = !isNew; p.textContent = isNew ? "New folder: " + fp(to) : "";
+	}
+	R.addEventListener("click", function (e) {
+		var b = e.target.closest("[data-fo],[data-fonew]"), f = b && b.closest(".kv-fold"); if (!f) return; var s = f.querySelector("#kv-fo"), n = f.querySelector(".kv-fnew");
+		if (b.hasAttribute("data-fonew")) { n.hidden = !n.hidden; b.setAttribute("aria-expanded", !n.hidden); b.textContent = n.hidden ? "➕ New folder" : "✕ No new folder"; if (!n.hidden) f.querySelector("#kv-fn").focus(); } else s.value = s.value === b.getAttribute("data-fo") ? "" : b.getAttribute("data-fo");
+		s.dispatchEvent(new Event("change", { bubbles: true }));
+	});
+	["input", "change"].forEach(function (k) { R.addEventListener(k, function (e) { if (/^kv-f[on]$/.test(e.target.id)) folderSay(e.target.closest(".kv-fold")); }); });
 	function editText(i, o, preset) {
 		var x = o ? o.head : { secret: preset || "" }, file = o && o.data.length, kind = i ? i.kind : "key", touched = !!i;
-		win({ title: i ? "Edit" : "Type or paste a secret", sticky: true, html: "<form>" + (file ? "" : '<div class="kv-f"><label for="kv-s">The secret</label><textarea class="tu-input kv-ta" id="kv-s" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" data-lpignore="true" placeholder="Paste a private key, a recovery phrase, a password or an SSH key">' + esc(x.secret) + '</textarea><p class="kv-hint" id="kv-what"></p></div>') +
+		win({ title: i ? "Edit" : "Type or paste a secret", sticky: true, add: true, html: "<form>" + (file ? "" : '<div class="kv-f"><label for="kv-s">The secret</label><textarea class="tu-input kv-ta" id="kv-s" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-gramm="false" data-lpignore="true" placeholder="Paste a private key, a recovery phrase, a password or an SSH key">' + esc(x.secret) + '</textarea><p class="kv-hint" id="kv-what"></p></div>') +
 			'<div class="kv-two"><div class="kv-f"><label for="kv-t">Name</label><input class="tu-input" id="kv-t" maxlength="120" autocomplete="off" spellcheck="false" placeholder="for example: Witness owner key" value="' + esc(i ? i.title : "") + '"></div><div class="kv-f"><label for="kv-k">Kind</label><select class="tu-select" id="kv-k">' + Object.keys(KINDS).filter(function (k) { return file ? /file|picture/.test(k) : !/file|picture/.test(k); }).map(function (k) { return '<option value="' + k + '"' + (k === kind ? " selected" : "") + ">" + KINDS[k][0] + " " + KINDS[k][1] + "</option>"; }).join("") + "</select></div></div>" +
-			'<div class="kv-two">' + folderField(i ? i.folder : ui.f[0] === "d" ? ui.f.slice(2) : "") + '<div class="kv-f"><label for="kv-g">Tags (optional, with commas)</label><input class="tu-input" id="kv-g" autocomplete="off" value="' + esc(i ? (i.tags || []).join(", ") : "") + '"></div></div>' +
+			folderField(i ? i.folder : inF()) + '<div class="kv-f"><label for="kv-g">Tags (optional, with commas)</label><input class="tu-input" id="kv-g" autocomplete="off" value="' + esc(i ? (i.tags || []).join(", ") : "") + '"></div>' +
 			"<details" + (x.user || x.url || x.notes ? " open" : "") + '><summary>User name, address, notes</summary><div class="kv-two"><div class="kv-f"><label for="kv-u">User name</label><input class="tu-input" id="kv-u" autocomplete="off" spellcheck="false" data-lpignore="true" value="' + esc(x.user) + '"></div><div class="kv-f"><label for="kv-w">Website or server address</label><input class="tu-input" id="kv-w" autocomplete="off" spellcheck="false" value="' + esc(x.url) + '"></div></div><div class="kv-f"><label for="kv-n">Notes</label><textarea class="tu-input" id="kv-n" rows="3" spellcheck="false" data-gramm="false">' + esc(x.notes) + "</textarea></div></details>" +
 			'<p class="kv-hint">The name, folder and tags can be read by anyone who opens the vault. Do not write the secret itself into them.</p><p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">Save</button></div></form>',
 			ready: function (w) {
-				var s = w.find("#kv-s"), k = w.find("#kv-k"), t = w.find("#kv-t"); if (!s) return; k.addEventListener("change", function () { touched = true; });
+				folderReady(w); var s = w.find("#kv-s"), k = w.find("#kv-k"), t = w.find("#kv-t"); if (!s) return; k.addEventListener("change", function () { touched = true; });
 				var look = function () { var c = S.classify(s.value), h = w.find("#kv-what"); h.className = "kv-hint"; if (!c) { h.textContent = ""; return; } if (!touched) k.value = c.kind; t.placeholder = c.title; h.textContent = c.sure ? "✓ Looks like: " + c.title + ". Its built-in check passes." : c.sure === false ? "⚠ Looks like: " + c.title + ", but its built-in check fails. Is a letter missing or wrong?" : "Looks like: " + c.title + "."; if (c.sure === false) h.className = "kv-warnline"; }; s.addEventListener("input", look); if (preset) look();
 			},
 			act: function (a, b, w) {
 				if (a !== "ok") return; var s = w.find("#kv-s"), sec = s ? s.value.replace(/^\s*\n|\s+$/g, "") : x.secret, k = w.find("#kv-k").value, c = s && S.classify(sec), t = w.find("#kv-t").value.trim() || (c && c.title) || (!i && KINDS[k][1]) || ""; if (k === "ssh" && sec) sec += "\n"; else if (k !== "note" && s) sec = sec.trim();
 				if (s && !sec) { w.find(".kv-err").textContent = "Type or paste the secret first."; return; } if (!t) { w.find(".kv-err").textContent = "Give it a name."; return; }
-				var meta = { title: t, kind: k, folder: w.find("#kv-fo").value.trim(), tags: w.find("#kv-g").value.split(",").map(function (g) { return g.trim().replace(/^#/, ""); }).filter(Boolean), sure: c ? c.sure : null }; if (i) { meta.id = i.id; if (file || sec === x.secret) delete meta.sure; else { meta.fixed = 0; meta.role = meta.k = meta.set = meta.look = undefined; } }
-				var head = Object.assign({}, x, { secret: sec || undefined, user: w.find("#kv-u").value.trim() || undefined, url: w.find("#kv-w").value.trim() || undefined, notes: w.find("#kv-n").value.trim() || undefined }); if (!file && sec !== x.secret) { var sh = k === "ssh" && G.ssh(sec); head.about = sh ? whoHead({ about: sh }) : undefined; if (sh) meta.k = sh.of; } b.querySelector(".tu-btn--primary").disabled = true;
-				S.putItem(v, meta, head, o ? o.data : null, o ? o.pass : "").then(function (it) { w.close(true); dropOpen(); ui.sel = it.id; if (o && o.pass) ui.open = { id: it.id, head: head, data: o.data, pass: o.pass }; if (!i) { ui.f = ""; ui.q = ""; } return save("Saved."); }).catch(oops);
+				var meta = { title: t, kind: k, folder: folderVal(w), tags: w.find("#kv-g").value.split(",").map(function (g) { return g.trim().replace(/^#/, ""); }).filter(Boolean), sure: c ? c.sure : null }; if (i) { meta.id = i.id; if (file || sec === x.secret) delete meta.sure; else { meta.fixed = 0; meta.role = meta.k = meta.set = meta.look = undefined; } }
+				var head = Object.assign({}, x, { secret: sec || undefined, user: w.find("#kv-u").value.trim() || undefined, url: w.find("#kv-w").value.trim() || undefined, notes: w.find("#kv-n").value.trim() || undefined }); if (!file && sec !== x.secret) { var sh = k === "ssh" && G.ssh(sec); head.about = sh ? whoHead({ about: sh }) : undefined; if (sh) meta.k = sh.of; } b.querySelector(".kv-end .tu-btn--primary").disabled = true; if (meta.folder) S.addFolder(v, meta.folder);
+				S.putItem(v, meta, head, o ? o.data : null, o ? o.pass : "").then(function (it) { w.close(true); dropOpen(); ui.sel = it.id; if (o && o.pass) ui.open = { id: it.id, head: head, data: o.data, pass: o.pass }; if (!i) { ui.f = meta.folder ? "d:" + meta.folder : ""; ui.q = ""; } return save("Saved."); }).catch(oops);
 			} });
 	}
-	function busy(title) { var w = win({ title: title, sticky: true, html: '<p class="kv-say" aria-live="polite">Working…</p><div class="kv-spin"></div>' }); return { say: function (t) { var e = w.find(".kv-say"); if (e) e.textContent = t; }, end: function () { w.close(); }, gone: function () { return stack.indexOf(w) < 0; } }; }
+	function busy(title, add) { var w = win({ title: title, sticky: true, add: add, html: '<p class="kv-say" aria-live="polite">Working…</p><div class="kv-spin"></div>' }); return { say: function (t) { var e = w.find(".kv-say"); if (e) e.textContent = t; }, end: function () { w.close(); }, gone: function () { return stack.indexOf(w) < 0; } }; }
 	var BIG = 8 * 1048576, MAX = 60 * 1048576;
 	/* files -> what is in them -> the review window. rows = [{name, mime, data, pic, keep, found: [], pages: [canvas]}] */
 	function intake(files) {
 		if (!v) return; files = files.filter(function (f) { if (/\.meskeys$/i.test(f.name)) { bytesOf(f).then(S.parse).then(joinVault).catch(oops); return false; } if (f.size > MAX) { toast("\"" + f.name + "\" is bigger than 60 MB: too big for a vault.", true); return false; } return true; }); if (!files.length) return;
-		var b = busy("Looking for keys"), rows = [];
+		var b = busy("Looking for keys", true), rows = [];
 		files.reduce(function (p, f) {
 			return p.then(function () { b.say("Reading " + f.name + "…"); return bytesOf(f); }).then(function (data) {
 				if (data.length < 4096 && (I.asText(data) || "").indexOf("MES-KEYS-KEY-FILE") >= 0) { toast("\"" + f.name + "\" is a key file for a vault. It was left out: a key file inside a vault can't open anything.", true); return; }
@@ -1371,16 +1505,18 @@ var MESBip39 = (
 		eraPairs(rows); review2(rows); }).catch(oops); }
 	function review2(rows) {
 		rows.forEach(function (r) { r.found.forEach(function (x) { x.on = !x.dup; }); r.keep = !r.found.length || (r.data.length <= BIG && !r.pic); if (r.pic && !r.found.length) r.keep = !r.fromCam; });
+		/* a file with several keys gets its own folder, unless that is unticked */
+		var sub = true, subSet = false; function many2(r) { return r.found.length > 1; } function ownF(r) { return S.folderName(r.name.replace(/\.[a-z0-9]+$/i, "").replace(/\//g, " ")) || "Keys"; }
 		function body() {
 			return rows.map(function (r, n) {
 				return '<section class="kv-rev"><h4>' + (r.pic ? "🖼️ " : "📄 ") + esc(r.name) + " <small>" + (r.data ? kb(r.data.length) : "") + "</small></h4>" + (r.err ? '<p class="kv-warnline">' + esc(r.err) + "</p>" : "") +
 					(r.found.length ? '<p class="kv-hint">' + many(r.found.length, "secret") + " found. Untick what you don't want.</p>" + whoBox(r) + r.found.map(function (x, m) { return '<div class="kv-fnd"><input type="checkbox" data-on="' + n + "." + m + '"' + (x.on ? " checked" : "") + ' aria-label="Save this one"><div><input class="tu-input" data-ti="' + n + "." + m + '" value="' + esc(x.title) + '" maxlength="120" autocomplete="off" aria-label="Name">' + '<div class="kv-pw"><textarea class="tu-input kv-ta' + (x.vis ? "" : " is-mask") + '" data-se="' + n + "." + m + '" rows="' + (x.secret.length > 60 ? 2 : 1) + '" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The secret">' + esc(x.secret) + '</textarea><button type="button" class="kv-eye" data-a="vis" data-n="' + n + "." + m + '">' + (x.vis ? "Hide" : "Show") + '</button></div><div data-ba="' + n + "." + m + '">' + badge(x) + '</div><div class="kv-ab" data-ab="' + n + "." + m + '">' + aboutHtml(x, n, m) + "</div></div></div>"; }).join("") : r.err ? "" : '<p class="kv-hint">No keys were found in it' + (r.pages.length && !r.ocrDone ? " yet." : ".") + "</p>") +
 					(r.pages.length && !r.ocrDone ? '<div class="kv-row">' + (r.pic ? btn("crop", "✂️ Crop, turn or make clearer", "", ' data-n="' + n + '"') : "") + btn("ocr", "🔎 Read the text in the picture", "tu-btn--primary", ' data-n="' + n + '"') + "</div>" + (r.pic ? '<p class="kv-hint">Reading works best when only the text is in the picture, straight and sharp.</p>' : "") : r.pic ? '<div class="kv-row">' + btn("crop", "✂️ Crop and read again", "", ' data-n="' + n + '"') + "</div>" : "") +
 					'<label class="kv-ck"><input type="checkbox" data-keep="' + n + '"' + (r.keep ? " checked" : "") + "> Keep the whole " + (r.pic ? "picture" : "file") + " in the vault too" + (r.data && r.data.length > BIG ? " <b>(big: it makes every copy of the vault " + kb(r.data.length * 1.34) + " bigger)</b>" : "") + "</label></section>";
-			}).join("") + folderField(ui.f[0] === "d" ? ui.f.slice(2) : rows.length === 1 && rows[0].found.length > 1 ? rows[0].name.replace(/\.[a-z0-9]+$/i, "").slice(0, 60) : "") + '<div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button>' + btn("save", "Put into the vault", "tu-btn--primary") + "</div>";
+			}).join("") + folderField(inF()) + (rows.some(many2) ? '<label class="kv-ck"><input type="checkbox" id="kv-fsub"' + (sub ? " checked" : "") + "> " + (rows.length === 1 ? "Put them in their own folder in there, <b>" + esc(ownF(rows[0])) + "</b>" : "Make a folder in there for each file with several keys, named after the file") + "</label>" : "") + '<div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button>' + btn("save", "Put into the vault", "tu-btn--primary") + "</div>";
 		}
 		function at(s) { s = s.split("."); return rows[s[0]].found[s[1]]; }
-		function redo(w) { var f = w.find("#kv-fo"), old = f && f.value; w.find(".kv-in").innerHTML = body(); if (old) w.find("#kv-fo").value = old; }
+		function redo(w) { var old = w.find("#kv-fo").value, nw = w.find(".kv-fnew").hidden ? null : w.find("#kv-fn").value; w.find(".kv-in").innerHTML = body(); w.find("#kv-fo").value = old; if (nw != null) { w.find("[data-fonew]").click(); w.find("#kv-fn").value = nw; } folderReady(w); }
 		function ocr(n, w) {
 			var r = rows[n], b = busy("Reading the picture"), i = 0, txt = ""; b.say("Getting ready… (the first time loads about 7 MB)");
 			(function next() { if (i >= r.pages.length) return Promise.resolve(); return I.ocr(r.pages[i], function (p) { b.say("Reading" + (r.pages.length > 1 ? " page " + (i + 1) + " of " + r.pages.length : "") + "… " + Math.round(p * 100) + "%"); }).then(function (t) { txt += t + "\n\n"; i++; return next(); }); })().then(function () {
@@ -1388,21 +1524,24 @@ var MESBip39 = (
 				if (!add.length && txt.trim().length > 3 && !r.found.length) { r.found.push({ kind: "note", title: "Text from " + r.name, secret: txt.trim(), sure: null, ocr: true, on: false, vis: true }); toast("No key was recognised. The text that was read is shown: tick it if you want to keep it."); } else if (!add.length) toast("Nothing new was found in the picture."); if (r.pic && r.found.length) r.keep = false; redo(w);
 			}, function (e) { b.end(); oops(e); });
 		}
-		win({ title: rows.length === 1 ? "What should be kept?" : "What should be kept from these files?", wide: true, sticky: true, html: body(),
+		win({ title: rows.length === 1 ? "What should be kept?" : "What should be kept from these files?", wide: true, sticky: true, add: true, html: body(),
 			ready: function (w) {
-				var again = whoWire(rows, w); w.el.addEventListener("input", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-ti"))) { at(k).title = t.value; at(k).titled = true; } if ((k = t.getAttribute("data-se"))) { var x = at(k), c; x.secret = t.value.trim(); c = S.classify(x.secret); x.sure = c ? c.sure : /key|password/.test(x.kind) && x.sure !== null ? false : null; x.fixed = 0; w.find('[data-ba="' + k + '"]').innerHTML = badge(x); again(k.split(".")[0]); } });
-				w.el.addEventListener("change", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-on"))) at(k).on = t.checked; if ((k = t.getAttribute("data-keep")) != null) rows[k].keep = t.checked; });
+				folderReady(w); var again = whoWire(rows, w); w.el.addEventListener("input", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-ti"))) { at(k).title = t.value; at(k).titled = true; } if ((k = t.getAttribute("data-se"))) { var x = at(k), c; x.secret = t.value.trim(); c = S.classify(x.secret); x.sure = c ? c.sure : /key|password/.test(x.kind) && x.sure !== null ? false : null; x.fixed = 0; w.find('[data-ba="' + k + '"]').innerHTML = badge(x); again(k.split(".")[0]); } });
+				w.el.addEventListener("change", function (e) { var t = e.target, k; if ((k = t.getAttribute("data-on"))) at(k).on = t.checked; if ((k = t.getAttribute("data-keep")) != null) rows[k].keep = t.checked; if (t.id === "kv-fsub") { sub = t.checked; subSet = true; } });
+				/* one file and a new folder typed for it: that is its own folder already */
+				w.el.addEventListener("input", function (e) { var c = w.find("#kv-fsub"); if (e.target.id === "kv-fn" && c && !subSet && rows.length === 1) c.checked = sub = !e.target.value.trim(); });
 			},
 			act: function (a, b, w) {
 				var n = b.getAttribute("data-n"); if (a === "vis") { var x = at(n); x.vis = !x.vis; w.find('[data-se="' + n + '"]').classList.toggle("is-mask", !x.vis); b.textContent = x.vis ? "Hide" : "Show"; }
 				if (a === "cpub") return copyPub(rows, b); if (a === "ocr") ocr(+n, w); if (a === "crop") editPic(rows[n].orig || rows[n].pages[0]).then(function (c) { if (!c) return; rows[n].orig = rows[n].orig || rows[n].pages[0]; rows[n].pages = [c]; rows[n].ocrDone = false; return I.qrAll(c).then(function (q) { if (q.some(S.readCode)) { w.close(); return paperWin(q); } var h = rows[n].found.map(function (x) { return x.secret; }); I.collect("", q).forEach(function (x) { if (h.indexOf(x.secret) < 0) { x.on = true; rows[n].found.push(x); } }); whoFirst(rows[n]); redo(w); ocr(+n, w); }); }).catch(oops);
 				if (a === "save") {
-					var fo = w.find("#kv-fo").value.trim(), jobs = [], src; rows.forEach(function (r) {
+					var base = folderVal(w), jobs = [], src; rows.forEach(function (r) {
+						var fo = base; if (sub && many2(r) && r.found.filter(function (x) { return x.on && x.secret; }).length + (r.keep && r.data ? 1 : 0) > 1) fo = S.folderFit(v, (base ? base + "/" : "") + ownF(r));
 						r.found.forEach(function (x) { if (x.on && x.secret) jobs.push([Object.assign({ title: x.title.trim() || KINDS[x.kind][1], kind: x.kind, folder: fo, tags: [], sure: x.sure, fixed: x.fixed || 0 }, whoMeta(r, x)), { secret: x.secret, notes: "From " + r.name, about: whoHead(x) }, null]); });
 						if (r.keep && r.data) { var im = r.pic || I.isPic(r); jobs.push([Object.assign(whoMeta(r, {}), { title: r.name, kind: im ? "picture" : /(^id_|ssh|\.pem$|\.ppk$)/i.test(r.name) ? "ssh" : "file", folder: fo, tags: [], fname: r.name, data: true, has: r.found.some(function (x) { return x.kind !== "note"; }) || undefined }), { fname: r.name, mime: r.mime }, r.data]); } if (!r.fromCam) src = true;
 					});
-					if (!jobs.length) return toast("Tick at least one thing to keep.", true); b.disabled = true; whoRest(rows); var id = "";
-					jobs.reduce(function (p, j) { return p.then(function () { return S.putItem(v, j[0], j[1], j[2], ""); }).then(function (it) { id = it.id; }); }, Promise.resolve()).then(function () { w.close(true); ui.f = ""; ui.q = ""; dropOpen(); ui.sel = jobs.length === 1 ? id : ""; return save(jobs.length === 1 ? "Saved." : many(jobs.length, "item") + " saved."); }).then(function () { if (src && !demo) originals(); }).catch(oops);
+					if (!jobs.length) return toast("Tick at least one thing to keep.", true); b.disabled = true; whoRest(rows); if (base) S.addFolder(v, base); jobs.forEach(function (j) { if (j[0].folder) S.addFolder(v, j[0].folder); }); var id = "";
+					jobs.reduce(function (p, j) { return p.then(function () { return S.putItem(v, j[0], j[1], j[2], ""); }).then(function (it) { id = it.id; }); }, Promise.resolve()).then(function () { w.close(true); var fs = jobs.map(function (j) { return j[0].folder; }), at = fs.every(function (x) { return x === fs[0]; }) ? fs[0] : base; ui.f = at ? "d:" + at : ""; ui.q = ""; dropOpen(); ui.sel = jobs.length === 1 ? id : ""; return save(jobs.length === 1 ? "Saved." : many(jobs.length, "item") + " saved."); }).then(function () { if (src && !demo) originals(); }).catch(oops);
 				}
 			} });
 	}
@@ -1427,6 +1566,33 @@ var MESBip39 = (
 				if (a === "pick") pickFiles("image/*", true).then(function (f) { if (f.length) { w.close(); intake(f); } });
 			}, close: function () { cam.stop(); } });
 	}
+	/* a password shown on another screen or on paper: a QR code is read by itself, text only from the frame, and then the person compares it */
+	function pwCam(id) {
+		var cam, busyNow = false; leaveFull();
+		function put(t, how) { var i = $(id); if (!i) return; i.value = t; i.type = "password"; var y = R.querySelector('[data-eye="' + id + '"]'); if (y) y.textContent = "Show"; i.dispatchEvent(new Event("input", { bubbles: true })); var f = i.form && i.form.querySelector(".tu-btn--primary"); (f || i).focus({ preventScroll: true }); toast("Password filled in from the " + how + "."); }
+		function code(q, w) { if (!q || !q.trim()) return false; if (S.readCode(q)) { w.find("#kv-pcs").textContent = "That code is part of a paper backup, not a password."; return false; } cam.stop(); w.close(); put(q.trim(), "QR code"); return true; }
+		function show(list, w) {
+			var b = w.find("#kv-pcr"); w.find("#kv-pcs").textContent = list.length ? "" : "No text was found. Hold the camera closer and straight, so that the password fills the frame."; if (!list.length) { b.innerHTML = ""; return; }
+			b.innerHTML = (list.length > 1 ? '<p class="kv-hint">More than one reading. Tap the right one:</p><div class="kv-pcl">' + list.map(function (t, n) { return '<button type="button" class="tu-btn tu-btn--ghost" data-a="take" data-n="' + n + '">' + esc(t) + "</button>"; }).join("") + "</div>" : "") +
+				'<div class="kv-f"><label for="kv-pct">Compare every letter and put it right here</label><input class="tu-input kv-pct" id="kv-pct" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore></div><p class="kv-hint">Easy to mix up: O and 0, l and I and 1, rn and m, small and capital letters. Words are read well; a password of random signs is often read wrong, so a QR code is better for it.</p><button type="button" class="tu-btn tu-btn--primary kv-wide" data-a="use">Use this password</button>';
+			w.list = list; w.find("#kv-pct").value = list[0]; b.scrollIntoView({ block: "nearest" });
+		}
+		function read(c, w) { busyNow = true; w.find("#kv-pcr").innerHTML = ""; w.find("#kv-pcs").textContent = "Reading…"; return I.ocrPass(c).then(function (l) { if (w.el.isConnected) show(l, w); }, function (e) { if (w.el.isConnected) w.find("#kv-pcs").textContent = e.message; }).then(function () { busyNow = false; c.width = c.height = 1; }); }
+		win({ title: "Read the password with the camera", wide: true, html: '<div class="kv-scan"><div class="kv-cam" id="kv-camb"></div><i id="kv-pcf" aria-hidden="true"></i></div><p class="kv-hint">A QR code is read by itself. For text, put the password inside the frame and press the button. The picture stays on this device and is not kept.</p><div class="kv-row">' + btn("shot", "📸 Read the text in the frame", "tu-btn--primary") + btn("pick", "🖼️ Choose a photo") + '</div><p id="kv-pcs" role="status"></p><div id="kv-pcr"></div>',
+			ready: function (w) { cam = camera(w.find("#kv-camb"), function (q) { if (!busyNow) code(q[0], w); }); },
+			act: function (a, b, w) {
+				if (a === "take") w.find("#kv-pct").value = w.list[+b.getAttribute("data-n")];
+				if (a === "use") { var t = w.find("#kv-pct").value.trim(); if (!t) return; w.close(); put(t, "picture"); }
+				if (busyNow) return;
+				if (a === "shot") {
+					var c = cam.shot(); if (!c) { w.find("#kv-pcs").textContent = "The camera is not ready. Choose a photo instead."; return; }
+					var d = w.find("video").getBoundingClientRect(), f = w.find("#kv-pcf").getBoundingClientRect(), k = Math.min(d.width / c.width, d.height / c.height), cw = Math.min(c.width, f.width / k), ch = Math.min(c.height, f.height / k), o = I.canvas(Math.round(cw), Math.round(ch));
+					o.getContext("2d", { willReadFrequently: true }).drawImage(c, (c.width - cw) / 2, (c.height - ch) / 2, cw, ch, 0, 0, o.width, o.height); c.width = c.height = 1; read(o, w);
+				}
+				if (a === "pick") pickFiles("image/*", false).then(function (l) { if (!l.length) return; busyNow = true; return I.toCanvas(l[0], 2600).then(function (c) { return I.qrAll(c).then(function (q) { if (!w.el.isConnected || q.length && code(q[0], w)) return; return read(c, w); }); }); }).catch(function (e) { if (w.el.isConnected && e && e.name !== "AbortError") w.find("#kv-pcs").textContent = e.message || String(e); }).then(function () { busyNow = false; });
+			}, close: function () { cam.stop(); } });
+	}
+	R.addEventListener("click", function (e) { var b = e.target.closest("[data-pwcam]"); if (b) pwCam(b.getAttribute("data-pwcam")); });
 	var paper = null;
 	function paperWin(codes) {
 		var cam; if (!paper) paper = null; leaveFull();
@@ -1458,10 +1624,10 @@ var MESBip39 = (
 		el.innerHTML = '<p>Every copy is the same locked file. The less a place has to do with the internet, the safer it is.</p><div class="kv-places">' +
 			place("🖨️", "Paper", 5, "Can't be hacked, lasts for decades. Keep it dry and away from the password.", "", btn("backup", "Print a copy", "tu-btn--primary")) +
 			place("🔌", "USB stick", 5, "Only reachable while it is plugged in. Sticks can fail, so check it once a year.", "", btn("backup", "Copy to a USB stick", "tu-btn--primary")) +
-			(X.noFs ? "" : place("💻", "A file on this computer", 4, "You decide the folder. A folder that syncs (OneDrive, iCloud Drive, Dropbox) also puts it into that cloud." + (!fs && !phone ? (brave ? " <b>Brave</b> needs one switch for this: open <code>brave://flags/#file-system-access-api</code>, choose Enabled and restart. Until then use Save a copy." : " This browser can only save copies; Chrome and Edge can also keep one file up to date.") : ""), l && l.p === "file" ? "✓ Kept up to date in <b>" + esc(l.name) + "</b>" : "", (fs ? btn("cloud", l && l.p === "file" ? "Change" : "Keep it in a file", "tu-btn--primary") : "") + btn("savecopy", "Save a copy"))) +
+			(X.noFs ? "" : place("💻", "A file on this computer", 4, "You decide the folder. A folder that syncs (OneDrive, iCloud Drive, Dropbox) also puts it into that cloud." + (!fs && !phone ? (brave ? " <b>Brave</b> needs one switch for this: open <code>brave://flags/#file-system-access-api</code>, choose Enabled and restart. Until then use Save a copy." : " This browser can only save copies; Chrome and Edge can also keep one file up to date.") : ""), l && l.p === "file" ? (cloud && cloud.auto() ? "✓ Kept up to date in <b>" : "Saved on request in <b>") + esc(l.name) + "</b>" : "", (fs ? btn("cloud", l && l.p === "file" ? "Change" : "Keep it in a file", "tu-btn--primary") : "") + btn("savecopy", "Save a copy"))) +
 			place(X.noFs ? "📱" : "🌐", X.noFs ? "This phone" : X.desk ? "This program" : "This browser", 3, X.noFs ? "Quick to open. Lost when the app is deleted, so make a backup." : "Quick to open. It is gone when the browser's data is cleared, so never let it be the only copy.", D.here ? "✓ A locked copy is here" + (D.persist ? "" : "") : "No copy here", btn("here", D.here ? "Remove from this " + (X.noFs ? "phone" : "browser") : "Keep a copy here")) +
 			(X.desk ? "" : X.noCloud ? place("☁️", "iCloud, Drive, OneDrive, Dropbox", 3, "Save a locked copy with the phone's own share window. Only your password protects it there.", "", btn("savecopy", "Save a copy to…", "tu-btn--primary")) :
-				place("☁️", "OneDrive, Dropbox, Google Drive", 3, "The same vault on all your devices. The company only gets the locked file, so everything depends on a strong password.", where ? "✓ Kept up to date in <b>" + where + "</b>: " + esc(l.name) + (l.code ? ' <span class="kv-bad">(' + esc(l.err || l.code) + ")</span>" : "") : "", btn("cloud", where ? "Change" : "Connect", "tu-btn--primary")) +
+				place("☁️", "OneDrive, Dropbox, Google Drive", 3, "The same vault on all your devices. The company only gets the locked file, so everything depends on a strong password.", where ? (cloud && cloud.auto() ? "✓ Kept up to date in <b>" : "Saved on request in <b>") + where + "</b>: " + esc(l.name) + (l.code ? ' <span class="kv-bad">(' + esc(l.err || l.code) + ")</span>" : "") : "", btn("cloud", where ? "Change" : "Connect", "tu-btn--primary")) +
 				place("🍎", "iCloud", 3, ios ? "Save a copy, then choose <b>Files</b> and <b>iCloud Drive</b>. To open it here: Open a vault file." : "On a Mac, keep the file in the <b>iCloud Drive</b> folder. On an iPhone, save a copy into the Files app.", "", fs ? btn("cloud", "Keep it in a file") : btn("savecopy", "Save a copy"))) +
 			(X.noHive ? "" : place("⛓️", "Hive blockchain", 1, "<b>Public and permanent.</b> Everyone can download the locked copy, forever, and nobody can delete it, not even you. If its password is ever found, it opens. Not for owner keys or recovery phrases.", "Off", btn("hive", "Save chosen items…") + btn("hiveget", "Get a copy back"))) + "</div>" + '<div class="kv-row">' + btn("offline", "✈️ Use it without internet") + btn("closev", "Close this vault") + "</div>";
 		if (navigator.storage && navigator.storage.persisted && D.persist == null) navigator.storage.persisted().then(function (y) { D.persist = !!y; if (y && ui.view === "places" && v) draw(); });
@@ -1489,10 +1655,11 @@ var MESBip39 = (
 		}).catch(function (e) { if (b) b.end(); oops(e); });
 	}
 	function chooser(title, intro, extra, yes, fn, o) {
-		o = o || {}; var its = v.index.items.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
-		if (!its.length) return toast("The vault is empty.", true);
-		win({ title: title, wide: true, html: "<form>" + intro + '<div class="kv-row"><button type="button" class="kv-link" data-a="all">All</button><button type="button" class="kv-link" data-a="none">None</button></div><div class="kv-pick">' + its.map(function (i) { var no = o.no && o.no(i); return '<label class="kv-ck' + (no ? " is-no" : "") + '"><input type="checkbox" value="' + i.id + '"' + (no ? " disabled" : o.off ? "" : ui.sel ? (ui.sel === i.id ? " checked" : "") : i.data ? "" : " checked") + "> " + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + " <small>" + (no ? esc(no) : i.data ? kb(i.size) : "") + "</small></label>"; }).join("") + "</div>" + extra + '<p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + yes + "</button></div></form>",
-			ready: o.ready, act: function (a, b, w) { var c = [].slice.call(w.el.querySelectorAll(".kv-pick input:not(:disabled)")); if (a === "all" || a === "none") return c.forEach(function (x) { x.checked = a === "all"; }); if (a !== "ok") return o.act && o.act(a, b, w); var ids = c.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }), er = w.find(".kv-err"), go = w.find(".kv-end .tu-btn--primary"); er.textContent = ""; if (!ids.length) { er.textContent = "Tick at least one item."; return; } go.disabled = true; Promise.resolve().then(function () { return fn(ids, w); }).then(function (x) { if (x === false) go.disabled = false; }, function (e) { go.disabled = false; if (e.code !== "cancel") er.textContent = e.message; }); } });
+		o = o || {}; var its = v.index.items.filter(o.only || function () { return true; }).sort(function (a, b) { return a.title.localeCompare(b.title); });
+		if (!its.length) return toast(o.only ? "There are no items in this folder." : "The vault is empty.", true);
+		win({ title: title, wide: true, html: "<form>" + intro + (its.length >= 10 ? '<input type="search" class="tu-input kv-pq" placeholder="Search" aria-label="Search the items" autocomplete="off" spellcheck="false">' : "") + '<div class="kv-row"><button type="button" class="kv-link" data-a="all">All</button><button type="button" class="kv-link" data-a="none">None</button></div><div class="kv-pick">' + its.map(function (i) { var no = o.no && o.no(i); return '<label class="kv-ck' + (no ? " is-no" : "") + '"><input type="checkbox" value="' + i.id + '"' + (no ? " disabled" : o.on ? (o.on(i) ? " checked" : "") : o.off ? "" : ui.sel ? (ui.sel === i.id ? " checked" : "") : i.data ? "" : " checked") + "> " + (KINDS[i.kind] || KINDS.note)[0] + " " + esc(i.title) + " <small>" + (no ? esc(no) : o.say ? esc(o.say(i)) : i.data ? kb(i.size) : "") + "</small></label>"; }).join("") + "</div>" + extra + '<p class="kv-err" role="alert"></p><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button class="tu-btn tu-btn--primary">' + yes + "</button></div></form>",
+			ready: function (w) { var q = w.find(".kv-pq"); if (q) { q.addEventListener("input", function () { var t = q.value.trim().toLowerCase().split(/\s+/); [].forEach.call(w.el.querySelectorAll(".kv-pick label"), function (l) { var h = l.textContent.toLowerCase(); l.hidden = !t.every(function (x) { return h.indexOf(x) >= 0; }); }); }); q.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); }); } if (o.ready) o.ready(w); },
+			act: function (a, b, w) { var c = [].slice.call(w.el.querySelectorAll(".kv-pick input:not(:disabled)")); if (a === "all" || a === "none") return c.forEach(function (x) { if (!x.closest("label").hidden) x.checked = a === "all"; }); if (a !== "ok") return o.act && o.act(a, b, w); var ids = c.filter(function (x) { return x.checked; }).map(function (x) { return x.value; }), er = w.find(".kv-err"), go = w.find(".kv-end .tu-btn--primary"); er.textContent = ""; if (!ids.length) { er.textContent = "Tick at least one item."; return; } go.disabled = true; Promise.resolve().then(function () { return fn(ids, w); }).then(function (x) { if (x === false) go.disabled = false; }, function (e) { go.disabled = false; if (e.code !== "cancel") er.textContent = e.message; }); } });
 	}
 	function sheet(html) { stopPrint(); var p = document.createElement("div"); p.id = "kv-print"; p.innerHTML = html; document.body.appendChild(p); document.documentElement.classList.add("kv-printing"); return p; }
 	function stopPrint() { var p = $("kv-print"); if (p) p.remove(); document.documentElement.classList.remove("kv-printing"); }
@@ -1598,11 +1765,19 @@ var MESBip39 = (
 	/* ---------- settings ---------- */
 	function vSet(el) {
 		var opt = function (id, cur, a) { return '<select class="tu-select" id="' + id + '">' + a.map(function (x) { return '<option value="' + x[0] + '"' + (String(cur) === String(x[0]) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>"; };
-		el.innerHTML = '<div class="kv-set"><div class="kv-f"><label for="kv-vn">Name of the vault</label><input class="tu-input" id="kv-vn" maxlength="60" autocomplete="off" value="' + esc(v.index.name) + '"></div><div class="kv-f"><label for="kv-id">Lock by itself after</label>' + opt("kv-id", prefs.idle, [[1, "1 minute"], [2, "2 minutes"], [5, "5 minutes"], [15, "15 minutes"], [60, "1 hour"], [0, "Never (not safe)"]]) + '</div><div class="kv-f"><label for="kv-cl">Clear copied secrets from the clipboard after</label>' + opt("kv-cl", prefs.clip, [[15, "15 seconds"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [0, "Never"]]) + '</div><label class="kv-ck"><input type="checkbox" id="kv-hi"' + (prefs.hide ? " checked" : "") + "> Lock when I leave the app for more than 20 seconds</label>" +
+		el.innerHTML = '<div class="kv-set"><div class="kv-f"><label for="kv-vn">Name of the vault</label><input class="tu-input" id="kv-vn" maxlength="60" autocomplete="off" value="' + esc(v.index.name) + '"></div><div class="kv-f"><label for="kv-id">Lock by itself after</label>' + opt("kv-id", prefs.idle, TIMES) + '</div><div class="kv-f"><label for="kv-cl">Clear copied secrets from the clipboard after</label>' + opt("kv-cl", prefs.clip, [[15, "15 seconds"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [0, "Never"]]) + '</div><label class="kv-ck"><input type="checkbox" id="kv-hi"' + (prefs.hide ? " checked" : "") + "> Lock when I leave the app for more than 20 seconds</label>" +
 			'<p class="kv-hint">Some clipboard programs keep a history (Windows + V, or Paste on a new Mac or iPhone). Turn that off, or clear it, if you copy secrets.</p></div><h3>About this vault</h3><p class="kv-mut">Format ' + D.file.v + ' · AES-256-GCM · Argon2id (64 MB, 3 rounds) · saved ' + many(D.file.rev, "time") + " · made " + d8(v.index.made) + " · " + kb(S.stringify(D.file).length) + '. No outside security company has checked MES Keys. <a href="https://mes.fm/privacy-policy#keys">Privacy</a></p><div class="kv-row">' + btn("wipe", "🗑 Delete the vault from this " + (X.noFs ? "phone" : "browser"), "tu-btn--ghost kv-red") + "</div>";
 	}
 	A.addEventListener("change", function (e) { var t = e.target, i = t.id; if (i === "kv-id") prefs.idle = +t.value; else if (i === "kv-cl") prefs.clip = +t.value; else if (i === "kv-hi") prefs.hide = t.checked; else if (i === "kv-vn" && v) { v.index.name = t.value.trim() || "My vault"; return save("Renamed.").catch(oops); } else return; savePrefs(); toast("Kept."); if (v) drawOpen(); });
 	A.addEventListener("input", function (e) { if (e.target.id === "kv-q") { ui.q = e.target.value; drawList(); } });
+
+	/* the clock next to "Lock now" */
+	function timeWin() {
+		win({ title: "Lock by itself after", html: '<p>The clock starts again whenever you do something here.</p><div class="kv-times" role="group" aria-label="Lock by itself after">' + TIMES.map(function (t) { return '<button type="button" class="tu-btn ' + (t[0] === prefs.idle ? "tu-btn--primary" : "tu-btn--ghost") + '" data-a="t" data-n="' + t[0] + '" aria-pressed="' + (t[0] === prefs.idle) + '">' + t[1] + "</button>"; }).join("") + '</div><label class="kv-ck"><input type="checkbox" id="kv-h2"' + (prefs.hide ? " checked" : "") + "> Lock when I leave the app for more than 20 seconds</label>" +
+			'<p class="kv-hint">While you are adding something, the vault stays open for at least 15 minutes, also when you go to another window for it. That does not count if you choose less than 5 minutes.</p>',
+			ready: function (w) { w.find("#kv-h2").addEventListener("change", function (e) { prefs.hide = e.target.checked; savePrefs(); toast("Kept."); }); },
+			act: function (a, b, w) { if (a !== "t") return; prefs.idle = +b.getAttribute("data-n"); savePrefs(); w.close(true); if (v) drawOpen(); toast(prefs.idle ? "The vault locks after " + many(prefs.idle, "minute") + " without use." : "The vault no longer locks by itself. Press Lock now when you are done."); } });
+	}
 
 	/* ---------- a new vault ---------- */
 	function create() {
@@ -1649,6 +1824,7 @@ var MESBip39 = (
 			case "cloud": return openCloud(); case "paper": paper = null; return paperWin(); case "offline": return offlineWin();
 			case "places": case "backup": ui.view = a; return draw();
 			case "text": return editText(null, null); case "file": return pickFiles("", true).then(function (f) { if (f.length) intake(f); }); case "photo": return photoWin();
+			case "fadd": return folderWin(""); case "fren": return folderWin(inF()); case "fdel": return folderDel(inF()); case "fmove": return moveWin(); case "locktime": return timeWin(); case "autosave": if (!cloud) return openCloud(); cloud.auto(true); if (!D.__mcl) return openCloud(); barNow(); return toast("Autosave is on.");
 			case "back": return select(""); case "itemopen": return askPass("Open \"" + i.title + "\"", "<p>This item has its own password.</p>", function (p) { return S.getItem(v, i.id, p); }).then(function (r) { if (r && ui.sel === i.id) { dropOpen(); ui.open = { id: i.id, head: r[1].head, data: r[1].data, pass: r[0] }; drawItem(); } });
 			case "show": case "preview": ui.shown = !ui.shown; return drawItem(); case "copy": return copy(o.head.secret.replace(/\n$/, ""));
 			case "qr": return I.qrLib().then(function () { win({ title: i.title, html: "<p class=\"kv-hint\">Anyone who can see the screen can scan this.</p><div class=\"kv-qr\">" + I.qrSvg(o.head.secret.trim()) + "</div>" }); }).catch(oops);
@@ -1672,7 +1848,7 @@ var MESBip39 = (
 	function intake2(o) { intake([new File([o.data], o.head.fname, { type: o.head.mime || "" })]); }
 	A.addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b || !A.contains(b) || b.disabled) return; var x;
-		if ((x = b.getAttribute("data-v"))) { ui.view = x; dropOpen(); ui.sel = ""; return draw(); } if ((x = b.getAttribute("data-i"))) return select(x); if (b.hasAttribute("data-f")) { ui.f = b.getAttribute("data-f"); return vItems($("kv-view")); } if ((x = b.getAttribute("data-copy"))) return x[0] === "@" ? navCopy(ui.open.head.about[x.slice(1)]) : copy(ui.open.head[x]);
+		if ((x = b.getAttribute("data-v"))) { ui.view = x; dropOpen(); ui.sel = ""; return draw(); } if ((x = b.getAttribute("data-i"))) return select(x); if ((x = b.getAttribute("data-tw"))) { ui.tw[x] = b.getAttribute("aria-expanded") !== "true"; return vItems($("kv-view")); } if (b.hasAttribute("data-f")) { ui.f = b.getAttribute("data-f"); return vItems($("kv-view")); } if ((x = b.getAttribute("data-copy"))) return x[0] === "@" ? navCopy(ui.open.head.about[x.slice(1)]) : copy(ui.open.head[x]);
 		if ((x = b.getAttribute("data-a"))) act(x, b);
 	});
 	/* drop files on the page; a vault file opens, everything else goes in */

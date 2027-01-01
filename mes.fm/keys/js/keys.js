@@ -918,15 +918,40 @@ var MESBip39 = (
 		});
 	};
 	var worker = null, onOcr = null;
-	I.ocr = function (canvas, say) {
+	I.ocrWorker = function (say) {
 		onOcr = say;
 		return load("tesseract.min.js", function () { return !!window.Tesseract; }).then(function () {
 			if (!worker) worker = window.Tesseract.createWorker("eng", 1, { workerPath: V + "worker.min.js", corePath: V + "tesseract-core-simd-lstm.wasm.js", langPath: V.replace(/\/$/, ""), workerBlobURL: false, gzip: true, logger: function (m) { if (onOcr && m.status === "recognizing text") onOcr(m.progress); }, errorHandler: function () { } });
 			return worker;
-		}).then(function (w) {
+		}).catch(ocrFail);
+	};
+	function ocrFail(e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); }
+	I.ocr = function (canvas, say) {
+		return I.ocrWorker(say).then(function (w) {
 			var k = Math.max(canvas.width, canvas.height) < 1400 ? 2 : 1, c = canvas; if (k > 1) { c = I.canvas(canvas.width * k, canvas.height * k); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height); }
 			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" }).then(function () { return w.recognize(c, {}, { text: true, blocks: true }); }).then(function (r) { return keyLines(w, c, r.data, say).then(function (t) { return t; }); });
-		}).catch(function (e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); });
+		}).catch(function (e) { if (/^Reading the picture/.test(e && e.message)) throw e; ocrFail(e); });
+	};
+	/* a password in a picture: every sign is possible and there is no checksum, so it is read at two sizes, and every different reading is given
+	   back for the person to compare. Not through keyLines: that knows only the letters of a key (no dash, no 0). -> [text, ...] */
+	I.ocrPass = function (canvas, say) {
+		function prep(k) {
+			var c = I.canvas(Math.max(1, Math.round(canvas.width * k)), Math.max(1, Math.round(canvas.height * k))), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height);
+			var d = g.getImageData(0, 0, c.width, c.height), b = d.data, sum = 0, i, y; for (i = 0; i < b.length; i += 4) { y = b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11; b[i] = b[i + 1] = b[i + 2] = y; sum += y; }
+			if (sum / (b.length / 4) < 115) for (i = 0; i < b.length; i += 4) b[i] = b[i + 1] = b[i + 2] = 255 - b[i];      // light letters on a dark sheet
+			g.putImageData(d, 0, 0); return c;
+		}
+		return I.ocrWorker(say).then(function (w) {
+			var base = Math.max(0.4, Math.min(3, 1500 / canvas.width)), seen = [];
+			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" }).then(function () {
+				return [base, base * 0.66].reduce(function (p, k) { return p.then(function () { var c = prep(k); return w.recognize(c).then(function (r) { c.width = c.height = 1; I.passLines(r.data.text).forEach(function (t) { if (seen.indexOf(t) < 0) seen.push(t); }); }); }); }, Promise.resolve());
+			}).then(function () { return seen.slice(0, 8); });
+		});
+	};
+	/* the lines of a reading that can be a password; "Helper: abc" also gives "abc" */
+	I.passLines = function (text) {
+		var out = []; function add(t) { t = t.replace(/[\u2010-\u2015]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/^[\s|[\]]+|[\s|]+$/g, ""); if (t.length > 3 && /[a-z0-9]{2}/i.test(t) && out.indexOf(t) < 0) out.push(t); }
+		String(text || "").split(/\n+/).forEach(function (l) { var m = /^[^:]{2,30}:\s+(\S.*)$/.exec(l.trim()); if (m) add(m[1]); add(l); }); return out;
 	};
 	/* lines with one very long word are probably keys: each is read again alone, at several sizes, with only the letters a key can have, and the
 	   readings are put together (MESVault.fuse). A line that comes out right replaces the first reading in the text. */
@@ -1016,7 +1041,7 @@ var MESBip39 = (
    a request; whatever is stored or synced is the sealed vault file. window.KVApp (phone / desktop apps) can add: bio, clip, save, print, shield. */
 (function () {
 	"use strict";
-	var S = window.MESVault, I = window.KVIn, PW = window.MESPw, X = window.KVApp || {}, READER = "/keys/js/reader-html.js?v=4";
+	var S = window.MESVault, I = window.KVIn, PW = window.MESPw, X = window.KVApp || {}, READER = "/keys/js/reader-html.js?v=5";
 	var $ = function (i) { return document.getElementById(i); }, R = $("kv"), A = $("kv-app"), DL = $("kv-dlgs"); if (!R || !A) return;
 	if (window.hashwasm) S.argon2 = window.hashwasm.argon2id;
 	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -1053,7 +1078,7 @@ var MESBip39 = (
 	}
 	document.addEventListener("keydown", function (e) { if (e.key === "Escape" && stack.length && !document.querySelector(".mes-pp, #mes-pp, .ss-panel:not([hidden])")) { e.preventDefault(); e.stopImmediatePropagation(); stack[stack.length - 1].close(); } }, true);
 	function ask(title, html, yes, danger) { return new Promise(function (res) { win({ title: title, html: "<div>" + html + '</div><div class="kv-row kv-end"><button type="button" class="tu-btn tu-btn--ghost" data-a="x">Cancel</button><button type="button" class="tu-btn tu-btn--primary' + (danger ? " kv-danger" : "") + '" data-a="yes">' + esc(yes) + "</button></div>", act: function (a, b, w) { if (a === "yes") { res(true); w.close(true); } }, close: function (x) { if (!x) res(false); } }); }); }
-	function pwField(id, label, o) { o = o || {}; return '<div class="kv-f"><label for="' + id + '">' + esc(label) + '</label><div class="kv-pw"><input class="tu-input" type="password" id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore' + (o.auto ? " autofocus" : "") + '><button type="button" class="kv-eye" data-eye="' + id + '" aria-label="Show or hide what is typed">Show</button></div></div>'; }
+	function pwField(id, label, o) { o = o || {}; return '<div class="kv-f"><label for="' + id + '">' + esc(label) + '</label><div class="kv-pw"><input class="tu-input" type="password" id="' + id + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore' + (o.auto ? " autofocus" : "") + ">" + (o.fresh ? "" : '<button type="button" class="kv-eye kv-pwcam" data-pwcam="' + id + '" title="Read the password with the camera" aria-label="Read the password with the camera">📷</button>') + '<button type="button" class="kv-eye" data-eye="' + id + '" aria-label="Show or hide what is typed">Show</button></div></div>'; }
 	R.addEventListener("click", function (e) { var b = e.target.closest("[data-eye]"); if (!b) return; var i = $(b.getAttribute("data-eye")), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; });
 	/* ---------- the key file (optional): a password can need a small file as well, see lib.js ----------
 	   KF_LIVE: the button that turns it on. MES Keys 1.0 can't open such a vault, so it stays off until 1.1 is out on every platform
@@ -1087,7 +1112,7 @@ var MESBip39 = (
 		var a = PW.analyze(p), sec = Math.pow(10, a.lg) / 2 / 1e5, lvl = !p ? 0 : a.lg < 9 ? 1 : a.lg < 12 ? 2 : a.lg < 15.5 ? 3 : a.lg < 19 ? 4 : 5;
 		return { lvl: lvl, lg: a.lg, word: ["", "Far too weak", "Weak", "Fair", "Strong", "Very strong"][lvl], time: PW.timeText(sec), tips: a.tips || [] };
 	}
-	function newPass(id, label) { return pwField(id, label || "Password") + '<div class="kv-meter" id="' + id + '-m" data-l="0"><i></i><i></i><i></i><i></i><i></i></div><p class="kv-hint" id="' + id + '-t">A few random words are best: easy to write down, very hard to guess.</p><div class="kv-row"><button type="button" class="tu-btn tu-btn--ghost" data-make="' + id + '">🎲 Make a passphrase for me</button></div>' + pwField(id + "2", "The same password again") + '<p class="kv-hint" id="' + id + '-s"></p>'; }
+	function newPass(id, label) { return pwField(id, label || "Password", { fresh: true }) + '<div class="kv-meter" id="' + id + '-m" data-l="0"><i></i><i></i><i></i><i></i><i></i></div><p class="kv-hint" id="' + id + '-t">A few random words are best: easy to write down, very hard to guess.</p><div class="kv-row"><button type="button" class="tu-btn tu-btn--ghost" data-make="' + id + '">🎲 Make a passphrase for me</button></div>' + pwField(id + "2", "The same password again", { fresh: true }) + '<p class="kv-hint" id="' + id + '-s"></p>'; }
 	R.addEventListener("click", function (e) { var b = e.target.closest("[data-make]"); if (!b) return; var id = b.getAttribute("data-make"), p = PW.passphrase({ words: 7, sep: "-" }); [id, id + "2"].forEach(function (x, n) { var i = $(x); i.value = n ? "" : p; i.type = "text"; var y = R.querySelector('[data-eye="' + x + '"]'); if (y) y.textContent = "Hide"; i.dispatchEvent(new Event("input", { bubbles: true })); }); $(id).focus(); toast("Write it on paper now, then type it once more."); });
 	R.addEventListener("input", function (e) {
 		var id = (e.target.id || "").replace(/2$/, ""), m = $(id + "-m"); if (!m) return; var p = $(id).value, s = strength(p), q = $(id + "2").value; m.setAttribute("data-l", s.lvl);
@@ -1541,6 +1566,33 @@ var MESBip39 = (
 				if (a === "pick") pickFiles("image/*", true).then(function (f) { if (f.length) { w.close(); intake(f); } });
 			}, close: function () { cam.stop(); } });
 	}
+	/* a password shown on another screen or on paper: a QR code is read by itself, text only from the frame, and then the person compares it */
+	function pwCam(id) {
+		var cam, busyNow = false; leaveFull();
+		function put(t, how) { var i = $(id); if (!i) return; i.value = t; i.type = "password"; var y = R.querySelector('[data-eye="' + id + '"]'); if (y) y.textContent = "Show"; i.dispatchEvent(new Event("input", { bubbles: true })); var f = i.form && i.form.querySelector(".tu-btn--primary"); (f || i).focus({ preventScroll: true }); toast("Password filled in from the " + how + "."); }
+		function code(q, w) { if (!q || !q.trim()) return false; if (S.readCode(q)) { w.find("#kv-pcs").textContent = "That code is part of a paper backup, not a password."; return false; } cam.stop(); w.close(); put(q.trim(), "QR code"); return true; }
+		function show(list, w) {
+			var b = w.find("#kv-pcr"); w.find("#kv-pcs").textContent = list.length ? "" : "No text was found. Hold the camera closer and straight, so that the password fills the frame."; if (!list.length) { b.innerHTML = ""; return; }
+			b.innerHTML = (list.length > 1 ? '<p class="kv-hint">More than one reading. Tap the right one:</p><div class="kv-pcl">' + list.map(function (t, n) { return '<button type="button" class="tu-btn tu-btn--ghost" data-a="take" data-n="' + n + '">' + esc(t) + "</button>"; }).join("") + "</div>" : "") +
+				'<div class="kv-f"><label for="kv-pct">Compare every letter and put it right here</label><input class="tu-input kv-pct" id="kv-pct" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore></div><p class="kv-hint">Easy to mix up: O and 0, l and I and 1, rn and m, small and capital letters. Words are read well; a password of random signs is often read wrong, so a QR code is better for it.</p><button type="button" class="tu-btn tu-btn--primary kv-wide" data-a="use">Use this password</button>';
+			w.list = list; w.find("#kv-pct").value = list[0]; b.scrollIntoView({ block: "nearest" });
+		}
+		function read(c, w) { busyNow = true; w.find("#kv-pcr").innerHTML = ""; w.find("#kv-pcs").textContent = "Reading…"; return I.ocrPass(c).then(function (l) { if (w.el.isConnected) show(l, w); }, function (e) { if (w.el.isConnected) w.find("#kv-pcs").textContent = e.message; }).then(function () { busyNow = false; c.width = c.height = 1; }); }
+		win({ title: "Read the password with the camera", wide: true, html: '<div class="kv-scan"><div class="kv-cam" id="kv-camb"></div><i id="kv-pcf" aria-hidden="true"></i></div><p class="kv-hint">A QR code is read by itself. For text, put the password inside the frame and press the button. The picture stays on this device and is not kept.</p><div class="kv-row">' + btn("shot", "📸 Read the text in the frame", "tu-btn--primary") + btn("pick", "🖼️ Choose a photo") + '</div><p id="kv-pcs" role="status"></p><div id="kv-pcr"></div>',
+			ready: function (w) { cam = camera(w.find("#kv-camb"), function (q) { if (!busyNow) code(q[0], w); }); },
+			act: function (a, b, w) {
+				if (a === "take") w.find("#kv-pct").value = w.list[+b.getAttribute("data-n")];
+				if (a === "use") { var t = w.find("#kv-pct").value.trim(); if (!t) return; w.close(); put(t, "picture"); }
+				if (busyNow) return;
+				if (a === "shot") {
+					var c = cam.shot(); if (!c) { w.find("#kv-pcs").textContent = "The camera is not ready. Choose a photo instead."; return; }
+					var d = w.find("video").getBoundingClientRect(), f = w.find("#kv-pcf").getBoundingClientRect(), k = Math.min(d.width / c.width, d.height / c.height), cw = Math.min(c.width, f.width / k), ch = Math.min(c.height, f.height / k), o = I.canvas(Math.round(cw), Math.round(ch));
+					o.getContext("2d", { willReadFrequently: true }).drawImage(c, (c.width - cw) / 2, (c.height - ch) / 2, cw, ch, 0, 0, o.width, o.height); c.width = c.height = 1; read(o, w);
+				}
+				if (a === "pick") pickFiles("image/*", false).then(function (l) { if (!l.length) return; busyNow = true; return I.toCanvas(l[0], 2600).then(function (c) { return I.qrAll(c).then(function (q) { if (!w.el.isConnected || q.length && code(q[0], w)) return; return read(c, w); }); }); }).catch(function (e) { if (w.el.isConnected && e && e.name !== "AbortError") w.find("#kv-pcs").textContent = e.message || String(e); }).then(function () { busyNow = false; });
+			}, close: function () { cam.stop(); } });
+	}
+	R.addEventListener("click", function (e) { var b = e.target.closest("[data-pwcam]"); if (b) pwCam(b.getAttribute("data-pwcam")); });
 	var paper = null;
 	function paperWin(codes) {
 		var cam; if (!paper) paper = null; leaveFull();

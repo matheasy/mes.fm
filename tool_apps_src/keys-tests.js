@@ -156,5 +156,11 @@ const wif = seed => { const p = new Uint8Array(33); p[0] = 128; p.set(S.sha256(b
 	const os = require("os"), cp = require("child_process"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "keys-")); try { for (const a of [["-t", "ed25519"], ["-t", "ed25519", "-N", "made-up-pass"], ["-t", "rsa", "-b", "2048"], ["-t", "rsa", "-b", "2048", "-m", "PEM"], ["-t", "rsa", "-b", "2048", "-m", "PKCS8"], ["-t", "ecdsa"]]) { const q = path.join(dir, "k" + a.join("")); cp.execFileSync("ssh-keygen", ["-q", "-C", "x", ...(a.includes("-N") ? [] : ["-N", ""]), ...a, "-f", q]); const g = G.ssh(fs.readFileSync(q, "utf8")) || {}; eq([g.pub, g.fp], [fs.readFileSync(q + ".pub", "utf8").split(" ").slice(0, 2).join(" "), cp.execFileSync("ssh-keygen", ["-lf", q + ".pub"]).toString().split(" ")[1]], "SSH public half and fingerprint like ssh-keygen: " + a.join(" ")); } } finally { fs.rmSync(dir, { recursive: true }); }
 	eq(G.ssh("-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----"), null, "a damaged SSH key gives nothing"); ok(S.tooPrecious({ kind: "key", title: "x", role: "active" }) && !S.tooPrecious({ kind: "key", title: "x", role: "posting" }), "roles count for the public-chain warning");
 	}
+	/* ---------- a password read with the camera: which lines are offered ---------- */
+	{
+		const src = fs.readFileSync(path.join(__dirname, "keys", "import.js"), "utf8"), m = /I\.passLines = (function[\s\S]*?\n\t\});/.exec(src), P = new Function("return " + m[1])();
+		eq(P("maple-Otter-71-violin-crater\n"), ["maple-Otter-71-violin-crater"], "dashes, digits and capitals stay"); eq(P("Helper: maple-Otter 71\n\n"), ["maple-Otter 71", "Helper: maple-Otter 71"], "what follows a label comes first");
+		eq(P("| a\u2014b\u2019cde |"), ["a-b'cde"], "typographic dashes and quotes, lines of the sheet"); eq(P("~\n- -\nab\n"), [], "specks are no password"); eq(P("abcd\nabcd"), ["abcd"], "each reading once");
+	}
 	console.log((bad ? bad + " FAILED of " : "all ") + n + " checks" + (bad ? "" : " passed")); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -124,7 +124,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `jet-ski-racing.md`: MES Jet Ski Racing; Different from /hover-racer; Rules; Mirror; Water; Speed; Not offline; Boards; Testing without requestAnimationFrame; CSS; Ten courses, two cups, Expert; A new course; Scenery; The driver is an avatar; Names leaderboard
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
-- `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (own...
+- `keys.md`: Camera for the password, windows that scroll; MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, j...
 - `kids.md`: Sound board, animal groups, Animal ABC, Guess the sound, printed cards; No update notice on purpose; MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `landsnip.md`: 1.1.1; MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Editor rework; Picture to LaTeX

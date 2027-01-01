@@ -57,15 +57,40 @@
 		});
 	};
 	var worker = null, onOcr = null;
-	I.ocr = function (canvas, say) {
+	I.ocrWorker = function (say) {
 		onOcr = say;
 		return load("tesseract.min.js", function () { return !!window.Tesseract; }).then(function () {
 			if (!worker) worker = window.Tesseract.createWorker("eng", 1, { workerPath: V + "worker.min.js", corePath: V + "tesseract-core-simd-lstm.wasm.js", langPath: V.replace(/\/$/, ""), workerBlobURL: false, gzip: true, logger: function (m) { if (onOcr && m.status === "recognizing text") onOcr(m.progress); }, errorHandler: function () { } });
 			return worker;
-		}).then(function (w) {
+		}).catch(ocrFail);
+	};
+	function ocrFail(e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); }
+	I.ocr = function (canvas, say) {
+		return I.ocrWorker(say).then(function (w) {
 			var k = Math.max(canvas.width, canvas.height) < 1400 ? 2 : 1, c = canvas; if (k > 1) { c = I.canvas(canvas.width * k, canvas.height * k); var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height); }
 			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" }).then(function () { return w.recognize(c, {}, { text: true, blocks: true }); }).then(function (r) { return keyLines(w, c, r.data, say).then(function (t) { return t; }); });
-		}).catch(function (e) { worker = null; throw new Error("Reading the picture did not work" + (e && e.message ? ": " + e.message : ".") + " The first time needs a connection (about 7 MB)."); });
+		}).catch(function (e) { if (/^Reading the picture/.test(e && e.message)) throw e; ocrFail(e); });
+	};
+	/* a password in a picture: every sign is possible and there is no checksum, so it is read at two sizes, and every different reading is given
+	   back for the person to compare. Not through keyLines: that knows only the letters of a key (no dash, no 0). -> [text, ...] */
+	I.ocrPass = function (canvas, say) {
+		function prep(k) {
+			var c = I.canvas(Math.max(1, Math.round(canvas.width * k)), Math.max(1, Math.round(canvas.height * k))), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(canvas, 0, 0, c.width, c.height);
+			var d = g.getImageData(0, 0, c.width, c.height), b = d.data, sum = 0, i, y; for (i = 0; i < b.length; i += 4) { y = b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11; b[i] = b[i + 1] = b[i + 2] = y; sum += y; }
+			if (sum / (b.length / 4) < 115) for (i = 0; i < b.length; i += 4) b[i] = b[i + 1] = b[i + 2] = 255 - b[i];      // light letters on a dark sheet
+			g.putImageData(d, 0, 0); return c;
+		}
+		return I.ocrWorker(say).then(function (w) {
+			var base = Math.max(0.4, Math.min(3, 1500 / canvas.width)), seen = [];
+			return w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" }).then(function () {
+				return [base, base * 0.66].reduce(function (p, k) { return p.then(function () { var c = prep(k); return w.recognize(c).then(function (r) { c.width = c.height = 1; I.passLines(r.data.text).forEach(function (t) { if (seen.indexOf(t) < 0) seen.push(t); }); }); }); }, Promise.resolve());
+			}).then(function () { return seen.slice(0, 8); });
+		});
+	};
+	/* the lines of a reading that can be a password; "Helper: abc" also gives "abc" */
+	I.passLines = function (text) {
+		var out = []; function add(t) { t = t.replace(/[\u2010-\u2015]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/^[\s|[\]]+|[\s|]+$/g, ""); if (t.length > 3 && /[a-z0-9]{2}/i.test(t) && out.indexOf(t) < 0) out.push(t); }
+		String(text || "").split(/\n+/).forEach(function (l) { var m = /^[^:]{2,30}:\s+(\S.*)$/.exec(l.trim()); if (m) add(m[1]); add(l); }); return out;
 	};
 	/* lines with one very long word are probably keys: each is read again alone, at several sizes, with only the letters a key can have, and the
 	   readings are put together (MESVault.fuse). A line that comes out right replaces the first reading in the text. */
