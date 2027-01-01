@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.9",
-  "what": "Add or subtract hours and days, and the cursor stays right of the sign while you type a formula.",
+  "v": "1.0.10",
+  "what": "\"New blank sheet\" on the start card makes an empty sheet at once instead of opening the file window.",
   "sha": {
-   "mac": "4fea38da4570796d65c09c2aed732f7430c10b3bf611069b03b79e43eec5d98a",
-   "mac-intel": "06345df179f95b5efda928a089ae8a14460552afa950e7a0beb830ea67ad64d7",
-   "windows": "d57d52322470bcb3ca75bf634e5ba9e7981ad399ff209132eff2fccb89fc66f1"
+   "mac": "5e39760db57987e683cd7e9b2071ac34ef58b2f53dc0d81a0f4a52e585deef80",
+   "mac-intel": "85a18b12461b0ab2518d2dde421004e7b4b94cef7270c950a6fa0732b8bf0e72",
+   "windows": "b438d6b886a3fb223bbb8f3a25dcb674f282c14a9211aeea6cd1644e25a9faa0"
   }
  },
  "timer": {
@@ -73,12 +73,12 @@
   }
  },
  "docx": {
-  "v": "1.0.2",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.0.3",
+  "what": "\"New blank document\" on the start card makes an empty document at once, and a symbol window (Ω).",
   "sha": {
-   "mac-intel": "b8a914df40bb73297cfb08ec4338ff37339d184d80f146452004466d3671dd02",
-   "windows": "11fe3498c40e96622a42e9736f8f5394f8b309c720279ee9df5fcbd1efa6f6c2",
-   "mac": "e7388b823d299cb324d9a3f540fffefe51b6f6e95ce64ad80d218c8807ad1518"
+   "mac": "2acef26bfc7c5ad5907bfbf4abf99d7cae5eed8a1c94084244132846664c31db",
+   "mac-intel": "1de9094308680d38592514f1d7491f5a8797a2883f44f1fc27e7fa312e93cb87",
+   "windows": "c52f1d5184e58aa6fe4cfdb2a9a8a0e3aab8d13efe86251920d2e9bcc6e6f6a7"
   }
  },
  "games": {
