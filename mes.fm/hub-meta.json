@@ -453,7 +453,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -948,7 +948,7 @@
 },
 "/notes":{
 "added":"2026-12-07",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/one-rep-max-calculator":{
@@ -1008,7 +1008,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -1213,7 +1213,7 @@
 },
 "/screenshot":{
 "added":"2026-12-13",
-"updated":"2026-12-31",
+"updated":"2027-01-01",
 "type":"Tool"
 },
 "/search":{

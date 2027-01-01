@@ -1,21 +1,21 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.10",
-  "what": "Handwriting also moves with the text when a link is made shorter or longer in its menu, and the lasso turns by single degrees.",
+  "v": "1.0.11",
+  "what": "In dark mode the pen writes black on light pictures and white beside them.",
   "sha": {
-   "mac": "6016a90a17cc22504bfb75b0469e4b9d87726d778d8380848ea6735562344a63",
-   "mac-intel": "e5d1822ffd6d713ae5dabe41e4c9f35d7afb6aae5644088ecd955768c1773298",
-   "windows": "af9383421cfb9a542baa606ed09c5c7be028a265b3cb8c11c0532d26f380342f"
+   "mac": "f04ed8065280868ac1fce90722ce44f0553b6b95d02cf6f56d2b93878759732a",
+   "mac-intel": "284eb9f2365bb23d2d354ff21306bc0945dbae213af5c31e55a3a335caa4a1d4",
+   "windows": "76747f351ddb628eabc9309a3b7a896cb91317228b7df32649deb1c1d839fceb"
   }
  },
  "sheets": {
-  "v": "1.0.8",
-  "what": "Spreadsheets open the way you left them, with their filters, and charts are kept.",
+  "v": "1.0.9",
+  "what": "Add or subtract hours and days, and the cursor stays right of the sign while you type a formula.",
   "sha": {
-   "mac": "4427d52c403baa57d7bfd0caf25133610a5e0d44edda45febb7edcdd184687fc",
-   "mac-intel": "805de0fa536c5fa4ecffb7f7f6033e7447c7d8cbe8b3b91fac7c7a6613e0aaf3",
-   "windows": "98d80ceb924790b5dbaa31c65de25b61e2c9ae8f86ecafba9c8f7321197929a9"
+   "mac": "4fea38da4570796d65c09c2aed732f7430c10b3bf611069b03b79e43eec5d98a",
+   "mac-intel": "06345df179f95b5efda928a089ae8a14460552afa950e7a0beb830ea67ad64d7",
+   "windows": "d57d52322470bcb3ca75bf634e5ba9e7981ad399ff209132eff2fccb89fc66f1"
   }
  },
  "timer": {
@@ -118,12 +118,12 @@
   }
  },
  "pdf": {
-  "v": "1.2.0",
-  "what": "Recent PDFs, and Make MES PDF the Default now sets it for every PDF.",
+  "v": "1.3.0",
+  "what": "Split view: see the same PDF side by side, stacked or in four parts, each on its own page.",
   "sha": {
-   "mac": "f528e5df90f03896cb995fdb87e301858a3e27bce3e5c72a0f90fb24409123c7",
-   "mac-intel": "515c03b856f21ad5bacdf020e97c05e16c5bdb12078af462adc45b981aee1c83",
-   "windows": "311be0f9c9d4ab5f6f285ec0a05c0dda8e2531ca2220f6eb13efd6c59dbb8e09"
+   "mac": "21cf0b48e2d30ef4a6c8a2dd0233f6503f5b6da59c0117bcc0ee57dc1f1865bb",
+   "mac-intel": "d36935b358fdb4195efd1ff7a02974be0f75a2d6bac0c0f12e7a308983e65d5f",
+   "windows": "146d0589576ab61ce5a40980a84dbdc9d1133dd13ab0adcec53c96e506ea2a3c"
   }
  },
  "calculators": {
@@ -154,12 +154,12 @@
   }
  },
  "screenshot": {
-  "v": "1.1.1",
-  "what": "The program now says when a new version is ready.",
+  "v": "1.2.0",
+  "what": "Sliders for every size, move and resize what you drew, zoom, and pictures of the program itself.",
   "sha": {
-   "windows": "b33d44b6c7d2f8bbffd5ab8798492382fa1de8d236bc02c63379d9f42509180e",
-   "mac-intel": "714a8fef3f273ea454637e99078dd416cb1e0c193a606c77f973018624ef81be",
-   "mac": "c1d519b68abeb7d26b3cef58ed6b1d39a66bd141f70ed52118f2bde679bfcbf3"
+   "mac": "8e6d7a5075310be9b72e684c684ef461f20a515b4b5260ae1ac87c6628682a79",
+   "mac-intel": "90859a7a63600aded1b74692243191c6e1203b2b008964d8ff3d018cda6c3237",
+   "windows": "4ef673961af07cb5e7b533bc9b1d118462790d089e9d11005b6bddac7393ce00"
   }
  },
  "ai": {
