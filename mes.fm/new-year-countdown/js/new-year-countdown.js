@@ -502,7 +502,7 @@
 		var left = cur.ms - t, p = NY.split(left), done = left <= 0, last = !done && p.total <= 10, ny = S.e === "ny";
 		var key = done ? "done" : last ? "l" + p.s : p.total; if (key === shown && !force) return; shown = key;
 		$("ny-top").textContent = done ? "" : last ? "" : ny ? "Countdown to " + cur.y : cur.greet + " · " + NY.event(S.e).name + (cur.label ? " · " + cur.label : "");
-		var N = $("ny-num"); N.className = "ny-num" + (done ? " is-done" : last ? " is-last" : "");
+		var N = $("ny-num"); N.className = "ny-num ny-n" + (p.d ? 4 : p.h ? 3 : 2) + (done ? " is-done" : last ? " is-last" : "");
 		if (done) N.innerHTML = "<div><b>" + esc(cur.greet) + (ny ? " " + cur.y + "!" : "!") + "</b></div>";
 		else if (last) { N.innerHTML = "<div><b>" + p.s + "</b></div>"; }
 		else N.innerHTML = [[p.d, "day"], [p.h, "hour"], [p.m, "minute"], [p.s, "second"]].filter(function (x, i) { return i > 1 || p.d || (i && p.h); }).map(function (x, i) { return "<div><b>" + (i ? CK.pad(x[0]) : x[0]) + "</b><span>" + x[1] + (x[0] === 1 ? "" : "s") + "</span></div>"; }).join("");
@@ -511,7 +511,8 @@
 		var w = NY.world(t), nx = w.next, line = "";
 		if (ny && !last) line = nx ? "Next midnight on Earth: " + names(nx, 2) + " in " + NY.words(nx.ms - t) + (w.done ? " · " + w.done + " of " + w.total + " places are in " + w.year : "") : "The whole world is in " + w.year + ".";
 		else if (!last) line = NY.event(S.e).note;
-		$("ny-next").textContent = line;
+		$("ny-next").textContent = line; $("ny-next").hidden = !!prac || !line;
+		if (window.__nyWorld) window.__nyWorld();
 		if (last && p.s !== bigN) { bigN = p.s; tock(p.s); }
 		if (done && !tick.party) { tick.party = true; boomUntil = Date.now() + 90000; }
 		if (!done) tick.party = false;
@@ -523,9 +524,11 @@
 	function names(g, n) { var a = g.cities.map(function (i) { return NY.CITIES[i][0]; }); return a.slice(0, n).join(" and ") + (a.length > n ? " (+" + (a.length - n) + ")" : ""); }
 
 	/* ---------- rehearsal ---------- */
-	function real() { shift = 0; $("ny-sim").hidden = true; boomUntil = 0; tick.party = false; bigN = -1; cur = null; }
-	function rehearse(before) { real(); tick(true); var target = cur.ms <= Date.now() ? NY.occurrence(S.e, zone(), Date.now(), 0).ms : cur.ms; shift = target - before - Date.now(); cur = null; $("ny-sim").hidden = false; tick(true); }
-	$("ny-try").onclick = function () { rehearse(10900); $("ny-stage").scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }); };
+	var prac = 0;
+	function pracUi() { $("ny-sim").hidden = !prac; $("ny-try").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === prac)); }); }
+	function real() { shift = 0; prac = 0; pracUi(); boomUntil = 0; tick.party = false; bigN = -1; cur = null; }
+	function rehearse(before) { real(); tick(true); var target = cur.ms <= Date.now() ? NY.occurrence(S.e, zone(), Date.now(), 0).ms : cur.ms; shift = target - before - Date.now(); cur = null; prac = -1; pracUi(); tick(true); }
+	$("ny-try").onclick = function (e) { var b = e.target.closest("button"), n; if (!b) return; n = +b.dataset.s; if (!n) { real(); tick(true); return; } rehearse(n * 1000 + 900); prac = n; pracUi(); tick(true); if (!filled) $("ny-stage").scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }); else menu(false); };
 	$("ny-simx").onclick = function (e) { e.stopPropagation(); real(); tick(true); };
 
 	/* ---------- sound (made in the browser, no files) ---------- */
@@ -599,27 +602,43 @@
 	var lock = null, filled = false;
 	function awake(on) { filled = on; if (on && navigator.wakeLock && !lock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); if (!filled) l.release(); }, function () {}); if (!on && lock) lock.release(); }
 	document.addEventListener("visibilitychange", function () { if (document.hidden) tick(true); else { if (filled) awake(true); tick(true); worldDraw(); go(); } });
+	// the menu lies over the sky while the card fills the screen: it opens hidden; the tab pulls it down (drag, tap or the H key)
+	var M = $("ny-menu"), idle = 0, pull = null;
+	function menu(on) { M.classList.toggle("is-up", !on); M.style.marginTop = on ? "" : -$("ny-bar").offsetHeight + "px"; $("ny-pullb").textContent = on ? "▲ Hide menu" : "▼ Menu"; $("ny-pullb").setAttribute("aria-expanded", String(on)); $("ny-bar").inert = filled2() && !on; var mh = M.offsetHeight; $("ny-stage").querySelector(".ny-over").style.paddingTop = on && filled2() && innerHeight - mh > 260 ? mh + "px" : ""; }
+	function filled2() { return $("ny-view").classList.contains("mes-pfill"); }
+	function wake() { M.classList.remove("is-idle"); clearTimeout(idle); idle = setTimeout(function () { if (M.classList.contains("is-up")) M.classList.add("is-idle"); }, 3500); }
+	["pointermove", "pointerdown", "keydown", "focusin"].forEach(function (n) { $("ny-view").addEventListener(n, wake); });
+	$("ny-pull").addEventListener("pointerdown", function (e) { if (e.target.id === "ny-quit") return; pull = { y: e.clientY, m: M.classList.contains("is-up") ? -$("ny-bar").offsetHeight : 0, moved: false }; try { this.setPointerCapture(e.pointerId); } catch (x) {} });
+	$("ny-pull").addEventListener("pointermove", function (e) { if (!pull) return; var d = e.clientY - pull.y; if (Math.abs(d) > 5) pull.moved = true; if (pull.moved) { M.classList.add("is-drag"); M.style.marginTop = Math.max(-$("ny-bar").offsetHeight, Math.min(0, pull.m + d)) + "px"; } });
+	function drop(e) { if (!pull) return; var d = e.clientY - pull.y, was = pull.m === 0; M.classList.remove("is-drag"); menu(pull.moved && e.type !== "pointercancel" ? d > 0 ? d > 30 || was : !(d < -30 || !was) : e.type === "pointercancel" ? was : !was); pull = null; }
+	$("ny-pull").addEventListener("pointerup", drop); $("ny-pull").addEventListener("pointercancel", drop);
+	$("ny-pullb").onclick = function (e) { if (!e.detail) menu(M.classList.contains("is-up")); };   // keyboard; a pointer is handled above
+	$("ny-quit").onclick = function () { var b = M.querySelector('.mes-pbtn[aria-pressed="true"]'); if (b) b.click(); };
+	document.addEventListener("keydown", function (e) { if (filled2() && /^h$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); menu(M.classList.contains("is-up")); } });
+	addEventListener("resize", function () { if (filled2() && M.classList.contains("is-up")) menu(false); });
 	if (window.MESPanel) {
-		MESPanel.add($("ny-view"), { bar: $("ny-bar"), stage: $("ny-stage"), title: "Countdown", onChange: function (on) { awake(on); size(); } });
+		MESPanel.add($("ny-view"), { bar: $("ny-bar"), title: "Countdown", onChange: function (on) { on = $("ny-view").classList.contains("mes-pfill"); if (on !== filled) { menu(!on); (on ? $("ny-view") : root).appendChild($("ny-toast")); } awake(on); wake(); size(); } });
 		MESPanel.add($("ny-world"), { bar: root.querySelector(".ny-wh"), title: "Around the world", onChange: function () { worldDraw(); } });
 	}
 
 	/* ---------- the world ---------- */
-	var G = NY.world(Date.now()), start = G.groups[0].ms, follow = true, T = $("ny-t"), land = null, Mc = $("ny-map"), Mx = Mc.getContext("2d"), playing = 0, A = 83, B = -57;
+	var G = NY.world(Date.now()), follow = true, sel = 0, T = $("ny-t"), land = null, Mc = $("ny-map"), Mx = Mc.getContext("2d"), playing = 0, A = 83, B = -57;
 	function px(lon, lat, w, h) { return [(lon + 180) / 360 * w, (A - lat) / (A - B) * h]; }
 	fetch("/maps/data/countries-110m.json").then(function (r) { return r.json(); }).then(function (t) {   // TopoJSON (Natural Earth), read by hand
 		var s = t.transform.scale, o = t.transform.translate, arcs = t.arcs.map(function (a) { var x = 0, y = 0; return a.map(function (p) { x += p[0]; y += p[1]; return [x * s[0] + o[0], y * s[1] + o[1]]; }); });
 		land = []; t.objects.countries.geometries.forEach(function (g) { (g.type === "Polygon" ? [g.arcs] : g.arcs || []).forEach(function (poly) { poly.forEach(function (ring) { var pts = []; ring.forEach(function (i) { var a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; pts = pts.concat(pts.length ? a.slice(1) : a); }); land.push(pts); }); }); }); worldDraw();
 	}).catch(function () {});
-	function moment() { return start + T.value * 60000; }
+	function moment() { return follow ? Date.now() : G.groups[sel].ms; }
+	function nextI() { var t = Date.now(), i = 0; while (i < G.groups.length && G.groups[i].ms <= t) i++; return Math.min(i, G.groups.length - 1); }   // whose midnight comes next
 	function worldDraw() {
-		var w0 = NY.world(now()); if (w0.year !== G.year) { G = w0; start = G.groups[0].ms; }
-		if (follow) { var m = (now() - start) / 60000; T.value = m < -60 ? (NY.newYearMs(G.year, zone()) - start) / 60000 : Math.min(1560, m); }
-		var t = moment(), isNow = follow && now() >= start - 36e5, inn = [], i;
+		var w0 = NY.world(Date.now()); if (w0.year !== G.year) { G = w0; follow = true; }
+		if (follow) sel = nextI(); T.max = G.groups.length - 1; T.value = sel;
+		var t = moment(), inn = [], i;
 		$("ny-wt").textContent = "New Year " + G.year + " around the world";
 		G.groups.forEach(function (g) { g.cities.forEach(function (c) { inn[c] = g.ms <= t ? (t - g.ms < 36e5 ? 2 : 1) : 0; }); });
-		var just = G.groups.filter(function (g) { return g.ms <= t && t - g.ms < 36e5; }), nx = G.groups.filter(function (g) { return g.ms > t; })[0], n = inn.filter(Boolean).length;
-		$("ny-ws").innerHTML = "<b>" + (isNow ? "Now" : "At " + esc(text(t, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) + " your time") + ":</b> " + n + " of " + NY.CITIES.length + " places are in " + G.year + "." + (just.length ? " In their first hour: " + esc(just.map(function (g) { return names(g, 3); }).join(", ")) + "." : "") + (nx ? " Next: " + esc(names(nx, 2)) + " in " + NY.words(nx.ms - t) + "." : "");
+		var n = inn.filter(Boolean).length;
+		$("ny-ws").innerHTML = "<b>" + (follow ? "Now" : "At that moment") + ":</b> " + (n === NY.CITIES.length ? "the whole world is in " + G.year + "." : n ? n + " of " + NY.CITIES.length + " places are in " + G.year + "." : "no place is in " + G.year + " yet.");
+		$("ny-now").setAttribute("aria-pressed", String(follow)); $("ny-prev").disabled = sel === 0; $("ny-nextb").disabled = sel === G.groups.length - 1;
 		var W2 = $("ny-mapbox").clientWidth, H2 = Math.round(W2 / 2.3), d = Math.min(2, window.devicePixelRatio || 1); if (Mc.style.maxWidth !== undefined && Mc.clientWidth && Mc.clientWidth < W2) { W2 = Mc.clientWidth; H2 = Math.round(W2 / 2.3); } if (!W2) return;
 		if (Mc.width !== W2 * d) { Mc.width = W2 * d; Mc.height = H2 * d; } Mx.setTransform(d, 0, 0, d, 0, 0); Mx.fillStyle = "#0c1230"; Mx.fillRect(0, 0, W2, H2);
 		if (land) { Mx.fillStyle = "#33407a"; Mx.beginPath(); land.forEach(function (r) { var prev = null; r.forEach(function (p, k) { var q = px(p[0], p[1], W2, H2); if (k && Math.abs(q[0] - prev[0]) < W2 / 2) Mx.lineTo(q[0], q[1]); else Mx.moveTo(q[0], q[1]); prev = q; }); }); Mx.fill(); }
@@ -629,27 +648,47 @@
 			Mx.fillStyle = inn[i] ? "#ffd873" : "#8fb4ff"; Mx.beginPath(); Mx.arc(p[0], p[1], r, 0, 7); Mx.fill();
 			if (i === S.city) { Mx.strokeStyle = "#fff"; Mx.lineWidth = 2; Mx.beginPath(); Mx.arc(p[0], p[1], r + 4, 0, 7); Mx.stroke(); }
 		}
-		list(t, nx);
+		if (!follow) G.groups[sel].cities.forEach(function (c) { var p = px(NY.CITIES[c][4], NY.CITIES[c][3], W2, H2); Mx.strokeStyle = "#fff"; Mx.lineWidth = 1.5; Mx.beginPath(); Mx.arc(p[0], p[1], Math.max(5, W2 / 130), 0, 7); Mx.stroke(); });
+		card(); list();
 	}
 	function near(e) { var b = Mc.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, best = -1, bd = 22 * 22; NY.CITIES.forEach(function (c, i) { var p = px(c[4], c[3], b.width, b.height), q = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (q < bd) { bd = q; best = i; } }); return best; }
 	function tip(e) { var i = near(e), t = $("ny-tip"); t.hidden = i < 0; Mc.style.cursor = i < 0 ? "default" : "pointer"; if (i < 0) return; var c = NY.CITIES[i], b = Mc.getBoundingClientRect(), o = $("ny-mapbox").getBoundingClientRect(), p = px(c[4], c[3], b.width, b.height), tw; t.textContent = c[0] + ": " + text(moment(), { weekday: "short", hour: "numeric", minute: "2-digit" }, c[2]); tw = t.offsetWidth / 2 + 4; t.style.left = Math.max(tw, Math.min(o.width - tw, p[0] + b.left - o.left)) + "px"; t.style.top = Math.max(42, p[1]) + "px"; }
 	Mc.addEventListener("pointermove", tip); Mc.addEventListener("pointerleave", function () { $("ny-tip").hidden = true; });
 	Mc.addEventListener("click", function (e) { var i = near(e); if (i >= 0) { choose(i); worldDraw(); toast("Counting down for " + NY.CITIES[i][0]); } });
-	function ticks() { var h = "", span = 1620; [0, 390, 780, 1170, 1500].forEach(function (m) { h += '<span style="left:' + Math.max(5, Math.min(93, (m + 60) / span * 100)) + '%">' + esc(text(start + m * 60000, { weekday: "short", hour: "numeric" })) + "</span>"; }); $("ny-ticks").innerHTML = h; }
-	var LK = "";
-	function list(t, nx) {
-		var q = $("ny-q").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), k = q + "|" + G.year + "|" + (nx ? nx.ms : 0); if (k === LK) return; LK = k;
-		var h = G.groups.map(function (g) {
-			var cs = g.cities.filter(function (i) { return !q || (NY.CITIES[i][0] + " " + NY.CITIES[i][1]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(q) >= 0; }); if (!cs.length) return "";
-			return '<li class="' + (g.ms <= t ? "is-in" : g === nx ? "is-next" : "") + '"><b>' + esc(text(g.ms, { weekday: "short", hour: "numeric", minute: "2-digit" })) + " your time</b><small>" + CK.offsetLabel(g.off) + (g.ms <= t ? " · already in " + G.year : g === nx ? " · next" : "") + "</small>" + cs.map(function (i) { return '<button type="button" data-c="' + i + '">' + esc(NY.CITIES[i][0]) + "</button>"; }).join(", ") + "</li>";
-		}).join(""); $("ny-list").innerHTML = h || "<li>No place found. Pick the nearest big city in the same time zone.</li>";
+	function when(g) { var d = g.ms - Date.now(); return d > 0 ? "in " + NY.words(d) : -d < 60000 ? "just now" : NY.words(Math.floor(-d / 60000) * 60000) + " ago"; }
+	function lands(g) { var a = []; g.cities.forEach(function (i) { var c = NY.CITIES[i][1]; if (a.indexOf(c) < 0) a.push(c); }); return a; }
+	function clock(g) { return text(g.ms, { weekday: "short", hour: "numeric", minute: "2-digit" }); }
+	var CKY = "";
+	function card() {
+		var g = G.groups[sel], k = G.year + "|" + sel, nx = nextI(), d = g.ms > Date.now();
+		if (k !== CKY) { CKY = k; $("ny-card").innerHTML = '<div class="ny-rank">' + medal(sel) + '</div><div class="ny-cwho"></div><div class="ny-cwhen"></div><div class="ny-chips">' + g.cities.map(function (i) { return '<button type="button" data-c="' + i + '" title="Count down for ' + esc(NY.CITIES[i][0]) + '">' + esc(NY.CITIES[i][0]) + "</button>"; }).join("") + "</div>"; $("ny-card").querySelector(".ny-cwho").textContent = lands(g).join(", "); }
+		$("ny-card").querySelector(".ny-cwhen").innerHTML = "<b>" + (d && sel === nx ? "Next: " : "") + esc(when(g)) + "</b> · " + esc(clock(g)) + " your time";
 	}
-	$("ny-q").oninput = worldDraw;
-	$("ny-list").onclick = function (e) { var b = e.target.closest("[data-c]"); if (!b) return; choose(+b.dataset.c); worldDraw(); $("ny-stage").scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" }); };
-	T.oninput = function () { follow = false; stopPlay(); worldDraw(); };
+	function medal(i) { return (["🥇 ", "🥈 ", "🥉 "][i] || "") + "No. " + (i + 1) + " of " + G.groups.length; }
+	function go2(i) { i = Math.max(0, Math.min(G.groups.length - 1, i)); follow = false; sel = i; worldDraw(); }
+	window.__nyWorld = function () { if (!document.hidden) { if (follow && nextI() !== sel) worldDraw(); else card(); } };
+	var LK = "", LS = -1;
+	function plain(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+	function list() {
+		var q = plain($("ny-q").value.trim()), k = q + "|" + G.year, L = $("ny-list"), nx = nextI(), any = Date.now() < G.groups[nx].ms, row;
+		if (k !== LK) {
+			LK = k; LS = -1;
+			L.innerHTML = G.groups.map(function (g, n) {
+				var hit = g.cities.filter(function (i) { return !q || plain(NY.CITIES[i][0] + " " + NY.CITIES[i][1]).indexOf(q) >= 0; }); if (!hit.length) return "";
+				return '<li><button type="button" data-g="' + n + '"><span class="ny-no">' + (["🥇", "🥈", "🥉"][n] || n + 1) + '</span><span class="ny-who"><b>' + esc(lands(g).join(", ")) + "</b><small>" + esc((q ? hit : g.cities).map(function (i) { return NY.CITIES[i][0]; }).join(", ")) + '</small></span><span class="ny-at"><b>' + esc(clock(g)) + "</b><small></small></span></button></li>";
+			}).join("") || "<li class=\"ny-none\">No place found. Pick the nearest big city in the same time zone.</li>";
+		}
+		L.querySelectorAll("[data-g]").forEach(function (b) { var n = +b.dataset.g, g = G.groups[n], isIn = g.ms <= Date.now(); b.className = (isIn ? "is-in" : any && n === nx ? "is-next" : "") + (n === sel ? " is-sel" : ""); b.querySelector(".ny-at small").textContent = isIn ? "✓ already " + G.year : any && n === nx ? "next" : g.ms - Date.now() < 864e5 ? "in " + NY.words(g.ms - Date.now()).replace(/ hours?/, " h").replace(/ minutes?/, " min").replace(" and ", " ") : "UTC" + CK.offsetLabel(g.off).replace("UTC", ""); if (n === sel) row = b; });
+		if (row && LS !== sel) { LS = sel; L.scrollTop += row.getBoundingClientRect().top - L.getBoundingClientRect().top - (L.clientHeight - row.offsetHeight) / 2; }   // only the list scrolls, never the page
+	}
+	$("ny-q").oninput = function () { list(); var f = $("ny-list").querySelectorAll("[data-g]"); if (this.value.trim() && f.length === 1) { stopPlay(); go2(+f[0].dataset.g); } };
+	$("ny-list").onclick = function (e) { var b = e.target.closest("[data-g]"); if (b) { stopPlay(); go2(+b.dataset.g); } };
+	$("ny-card").onclick = function (e) { var b = e.target.closest("[data-c]"); if (!b) return; choose(+b.dataset.c); worldDraw(); toast("The big clock now counts down for " + NY.CITIES[+b.dataset.c][0]); if (!$("ny-world").classList.contains("mes-pfill")) $("ny-stage").scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" }); };
+	$("ny-prev").onclick = function () { stopPlay(); go2(sel - 1); }; $("ny-nextb").onclick = function () { stopPlay(); go2(sel + 1); };
+	T.oninput = function () { stopPlay(); go2(+T.value); };
 	$("ny-now").onclick = function () { follow = true; stopPlay(); worldDraw(); };
 	function stopPlay() { clearInterval(playing); playing = 0; $("ny-play").textContent = "▶ Play the night"; }
-	$("ny-play").onclick = function () { if (playing) return stopPlay(); follow = false; if (+T.value >= 1500) T.value = -60; if (follow || +T.value > 1400) T.value = -60; this.textContent = "⏸ Pause"; playing = setInterval(function () { T.value = +T.value + 10; if (+T.value >= 1560) stopPlay(); worldDraw(); }, 90); };
+	$("ny-play").onclick = function () { if (playing) return stopPlay(); go2(follow || sel === G.groups.length - 1 ? 0 : sel); this.textContent = "⏸ Pause"; playing = setInterval(function () { if (sel >= G.groups.length - 1) return stopPlay(); go2(sel + 1); }, 700); };
 	if (window.ResizeObserver) new ResizeObserver(function () { worldDraw(); }).observe($("ny-mapbox"));
 
 	/* ---------- share ---------- */
@@ -673,6 +712,6 @@
 	$("ny-ics").onclick = function () { var o = upcoming(); save2(new Blob([NY.ics(title(o), o.ms, "https://mes.fm/new-year-countdown")], { type: "text/calendar" }), "new-year.ics"); toast("Calendar file saved: open it to add the date"); };
 	$("ny-rem").addEventListener("click", function () { var o = upcoming(), z = zone(), p = CK.partsIn(new Date(o.ms), z); this.href = "/reminder?" + new URLSearchParams({ title: title(o), t: p.y + "-" + CK.pad(p.mo) + "-" + CK.pad(p.d) + "T" + CK.pad(p.h) + ":" + CK.pad(p.m), tz: z }); });
 
-	ticks(); tick(true); worldDraw(); go(); setInterval(function () { tick(); if (alive()) go(); }, 100); setInterval(function () { if (follow && !document.hidden) worldDraw(); }, 20000);
+	tick(true); worldDraw(); go(); setInterval(function () { tick(); if (alive()) go(); }, 100); setInterval(function () { if (follow && !document.hidden) worldDraw(); }, 20000);
 	window.__ny = { S: S, to: rehearse, real: real, tick: tick, pic: picture, draw: function (n) { for (var i = 0; i < (n || 1); i++) draw(.03); }, fire: launch, party: function () { return boomUntil; } };
 })();

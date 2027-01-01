@@ -151,7 +151,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`; Search work, 2026-12-31
+- `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`; Search work, 2026-12-31; Full screen, practice, order of places (owner's request, 2026-12-31)
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First and second assists (A1, A2)
 - `notes.md`: Dark moon on the light toolbar; Delete a picture in a text: the cursor is where it was; Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording kee...
