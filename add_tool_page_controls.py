@@ -187,6 +187,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("clicker", "Clicker"),   # 2026-12-30
     ("rock-rumble", "Rock Rumble"),   # 2026-12-30
     ("jet-ski-racing", "Jet Ski Racing"),   # 2026-12-30
+    ("parking-game", "Parking Game"),   # 2026-12-31
     ("click-test", "Click Speed Test"),   # 2026-11-18
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23

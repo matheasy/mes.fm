@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "calculators": [
   {
    "href": "/bmi-tracker",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/parking-game",
+   "title": "MES Parking Game",
+   "icon": "/img/parking-game-logo.png",
+   "desc": "400 levels: parallel parking, then pick people up with your bus and drop them off",
+   "added": "2026-12-31",
+   "kind": "tool"
+  },
+  {
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
    "icon": "/img/jet-ski-racing-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/audiobook",
-   "title": "MES Audiobook",
-   "icon": "/img/audiobook-logo.png",
-   "desc": "Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/parking-game",
+   "title": "MES Parking Game",
+   "icon": "/img/parking-game-logo.png",
+   "desc": "400 levels: parallel parking, then pick people up with your bus and drop them off",
+   "added": "2026-12-31",
+   "kind": "tool"
+  },
   {
    "href": "/jet-ski-racing",
    "title": "MES Jet Ski Racing",
@@ -250,14 +258,6 @@
    "title": "MES Setup for Brave",
    "icon": "/img/brave-setup-logo.png",
    "desc": "Turn off Brave's wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.",
-   "added": "2026-12-29",
-   "kind": "tool"
-  },
-  {
-   "href": "/keys",
-   "title": "MES Keys",
-   "icon": "/img/keys-logo.png",
-   "desc": "Encrypted vault for private keys, recovery phrases and key PDFs. Several passwords, USB and paper copies with QR codes, works offline.",
    "added": "2026-12-29",
    "kind": "tool"
   }

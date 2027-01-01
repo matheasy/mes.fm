@@ -1,0 +1,52 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu pg-root" id="pg">
+		<div class="pg-view" id="pg-view">
+			<div class="pg-vbar" id="pg-vbar"><span class="pg-vbtns"></span></div>
+			<div class="pg-stage" id="pg-stage" tabindex="0" aria-label="Parking Game. Arrow keys drive: up is gas, down is brake and reverse, left and right steer." data-mes-grip="mes-parking:h" data-mes-grip-min="420">
+				<canvas class="pg-cv" id="pg-cv"></canvas>
+				<div class="pg-hud" id="pg-hud" hidden>
+					<div class="pg-top">
+						<div class="pg-pills"><span class="pg-pill" id="pg-ppl" title="People you brought to their stop"></span><span class="pg-pill" id="pg-coin" title="Coins"></span><span class="pg-pill" id="pg-hp" title="Bumps you have left"></span><span class="pg-pill pg-fuel" id="pg-fuel" title="Fuel"><i></i></span></div>
+						<div class="pg-btns"><button type="button" class="pg-q" id="pg-cam" title="Camera: behind or from above (C)" aria-label="Change camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l1.500-2.500h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button><button type="button" class="pg-q" id="pg-pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500"/></svg></button></div>
+					</div>
+					<div class="pg-line" id="pg-line"><b id="pg-lv"></b><div class="pg-way" id="pg-way"><i id="pg-wayf"></i><span id="pg-wayd"></span><em id="pg-me"></em></div></div>
+					<div class="pg-hint" id="pg-hint" aria-live="polite"></div>
+					<div class="pg-demo" id="pg-demo" hidden><span>Watch how it is done</span><button type="button" class="pg-b" id="pg-stopdemo">Now me!</button></div>
+					<div class="pg-touch" id="pg-touch"><button type="button" class="pg-st l" data-k="l" tabindex="-1" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M14.500 5 7 12l7.500 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="pg-st r" data-k="r" tabindex="-1" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9.500 5 17 12l-7.500 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="pg-pd br" data-k="b" tabindex="-1" id="pg-brk"><i></i><i></i><i></i><b>BRAKE</b></button><button type="button" class="pg-pd ga" data-k="g" tabindex="-1"><i></i><i></i><i></i><b>GAS</b></button></div>
+				</div>
+				<div class="pg-ov menu" id="pg-ov"></div>
+			</div>
+		</div>
+		<div class="tu-toast" id="pg-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Park it, then pick everybody up</h2>
+			<p>A driving game with 400 levels that take turns. In one you <b>park</b>: between two cars, backwards into a bay, round the cones, into a garage. In the next you are the <b>driver of a bus</b> (or a taxi, or a fire engine): stop in the orange bays, let people on, and bring them where they want to go. It starts easy and gets a little harder all the time.</p>
+			<h3>How to drive</h3>
+			<dl>
+				<dt>On a phone or tablet</dt><dd>The round buttons on the left steer. On the right are the pedals: <b>GAS</b> and <b>BRAKE</b>. When you stand still the brake turns into <b>REVERSE</b>.</dd>
+				<dt>On a computer</dt><dd><kbd>←</kbd> <kbd>→</kbd> steer, <kbd>↑</kbd> is gas, <kbd>↓</kbd> brakes and then drives backwards. <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> work too. <kbd>C</kbd> changes the camera, <kbd>R</kbd> starts again, <kbd>H</kbd> shows you how, <kbd>P</kbd> is pause, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window. A gamepad works as well.</dd>
+			</dl>
+			<h3>How to parallel park</h3>
+			<p>Drive past the gap until your back is level with the back of the car in front. Steer towards the kerb and drive backwards. When half of your car is in the gap, steer the other way and keep going backwards. Then straighten up. If you get stuck, press <b>💡 Show me</b>: the computer finds a way from where you stand and drives it with the same buttons you have.</p>
+			<h3>What to look out for on a ride</h3>
+			<dl>
+				<dt>Waiting people</dt><dd>The face above them shows how happy they are. If you come quickly, they give a tip.</dd>
+				<dt>Red lights and crossings</dt><dd>Stop for both. Nobody can get hurt in this game: people jump back, but it costs you a heart.</dd>
+				<dt>Fuel</dt><dd>The tank lasts for the way with some to spare. Long rides have a blue petrol stop.</dd>
+				<dt>Road works, bends, rain, snow and night</dt><dd>They come one after the other in the later chapters.</dd>
+			</dl>
+			<h3>Stars, coins and vehicles</h3>
+			<p>Every level has three stars: one for finishing, one for no bumps, one for being in time. Coins come from people you drop off, from the road and from stars. In the garage you can get twelve vehicles, from the Little bean to the double-decker with fifty seats. Each one drives differently, and the parking bays are made to fit the one you drive.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can every level be finished?</dt><dd>Yes. We checked all 400 with a computer driver that only presses the buttons you have, with every vehicle, on Easy, Normal and Hard.</dd>
+				<dt>It is too hard for my child</dt><dd>Choose Easy: more room in the bays, more hearts, and the vehicle follows the road by itself. After two tries you can also skip a level.</dd>
+				<dt>Who are the people at the stops?</dt><dd>If you made people in the <a href="/avatar">Avatar maker</a> on this device, they wait at the stops and ride with you.</dd>
+				<dt>Is there anything to buy?</dt><dd>No. The coins are only won by playing, and there are no accounts.</dd>
+				<dt>Does it work without internet?</dt><dd>Yes, once the page is open.</dd>
+			</dl>
+			<p>Related: <a href="/car-sandbox">Car Sandbox</a> &middot; <a href="/avatar">Avatar maker</a> &middot; <a href="/hover-racer">Hover Racer</a> &middot; <a href="/games">All MES games</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>
