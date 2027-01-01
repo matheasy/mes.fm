@@ -1,0 +1,13 @@
+# parking-game
+
+- **MES Parking Game** (2026-12-31, /edits 4c8ab991af79, `mes.fm/parking-game`, menu logo "PARK & PICK UP"; card in `tools.html`, short links `/parking`, `/park-game`, `/car-parking`, `/bus-simulator` ... in one `vercel.json` line). 400 levels that take turns: odd = parking (parallel, straight, angled, reverse ...), even = drive along a street, pick people up and drop them off. Asked for by a child who knew a similar Snapchat game: our own name, art and code, never name or copy that one.
+- **Source** `tool_apps_src/parking-game/`: `lib.js` (`MESPark`: vehicles, level generator, physics, planner, `Driver`), `view.js` (`MESParkView`: a small software 3D painter on a 2D canvas, about 1 ms a frame, no WebGL), `app.js`, `sound.js`, `content.html`, `app.css` (prefix `pg-`; the coin icon is `.pg-oc`, `.pg-o` is taken by leftover styles). Build `python3 build_tool_apps.py --only=parking-game --apply`.
+- **`lib.js` and `view.js` are also joined into `/avatar`** (game `parkit`, `js_parts` in `build_tool_apps.py`): after changing either, rebuild avatar too and bump `js_v` on both.
+- **Levels are rules, not data**: level n + difficulty gives the same level on every device. Changing the generator changes levels people have stars on, so change numbers only for a reason, and run `--all` after it.
+- **Tests**: `node tool_apps_src/parking-game-tests.js` (about 40 s: 3,900 levels really driven); `--all` = all 400 levels x 12 vehicles x 3 difficulties (14,400, about 100 s: run it in the background). `P.Driver` presses the same buttons as a person; a level it cannot finish with every heart rule is a failed test. It also is the in-game "💡 Show me".
+- **Physics**: bicycle model, fixed 1/60 s, no random numbers while playing (so a drive can be repeated exactly). Parking plans come from a hybrid A* search.
+- **Traps hit**: a pulled-over car must stay pulled over until it has been passed (it drifted back into the lane); road works stand more than 110 m apart or waiting cars lock up the street; the top pills wrap on narrow phones (`is-two` moves the hint down).
+- **Save** in `localStorage["mes-parking:v1"]` and through `MESGameKit.backup`. People at the stops are avatars, the player's own first. Two fails in a row offer "skip".
+- **Debug** `MESParkDebug`: `begin(n, demo)`, `run(seconds, auto)`, `menu()`, `garage()`, `levels()`, `settings()`, `touch(1)`, `set({...})`.
+- **Logos are placeholders** drawn from the game's own picture (`img/logo.png`, `img/logo-big.png`, `mes.fm/img/parking-game-logo.png`).
+- **Related**: two road missions in `/car-sandbox` (parking test, bus round), see `car-sandbox.md`.
