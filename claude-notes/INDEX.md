@@ -30,7 +30,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brave-setup.md`: MES Setup for Brave
 - `brick-builder.md`: MES Brick Builder; First row "Start with"; Android app 1.1 (code 2), 2026-12-29; Guided build, mirror, move, My builds, share box
-- `bridge-builder.md`: My bridges, phone buttons
+- `bridge-builder.md`: Everything reachable in Fill window / Full screen; My bridges, phone buttons
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots; Dark Mode is in the store
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
@@ -91,7 +91,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gallery.md`: MES Gallery; MES Gallery search + apps; Mac window buttons; Phones 1.0.2
 - `gnm.md`: German New Medicine Explorer; GNM chart; GNM: Read a report or article
 - `go.md`: Short Links
-- `golf.md`: MES Golf
+- `golf.md`: Faster shots; MES Golf
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator; Percentages first; App 1.3 (5), iPhone and Android, 2026-12-29
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
@@ -297,7 +297,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State; Google Play 4974836581482527908
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass; Phone app without its page's CSS, fixed; Mac 1.0.0 rejected
-- `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
+- `vancouver-train-ride.md`: Clean tunnels, people, traffic, hover cars; MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version; 1...
 - `video.md`: Tabs on the side panes; Copy and paste animations; Narration recorded in sections; The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead lin...

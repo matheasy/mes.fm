@@ -1,3 +1,7 @@
 # bridge-builder
 
+- **Everything reachable in Fill window / Full screen** (2026-12-31, /edits 485810083fdc, js_v 3): the picture fills the window and the menus lie on it. `#bz-menu` (Designs, Test, Check, Cheapest, Levels, Saved, Share) opens one drawer `#bz-drawer`; "Hide menus" (H) leaves only the bridge; Esc closes the drawer first, then Fill window.
+  - The drawer has no copies: `fillMode(true)` MOVES the page's own `.bz-panel`s, `#bz-mine` and `#bz-share` into it and leaves comment marks, `fillMode(false)` puts them back. A new panel must be added to `DR` and `drawerPart`.
+  - `cover()` measures what the menus cover, `inset()` puts it in `--bz-t / -b / -r`, and `fit()` places the bridge in the free part (only if the person has not moved the view: `auto`). Upright phone: the drawer is a sheet on the lower half and the tool bar steps aside; sideways phone: a column on the right.
+  - The side panel of `panel-view.js` (`.mes-pside`) is not used here any more (no `stage` is passed to `MESPanel.add`). Toasts go inside `#bz-view` when it is filled. `show()` scrolls to the picture only on the normal page.
 - **My bridges, phone buttons** (2026-12-27, /edits 22b49f37c154, js_v 2): a list of named bridges in this browser (`mes-bridge-builder:v1:mine`, picture + code + test settings, Undo after a delete). Same name = overwritten. The build bar's buttons are 40px on touch screens. The far hills are drawn one step past the right edge (they used to stop short). Tests: `node tool_apps_src/bridge-builder-tests.js`.

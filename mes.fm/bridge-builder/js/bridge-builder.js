@@ -833,7 +833,9 @@
   function money(v) { return v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + ' M' : '$' + Math.round(v).toLocaleString('en-US'); }
   function kN(v) { return Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + ' MN' : Math.round(v / 1000).toLocaleString('en-US') + ' kN'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function toast(msg) { var t = document.createElement('div'); t.className = 'tu-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.classList.add('is-on'); }, 10); setTimeout(function () { t.remove(); }, 2600); }
+  function full() { return $('#bz-view').classList.contains('mes-pfill'); }
+  function show(o) { if (!full()) $('#bz-view').scrollIntoView(o); }   // in Fill window the picture is there already
+  function toast(msg) { var t = document.createElement('div'); t.className = 'tu-toast'; t.textContent = msg; $$('.tu-toast').forEach(function (x) { x.remove(); }); (full() ? $('#bz-view') : document.body).appendChild(t); setTimeout(function () { t.classList.add('is-on'); }, 10); setTimeout(function () { t.remove(); }, 2600); }
 
   // ---------- undo ----------
   var undo = [], redo = [];
@@ -851,22 +853,19 @@
 
   // ---------- canvas / camera ----------
   var stage = $('#bz-stage'), cv = $('#bz-c'), ctx = cv.getContext('2d'), W = 600, H = 360, DPR = 1;
-  var cam = {s: 10, cx: 15, cy: 2}, normalH = 320;
+  var cam = {s: 10, cx: 15, cy: 2}, auto = '';
   function w2s(x, y) { return [(x - cam.cx) * cam.s + W / 2, H / 2 - (y - cam.cy) * cam.s]; }
   function s2w(px, py) { return [(px - W / 2) / cam.s + cam.cx, cam.cy - (py - H / 2) / cam.s]; }
   function fit() {
     var Sp = model.span, x0 = -0.08 * Sp - 4, x1 = Sp * 1.08 + 4, y0 = -model.gap - 1, y1 = Math.max(5, Sp * 0.12);
     model.nodes.forEach(function (n) { x0 = Math.min(x0, n.x - 3); x1 = Math.max(x1, n.x + 3); y1 = Math.max(y1, n.y + 3); });
-    var pad = 0.06, sx = W * (1 - 2 * pad) / (x1 - x0), sy = (H - 70) / (y1 - y0);
-    cam.s = Math.min(sx, sy); cam.cx = (x0 + x1) / 2; cam.cy = (y0 + y1) / 2 - 18 / cam.s;
+    // in Fill window the menus lie on the picture: the bridge goes in the part they leave free
+    var o = full() ? cover() : null, pad = 0.06, sx = (W - (o ? o.r : 0)) * (1 - 2 * pad) / (x1 - x0), sy = (o ? Math.max(90, H - o.t - o.b - 24) : H - 70) / (y1 - y0);
+    cam.s = Math.min(sx, sy); cam.cx = (x0 + x1) / 2 + (o ? o.r / 2 / cam.s : 0); cam.cy = (y0 + y1) / 2 + (o ? (o.t - o.b) / 2 : -18) / cam.s;
+    auto = [cam.s, cam.cx, cam.cy].join();
     dirty();
   }
   function resize() {
-    var view = $('#bz-view'), full = view.classList.contains('mes-pfill');
-    if (!full) { stage.style.minHeight = ''; if (stage.clientHeight > 0) normalH = stage.clientHeight; }
-    stage.style.height = full && view.classList.contains('mes-pside') ? (view.clientHeight - 24) + 'px' : '';
-    // Fill window must never make the picture smaller than it was on the page
-    if (full && !view.classList.contains('mes-pside')) stage.style.minHeight = Math.min(normalH, view.clientHeight - 40) + 'px';
     DPR = Math.min(2, window.devicePixelRatio || 1);
     var w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
@@ -1267,6 +1266,7 @@
     if (/^[1-6]$/.test(k) && !sim) { setMat(B.MAT_ORDER[+k - 1]); return; }
     if (k === '[') { stepSize(-1); return; } if (k === ']') { stepSize(1); return; }
     if (k === 'f' || k === 'F') { fit(); return; }
+    if ((k === 'h' || k === 'H') && full()) { hideMenus(!$('#bz-view').classList.contains('is-bare')); return; }
     if ((k === 'Delete' || k === 'Backspace') && sel >= 0 && !sim) { e.preventDefault(); delSel(); return; }
     if (k === 'Escape') { if (sel >= 0) select(-1); modeAnim = -1; dirty(); }
   });
@@ -1397,6 +1397,7 @@
   function startTest() {
     if (sim) stopTest();
     if (!ana) reanalyze(true);
+    if (full() && narrow()) closeDrawer();
     select(-1); modeAnim = -1;
     var tr = S.nveh > 0 ? {veh: S.veh, n: S.nveh, gap: S.vgap, speed: S.speed} : null;
     sim = new B.Sim(model, {analysis: ana && !ana.err ? ana : null, traffic: tr,
@@ -1414,7 +1415,7 @@
     $('#bz-bar').classList.remove('is-off'); $('#bz-chartw').hidden = true;
     refresh(); dirty();
   }
-  $('#bz-go').onclick = startTest; $('#bz-go2').onclick = function () { startTest(); $('#bz-view').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  $('#bz-go').onclick = startTest; $('#bz-go2').onclick = function () { startTest(); show({behavior: 'smooth', block: 'start'}); };
   $('#bz-stop').onclick = stopTest;
   $('#bz-pause').onclick = function () { paused = !paused; this.setAttribute('aria-pressed', paused ? 'true' : 'false'); this.textContent = paused ? '▶ Play' : '❚❚ Pause'; last = 0; dirty(); };
   $('#bz-slow').onchange = function () { S.slow = +this.value; save(); };
@@ -1460,12 +1461,57 @@
     c.fillStyle = dk ? '#8b95a5' : '#6b7584'; c.textAlign = 'right'; c.fillText(tmax.toFixed(0) + ' s', CW - 10, CH - 4);
   }
 
+  // ---------- Fill window / Full screen: the picture fills everything, the menus lie on it ----------
+  // The page's own panels (tabs, My bridges, Share) move into one drawer on the picture and go back afterwards, so nothing is there twice.
+  var DR = {build: 'Site and designs', test: 'Test it', check: 'Check members', cheap: 'Find the cheapest', levels: 'Challenges', mine: 'My bridges', share: 'Share and files'};
+  var drawer = {el: $('#bz-drawer'), body: $('#bz-db'), open: '', home: []};
+  function narrow() { var v = $('#bz-view'); return v.clientWidth < 760 || v.clientHeight < 480; }
+  function drawerPart(k) { return k === 'mine' ? $('#bz-mine') : k === 'share' ? $('#bz-share') : $('.bz-panel[data-panel="' + k + '"]'); }
+  function openDrawer(k) {
+    if (!full() || !DR[k]) return; var was = drawer.open; drawer.open = k; drawer.el.hidden = false; $('#bz-dt').textContent = DR[k];
+    Object.keys(DR).forEach(function (q) { drawerPart(q).hidden = q !== k; }); if (k !== was) drawer.body.scrollTop = 0;
+    if (curTab !== k && k !== 'mine' && k !== 'share') setTab(k);
+    $$('#bz-menu [data-open]').forEach(function (b) { b.setAttribute('aria-expanded', b.dataset.open === k ? 'true' : 'false'); }); if (!was) inset(); renderInfo();
+  }
+  function closeDrawer() {
+    if (!drawer.open) return; var k = drawer.open; drawer.open = ''; drawer.el.hidden = true;
+    $$('#bz-menu [data-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); if (b.dataset.open === k && drawer.el.contains(document.activeElement)) b.focus({preventScroll: true}); }); inset();
+  }
+  function hideMenus(on) {
+    if (on) closeDrawer(); $('#bz-view').classList.toggle('is-bare', on); var b = $('#bz-hide'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '☰ Menus' : '▴ Hide menus'; b.title = on ? 'Show the menus (H)' : 'Hide all menus: only the picture stays (H)'; inset();
+  }
+  /* how much of the picture the menus cover: top, bottom, right */
+  function cover() {
+    var v = $('#bz-view'), bare = v.classList.contains('is-bare'), sheet = drawer.open && v.clientWidth < 760 && v.clientHeight > v.clientWidth, ov = $('#bz-over'), rd = $('#bz-ro');
+    return {t: bare ? 54 : Math.max(0, ov.offsetTop + ov.offsetHeight), b: sheet ? drawer.el.offsetHeight + 8 : bare ? 0 : rd.offsetHeight + 8, r: drawer.open && !sheet ? drawer.el.offsetWidth + 8 : 0};
+  }
+  function inset() {
+    var v = $('#bz-view'); if (!full()) { ['t', 'b', 'r'].forEach(function (k) { v.style.removeProperty('--bz-' + k); }); return; }
+    v.classList.toggle('is-menu', !!drawer.open); var was = [cam.s, cam.cx, cam.cy].join() === auto, o = cover(), key = o.t + ',' + o.b + ',' + o.r; v.style.setProperty('--bz-t', o.t + 'px'); v.style.setProperty('--bz-b', o.b + 'px'); v.style.setProperty('--bz-r', o.r + 'px');
+    if (key !== inset.key) { inset.key = key; if (was) { fit(); } }   // a view the person chose stays as it is
+  }
+  function fillMode(on) {
+    var v = $('#bz-view'); if (on === !!drawer.home.length) { inset(); return; }
+    if (on) {
+      Object.keys(DR).forEach(function (k) { var e = drawerPart(k), c = document.createComment('bz-' + k); e.parentNode.insertBefore(c, e); drawer.home.push([c, e]); });
+      drawer.home.forEach(function (h) { h[1].hidden = true; drawer.body.appendChild(h[1]); }); drawer.mine = $('#bz-mine').open; $('#bz-mine').open = true; $('#bz-menu').appendChild($('#bz-pb'));
+    } else {
+      closeDrawer(); hideMenus(false); drawer.home.forEach(function (h) { h[0].parentNode.replaceChild(h[1], h[0]); h[1].hidden = false; }); drawer.home = []; $('#bz-mine').open = drawer.mine; $('#bz-bar').appendChild($('#bz-pb')); setTab(curTab); inset.key = '';
+    }
+    resize(); inset(); fit();
+  }
+  $('#bz-menu').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (!b) return; if (drawer.open === b.dataset.open) closeDrawer(); else openDrawer(b.dataset.open); });
+  $('#bz-dx').onclick = closeDrawer; $('#bz-hide').onclick = function () { hideMenus(!$('#bz-view').classList.contains('is-bare')); };
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawer.open && full()) { e.preventDefault(); e.stopPropagation(); closeDrawer(); } }, true);   // Esc closes the menu first, then Fill window
+  if (window.ResizeObserver) { var ro3 = new ResizeObserver(function () { inset(); }); [$('#bz-over'), $('#bz-ro'), $('#bz-view')].forEach(function (x) { ro3.observe(x); }); }
+
   // ---------- tabs ----------
   var curTab = S.tab || 'build';
   function setTab(t) {
     curTab = t; S.tab = t; save();
     $$('.bz-tabs [role=tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
     $$('.bz-panel').forEach(function (p) { p.hidden = p.dataset.panel !== t; });
+    if (drawer.open) openDrawer(t);
     if (t === 'check') renderCheck(); if (t === 'levels') renderLevels();
   }
   $$('.bz-tabs [role=tab]').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
@@ -1587,7 +1633,7 @@
   }
   $('#bz-table').addEventListener('click', function (e) {
     var h = e.target.closest('th button'); if (h) { var k = h.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'i' || k === 'kind' || k === 'mat' ? 1 : -1; } renderCheck(); return; }
-    var tr = e.target.closest('tr[data-i]'); if (tr) { setTool('select'); select(+tr.dataset.i); renderCheck(); $('#bz-view').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+    var tr = e.target.closest('tr[data-i]'); if (tr) { setTool('select'); select(+tr.dataset.i); renderCheck(); show({behavior: 'smooth', block: 'nearest'}); }
   });
   $('#bz-table').addEventListener('mouseover', function (e) { var tr = e.target.closest('tr[data-i]'); var i = tr ? +tr.dataset.i : -1; if (i !== hlRow) { hlRow = i; dirty(); } });
   $('#bz-table').addEventListener('mouseleave', function () { hlRow = -1; dirty(); });
@@ -1650,7 +1696,7 @@
       return '<tr><td>' + (i + 1) + '</td><td><i class="bz-dot" style="background:' + TCOL[r.type] + '"></i>' + esc(typeName(r.type)) + '</td><td>' + r.h.toFixed(1) + ' m (span / ' + r.ratio + ')</td><td>' + r.n + '</td><td>' + (r.f1 ? r.f1.toFixed(2) + ' Hz' : '–') + '</td><td><b>' + money(r.cost) + '</b>' + (i ? ' <small>+' + Math.round(100 * (r.cost / ok[0].cost - 1)) + '%</small>' : ' <small>cheapest</small>') + '</td><td><button type="button" class="tu-btn tu-btn--ghost" data-c="' + cheapRows.indexOf(r) + '">Use it</button></td></tr>';
     }).join('') + '</tbody>';
   }
-  function useCheap(i) { var r = cheapRows[i]; if (!r) return; if (sim) stopTest(); var prev = snapshot(); model = B.clone(r.model); sel = -1; commit(prev); fit(); toast(typeName(r.type) + ' loaded: ' + money(r.cost) + '.'); $('#bz-view').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  function useCheap(i) { var r = cheapRows[i]; if (!r) return; if (sim) stopTest(); var prev = snapshot(); model = B.clone(r.model); sel = -1; commit(prev); fit(); toast(typeName(r.type) + ' loaded: ' + money(r.cost) + '.'); show({behavior: 'smooth', block: 'start'}); }
   $('#bz-cheapchart').addEventListener('click', function (e) { var c = e.target.closest('[data-c]'); if (c) useCheap(+c.dataset.c); });
   $('#bz-cheaptab').addEventListener('click', function (e) { var c = e.target.closest('[data-c]'); if (c) useCheap(+c.dataset.c); });
 
@@ -1675,8 +1721,9 @@
     syncInputs();
     model = {span: l.span, gap: l.gap, nodes: [], members: []}; sel = -1;
     commit(prev); fit(); renderLevels();
+    closeDrawer();
     toast(l.name + ': draw a bridge for under ' + money(l.budget) + ', then press Run test.');
-    $('#bz-view').scrollIntoView({behavior: 'smooth', block: 'start'});
+    show({behavior: 'smooth', block: 'start'});
   });
   function syncInputs() {
     [['bz-span', 'span'], ['bz-gap', 'gap'], ['bz-nveh', 'nveh'], ['bz-vgap', 'vgap'], ['bz-speed', 'speed'], ['bz-wind', 'wind'], ['bz-gust', 'gust'], ['bz-pga', 'pga'], ['bz-qdur', 'qdur']].forEach(function (p) {
@@ -1733,7 +1780,7 @@
     var g = l[+b.dataset.i], m = g && B.decode(g.code); if (!m) { toast('That bridge cannot be read.'); return; }
     if (sim) stopTest();
     var prev = snapshot(); model = m; S.span = m.span; S.gap = m.gap; S.level = null; Object.keys(g.s || {}).forEach(function (k) { if (k in DEF) S[k] = g.s[k]; });
-    syncInputs(); commit(prev); fit(); toast('Opened: ' + g.n); $('#bz-view').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    syncInputs(); commit(prev); fit(); toast('Opened: ' + g.n); show({block: 'nearest', behavior: 'smooth'});
   };
   drawMine();
 
@@ -1747,9 +1794,9 @@
   new MutationObserver(function () { dirty(); }).observe(document.body, {attributes: true, attributeFilter: ['class']});
   function panel() {
     if (!window.MESPanel) return setTimeout(panel, 300);
-    window.MESPanel.add($('#bz-view'), {bar: $('#bz-bar'), stage: stage, onChange: function () { setTimeout(function () { resize(); fit(); if (sim) resizeChart(); }, 30); }});
+    window.MESPanel.add($('#bz-view'), {bar: $('#bz-pb'), onChange: function () { fillMode(full()); setTimeout(function () { resize(); inset(); fit(); if (sim) resizeChart(); }, 30); }});
   }
   panel();
   resize(); fit(); reanalyze(true);
-  window.MESBridgeDebug = {get model() { return model; }, get ana() { return ana; }, get sim() { return sim; }, start: startTest, stop: stopTest, draw: draw, frame: function (n) { for (var i = 0; i < (n || 1); i++) { if (sim) sim.advance(0.05); } draw(); if (sim) { liveReadouts(); if (sim.finished() && !finishedShown) { finishedShown = true; showResult(); } } }};
+  window.MESBridgeDebug = {get cam() { return cam; }, w2s: w2s, cover: cover, get model() { return model; }, get ana() { return ana; }, get sim() { return sim; }, start: startTest, stop: stopTest, draw: draw, frame: function (n) { for (var i = 0; i < (n || 1); i++) { if (sim) sim.advance(0.05); } draw(); if (sim) { liveReadouts(); if (sim.finished() && !finishedShown) { finishedShown = true; showResult(); } } }};
 })();

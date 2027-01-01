@@ -89,6 +89,37 @@
 		return W;
 	};
 
+	/* ---- tunnels as a row of boxes: everything of the surface (ground, roads, cellars) that lies inside one is not drawn ----
+	   seg = {x, z, sn, cs: middle and direction, h: half length, l, r: left and right edge, y0, y1}; the last ones (from n) are the open cuts in front of the mouths, for the ground only */
+	R.BORE = 2.35; R.tunnels = function (W) {
+		var L = [], a = null, s; function one(a, b) {
+			var t = { a: a, b: b, seg: [], mouths: [] }, s; function add(p, q, cut) { var o = W.at((p + q) / 2, {}), A = W.at(p, {}), B = W.at(q, {}), g = { x: o.x, z: o.z, sn: Math.sin(o.psi), cs: Math.cos(o.psi), h: (q - p) / 2 + (cut ? 0 : 0.3), l: Math.min(A.opp, B.opp) - R.BORE - 0.45, r: R.BORE + 0.45, y0: Math.min(A.y, B.y) - 1.2, y1: Math.max(A.y, B.y) + 5.12 }; if (cut) { g.l += 0.35; g.r -= 0.35; g.y0 = Math.min(A.y, B.y) - 0.6; g.y1 = g.y0 + 60; } else W.st.forEach(function (w) { if (w.under && q >= w.a - 5 && p <= w.b + 5) { w.plat.forEach(function (f) { g.l = Math.min(g.l, f.l - 1.3); g.r = Math.max(g.r, f.r + 1.3); }); g.y1 += 0.6; } }); t.seg.push(g); }
+			add(a, a + 10); add(a + 10, a + 20); for (s = a + 20; s < b - 1; s += 20) add(s, Math.min(b, s + 20)); t.n = t.seg.length; if (a > 30) { t.mouths.push({ s: a, out: -1 }); add(a - 24, a, true); } if (b < W.len - 30) { t.mouths.push({ s: b, out: 1 }); add(b, b + 24, true); } return t;
+		}
+		for (s = 0; s < W.len; s += W.step) { var k = W.kind(s + 0.5) === 2; if (k && a === null) a = s; if (!k && a !== null) { L.push(one(a, s)); a = null; } } if (a !== null) L.push(one(a, W.len - 2)); return L;
+	};
+	R.bored = function (t, x, y, z, cut) { for (var i = 0; i < (cut ? t.seg.length : t.n); i++) { var g = t.seg[i], dx = x - g.x, dz = z - g.z, w = dz * g.sn - dx * g.cs; if (Math.abs(dx * g.sn + dz * g.cs) < g.h && w > g.l && w < g.r && y > g.y0 && y < g.y1) return true; } return false; };
+
+	/* ---- roads to drive and walk on: {Q: [[x, y, z, metres from the start]], L}. q = {r: road, d: 1 or -1, s}; fills x, y, z, psi ---- */
+	function ends(r) { return [r.Q[0], r.Q[r.Q.length - 1]].map(function (p) { return Math.round(p[0]) + ":" + Math.round(p[2]); }); }
+	R.roadNet = function (roads) { var net = {}; roads.forEach(function (r) { ends(r).forEach(function (k, i) { (net[k] || (net[k] = [])).push({ r: r, d: i ? -1 : 1 }); }); }); return net; };
+	R.onRoad = function (q) { var Q = q.r.Q, k = 1; while (k < Q.length - 1 && Q[k][3] < q.s) k++; var a = Q[k - 1], b = Q[k], f = clamp((q.s - a[3]) / ((b[3] - a[3]) || 1), 0, 1); q.x = a[0] + (b[0] - a[0]) * f; q.y = a[1] + (b[1] - a[1]) * f; q.z = a[2] + (b[2] - a[2]) * f; q.psi = Math.atan2((b[0] - a[0]) * q.d, (b[2] - a[2]) * q.d); return q; };
+	/* go m metres on; at the end take one of the next roads (straight on is likelier, never back). false = the road ends here */
+	R.travel = function (q, m, net, rnd) {
+		q.s += m * q.d; var over = q.d > 0 ? q.s - q.r.L : -q.s; if (over < 0) { R.onRoad(q); return true; }
+		var k = ends(q.r)[q.d > 0 ? 1 : 0], l = (net[k] || []).filter(function (e) { return e.r !== q.r; }), psi = q.psi, best = null, top = -1; if (psi === undefined) { q.s = clamp(q.s, 0, q.r.L); psi = R.onRoad(q).psi; }
+		l.forEach(function (e) { var t = R.onRoad({ r: e.r, d: e.d, s: e.d > 0 ? 0.5 : e.r.L - 0.5 }), c = Math.cos(t.psi - psi), w = (0.5 + 0.5 * Math.max(0, c)) * (0.3 + rnd()); if (w > top && c >= -0.5) { top = w; best = e; } });
+		if (!best) return false; q.r = best.r; q.d = best.d; q.s = best.d > 0 ? Math.min(over, best.r.L) : Math.max(0, best.r.L - over); R.onRoad(q); return true;
+	};
+	/* a lane in the air beside the line: side -1 or 1, h = metres above the rail. It keeps clear of buildings (top(x, z) = height of a roof or nothing) by coming closer to the line */
+	R.hoverLane = function (W, side, h, top) {
+		var ST = 10, n = Math.floor(W.len / ST), D = new Float32Array(n), Y = new Float32Array(n), d2 = new Float32Array(n), y2 = new Float32Array(n), o = {}, i, j;
+		for (i = 0; i < n; i++) { W.at(i * ST, o); var out = side > 0 ? 0 : o.opp, g = -99, d, far = 9, X, Z; for (d = 9; d <= 33; d += 3) { X = o.x - Math.cos(o.psi) * (out + side * d); Z = o.z + Math.sin(o.psi) * (out + side * d); g = Math.max(g, W.H(X, Z)); } Y[i] = Math.max(o.y + h, g + h + 5); if (i * ST > W.sky.a - 60 && i * ST < W.sky.b + 60) far = 19; else for (d = 9; d <= 33; d += 3) { X = o.x - Math.cos(o.psi) * (out + side * d); Z = o.z + Math.sin(o.psi) * (out + side * d); var t = top ? top(X, Z) : undefined; if (t !== undefined && t > Y[i] - 2.5) break; far = d; } D[i] = far; }
+		function pass(A, B, w, f, q) { for (i = 0; i < n; i++) { var v = q; for (j = Math.max(0, i - w); j <= Math.min(n - 1, i + w); j++) v = f(v, A[j]); B[i] = v; } } function avg(A, B, w) { for (i = 0; i < n; i++) { var v = 0, c = 0; for (j = Math.max(0, i - w); j <= Math.min(n - 1, i + w); j++) { v += A[j]; c++; } B[i] = v / c; } }
+		pass(D, d2, 5, Math.min, 99); avg(d2, D, 5); pass(Y, y2, 6, Math.max, -99); avg(y2, Y, 6);
+		return function (s) { var u = clamp(s / ST, 0, n - 1.001), k = Math.floor(u), f = u - k; W.at(s, o); var d = (side > 0 ? 0 : o.opp) + side * mix(D[k], D[k + 1], f); return [o.x - Math.cos(o.psi) * d, mix(Y[k], Y[k + 1], f), o.z + Math.sin(o.psi) * d, d]; };
+	};
+
 	/* ---- the train ---- */
 	R.HILL = 0.3;      // the motor control takes most of a slope away; this share is left to feel
 	R.drag = function (v) { return v > 0.01 ? 0.015 + 0.0004 * v + 0.00006 * v * v : 0; };      // rolling and air, m/s2

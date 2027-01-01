@@ -39,6 +39,7 @@
 	#vt .sp-view.mes-pfill .sp-stage:has(.vt-opt:not([hidden])) {z-index:7;}
 	#vt .vt-seg {display:inline-flex;} #vt .vt-seg .sp-ob {border-radius:0;margin-left:-1px;padding:0 9px;} #vt .vt-seg .sp-ob:first-child {border-radius:11px 0 0 11px;margin-left:0;} #vt .vt-seg .sp-ob:last-child {border-radius:0 11px 11px 0;}
 	#vt .vt-seg .sp-ob[aria-pressed="true"], html body.dark-mode #vt.vt .vt-seg .sp-ob[aria-pressed="true"] {background:#17767c;color:#fff;}
+	#vt #vt-hover[aria-pressed="true"], #vt #vt-life [aria-pressed="true"], #vt #vt-wx [aria-pressed="true"] {background:#17767c;color:#fff;}
 	html body.dark-mode #vt.vt :is(.sp-big) {color:#fff;} #vt .sp-bin small, html body.dark-mode #vt.vt .sp-bin small {color:#e8eef0;}
 	#vt .sp-hint {bottom:84px;}
 	#vt .vt-hud {position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;width:min(760px, calc(100% - 24px));background:rgba(8,18,24,0.62);border-radius:14px;padding:7px 14px 8px;color:#fff;transition:opacity 0.9s;}
@@ -63,5 +64,7 @@
 	#vt .sp-view.mes-pfill .vt-say {top:74px;}
 	#vt .is-calm .vt-hud:not(:focus-within) {opacity:0.72;}
 	@media (max-width: 900px) { #vt .sp-view.mes-pfill .vt-top {top:8px;} #vt .sp-view.mes-pfill .sp-vbar {top:108px;} #vt .sp-view.mes-pfill .vt-say {top:158px;} }
-	@media (max-width: 600px) { #vt .vt-top {gap:5px;} #vt .vt-seg .sp-ob {padding:0 8px;min-width:0;} #vt .vt-say, #vt .sp-view.mes-pfill .vt-say {top:160px;font-size:15px;width:max-content;} #vt .sp-view.mes-pfill .vt-say {top:206px;} #vt .sp-view.mes-pfill .sp-vbar {top:154px;} #vt .is-driving .sp-hint {bottom:auto;top:250px;} #vt .sp-hint {bottom:96px;} #vt .is-driving .vt-hud {width:calc(100% - 24px);} #vt .is-driving .vt-drive {bottom:96px;} #vt .vt-lev {height:190px;} #vt .vt-mark {right:auto;left:12px;bottom:96px;} #vt .vt-mt {height:84px;} #vt .vt-now b {font-size:15px;} }
+	@media (max-width: 600px) { #vt .vt-top {gap:5px;} #vt .vt-seg .sp-ob {padding:0 8px;min-width:0;} #vt .vt-say, #vt .sp-view.mes-pfill .vt-say {top:160px;font-size:15px;width:max-content;} #vt .sp-view.mes-pfill .vt-say {top:246px;} #vt .sp-view.mes-pfill .sp-vbar {top:154px;} #vt .is-driving .sp-hint {bottom:auto;top:250px;} #vt .sp-view.mes-pfill .is-driving .sp-hint {top:300px;} #vt .sp-hint {bottom:96px;} #vt .is-driving .vt-hud {width:calc(100% - 24px);} #vt .is-driving .vt-drive {bottom:96px;} #vt .vt-lev {height:190px;} #vt .vt-mark {right:auto;left:12px;bottom:96px;} #vt .vt-mt {height:84px;} #vt .vt-now b {font-size:15px;} }
 	@media (max-height: 460px) { #vt .vt-lev {height:150px;} #vt .vt-say {top:56px;} #vt .vt-mt {height:60px;} #vt .vt-mark {bottom:78px;} #vt .sp-hint {bottom:74px;} #vt .sp-view.mes-pfill .sp-vbar {top:56px;} #vt .sp-view.mes-pfill .vt-say {top:104px;} }
+
+	#vt .mes-pfill .mes-ptheme {background:rgba(10,15,24,0.72) !important;color:#fff !important;border-color:rgba(255,255,255,0.6) !important;}   /* it lies on the sky */

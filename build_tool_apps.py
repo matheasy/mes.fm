@@ -1021,7 +1021,7 @@ APPS = {
                             tag="Design it, price it, drive over it, shake it.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                             desc="Free bridge simulator and truss calculator: draw a bridge from steel, timber, cables and concrete or start from Warren, Pratt, Howe, K, arch, cable-stayed and suspension designs, see every member's force and buckling check, auto-size it to the cheapest safe design, then drive cars, buses and trucks over it, blow wind across it and shake it with an earthquake.",
                             meta_desc="Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.",
-                            js_v="2", vars={"SEO": "@seo.html"}),
+                            js_v="3", vars={"SEO": "@seo.html"}),
     # MES Car Sandbox (2026-11-12): free-roam 3D driving with Rapier rigid-body physics (raycast-vehicle cars, grip limited by wheel load, heightfield terrain, ramps, loop,
     # half pipe, loose objects, computer cars, dents) on Earth / Moon / Mars / Ceres / Jupiter-g worlds with a gravity slider. lib.js = MESCar (tests tool_apps_src/car-sandbox-tests.js).
     "car-sandbox": dict(title="MES Car Sandbox", page_title="3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics",
@@ -2455,14 +2455,14 @@ APPS = {
                 tag="Front seat from Surrey to downtown.", accent="#17767c", dark="#0f4c51", tint="#dff1f2",
                 desc="Ride the train from Surrey Central to Stadium–Chinatown in 3D: the real curves, bridges and stations of Vancouver's Expo Line from open map data, the cable-stayed bridge over the Fraser, mountains and city. Look out of the front or side windows, or drive it yourself and stop on the mark. Independent, not an official TransLink product.",
                 meta_desc="Ride or drive a train from Surrey to downtown Vancouver in 3D, on the real Expo Line track: Fraser River bridge, Metrotown, mountains. Free, unofficial.",
-                share_img="vancouver-train-ride/img/share.jpg", faq_ld=True, js_v="1", css_extra=["_sport.css"], js_parts=["../ride-kit/scene.js", "../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/sport3d.js?v=1", "/main_js/select-search.js?v=2"]),
+                share_img="vancouver-train-ride/img/share.jpg", faq_ld=True, js_v="2", css_extra=["_sport.css"], js_parts=["../ride-kit/scene.js", "../sport-kit/kit.js", "life.js", "view3d.js"], pre_js=["/main_js/sport3d.js?v=1", "/main_js/select-search.js?v=2"]),
     # MES Bowling (2026-12-26): tool_apps_src/bowling (lib.js = MESBowl scoring of 10-pin / 5-pin / candlepin / duckpin + ball motion; pins.js = pin deck in
     # Rapier; view3d.js = BW3D alley; calc.js = score sheet, calculator, lessons, quiz). Notes: claude-notes/bowling.md. Tests: node tool_apps_src/bowling-tests.js.
     "golf": dict(title="MES Golf", page_title="Golf and Mini-Golf in 3D: Play Alone, With Friends or Online",
                 tag="Two courses, a mini-golf garden and every golf word explained.", accent="#1b7a43", dark="#0d4a26", tint="#e2f4e8",
                 desc="Full golf and mini-golf in 3D with a real ball flight: wind, spin, slopes, sand and water. Play alone, against the computer, with friends on one device or online. A caddie helps beginners, and a visual guide explains par, birdie, bogey, driver, putter and the rest.",
                 meta_desc="Free golf and mini-golf game in 3D: two courses, 9 mini-golf lanes, online rounds without an account, a leaderboard on Hive and a visual guide to golf scores, clubs and words.",
-                js_v="2", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "school.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1", "/main_js/cloud-files.js?v=5"]),
+                js_v="3", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "school.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=6", "/main_js/sport3d.js?v=2", "/main_js/score-share.js?v=1", "/main_js/cloud-files.js?v=5"]),
     "basketball": dict(title="MES Basketball", page_title="Arcade Basketball: Shoot Hoops Alone or Against Someone Online",
                 tag="45 seconds, five balls, one hoop.", accent="#b8480b", dark="#7e3006", tint="#fdeadd",
                 desc="The hoop machine from the arcade, with real ball physics. Play five rounds with a moving hoop, race the computer or a friend on the same device, play live against someone online, or race a run that somebody saved on Hive.",

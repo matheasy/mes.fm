@@ -423,6 +423,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gf .gf-mapw.is-off .gf-mapb {position:static;min-width:44px;min-height:42px;font-size:14px;}
 	#gf .sp-zoom {left:8px;right:auto;top:128px;}
 	#gf .gf-camr {position:absolute;left:98px;top:128px;z-index:4;}
+	#gf .gf-spd {position:absolute;left:8px;top:176px;z-index:4;font-weight:700;}
 	#gf .gf-msg {position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);z-index:4;color:#fff;text-align:center;font-weight:800;font-size:25px;line-height:1.25;text-shadow:0 0 8px #000,0 2px 5px #000;pointer-events:none;max-width:78%;opacity:0;transition:opacity 0.25s;}
 	#gf .gf-msg.is-on {opacity:1;}
 	#gf .gf-msg small {display:block;font-size:15px;font-weight:600;}
@@ -506,7 +507,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#gf .gf-info {padding:4px 9px;max-width:52%;}
 		#gf .gf-info .gf-big {font-size:19px;}
 		#gf .gf-info b {font-size:13.5px;}
-		#gf .gf-pl {top:auto;bottom:auto;left:8px;top:112px;transform:none;flex-direction:column;align-items:flex-start;max-width:50%;}
+		#gf .gf-pl {top:auto;bottom:auto;left:8px;top:122px;transform:none;justify-content:flex-start;max-width:66%;}
+		#gf .sp-zoom {top:190px;}   /* under the names, which may take two lines */
+		#gf .gf-spd {left:98px;top:190px;}
 		#gf .gf-camr {top:auto;bottom:210px;}
 		#gf .gf-ctl {right:8px;padding:6px;}
 		#gf .gf-ctl .gf-row {padding-right:84px;gap:5px 6px;}
@@ -535,7 +538,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#gf .gf-g > span {min-width:0;}
 		#gf .sp-go {width:74px;height:74px;right:10px;bottom:10px;}
 		#gf .gf-msg {top:30%;font-size:18px;}
-		#gf .gf-camr {top:128px;bottom:auto;}
+		#gf .sp-zoom {top:128px;}
+		#gf .gf-spd {left:98px;top:128px;}
+		#gf .gf-camr {left:166px;top:128px;bottom:auto;}
 	}
 /* end of app css */
 
@@ -922,6 +927,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="gf-info" id="gf-info"></div>
 					<div class="gf-pl" id="gf-pl" aria-label="Players"></div>
 					<div class="gf-mapw" id="gf-mapw"><canvas id="gf-map" aria-label="Map of the hole. Tap to aim there."></canvas><button type="button" class="sp-ob gf-mapb" id="gf-mapb" aria-label="Hide the map">✕</button></div>
+					<button type="button" class="sp-ob gf-spd" id="gf-spd" title="How fast a shot is shown: real time, 2 or 4 times as fast (V)">⏩ 2×</button>
 					<button type="button" class="sp-ob gf-camr" id="gf-camreset" hidden>🎥 Reset view</button>
 					<div class="gf-msg" id="gf-msg" aria-live="polite"></div>
 					<div class="gf-ctl" id="gf-ctl">
@@ -940,7 +946,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="sp-banner" id="gf-banner" hidden></div>
 				</div>
 			</div>
-			<p class="tu-note"><b>Drag sideways</b> on the picture to aim, <b>pull down and let go</b> to swing: the further you pull, the harder. Or set the power and press <b>Swing</b>. Keys: <kbd>←</kbd> <kbd>→</kbd> aim (<kbd>Shift</kbd> finer), <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Q</kbd> <kbd>E</kbd> club, <kbd>Space</kbd> swing, <kbd>H</kbd> caddie, <kbd>F</kbd> aim at the flag, <kbd>C</kbd> camera, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>T</kbd> scorecard, <kbd>N</kbd> new game. New to golf? Open <b>Learn golf</b> above, or just keep pressing Swing: the caddie has set everything for you.</p>
+			<p class="tu-note"><b>Drag sideways</b> on the picture to aim, <b>pull down and let go</b> to swing: the further you pull, the harder. Or set the power and press <b>Swing</b>. Keys: <kbd>←</kbd> <kbd>→</kbd> aim (<kbd>Shift</kbd> finer), <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Q</kbd> <kbd>E</kbd> club, <kbd>Space</kbd> swing, <kbd>H</kbd> caddie, <kbd>F</kbd> aim at the flag, <kbd>C</kbd> camera, <kbd>V</kbd> ball speed, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>T</kbd> scorecard, <kbd>N</kbd> new game. The <b>⏩ 2×</b> button on the picture shows the shots in real time, 2 or 4 times as fast; the shots themselves stay the same. New to golf? Open <b>Learn golf</b> above, or just keep pressing Swing: the caddie has set everything for you.</p>
 		</section>
 
 		<section id="gf-p-online" role="tabpanel" aria-label="Play online" hidden>
@@ -1111,7 +1117,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=6" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/golf/js/golf.js?v=2" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=6" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/golf/js/golf.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
