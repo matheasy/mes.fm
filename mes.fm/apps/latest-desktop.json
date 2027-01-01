@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.10",
-  "what": "\"New blank sheet\" on the start card makes an empty sheet at once instead of opening the file window.",
+  "v": "1.0.11",
+  "what": "Pressing the lock on the tab of a password-protected file shows the password form again instead of an empty window.",
   "sha": {
-   "mac": "5e39760db57987e683cd7e9b2071ac34ef58b2f53dc0d81a0f4a52e585deef80",
-   "mac-intel": "85a18b12461b0ab2518d2dde421004e7b4b94cef7270c950a6fa0732b8bf0e72",
-   "windows": "b438d6b886a3fb223bbb8f3a25dcb674f282c14a9211aeea6cd1644e25a9faa0"
+   "mac": "5eae24d2cc64c048b52d84e3b30b85502deff475792122c149f056aa512994fc",
+   "mac-intel": "33ba311ebca0966a34e4e2655ecdfa062825d96c9788fa829f22834b052ed412",
+   "windows": "1daed5820b9cfdd584adbe82fe83ab8fdb47fc8c1d68a3de140e6fb6491fd1b1"
   }
  },
  "timer": {
@@ -262,12 +262,12 @@
   }
  },
  "keys": {
-  "v": "1.0.1",
-  "what": "Autosave really saves now and has its own bar at the top. New: folders inside folders, Move items, and a lock timer you can change.",
+  "v": "1.0.2",
+  "what": "Read the vault's password with the camera (a QR code or text), and a Hide button for the backup reminder.",
   "sha": {
-   "mac": "d8ec7a1be4b04365e398ddd1e431a6b691c59e9a20ace27fd6f81eb1ac08e0b7",
-   "mac-intel": "2fed1cce4438117918721ed700cd54a00fb730b1b897846f960bcb3c46c8e0cc",
-   "windows": "8ac3551bee618e64b0565f866de191da78251191b802118af1e6b0e444d61c8c"
+   "mac": "0e4c5cf507bdd63f1411bc366cb523e0774e7791039beef5f661560813b27f1b",
+   "mac-intel": "aa0db5296e9f943828183b1b407df16099bdce5930a711408f0a75f0888c3873",
+   "windows": "3eb225f7140a326c3ccdfbfacc458703220ead9a6553f9742b8f584eb50daf35"
   }
  }
 }
