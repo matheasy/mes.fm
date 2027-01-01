@@ -551,7 +551,7 @@ body.dark-mode{background:#221d2e;}
     share:function(t){if(P)P.shareText({text:t});},
     speak:function(){return P?P.speak().then(function(r){return r&&r.text;}):Promise.reject(new Error("Only in the app."));},
     speakNote:android?"The words are read on this phone. When you speak, your phone's own speech app writes the words down.":"Your voice and the words stay on this device.",
-    about:"<p>Make people, dress them up and give them a home. Everything works without internet.</p><p><b>For parents:</b> no ads, no accounts, no chat, no tracking and nothing to buy. The people, the village and the friends' avatars stay on this device. A picture used to start an avatar is only looked at on the device and is never stored or sent. Sharing gives out a code with the look and a made-up nickname, nothing else.</p><p><a href='https://mes.fm/avatar' target='_blank' rel='noopener'>On the web</a> &middot; <a href='https://mes.fm/privacy-policy#avatar-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/mobile-apps' target='_blank' rel='noopener'>More MES apps</a></p><p class='av-sub'>Version 1.5 &middot; Math Easy Solutions, mes.fm</p>"
+    about:"<p>Make people, dress them up and give them a home. Everything works without internet.</p><p><b>For parents:</b> no ads, no accounts, no chat, no tracking and nothing to buy. The people, the village and the friends' avatars stay on this device. A picture used to start an avatar is only looked at on the device and is never stored or sent. Sharing gives out a code with the look and a made-up nickname, nothing else.</p><p><a href='https://mes.fm/avatar' target='_blank' rel='noopener'>On the web</a> &middot; <a href='https://mes.fm/privacy-policy#avatar-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/mobile-apps' target='_blank' rel='noopener'>More MES apps</a></p><p class='av-sub'>Version 1.6 &middot; Math Easy Solutions, mes.fm</p>"
   };
   /* Android's Back button (MainActivity asks this first) */
   window.MESBack=function(){return !!(window.MESAvatarPage&&MESAvatarPage.back());};
@@ -560,6 +560,6 @@ body.dark-mode{background:#221d2e;}
 <script src="js/panel-view.js"></script>
 <script src="js/avatar-kit.js"></script>
 <script src="js/avatar.js"></script>
-<script src="js/app-update.js" data-app="avatar" data-ios="6851374973" data-android="fm.mes.avatar" data-v-ios="1.5" data-v-android="1.5" data-code-android="6"></script>
+<script src="js/app-update.js" data-app="avatar" data-ios="6851374973" data-android="fm.mes.avatar" data-v-ios="1.6" data-v-android="1.6" data-code-android="7"></script>
 </body>
 </html>

@@ -44,3 +44,8 @@ No data collected, no data shared. Play: no ads, 13+, all content questions No, 
 ## What's new in 1.2
 
 • The + beside the tabs opens the start screen as a tab: a new sheet, a file or one of your recent ones.
+
+## What's new in 1.3
+
+• Add or subtract hours, minutes and days: Insert, then Add or subtract time.
+• The cursor stays on the right side of the sign while you type a formula.

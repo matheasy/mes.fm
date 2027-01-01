@@ -1439,13 +1439,15 @@
 	/* ---------- missions (2026-12-14): goals with stars, in three chapters ----------
 	   A mission = world + vehicle + start + steps done in order: go (reach a point; air gates have h = height above the ground and are flown
 	   through anywhere inside the radius), stop (park inside the circle and wait), land (touch down on a runway and roll to a stop), speed
-	   (reach an air speed), coins (pick up every coin, any order), chase (stay close to the fleeing car for need seconds), goals (stunts:
+	   (reach an air speed), park (stand still inside a painted space: x, z, yaw, len, wid; parked = the cars round it, pushing one fails),
+	   coins (pick up every coin, any order), chase (stay close to the fleeing car for need seconds), goals (stunts:
 	   any order, stars = how many). stars: {time: [3-star, 2-star] seconds} = finish faster for more; {land: true} = how soft the touchdown
 	   was; {kills: [1, 2, 3]} = dogfight kills. limit = seconds before it is failed. fragile = felt g that breaks the cargo. */
 	C.PLACES = { bakery: [-280, 250, "the bakery"], village: [200, 420, "the village"], farm: [330, 300, "Sunny Farm"], hospital: [-320, -200, "the hospital"],
 		mine: [620, -250, "the old mine"], camp: [380, -250, "the campsite"], apron: [320, -695, "Mountain Airport"], quarry: [-200, -420, "the quarry"], peak: [-980, 480, "the hiker on Eagle Peak"] };
 	function P(k, o) { var p = C.PLACES[k]; return Object.assign({ x: p[0], z: p[1], name: p[2] }, o || {}); }
 	C.MISSION_CH = [["road", "🚗 On the road", 0], ["air", "✈ In the air", 6], ["space", "🌙 Other worlds", 15]];
+	var PK = [-55, 0]; /* the parking test: flat empty ground inside the oval */
 	C.MISSIONS = [
 		{ id: "oval", ch: "road", icon: "🏁", name: "Oval sprint", car: "sports", world: "earth", start: "track", desc: "Two laps of the oval in the sports car. Every gate counts.",
 			route: { oval: true, laps: 2, every: 75 }, limit: 150, stars: { time: [56, 68] } },
@@ -1470,6 +1472,14 @@
 			limit: 220, stars: { time: [78, 104] } },
 		{ id: "stunt", ch: "road", icon: "🤸", name: "Stunt show", car: "monster", world: "earth", start: "track", desc: "Three tricks for the crowd: a 35 m jump, 2.5 seconds in the air, and a flip you land on your wheels.",
 			goals: [{ k: "jump", v: 35, label: "Jump 35 m" }, { k: "air", v: 2.5, label: "2.5 s in the air" }, { k: "flip", label: "Land a flip or roll" }], limit: 180, stars: { goals: true } },
+		{ id: "parking", ch: "road", icon: "🅿️", name: "Parking test", car: "hatch", world: "earth", start: { at: { x: PK[0] - 26, z: PK[1], yaw: Math.PI / 2 } }, desc: "Three parking spaces: a wide one at the side of the road, one between two cars, and a tight one. Don't push the parked cars.",
+			pad: [PK[0] + 14, PK[1] - 2, 96, 22],
+			parked: [["sedan", "#3b6ea5", -7.4, 3.2, 1], ["suv", "#7a3b3b", 7.4, 3.2, 1], ["taxi", "#f5c518", 18.7, -7, 0], ["sedan", "#e8e8e8", 25.3, -7, 0], ["muscle", "#2e7d4f", 37, 3.2, 1], ["hatch", "#d08a2a", 50.6, 3.2, 1]].map(function (q) { return [q[0], q[1], PK[0] + q[2], PK[1] + q[3], q[4] ? Math.PI / 2 : 0]; }),
+			steps: [{ t: "park", x: PK[0], z: PK[1] + 3.2, yaw: Math.PI / 2, len: 9.4, wid: 2.9, label: "Park at the side of the road, between the two cars" }, { t: "park", x: PK[0] + 22, z: PK[1] - 7, yaw: 0, len: 5.8, wid: 3.4, label: "Now the space between the two cars" }, { t: "park", x: PK[0] + 44, z: PK[1] + 3.2, yaw: Math.PI / 2, len: 8.4, wid: 2.9, label: "The tight one: drive past it, then back in" }],
+			limit: 270, stars: { time: [80, 130] } },
+		{ id: "busround", ch: "road", icon: "🚌", name: "Bus round", car: "bus", world: "earth", start: "track", desc: "Pick people up at the bakery and the village and take them where they want to go. Stop in the circle, and drive smoothly: they are standing.",
+			steps: [{ t: "stop", at: "village", wait: 2.5, on: 4, say: "4 people get on", label: "Pick up 4 people in the village" }, { t: "stop", at: "farm", wait: 2, off: 2, say: "2 people get off", label: "2 people want to go to Sunny Farm" }, { t: "stop", at: "bakery", wait: 2.5, on: 5, say: "5 people get on", label: "Pick up 5 people at the bakery" }, { t: "stop", at: "hospital", wait: 2, off: 7, say: "Everybody is there!", label: "Take all 7 to the hospital" }],
+			fragile: 3.6, limit: 330, stars: { time: [140, 185] } },
 		{ id: "first", ch: "air", icon: "🛫", name: "First flight", car: "plane", world: "earth", start: "runway", desc: "Take off, fly the circuit through 5 gates and land back on the runway. The softer the landing, the more stars.",
 			steps: [{ t: "go", x: 450, z: 180, h: 50, r: 32 }, { t: "go", x: 700, z: 420, h: 70, r: 32 }, { t: "go", x: 300, z: 650, h: 80, r: 32 }, { t: "go", x: -450, z: 560, h: 70, r: 32 }, { t: "go", x: -700, z: 330, h: 55, r: 32 }, { t: "go", x: -560, z: 180, h: 30, r: 32, label: "Line up with the runway" }, { t: "land", rw: "main" }],
 			limit: 420, stars: { land: true } },
@@ -1523,6 +1533,7 @@
 			var s = Object.assign({}, s0), at = s.at ? C.PLACES[s.at] : null;
 			if (at) { s.x = at[0]; s.z = at[1]; s.name = at[2]; }
 			if (s.t === "go" || s.t === "stop" || s.t === "cargo") { s.y = H(s.x, s.z) + (s.h || 0); s.ground = !s.h; s.r = s.r || (s.t === "stop" ? 10 : 13); }
+			if (s.t === "park") { s.y = H(s.x, s.z); s.ground = true; s.r = s.wid / 2; }
 			if (s.t === "land") { var R = s.rw === "airport" ? C.AIRPORT : C.RUNWAY; s.R = R; s.x = R.x; s.z = R.z; s.y = 0; s.label = s.label || "Land on the " + (R.big ? R.name : "runway") + " and stop"; }
 			steps.push(s);
 		});
@@ -1545,6 +1556,11 @@
 	/* one tick. s = {t (s), p, pp ([x, y, z] now / before), v (ground speed m/s), V (air speed), ground (wheels down), g (felt g, smoothed),
 	   touch ({sink, rw: runway object or null} at a touchdown), air ({t, dist, flip} when a jump ends), chaseD (m to the fleeing car), wreck}.
 	   Returns events: {t: "start" | "step" (i = the step just done) | "coin" (k) | "load" | "goal" (k) | "done" | "fail" (why) | "near"} */
+	/* is a car (middle x, z, heading yaw, kind) inside the painted space g? Nose in or nose out both count. */
+	C.inBay = function (g, car, x, z, yaw) {
+		var d = C.CARS[car], dx = x - g.x, dz = z - g.z, sn = Math.sin(g.yaw), cs = Math.cos(g.yaw), da = Math.abs(Math.sin(yaw - g.yaw));
+		return Math.abs(dx * sn + dz * cs) <= (g.len - d.l) / 2 + 0.3 && Math.abs(dx * cs - dz * sn) <= (g.wid - d.w) / 2 + 0.25 && da < 0.3;
+	};
 	C.missionStep = function (st, m, plan, s) {
 		var ev = [], steps = plan.steps;
 		st.now = s.t; if (st.done || st.fail) return ev;
@@ -1553,7 +1569,8 @@
 		function finish() { st.done = true; st.time = el; st.stars = C.missionStars(m, st); ev.push({ t: "done", stars: st.stars, time: el }); }
 		function fail(why) { st.fail = why; ev.push({ t: "fail", why: why }); }
 		if (s.wreck && !m.dogfight) { fail(m.car && C.CARS[m.car] && C.CARS[m.car].fly ? "The plane crashed." : "The vehicle is wrecked."); return ev; }
-		if (m.fragile && st.loaded && s.g > m.fragile) { fail(m.id === "rescue" ? "Too rough: the patient got hurt (" + s.g.toFixed(1) + " g)." : "Too rough: the cargo broke (" + s.g.toFixed(1) + " g)."); return ev; }
+		if (m.fragile && st.loaded && s.g > m.fragile) { fail(m.id === "busround" ? "Too rough: somebody fell over (" + s.g.toFixed(1) + " g)." : m.id === "rescue" ? "Too rough: the patient got hurt (" + s.g.toFixed(1) + " g)." : "Too rough: the cargo broke (" + s.g.toFixed(1) + " g)."); return ev; }
+		if (m.parked && s.push > 0.5) { fail("You pushed a parked car."); return ev; }
 		if (plan.coins) {
 			plan.coins.forEach(function (c, k) { if (!st.got[k] && Math.hypot(c.x - s.p[0], c.z - s.p[2]) < 4.2 && Math.abs(c.y - s.p[1]) < 6) { st.got[k] = true; st.n++; ev.push({ t: "coin", k: k, n: st.n }); } });
 			if (st.n >= plan.coins.length) finish();
@@ -1586,6 +1603,8 @@
 					st.wait = inside ? st.wait + (s.dt || 0) : 0;
 					if (inside && st.wait > 0 && !g._said) { g._said = true; ev.push({ t: "say", say: g.say }); }
 					hit = st.wait >= (g.wait || 1);
+				} else if (g.t === "park") {
+					st.wait = s.ground && s.v < 0.4 && C.inBay(g, m.car, s.p[0], s.p[2], s.yaw || 0) ? st.wait + (s.dt || 0) : 0; hit = st.wait >= 0.8;
 				} else if (g.t === "cargo") { /* s.cargo = how many loads stand in the circle, off the forks */
 					var had = st.n; st.n = Math.min(g.n, s.cargo || 0); if (st.n > had) ev.push({ t: "cargo", n: st.n, of: g.n });
 					st.wait = st.n >= g.n ? st.wait + (s.dt || 0) : 0; hit = st.wait >= 0.4;
@@ -1604,7 +1623,7 @@
 				}
 				if (hit) {
 					if (g.t === "stop" && m.fragile && st.i === 0) st.loaded = true;
-					st.wait = 0; ev.push({ t: "step", i: st.i, say: g.say }); st.i++;
+					st.wait = 0; st.pax = (st.pax || 0) + (g.on || 0) - (g.off || 0); ev.push({ t: "step", i: st.i, say: g.t === "park" ? "Parked!" : g.say }); st.i++;
 					if (st.i >= steps.length) finish();
 				}
 			}
@@ -3620,6 +3639,7 @@
 		if (c.d.fly) return { th: 0, br: 1, st: 0, hb: 1, boost: 0, pit: 0, rol: 0, yaw: 0, thrD: -1, brk: 1 }; /* a plane nobody flies: engine off, brakes on */
 		var t = c.body.translation(), f = fwdOf(c), yaw = Math.atan2(f.x, f.z), v = c.veh.currentVehicleSpeed(), d = c.d;
 		var me = cars[player], target, mode = S.ai;
+		if (c.parked) return { th: 0, br: 0, st: 0, hb: 1, boost: 0 }; /* a mission's parked car */
 		if (c.flee) { /* a mission's speeding car: round the track (or the road / cruise path) flat out, weaving when the police are close */
 			var tg = aiTarget(t.x, t.z, Math.sin(simT * 0.7) * 0.8, 18 + Math.abs(v) * 0.9), fo = C.aiDrive({ x: t.x, z: t.z, yaw: yaw, v: v }, tg.x, tg.z, { vmax: c.flee.v * Math.sqrt(wx().grip), aggr: true });
 			if (c.revT > 0) { c.revT -= dt; return { th: 0, br: 1, st: -fo.steer, hb: 0, boost: 0, rev: true }; }
@@ -5089,7 +5109,7 @@
 		var st = m.start, d = C.CARS[m.car];
 		if (st && st.air) return { x: st.air.x, z: st.air.z, yaw: st.air.yaw, y: Math.max(st.air.y, hAt(st.air.x, st.air.z) + 40), v: st.air.v, thr: 0.6 };
 		if (st === "air") { var p0 = planeStart(m.car), A = d.fly, vs = C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0); return { x: p0.x + 300, z: p0.z, yaw: p0.yaw, y: hAt(p0.x + 300, p0.z) + 220, v: vs * 1.6, thr: 0.8 }; }
-		if (st && st.at) return { x: st.at.x, z: st.at.z, yaw: st.at.yaw };
+		if (st && st.at && typeof st !== "string") return { x: st.at.x, z: st.at.z, yaw: st.at.yaw };
 		if (st === "runway" || d.fly) return planeStart(m.car);
 		return startPose(0);
 	}
@@ -5120,6 +5140,7 @@
 			S.dfN = m.dogfight.n; S.dfLvl = m.dogfight.lvl; S.dfSec = m.dogfight.sec; S.dfPlane = m.car;
 			MS.df = true; dfStartSolo(); Object.assign(S, keep); save();
 		}
+		if (m.parked) MS.parked = m.parked.map(function (q) { var pc = makeCar(q[0], q[1] || undefined, { x: q[2], z: q[3], yaw: q[4] }, false); pc.parked = true; cars.push(pc); pc.id = cars.length - 1; return { c: pc, at: null }; });
 		msBuild(); root.classList.add("cs-mson"); $("cs-ms").hidden = false; hudFit();
 		if (m.cargo) { /* the loads: [x, z, turn, height, what is on the pallet ...] */
 			MS.cargo = []; MS.pal = []; m.cargo.forEach(function (q) { var gy = groundBelow(q[0], q[1]) + 0.01, k = q[2]; [["pallet", 0.075]].concat(q[3]).forEach(function (e, i) { var o = spawnObj(e[0], q[0], gy + (i ? 0.15 : 0) + e[1], q[1], k); MS.cargo.push(o); if (!i) MS.pal.push(o); }); });
@@ -5134,7 +5155,7 @@
 	function msClean(was) {
 		root.classList.remove("cs-mson"); $("cs-ms").hidden = true; msHide(); msButtons();
 		if (was.cargo) objs = objs.filter(function (o) { if (was.cargo.indexOf(o) < 0) return true; phys.removeRigidBody(o.body); scene.remove(o.mesh); return false; });
-		if (was.flee) { var i = cars.indexOf(was.flee); if (i >= 0) { removeCar(was.flee); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); } }
+		(was.flee ? [was.flee] : was.parked ? was.parked.map(function (q) { return q.c; }) : []).forEach(function (fc) { var i = cars.indexOf(fc); if (i < 0) return; removeCar(fc); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); });
 		var me = cars[player]; if (me) me.noEngine = false;
 		if (was.df && DF) dfStop(false, true);
 	}
@@ -5147,6 +5168,8 @@
 		var g = MS.plan.steps[MS.st.i], held = c.fk && c.fk.h > 0.02 && c.fk.items || []; if (!g) return 0;
 		return MS.pal.filter(function (o) { var p = o.body.translation(), v = o.body.linvel(); return objs.indexOf(o) >= 0 && held.indexOf(o) < 0 && Math.hypot(p.x - g.x, p.z - g.z) < g.r && p.y - hAt(p.x, p.z) < 0.6 && Math.hypot(v.x, v.y, v.z) < 0.25; }).length;
 	}
+	/* how far the most pushed parked car has moved since GO */
+	function msPush() { var far = 0; MS.parked.forEach(function (q) { var p = q.c.body.translation(); if (!q.at) q.at = { x: p.x, z: p.z }; far = Math.max(far, Math.hypot(p.x - q.at.x, p.z - q.at.z)); }); return far; }
 	function msStep(dt) {
 		var c = cars[player]; if (!c) return;
 		if (c.type !== MS.m.car) { msStop(true); toast("Mission ended: you changed vehicle"); return; }
@@ -5162,7 +5185,7 @@
 		if (pp && Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) pp = null; /* flew round the map edge */
 		var ft = MS.flee ? MS.flee.body.translation() : null;
 		var s = { t: simT, dt: dt, p: p, pp: pp, v: Math.hypot(lv.x, lv.y, lv.z), V: c.fly && c.fly.o ? c.fly.o.V : Math.hypot(lv.x, lv.y, lv.z), ground: !!c.anyContact, agl: c.d.fly ? planeAgl(c, t) : 0,
-			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, cargo: MS.pal ? msCargoIn(c) : 0, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
+			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, cargo: MS.pal ? msCargoIn(c) : 0, yaw: MS.parked ? Math.atan2(fwdOf(c).x, fwdOf(c).z) : 0, push: MS.parked ? msPush() : 0, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
 		MS.touch = MS.air = null;
 		var ev = C.missionStep(MS.st, MS.m, MS.plan, s);
 		ev.forEach(function (e) {
@@ -5211,13 +5234,13 @@
 		var m = MS.m, st = MS.st, el = MS.st.t0 == null ? 0 : C.missionTime(st), left = Math.max(0, m.limit - el);
 		$("cs-msname").textContent = m.icon + " " + m.name;
 		var gs = MS.plan.steps[st.i], cc = cars[player];
-		$("cs-msgoal").textContent = MS.goAt ? "Get ready…" : C.missionGoalText(m, MS.plan, st) + (gs && gs.t === "speed" && cc && cc.fly && cc.fly.o ? " · now " + C.fmtSpeed(cc.fly.o.V, S.units) : "");
+		$("cs-msgoal").textContent = MS.goAt ? "Get ready…" : C.missionGoalText(m, MS.plan, st) + (st.pax ? " · 👥 " + st.pax + " on board" : "") + (gs && gs.t === "speed" && cc && cc.fly && cc.fly.o ? " · now " + C.fmtSpeed(cc.fly.o.V, S.units) : "");
 		$("cs-msclock").textContent = MS.df ? "" : "⏱ " + C.fmtLap(el);
 		$("cs-msleft").textContent = MS.df ? "" : left < 30 ? "⚠ " + Math.ceil(left) + " s left" : "limit " + C.fmtLap(m.limit);
 		$("cs-msleft").classList.toggle("cs-mswarn", left < 30);
 		var frac = MS.plan.coins ? st.n / MS.plan.coins.length : m.chase ? Math.min(1, st.near / m.chase.need) : m.goals ? st.n / m.goals.length : gs && gs.t === "cargo" ? st.n / gs.n : MS.plan.steps.length ? st.i / MS.plan.steps.length : 0;
 		$("cs-msbarf").style.width = Math.round(frac * 100) + "%";
-		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && stp.t === "stop" && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
+		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && (stp.t === "stop" || stp.t === "park") && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.t === "park" ? 0.8 : stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
 	}
 	/* what the arrow points at */
 	function msTarget() {
@@ -5232,7 +5255,7 @@
 			var bo = null, bb = 1e9; MS.pal.forEach(function (o) { var p = o.body.translation(); if (Math.hypot(p.x - g.x, p.z - g.z) < g.r) return; var dd = Math.hypot(p.x - t.x, p.z - t.z); if (dd < bb) { bb = dd; bo = p; } });
 			if (bo) return { x: bo.x, y: bo.y + 0.6, z: bo.z, r: 1.1, col: "#ffd23f" };
 		}
-		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" || g.t === "cargo" ? "#4fd8ff" : "#ffd23f" };
+		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" || g.t === "cargo" || g.t === "park" ? "#4fd8ff" : "#ffd23f" };
 	}
 	/* brackets round the target, or an arrow on the screen edge (the dogfight HUD canvas, like the rings) */
 	function msHud() {
@@ -5278,10 +5301,36 @@
 			coins.frustumCulled = false; coins.castShadow = true; grp.add(coins);
 			halo = new THREE.InstancedMesh(new THREE.SphereGeometry(2, 12, 8), mk(0xffd23f, 0.16, true), MS.plan.coins.length); halo.frustumCulled = false; grp.add(halo);
 		}
+		/* the painted parking spaces: a white frame with an arrow, the one to use now in blue */
+		var bays = MS.plan.steps.map(function (g) {
+			if (g.t !== "park") return null;
+			var sh = new THREE.Shape(), w = g.wid / 2, l = g.len / 2, t = 0.16, ho = new THREE.Path();
+			sh.moveTo(-w, -l); sh.lineTo(w, -l); sh.lineTo(w, l); sh.lineTo(-w, l); ho.moveTo(-w + t, -l + t); ho.lineTo(-w + t, l - t); ho.lineTo(w - t, l - t); ho.lineTo(w - t, -l + t); sh.holes.push(ho);
+			var b = new THREE.Group(), fr = new THREE.Mesh(new THREE.ShapeGeometry(sh), mk(0xffffff, 0.9)), fi = new THREE.Mesh(new THREE.PlaneGeometry(g.wid, g.len), mk(0x4fd8ff, 0.3));
+			[fr, fi].forEach(function (o) { o.rotation.x = -Math.PI / 2; o.renderOrder = 3; b.add(o); }); fr.position.y = 0.02;
+			b.position.set(g.x, hAt(g.x, g.z) + 0.07, g.z); b.rotation.y = g.yaw; b.fi = fi; b.fr = fr; grp.add(b); return b;
+		});
+		if (MS.m.pad) { /* tarmac under them */
+			var pd = MS.m.pad, pm = new THREE.Mesh(new THREE.PlaneGeometry(pd[2], pd[3]).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3c4046, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+			pm.position.set(pd[0], hAt(pd[0], pd[1]) + 0.03, pd[1]); pm.receiveShadow = true; grp.add(pm);
+		}
+		/* little people waiting at a bus stop, beside the circle; they go when they got on, and stand there when they got off */
+		var folk = MS.plan.steps.map(function (g, si) {
+			var n = g.on || g.off; if (!n) return null;
+			var b = new THREE.Group(), cols = [0xe4572e, 0x2e86ab, 0xf2c14e, 0x7b5ea7, 0x3bb273, 0xd1495b, 0x30638e], skin = [0xf1c9a5, 0xc68642, 0x8d5524, 0xe0ac69];
+			for (var k = 0; k < n; k++) {
+				var a = -0.5 + k * 1.15 / g.r, px = g.x + Math.sin(a) * (g.r + 1.6), pz = g.z + Math.cos(a) * (g.r + 1.6), p = new THREE.Group(), h = 0.9 + (k * 7 + si * 3) % 4 * 0.05;
+				var lam = function (c) { return new THREE.MeshLambertMaterial({ color: c }); };
+				var legs = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.8, 8), lam(0x2b3550)), top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.68, 10), lam(cols[(k + si * 2) % 7])), head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), lam(skin[(k + si) % 4])), hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8, 0, 6.3, 0, 1.5), lam([0x2a1a12, 0x6b4423, 0xd8b25c][(k + si) % 3]));
+				legs.position.y = 0.4; top.position.y = 1.12; head.position.y = 1.62; hair.position.y = 1.66; [legs, top, head, hair].forEach(function (o) { o.castShadow = true; p.add(o); });
+				p.scale.setScalar(h); p.position.set(px, hAt(px, pz), pz); b.add(p);
+			}
+			grp.add(b); return b;
+		});
 		var flee = null;
 		if (MS.flee) { flee = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 4).rotateX(Math.PI), mk(0xff3b3b, 0.95)); flee.frustumCulled = false; grp.add(flee); }
 		scene.add(grp);
-		MSV = { grp: grp, col: col, disc: disc, nextCol: nextCol, gate: gate, gglow: gglow, coins: coins, halo: halo, flee: flee, at: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
+		MSV = { grp: grp, col: col, disc: disc, nextCol: nextCol, gate: gate, gglow: gglow, coins: coins, halo: halo, flee: flee, bays: bays, folk: folk, at: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
 	}
 	function msHide() { if (!MSV) return; scene.remove(MSV.grp); MSV.grp.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); MSV = null; }
 	function msDraw() {
@@ -5302,6 +5351,8 @@
 			}
 			if (n && (n.t === "go" || n.t === "stop") && n.ground) { V.nextCol.visible = true; V.nextCol.position.set(n.x, n.y - 1, n.z); V.nextCol.scale.set(n.r, 1, n.r); }
 		}
+		V.bays.forEach(function (b, k) { if (!b) return; var now = k === st.i; b.fi.visible = now; b.fi.material.opacity = 0.22 + 0.2 * pul; b.fr.material.color.setHex(k < st.i ? 0x6dff8a : now ? 0x4fd8ff : 0xffffff); });
+		V.folk.forEach(function (b, k) { if (b) b.visible = steps[k].on ? k >= st.i : k < st.i; });
 		if (V.coins) {
 			var c = cars[player], ct = c ? c.body.translation() : { x: 0, z: 0 };
 			MS.plan.coins.forEach(function (q, k) {
@@ -5320,7 +5371,7 @@
 		function dot(x, z, col, r) { g.fillStyle = col; g.beginPath(); g.arc(x, z, r * dpr * px, 0, 6.283); g.fill(); g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = dpr * px; g.stroke(); }
 		if (MS.plan.coins) MS.plan.coins.forEach(function (q, k) { if (!MS.st.got[k]) dot(q.x, q.z, "#ffd23f", 3.5); });
 		else if (MS.flee) { var f = MS.flee.body.translation(); dot(f.x, f.z, Math.floor(simT * 4) % 2 ? "#ff3b3b" : "#3b6bff", 5); }
-		else { var s = MS.plan.steps, i = MS.st.i; for (var k = Math.min(s.length, i + 4) - 1; k >= i; k--) if (s[k].x != null && s[k].t !== "land") dot(s[k].x, s[k].z, k === i ? (s[k].t === "stop" ? "#4fd8ff" : "#ffd23f") : "rgba(255,255,255,0.6)", k === i ? 5 : 3); }
+		else { var s = MS.plan.steps, i = MS.st.i; for (var k = Math.min(s.length, i + 4) - 1; k >= i; k--) if (s[k].x != null && s[k].t !== "land") dot(s[k].x, s[k].z, k === i ? (s[k].t === "stop" || s[k].t === "park" ? "#4fd8ff" : "#ffd23f") : "rgba(255,255,255,0.6)", k === i ? 5 : 3); }
 		g.restore();
 	}
 	/* the list of missions (an overlay on the picture) */

@@ -31,3 +31,8 @@ Held sideways, the picture now fills the whole screen and no longer slides off t
 • A forklift that really lifts: pallets, a rack and a warehouse mission.
 • Toy dinosaurs and ducks to drive around.
 • Birds in the sky.
+
+## What's new in 1.4
+
+• Two new missions: a parking test and a bus round.
+• Missions that start on the track or the runway start again.

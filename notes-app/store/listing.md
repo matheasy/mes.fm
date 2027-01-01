@@ -51,3 +51,8 @@ No data collected, no data shared. Play: no ads, 13+, all content questions No, 
 • After you delete a picture inside a text, the cursor stays where the picture was.
 • The light / dark button is easier to see.
 • Many small fixes for writing with a pen.
+
+## What's new in 1.2
+
+• In dark mode your pen now writes black on light pictures and white beside them, so you can read it everywhere.
+• Your notes themselves are not changed.

@@ -54,3 +54,9 @@ Advertising ID: No · Sign-in: not needed.
 
 • Every PDF opens on the page where you stopped.
 • The start screen always shows the PDFs you opened last.
+
+## What's new in 1.5
+
+• Split view: see the same PDF side by side or one above the other, each part on its own page and zoom.
+• The list of pages and the bookmarks can be made wider, or moved to the right side.
+• Typing in form fields is smoother.

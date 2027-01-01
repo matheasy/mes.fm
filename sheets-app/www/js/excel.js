@@ -140,8 +140,8 @@
 	// a typed time like Excel reads it: 9:00 AM, 5:14 pm, 17:33:05, 7:45, 0:30.5 -> a fraction of a day with a time format
 	// (over 24 hours, e.g. 25:30, is a duration: [h]:mm)
 	function parseTimeText(s) {
-		var m = /^\s*(\d{1,4}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?\s*(?:([AaPp])\.?\s?[Mm]\.?)?\s*$/.exec(s);
-		if (!m) return null;
+		var m = /^\s*(\d{1,4}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?\s*(?:([AaPp])(?:\.?\s?[Mm]\.?)?)?\s*$/.exec(s) || /^\s*(\d{1,2})(?=\s*[AaPp])()()\s*([AaPp])\.?[Mm]\.?\s*$/.exec(s);   // also "4 PM" and "4:20 p"
+		if (!m) return null; if (m[3] === "") m[3] = null;
 		var h = +m[1], mi = +m[2], se = m[3] != null ? +m[3] : 0, ap = m[4] ? m[4].toUpperCase() : "";
 		if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (ap === "P" ? 12 : 0); }
 		var v = (h * 3600 + mi * 60 + se) / 86400, sec = m[3] != null;
@@ -165,6 +165,9 @@
 		if (dt) return dt;
 		var tm = parseTimeText(s);
 		if (tm) return tm;
+		// a date with a time behind it: 12/31/2026 4:20 PM, 2026-12-31 16:20
+		var both = /^(.*\d),?(?:\s+|T)(\d{1,2}(?::\d.*|\s*[AaPp]\.?[Mm]\.?))$/.exec(s.trim());
+		if (both && (dt = parseDateText(both[1])) && (tm = parseTimeText(both[2])) && tm.v < 1) return { t: "n", v: dt.v + tm.v, z: dt.z + " " + tm.z, date: true, clock: true };
 		var n = parseNumberText(s);
 		if (n) return n.pct ? { t: "n", v: n.v, z: "0%" } : { t: "n", v: n.v };
 		return { t: "s", v: s };
@@ -385,11 +388,11 @@
 	var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 	function ymdSerial(y, m, d) { var t = Date.UTC(y, m - 1, d); var s = (t - Date.UTC(1899, 11, 30)) / 864e5; return s < 61 ? s - 1 : s; }
 	function timeText(t) {
-		var m = /^(\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*([ap]\.?m\.?)?$/i.exec(t);
+		var m = /^(\d{1,4}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*([ap](?:\.?m\.?)?)?$/i.exec(t) || /^(\d{1,2})()()\s*([ap]\.?m\.?)$/i.exec(t);
 		if (!m) return null;
 		var h = +m[1], mi = +m[2], se = m[3] ? +m[3] : 0;
 		if (m[4]) { if (h > 12) return null; var pm = /^p/i.test(m[4]); if (h === 12) h = 0; if (pm) h += 12; }
-		if (h > 23 || mi > 59 || se >= 60) return null;
+		if (mi > 59 || se >= 60) return null;   // "25:00" is a length of time, like in Excel
 		return (h * 3600 + mi * 60 + se) / 86400;
 	}
 	function dateText(t) {
@@ -1707,7 +1710,7 @@
 		M.DAYS = lift(function (b, a) { b = num(b); a = num(a); if (firstErr(a, b)) return firstErr(a, b); return Math.floor(b) - Math.floor(a); });
 		M.DAYS360 = lift(function (a, b, m) { a = num(a); b = num(b); if (firstErr(a, b)) return firstErr(a, b); return days360(Math.floor(a), Math.floor(b), m !== undefined && bool(m) === true); });
 		M.DATEVALUE = T1(function (s) { var d = X.dateText(txt(s)); return d == null ? VAL : Math.floor(d); });
-		M.TIMEVALUE = T1(function (s) { var t = txt(s).trim(), d = X.timeText(t); if (d == null) { var dd = X.dateText(t); if (dd == null) return VAL; d = dd - Math.floor(dd); } return d; });
+		M.TIMEVALUE = T1(function (s) { var t = txt(s).trim(), d = X.timeText(t); if (d == null) { var dd = X.dateText(t); if (dd == null) return VAL; d = dd; } return d - Math.floor(d); });
 		M.NETWORKDAYS = function (a) { var s = num(scalar(a[0])), e = num(scalar(a[1])); if (firstErr(s, e)) return firstErr(s, e); return networkdays(s, e, holidaySet(a[2]), weekendMask(1)); };
 		M["NETWORKDAYS.INTL"] = function (a) { var s = num(scalar(a[0])), e = num(scalar(a[1])); if (firstErr(s, e)) return firstErr(s, e); var w = weekendMask(a[2] === undefined ? 1 : scalar(a[2])); if (!w) return NUM; return networkdays(s, e, holidaySet(a[3]), w); };
 		M.WORKDAY = function (a) { var s = num(scalar(a[0])), d = num(scalar(a[1])); if (firstErr(s, d)) return firstErr(s, d); return workday(s, d, holidaySet(a[2]), weekendMask(1)); };
@@ -2379,6 +2382,71 @@
 			return redo;
 		}
 
+		/* ---------- times and dates ---------- */
+		function bare(z) { return String(z || "").replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/\[(?![hms]+\])[^\]]*\]/gi, ""); }
+		function isClock(z) { return X.isDateFmt(z) || X.isTimeFmt(z); }
+		function hasHours(z) { return /[hs]/i.test(bare(z)); }
+		function isSpan(z) { return /\[[hms]+\]/i.test(bare(z)); }          // [h]:mm = a length of time, may be over 24 hours
+		// a date format that shows the time as well
+		function withClock(z) { return !z || hasHours(z) ? z : String(z).split(";")[0] + " h:mm AM/PM"; }
+		// what a cell holds: {v, z, date, hours} when it is a time or a date (also one kept as text), else null
+		function clockOf(cell) {
+			if (!cell || cell.v == null) return null;
+			var z = cell.z || cell.xz, v = cell.v;
+			if (cell.t === "s" || cell.t === "str") { var p = X.parseInput(String(v)); if (!p.date && !p.time) return null; z = p.z; v = p.v; }
+			else if (cell.t !== "n" || typeof v !== "number" || !isClock(z)) return null;
+			return { v: v, z: z, date: X.isDateFmt(z), hours: hasHours(z) || v % 1 !== 0, span: isSpan(z) };
+		}
+		// a = {sign, mo, d, h, mi}. A time of day goes round at midnight, a length of time and a date do not
+		function addSpan(v, k, a) {
+			var s = a.sign < 0 ? -1 : 1, part = (a.h * 60 + a.mi) / 1440;
+			if (k.date && a.mo) { var day = Math.floor(v), D = new Date(Date.UTC(1899, 11, 30) + day * 864e5), y = D.getUTCFullYear(), m = D.getUTCMonth() + s * a.mo, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); v = (Date.UTC(y, m, Math.min(D.getUTCDate(), last)) - Date.UTC(1899, 11, 30)) / 864e5 + (v - day); }
+			v += s * ((k.date ? a.d : 0) + part);
+			if (!k.date && !k.span) v -= Math.floor(v);
+			return Math.round(v * 864e5) / 864e5;
+		}
+		function spanFmt(k, a) { return k.date && (a.h || a.mi) ? withClock(k.z) : k.z; }
+		function spanFormula(ref, k, a) {
+			var op = a.sign < 0 ? "-" : "+", out = ref, min = a.h * 60 + a.mi, days = (k.date ? a.d : 0) + Math.floor(min / 1440); min %= 1440;
+			if (k.date && a.mo) out = "EDATE(" + ref + "," + (a.sign < 0 ? "-" : "") + a.mo + ")" + (k.hours ? "+MOD(" + ref + ",1)" : "");
+			if (days) out += op + days;
+			if (min) out += op + "TIME(" + Math.floor(min / 60) + "," + min % 60 + ",0)";
+			return k.date || k.span ? out : "MOD(" + out + ",1)";
+		}
+		function spanText(v) { var m = Math.round(v * 1440), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), q = []; if (d) q.push(d + (d > 1 ? " days" : " day")); if (h) q.push(h + " h"); if (m % 60 || !q.length) q.push(m % 60 + " min"); return q.join(" "); }
+		/* the number format a new formula's answer gets, as Excel does it: 4:20 PM minus 1 hour is a time, a date plus 30 a date, a date minus
+		   a date a plain number. fmtAt(sheet, r, c) = the format of a cell. null = General */
+		var DATE_FN = { TODAY: 1, DATE: 1, EDATE: 1, EOMONTH: 1, WORKDAY: 1, "WORKDAY.INTL": 1 }, PASS_FN = { MIN: 0, MAX: 0, SUM: 0, AVERAGE: 0, MEDIAN: 0, LARGE: 0, SMALL: 0, MOD: 0, ROUND: 0, MROUND: 0, FLOOR: 0, CEILING: 0, ABS: 0, INT: 0, IFERROR: 0, IFNA: 0, IF: 1 };
+		function resultFmt(ast, fmtAt) {
+			function len(z) { return /s/i.test(bare(z)) ? "[h]:mm:ss" : "[h]:mm"; }
+			function see(n) {   // {z, d: a date, len: a length of time}
+				if (!n) return null;
+				if (n.k === "ref") { if (!n.g || n.g.s.r == null || n.g.s.c == null) return null; var z = fmtAt(n.sheet, n.g.s.r, n.g.s.c); return !z ? null : X.isDateFmt(z) ? { z: z, d: true } : X.isTimeFmt(z) ? { z: z, len: isSpan(z) } : null; }
+				if (n.k === "call") {
+					if (n.name === "NOW") return { z: "m/d/yyyy h:mm", d: true };
+					if (DATE_FN[n.name]) { var w = n.name === "DATE" || n.name === "TODAY" ? null : see(n.args[0]); return w && w.d && !hasHours(w.z) ? w : { z: "m/d/yyyy", d: true }; }
+					if (n.name === "TIME" || n.name === "TIMEVALUE") return { z: "h:mm AM/PM", fn: true };
+					if (!(n.name in PASS_FN)) return null;
+					var i = PASS_FN[n.name], q = see(n.args[i]) || (n.name === "IF" ? see(n.args[2]) : null);
+					if (q && n.name === "INT") return q.d ? { z: hasHours(q.z) ? "m/d/yyyy" : q.z, d: true } : null;
+					return q && n.name === "SUM" ? (q.d ? null : { z: len(q.z), len: true }) : q;
+				}
+				if (n.k !== "bin" || n.op !== "+" && n.op !== "-") return null;
+				var a = see(n.a), b = see(n.b);
+				if (!a && !b) return null;
+				if (n.op === "-") {
+					if (!a) return null;
+					if (a.d && b && b.d) return hasHours(a.z) || hasHours(b.z) ? { z: len(a.z + b.z), len: true } : null;
+					if (!a.d && b && b.d) return null;
+					if (!a.d && !a.len && !a.fn && b && !b.len && !b.fn && /a\/p|am\/pm/i.test(a.z) === /a\/p|am\/pm/i.test(b.z)) return { z: len(a.z), len: true };   // from 9:00 AM to 5:30 PM
+				}
+				if (a && b && a.d !== b.d) { var D = a.d ? a : b; return { z: withClock(D.z), d: true }; }   // a date and a time
+				if (!a) return b; if (!b) return a;
+				return a.fn || a.len && !b.len && !b.fn ? b : a;
+			}
+			var r = see(ast); return r ? r.z : null;
+		}
+		X.isClock = isClock; X.withClock = withClock; X.clockOf = clockOf; X.addSpan = addSpan; X.spanFmt = spanFmt; X.spanFormula = spanFormula; X.spanText = spanText; X.resultFmt = resultFmt;
 		X.shiftFormula = shiftFormula; X.moveRefs = moveRefs; X.refSpans = refSpans; X.canPoint = canPoint; X.cycleAbs = cycleAbs; X.f4At = f4At;
 		X.refText = refText; X.sheetPrefix = sheetPrefix; X.fillSeries = fillSeries; X.htmlTable = htmlTable; X.parseHtmlTable = parseHtmlTable;
 		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.withFileFormulas = withFileFormulas; X.cleanFormulas = cleanFormulas; X.hexOf = hexOf;
@@ -5261,6 +5329,7 @@
 
 	/* ---------- display text ---------- */
 	function fmtNum(v, z) {
+		if (v < 0 && X.isClock(z)) return "########";   // like Excel: no time is earlier than midnight of day 0
 		if (z && z !== "General" && window.XLSX) { try { return window.XLSX.SSF.format(z, v); } catch (e) { /* fall through */ } }
 		return X.fmtGeneral(v);
 	}
@@ -5281,7 +5350,7 @@
 	}
 	function disp(cell) {
 		if (!cell) return "";
-		if (cell.w != null) return cell.w;
+		if (cell.w != null && !(cell.w === "" && cell.t === "n" && cell.v < 0)) return cell.w;   // SheetJS reads a time before midnight as ""
 		var t;
 		switch (cell.t) {
 			case "n": t = typeof cell.v === "number" ? fmtNum(cell.v, cell.z) : ""; break;
@@ -5976,6 +6045,7 @@
 			var unk = []; try { unk = X.unknownFunctions(X.parse(cell1.f)); } catch (e) { unk = ["?"]; }
 			if (unk.length) parts.push('<span class="xl-warn">' + (unk[0] === "?" ? "This formula can't be read here" : "Uses " + esc(unk.join(", ")) + ", which this page can't calculate") + ": showing the value saved in the file.</span>");
 		}
+		if (cell1 && cell1.t === "n" && cell1.v < 0 && X.isClock(cell1.z || cell1.xz)) parts.push('<span class="xl-warn">This is ' + esc(X.spanText(-cell1.v)) + ' before midnight, and a time can\'t go below zero. For the evening before, use =MOD(your formula, 1).</span>');
 		var ns = Object.keys(stale).length;
 		if (ns) parts.push('<span class="xl-warn">' + nf(ns) + " formula" + (ns > 1 ? "s were" : " was") + " not recalculated (marked with a corner)</span>");
 		$("xl-status").innerHTML = parts.join("");
@@ -5988,7 +6058,9 @@
 		var top = dr < 0 ? CHH + YD(dr) + FR : CHH + FR + YD(dr) - I.P, left = c < FC ? HW + colX[c] : HW + colX[c] - I.sl;
 		ed.style.left = left + "px"; ed.style.top = top + "px";
 		ed.style.minWidth = (colX[c + 1] - colX[c] + 1) + "px"; ed.style.height = "auto";
-		ed.style.width = "1px"; ed.style.width = Math.min(grid.clientWidth - left - 4, Math.max(colX[c + 1] - colX[c] + 1, ed.scrollWidth + 6)) + "px";
+		ed.style.whiteSpace = "pre"; ed.style.width = "1px";
+		var need = ed.scrollWidth + 6, room = grid.clientWidth - left - 4; ed.style.width = Math.min(room, Math.max(colX[c + 1] - colX[c] + 1, need)) + "px";
+		ed.style.whiteSpace = need > room ? "pre-wrap" : "pre";   // a long text goes on in the next line, in the coloured copy too
 		ed.style.height = Math.max(rowH(dr) + 1, ed.scrollHeight + 2) + "px";
 		paintEdHL();
 	}
@@ -6037,7 +6109,9 @@
 			try { ast = X.parse(p.f); } catch (e) { throw new Error("That formula can't be read: " + e.message + " (start with an apostrophe, like '=, to type it as text)"); }
 			var unk = X.unknownFunctions(ast);
 			cell = unk.length ? { t: "e", v: 29, w: "#NAME?", f: p.f, da: 1 } : { t: "n", v: 0, f: p.f, da: 1 };
+			var oz = old && (old.z || old.xz);
 			if (old && old.z) cell.z = old.z;
+			if (!oz || oz === "General") { var rz = X.resultFmt(ast, fmtAt()); if (rz) cell.z = rz; }   // 4:20 PM minus 1 hour is a time again
 		} else if (p.t === "z") {
 			if (old && (old.s || old.xs != null || old.ml || old.z)) { var stub = { t: "z" }; if (old.s) stub.s = old.s; if (old.ml) stub.ml = old.ml; if (old.z) stub.z = old.z; if (old.xs != null) { stub.xs = old.xs; stub.xz = old.xz; } return stub; }
 			return undefined;
@@ -6053,7 +6127,7 @@
 		if (p.f == null && p.t === "n") {
 			// like Excel: a date typed under dates (or a number under formatted numbers) takes the column's format
 			var ownD = old && (X.isDateFmt(old.z) ? old.z : X.isDateFmt(old.xz) ? old.xz : null);
-			if (p.date) { var dz = ownD || (pos && neighbourFmt(pos.r, pos.c, true)); cell.z = dz || p.z; }
+			if (p.date) { var dz = ownD || (pos && neighbourFmt(pos.r, pos.c, true)); cell.z = dz && p.clock ? X.withClock(dz) : dz || p.z; }
 			else if (p.time) {   // a time keeps the cell's own (else the column's) time format, like 08:59 AM
 				var ownT = old && (X.isTimeFmt(old.z) ? old.z : X.isTimeFmt(old.xz) ? old.xz : null);
 				cell.z = ownT || (pos && neighbourFmt(pos.r, pos.c, "time")) || p.z;
@@ -6061,6 +6135,18 @@
 			else if (!p.z && !cell.z && pos) { var nz = neighbourFmt(pos.r, pos.c, false); if (nz) cell.z = nz; }
 		}
 		return cell;
+	}
+	// the number format of the cells a formula reads, for X.resultFmt
+	var inNow = null;   // what setCells is putting in: a pasted block has its times and its formulas in one go
+	function fmtAt() {
+		return function (sheet, r, c) {
+			var tx = inNow && sheet == null ? inNow[r + ":" + c] : null;
+			if (tx != null && !isFormulaText(tx)) { var q = X.parseInput(tx); if (q.date || q.time) return q.z; if (q.t !== "n") return null; }
+			var w = sheet == null ? ws() : wb.Sheets[wb.SheetNames.find(function (n) { return n.toLowerCase() === String(sheet).toLowerCase(); })], d = w && w["!data"], cl = d && d[r] && d[r][c];
+			if (!cl) return null;
+			if (cl.t === "s" || cl.t === "str") { var p = X.parseInput(String(cl.v)); return p.date || p.time ? p.z : null; }   // a time kept as text
+			return cl.t === "n" ? cl.z || cl.xz || null : null;
+		};
 	}
 	// the number format of the nearest filled cell above (else below) in the same column, if it is the same kind (date / number)
 	function neighbourFmt(r, c, wantDate) {
@@ -6103,12 +6189,13 @@
 	function setCells(list, label) {
 		var s = si, ch = [];
 		if (ws()["!mespiv"] && list.some(function (x) { return pivotAt(x.r, x.c); })) { toast("That's part of a pivot table: change it with the PivotTable panel (Insert ▾ or the PivotTable button), or Refresh it."); return; }
-		list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; if (a && a.t === "s" && hasNl(a.v)) setMl(a, { wrap: true }); ch.push({ r: x.r, c: x.c, b: b, a: a }); });
+		inNow = {}; list.forEach(function (x) { inNow[x.r + ":" + x.c] = x.text; });
+		try { list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; if (a && x.z && (a.f || a.t === "n")) a.z = x.z; if (a && a.t === "s" && hasNl(a.v)) setMl(a, { wrap: true }); ch.push({ r: x.r, c: x.c, b: b, a: a }); }); } finally { inNow = null; }
 		if (!ch.length) return;
 		// a table's heading changed: formulas link only the table columns they read (by name), so they are linked again
 		if (ch.some(function (x) { var t = tableAt(x.r, x.c); return t && t.header !== false && x.r === t.g.s.r; })) resetCalc();
 		var res = writeCells(s, ch, "a");
-		pushUndo(growOp({ k: "cells", si: s, ch: ch, label: label }));
+		pushUndo(growOp(widenOp({ k: "cells", si: s, ch: ch, label: label })));
 		afterChange(ch.some(function (x) { return x.r >= nRows || x.c >= nCols; }) || ch.some(function (x) { return !x.a; }) || !!(res && res.spilled.length));
 	}
 	function afterChange(redim) {
@@ -6126,7 +6213,7 @@
 		if (op.k === "cells") {
 			if (op.si !== si) showSheet(op.si);
 			if (op.nocalc) { var d0 = wb.Sheets[wb.SheetNames[op.si]]["!data"]; op.ch.forEach(function (x) { if (!d0[x.r]) d0[x.r] = []; d0[x.r][x.c] = isRedo ? x.a : x.b; }); cssCache = {}; if (op.rowsB) { wb.Sheets[wb.SheetNames[op.si]]["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } if (op.colsB) { wb.Sheets[wb.SheetNames[op.si]]["!cols"] = (isRedo ? op.colsA : op.colsB).map(function (o) { return o && Object.assign({}, o); }); layout(); } }
-			else { writeCells(op.si, op.ch, isRedo ? "a" : "b"); if (op.rowsB) { ws()["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } }
+			else { writeCells(op.si, op.ch, isRedo ? "a" : "b"); if (op.rowsB) { ws()["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } if (op.colsB) { ws()["!cols"] = (isRedo ? op.colsA : op.colsB).map(function (o) { return o && Object.assign({}, o); }); layout(); } }
 			var f = op.ch[0], dr = f ? displayRow(f.r) : null;
 			if (dr != null) { sel.ar = sel.fr = dr; sel.ac = sel.fc = f.c; }
 		} else if (op.k === "struct") {
@@ -6874,6 +6961,15 @@
 		return any;
 	}
 	// after writeCells(): grow the rows if needed and keep both heights in the undo step
+	// a time or date that does not fit makes its column wider, like in Excel, unless the column was given a width
+	function widenOp(op) {
+		var cs = ws()["!cols"] || [], need = {}, n = 0;
+		op.ch.forEach(function (x) { var a = getCell(x.r, x.c); if (!a || a.t !== "n" || a.v < 0 || cs[x.c] || !colW(x.c) || n > 2000 || !X.isClock(a.z || a.xz)) return; n++; var t = disp(a), px; if (!mctx) mctx = document.createElement("canvas").getContext("2d"); mctx.font = "14.2px Calibri, Carlito, 'MES Calibri', sans-serif"; px = Math.ceil(mctx.measureText(t).width) + 12; if (px > colW(x.c) / ZM && px > (need[x.c] || 0)) need[x.c] = px; });
+		if (!Object.keys(need).length) return op;
+		op.colsB = cs.map(function (o) { return o && Object.assign({}, o); }); if (!ws()["!cols"]) ws()["!cols"] = cs;
+		Object.keys(need).forEach(function (c) { cs[c] = { wpx: need[c], width: +(need[c] / 7.2).toFixed(2) }; });
+		op.colsA = cs.map(function (o) { return o && Object.assign({}, o); }); layout(); return op;
+	}
 	function growOp(op) {
 		if (op.ch.some(function (x) { return x.a && hasNl(x.a.v); })) { var rb = (ws()["!rows"] || []).slice(); cssCache = {}; if (growNl(op.ch)) { op.rowsB = rb; op.rowsA = ws()["!rows"].slice(); layout(); } }
 		return op;
@@ -8473,7 +8569,7 @@
 		hlRefs.forEach(function (s) { h += esc(t.slice(p, s.start)) + '<span style="color:' + s.color + '">' + esc(t.slice(s.start, s.end)) + "</span>"; p = s.end; });
 		h += esc(t.slice(p)); if (/\n$/.test(t)) h += " ";
 		hlEl.innerHTML = h;
-		hlEl.style.left = ed.style.left; hlEl.style.top = ed.style.top; hlEl.style.width = ed.style.width; hlEl.style.height = ed.style.height; hlEl.style.minWidth = ed.style.minWidth;
+		hlEl.style.left = ed.style.left; hlEl.style.top = ed.style.top; hlEl.style.width = ed.style.width; hlEl.style.height = ed.style.height; hlEl.style.minWidth = ed.style.minWidth; hlEl.style.whiteSpace = ed.style.whiteSpace;
 	}
 	function backToEditSheet() { if (editing && editing.si != null && editing.si !== si && editing.si < wb.SheetNames.length) showSheet(editing.si, true); }
 	function editSheetSwitch(i) {
@@ -8748,6 +8844,59 @@
 			if ((b = t.closest("[data-pw]"))) { if (b.getAttribute("data-pw") === "ok") { var o = {}; for (var k in touched) o[k] = st[k]; if (Object.keys(o).length) bdApply(o, "Borders"); } close(); }
 		});
 		paint(); d.querySelector('[data-st="' + bdPen.st + '"]').focus();
+	}
+	/* "Add or subtract time": for the selected cells, writes the formula (and shows it) or changes the cells themselves */
+	var tmLast = { sign: -1, h: 1, mi: 0, d: 0, mo: 0, to: "f" };
+	function timeDialog() {
+		if (!wb || (editing && !commitEdit())) return;
+		var R = selRect(), src = [], skipped = 0, dd = data();
+		for (var dr = R.r1; dr <= R.r2; dr++) { var ar = actualRow(dr); if (ar == null || !dd[ar]) continue; for (var c = R.c1; c <= Math.min(R.c2, dd[ar].length - 1); c++) { var cl = getCell(ar, c), k = X.clockOf(cl); if (k) src.push({ r: ar, c: c, k: k, cell: cl }); else if (cl && disp(cl) !== "") skipped++; } }
+		if (!src.length) { toast("Select the cell with the time or the date first, for example one with 4:20 PM."); return; }
+		if (src.length > 20000) { toast("Select fewer cells: 20,000 at most."); return; }
+		var wide = R.c2 - R.c1 + 1, free = R.c2 + 1;
+		while (free < R.c2 + 200 && src.some(function (s) { var q = getCell(s.r, s.c - R.c1 + free); return q && (q.f || disp(q) !== ""); })) free++;
+		var dates = src.some(function (s) { return s.k.date; }), d = document.createElement("div"), f0 = src[0];
+		d.className = "xl-pwbg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "xl-tmt");
+		var num = function (id, lab, v) { return '<label class="xl-tmn"><span>' + lab + '</span><input type="number" inputmode="numeric" min="0" max="99999" step="1" data-n="' + id + '" value="' + v + '"></label>'; };
+		d.innerHTML = '<span class="mes-ptheme" hidden></span><form class="xl-pw xl-tm" autocomplete="off"><h3 id="xl-tmt">Add or subtract time</h3>' +
+			'<p class="xl-pwf">' + esc(X.a1(f0.r, f0.c)) + " is " + esc(disp(f0.cell)) + (src.length > 1 ? ", and " + nf(src.length - 1) + " more" : "") + (skipped ? " (" + nf(skipped) + " without a time or date left out)" : "") + "</p>" +
+			'<div class="xl-tms" role="group" aria-label="Add or subtract"><button type="button" data-s="1">+ Add</button><button type="button" data-s="-1">&minus; Subtract</button></div>' +
+			'<div class="xl-tmg">' + (dates ? num("mo", "Months", tmLast.mo) + num("d", "Days", tmLast.d) : "") + num("h", "Hours", tmLast.h) + num("mi", "Minutes", tmLast.mi) + "</div>" +
+			'<p class="xl-tmr" aria-live="polite"></p>' +
+			'<label class="xl-tmo"><input type="radio" name="xl-tmto" value="f"> <span>Put a formula in <b>' + esc(X.a1(f0.r, f0.c - R.c1 + free)) + "</b>" + (src.length > 1 ? " and so on" : "") + '<small></small></span></label>' +
+			'<label class="xl-tmo"><input type="radio" name="xl-tmto" value="v"> <span>Change ' + (src.length > 1 ? "the cells themselves" : "the cell itself") + "</span></label>" +
+			'<p class="xl-pwhelp">Days between two dates: subtract one cell from the other, or use the <a href="https://mes.fm/days-between-dates-calculator" target="_blank" rel="noopener">Days Between Dates Calculator</a>.</p>' +
+			'<div class="xl-pwbtns"><button type="button" class="xl-btn" data-pw="no">Cancel</button><button type="submit" class="xl-btn xl-btn--primary">OK</button></div></form>';
+		$("xl").appendChild(d);
+		var form = d.querySelector("form"), out = d.querySelector(".xl-tmr"), okb = d.querySelector("[type=submit]");
+		function read() { var a = { sign: tmLast.sign, mo: 0, d: 0, h: 0, mi: 0 }; [].forEach.call(d.querySelectorAll("[data-n]"), function (i) { a[i.getAttribute("data-n")] = Math.max(0, Math.min(99999, Math.floor(+i.value || 0))); }); return a; }
+		function shown(s, a) { var v = X.addSpan(s.k.v, s.k, a), z = X.spanFmt(s.k, a); return v < 0 || v >= 2958466 ? null : fmtNum(v, z); }
+		function paint() {
+			var a = read(), any = a.mo || a.d || a.h || a.mi, t = any ? shown(f0, a) : null, bad = any && src.some(function (s) { return shown(s, a) == null; });
+			[].forEach.call(d.querySelectorAll("[data-s]"), function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-s") === tmLast.sign)); });
+			[].forEach.call(d.querySelectorAll("[name=xl-tmto]"), function (i) { i.checked = i.value === tmLast.to; });
+			out.innerHTML = !any ? "Type how much." : bad ? "That goes back before the first day a spreadsheet knows (1900)." : esc(disp(f0.cell)) + " &rarr; <b>" + esc(t) + "</b>";
+			d.querySelector(".xl-tmo small").textContent = any ? "=" + X.spanFormula(X.a1(f0.r, f0.c), f0.k, a) : ""; okb.disabled = !any || !!bad;
+		}
+		function close() { d.remove(); document.removeEventListener("keydown", key, true); scroll.focus({ preventScroll: true }); }
+		function key(e) {
+			if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return close(); }
+			var a = document.activeElement;
+			if (e.key === "Tab") { var f = [].slice.call(d.querySelectorAll("button:not([disabled]),input,a[href]")), i = f.indexOf(a); e.preventDefault(); e.stopPropagation(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+			else if (!d.contains(a)) { e.preventDefault(); e.stopPropagation(); }
+		}
+		document.addEventListener("keydown", key, true);
+		d.addEventListener("click", function (e) { var b; if (e.target === d || e.target.closest("[data-pw]")) return close(); if ((b = e.target.closest("[data-s]"))) { tmLast.sign = +b.getAttribute("data-s"); paint(); } });
+		d.addEventListener("input", function (e) { if (e.target.name === "xl-tmto") tmLast.to = e.target.value; paint(); });
+		form.addEventListener("submit", function (e) {
+			e.preventDefault(); if (okb.disabled) return;
+			var a = read(), ch = [], f = tmLast.to === "f"; ["mo", "d", "h", "mi"].forEach(function (k) { if (d.querySelector('[data-n="' + k + '"]')) tmLast[k] = a[k]; });
+			close();
+			src.forEach(function (s) { var c2 = f ? s.c - R.c1 + free : s.c; ch.push(f ? { r: s.r, c: c2, text: "=" + X.spanFormula(X.a1(s.r, s.c), s.k, a), z: X.spanFmt(s.k, a) } : { r: s.r, c: c2, text: String(X.addSpan(s.k.v, s.k, a)), z: X.spanFmt(s.k, a) }); });
+			setCells(ch, a.sign < 0 ? "Subtract time" : "Add time");
+			if (f && src.length === 1) select(sel.ar, free);
+		});
+		paint(); var h = d.querySelector('[data-n="h"]'); h.focus(); h.select();
 	}
 	// more / fewer decimals in a number format (General: from the value's own decimals)
 	function decZ(z, v, delta) {
@@ -9995,7 +10144,7 @@
 	if ($("xl-insmenu")) $("xl-insmenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-ins]"); if (!b) return; closeMenus();
 		var w = b.getAttribute("data-ins");
-		if (w === "table") insertTable(); else if (w === "total") totalHere(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
+		if (w === "table") insertTable(); else if (w === "total") totalHere(); else if (w === "time") timeDialog(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
 		else if (w === "fill-down") fillDown(); else if (w === "fill-right") fillRight();
 		else if (w === "symbol" && SY) SY.open($("xl-insbtn"));
 	});
@@ -10177,6 +10326,7 @@
 			case "painter": painterPick(false); break;
 			case "olink": openLinkAt(sel.ar, sel.ac); break;
 			case "clink": { var lk = cellLink(getCell(actualRow(sel.ar), sel.ac)); if (lk && navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast("Link copied."); }, function () { toast(lk); }); break; }
+			case "time": timeDialog(); break;
 			case "filld": fillDown(); break;
 			case "fillr": fillRight(); break;
 			case "edit": scroll.focus({ preventScroll: true }); startEdit(); break;
@@ -10222,7 +10372,8 @@
 		if (where !== "col") add("AutoFit row height" + (where === "row" ? (nr > 1 ? " (" + nr + " rows)" : "") : fitOn), "fitr");
 		if (where !== "row") add("AutoFit column width" + (where === "col" ? (ncl > 1 ? " (" + ncl + " columns)" : "") : fitOn), "fitc");
 		if (where === "cell") {
-			hr(); add("Fill down", "filld", "Ctrl+D"); add("Fill right", "fillr", "Ctrl+R");
+			hr(); if (ar != null && X.clockOf(getCell(ar, sel.ac))) add("Add or subtract time…", "time");
+			add("Fill down", "filld", "Ctrl+D"); add("Fill right", "fillr", "Ctrl+R");
 			if (T) {
 				if (T.totals && ar === T.g.e.r) { hr(); head("Total of this column"); add("Sum", "t-sum"); add("Average", "t-average"); add("Count", "t-count"); add("Largest", "t-max"); add("Smallest", "t-min"); }
 				hr(); head("Table " + esc(T.name)); add(T.totals ? "Remove the total row" : "Add a total row", "total"); add("Add a table row below", "trow"); add("Sort table A to Z", "tsasc", null, sf); add("Sort table Z to A", "tsdesc", null, sf); }
@@ -10496,7 +10647,7 @@
 	if (window.MESCmd) window.MESCmd.add(app, { btn: $("xl-findtool"), key: "k", busy: function () { return !!editing; }, toast: toast, eg: "freeze, percent, chart, pivot, gridlines, password", before: closeMenus,
 		scan: [[".xl-top", "File"], ["#xl-editmenu", "Edit"], ["#xl-rcmenu", "Rows and columns"], ["#xl-insmenu", "Insert"], ["#xl-frzmenu", "Freeze"], ["#xl-bdmenu", "Borders"], ["#xl-savemenu", "Save"], ["#xl-bar", "Tools"], ["#xl-fbar", "Format"], [".xl-sheets", "Sheets and zoom"]],
 		extra: function () { return [["One line of tools", "toolbar smaller compact ribbon", 1], ["Hide the toolbars", "ribbon collapse more room", 0], ["Show all toolbars", "ribbon expand", 2]].map(function (x) { return { l: x[0], g: "View", hay: (x[0] + " " + x[1]).toLowerCase(), run: function () { toolsSet(x[2]); } }; }).concat(ws() ? [{ l: "Format chart", g: "Chart", hay: "format chart axis labels orientation angle legend colours title gridlines line", run: formatAnyChart }] : []); } });
-	window.MESExcelApp = { S: S, showRecent: showRecent, start: showStart, closeStart: closeStart, get atStart() { return startOn && !cur; }, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, borders: bdDialog, freeze: setFreeze, table: insertTable, total: totalHere, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
+	window.MESExcelApp = { S: S, showRecent: showRecent, start: showStart, closeStart: closeStart, get atStart() { return startOn && !cur; }, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, borders: bdDialog, freeze: setFreeze, table: insertTable, total: totalHere, addTime: timeDialog, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

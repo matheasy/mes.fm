@@ -505,6 +505,16 @@ html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the f
 #xl .xl-fh { position: absolute; width: 9px; height: 9px; background: var(--xl-selb); border: 1px solid var(--xl-cell); box-sizing: border-box; z-index: 5; cursor: crosshair; touch-action: none; }
 #xl .xl-edhl { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(14.2px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; pointer-events: none; }
 #xl .xl-ed.xl-ed--hl { background: transparent; color: transparent; caret-color: var(--xl-ink); z-index: 6; }
+#xl .xl-edhl span { font: inherit; letter-spacing: inherit; word-spacing: inherit; line-height: inherit; }   /* the site's reset gives every span Helvetica: the letters then stood beside the cursor */
+#xl .xl-ed, #xl .xl-edhl { font-kerning: none; font-variant-ligatures: none; }
+#xl .xl-tm { max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; }
+#xl .xl-tms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #xl .xl-tms button { font: inherit; font-weight: 600; min-height: 38px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; cursor: pointer; }
+#xl .xl-tms button[aria-pressed="true"] { border-color: var(--xl-acc); box-shadow: 0 0 0 1px var(--xl-acc); }
+#xl .xl-tmg { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; } #xl .xl-tm .xl-tmn { margin: 0; font-weight: 400; } #xl .xl-tmn span { display: block; font-size: 13px; color: var(--xl-mute); margin-bottom: 3px; }
+#xl .xl-tm .xl-tmn input { font-weight: 400; width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; padding: 7px 8px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; }
+@media (max-width: 420px) { #xl .xl-tmg { grid-template-columns: 1fr 1fr; } }
+#xl .xl-tmr { margin: 12px 0 8px; font-size: 17px; color: var(--xl-ink); } #xl .xl-tmr b { color: inherit; }
+#xl .xl-tm .xl-tmo { display: flex; gap: 8px; font-weight: 400; align-items: baseline; margin: 7px 0; font-size: 14.5px; color: var(--xl-ink); cursor: pointer; } #xl .xl-tmo span, #xl .xl-tmo b { color: inherit; } #xl .xl-tmo small { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--xl-mute); overflow-wrap: anywhere; }
 html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-tfb { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; padding: 0; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.92); color: #333; border-radius: 3px; font-size: 10px; line-height: 15px; cursor: pointer; z-index: 3; }
 #xl .xl-tfb.is-on { background: #fff3c4; }
@@ -1110,6 +1120,7 @@ html.kb #xl .xl-status{display:none;}
 						<button type="button" role="menuitem" data-ins="chart:pie"><b>Pie chart</b></button>
 						<button type="button" role="menuitem" data-ins="chart:scatter"><b>Scatter chart</b><small>first column = x</small></button>
 						<button type="button" role="menuitem" data-ins="chart:area"><b>Area chart</b></button>
+						<button type="button" role="menuitem" data-ins="time"><b>Add or subtract time&hellip;</b><small>1 hour before 4:20 PM, 30 days after a date: for the selected cells, no formula needed</small></button>
 						<button type="button" role="menuitem" data-ins="symbol"><b>&#937; Symbols</b><small>&ge; &le; &ne; &pi; &rarr; and more, into the cell or formula bar</small></button>
 						<button type="button" role="menuitem" data-ins="fill-down"><b>Fill down</b><small>Ctrl+D (drag the square at the corner of a selection to fill)</small></button>
 						<button type="button" role="menuitem" data-ins="fill-right"><b>Fill right</b><small>Ctrl+R</small></button>
@@ -1238,7 +1249,7 @@ html.kb #xl .xl-status{display:none;}
 				<div class="xl-scroll" id="xl-scroll" tabindex="0" role="grid" aria-label="Spreadsheet cells" aria-readonly="false">
 					<div class="xl-sizer" id="xl-sizer"><div class="xl-cells" id="xl-cells"></div><div class="xl-objs" id="xl-objs"></div></div>
 				</div>
-				<textarea class="xl-ed" id="xl-ed" hidden spellcheck="false" aria-label="Edit cell"></textarea>
+				<textarea class="xl-ed" id="xl-ed" hidden spellcheck="false" rows="1" aria-label="Edit cell"></textarea>
 				<div class="xl-empty" id="xl-empty">
 					<div class="xl-drop" id="xl-drop" tabindex="0" role="button" aria-label="Open a spreadsheet">
 						<div class="xl-drop-ic" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>1</span><span></span><span></span><span>2</span><span></span><span></span></div>
@@ -1292,6 +1303,6 @@ html.kb #xl .xl-status{display:none;}
 <script src="js/symbol-picker.js"></script>
 <script src="js/excel.js"></script>
 <script>document.querySelector("#xl .xl-top").appendChild(document.getElementById("xl-save").parentNode);</script>
-<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.2" data-code-android="4"></script>
+<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.3" data-code-android="5"></script>
 </body>
 </html>
