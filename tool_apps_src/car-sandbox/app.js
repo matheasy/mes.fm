@@ -1973,6 +1973,7 @@
 		if (c.d.fly) return { th: 0, br: 1, st: 0, hb: 1, boost: 0, pit: 0, rol: 0, yaw: 0, thrD: -1, brk: 1 }; /* a plane nobody flies: engine off, brakes on */
 		var t = c.body.translation(), f = fwdOf(c), yaw = Math.atan2(f.x, f.z), v = c.veh.currentVehicleSpeed(), d = c.d;
 		var me = cars[player], target, mode = S.ai;
+		if (c.parked) return { th: 0, br: 0, st: 0, hb: 1, boost: 0 }; /* a mission's parked car */
 		if (c.flee) { /* a mission's speeding car: round the track (or the road / cruise path) flat out, weaving when the police are close */
 			var tg = aiTarget(t.x, t.z, Math.sin(simT * 0.7) * 0.8, 18 + Math.abs(v) * 0.9), fo = C.aiDrive({ x: t.x, z: t.z, yaw: yaw, v: v }, tg.x, tg.z, { vmax: c.flee.v * Math.sqrt(wx().grip), aggr: true });
 			if (c.revT > 0) { c.revT -= dt; return { th: 0, br: 1, st: -fo.steer, hb: 0, boost: 0, rev: true }; }
@@ -3442,7 +3443,7 @@
 		var st = m.start, d = C.CARS[m.car];
 		if (st && st.air) return { x: st.air.x, z: st.air.z, yaw: st.air.yaw, y: Math.max(st.air.y, hAt(st.air.x, st.air.z) + 40), v: st.air.v, thr: 0.6 };
 		if (st === "air") { var p0 = planeStart(m.car), A = d.fly, vs = C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0); return { x: p0.x + 300, z: p0.z, yaw: p0.yaw, y: hAt(p0.x + 300, p0.z) + 220, v: vs * 1.6, thr: 0.8 }; }
-		if (st && st.at) return { x: st.at.x, z: st.at.z, yaw: st.at.yaw };
+		if (st && st.at && typeof st !== "string") return { x: st.at.x, z: st.at.z, yaw: st.at.yaw };
 		if (st === "runway" || d.fly) return planeStart(m.car);
 		return startPose(0);
 	}
@@ -3473,6 +3474,7 @@
 			S.dfN = m.dogfight.n; S.dfLvl = m.dogfight.lvl; S.dfSec = m.dogfight.sec; S.dfPlane = m.car;
 			MS.df = true; dfStartSolo(); Object.assign(S, keep); save();
 		}
+		if (m.parked) MS.parked = m.parked.map(function (q) { var pc = makeCar(q[0], q[1] || undefined, { x: q[2], z: q[3], yaw: q[4] }, false); pc.parked = true; cars.push(pc); pc.id = cars.length - 1; return { c: pc, at: null }; });
 		msBuild(); root.classList.add("cs-mson"); $("cs-ms").hidden = false; hudFit();
 		if (m.cargo) { /* the loads: [x, z, turn, height, what is on the pallet ...] */
 			MS.cargo = []; MS.pal = []; m.cargo.forEach(function (q) { var gy = groundBelow(q[0], q[1]) + 0.01, k = q[2]; [["pallet", 0.075]].concat(q[3]).forEach(function (e, i) { var o = spawnObj(e[0], q[0], gy + (i ? 0.15 : 0) + e[1], q[1], k); MS.cargo.push(o); if (!i) MS.pal.push(o); }); });
@@ -3487,7 +3489,7 @@
 	function msClean(was) {
 		root.classList.remove("cs-mson"); $("cs-ms").hidden = true; msHide(); msButtons();
 		if (was.cargo) objs = objs.filter(function (o) { if (was.cargo.indexOf(o) < 0) return true; phys.removeRigidBody(o.body); scene.remove(o.mesh); return false; });
-		if (was.flee) { var i = cars.indexOf(was.flee); if (i >= 0) { removeCar(was.flee); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); } }
+		(was.flee ? [was.flee] : was.parked ? was.parked.map(function (q) { return q.c; }) : []).forEach(function (fc) { var i = cars.indexOf(fc); if (i < 0) return; removeCar(fc); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); });
 		var me = cars[player]; if (me) me.noEngine = false;
 		if (was.df && DF) dfStop(false, true);
 	}
@@ -3500,6 +3502,8 @@
 		var g = MS.plan.steps[MS.st.i], held = c.fk && c.fk.h > 0.02 && c.fk.items || []; if (!g) return 0;
 		return MS.pal.filter(function (o) { var p = o.body.translation(), v = o.body.linvel(); return objs.indexOf(o) >= 0 && held.indexOf(o) < 0 && Math.hypot(p.x - g.x, p.z - g.z) < g.r && p.y - hAt(p.x, p.z) < 0.6 && Math.hypot(v.x, v.y, v.z) < 0.25; }).length;
 	}
+	/* how far the most pushed parked car has moved since GO */
+	function msPush() { var far = 0; MS.parked.forEach(function (q) { var p = q.c.body.translation(); if (!q.at) q.at = { x: p.x, z: p.z }; far = Math.max(far, Math.hypot(p.x - q.at.x, p.z - q.at.z)); }); return far; }
 	function msStep(dt) {
 		var c = cars[player]; if (!c) return;
 		if (c.type !== MS.m.car) { msStop(true); toast("Mission ended: you changed vehicle"); return; }
@@ -3515,7 +3519,7 @@
 		if (pp && Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) pp = null; /* flew round the map edge */
 		var ft = MS.flee ? MS.flee.body.translation() : null;
 		var s = { t: simT, dt: dt, p: p, pp: pp, v: Math.hypot(lv.x, lv.y, lv.z), V: c.fly && c.fly.o ? c.fly.o.V : Math.hypot(lv.x, lv.y, lv.z), ground: !!c.anyContact, agl: c.d.fly ? planeAgl(c, t) : 0,
-			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, cargo: MS.pal ? msCargoIn(c) : 0, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
+			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, cargo: MS.pal ? msCargoIn(c) : 0, yaw: MS.parked ? Math.atan2(fwdOf(c).x, fwdOf(c).z) : 0, push: MS.parked ? msPush() : 0, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
 		MS.touch = MS.air = null;
 		var ev = C.missionStep(MS.st, MS.m, MS.plan, s);
 		ev.forEach(function (e) {
@@ -3564,13 +3568,13 @@
 		var m = MS.m, st = MS.st, el = MS.st.t0 == null ? 0 : C.missionTime(st), left = Math.max(0, m.limit - el);
 		$("cs-msname").textContent = m.icon + " " + m.name;
 		var gs = MS.plan.steps[st.i], cc = cars[player];
-		$("cs-msgoal").textContent = MS.goAt ? "Get ready…" : C.missionGoalText(m, MS.plan, st) + (gs && gs.t === "speed" && cc && cc.fly && cc.fly.o ? " · now " + C.fmtSpeed(cc.fly.o.V, S.units) : "");
+		$("cs-msgoal").textContent = MS.goAt ? "Get ready…" : C.missionGoalText(m, MS.plan, st) + (st.pax ? " · 👥 " + st.pax + " on board" : "") + (gs && gs.t === "speed" && cc && cc.fly && cc.fly.o ? " · now " + C.fmtSpeed(cc.fly.o.V, S.units) : "");
 		$("cs-msclock").textContent = MS.df ? "" : "⏱ " + C.fmtLap(el);
 		$("cs-msleft").textContent = MS.df ? "" : left < 30 ? "⚠ " + Math.ceil(left) + " s left" : "limit " + C.fmtLap(m.limit);
 		$("cs-msleft").classList.toggle("cs-mswarn", left < 30);
 		var frac = MS.plan.coins ? st.n / MS.plan.coins.length : m.chase ? Math.min(1, st.near / m.chase.need) : m.goals ? st.n / m.goals.length : gs && gs.t === "cargo" ? st.n / gs.n : MS.plan.steps.length ? st.i / MS.plan.steps.length : 0;
 		$("cs-msbarf").style.width = Math.round(frac * 100) + "%";
-		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && stp.t === "stop" && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
+		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && (stp.t === "stop" || stp.t === "park") && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.t === "park" ? 0.8 : stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
 	}
 	/* what the arrow points at */
 	function msTarget() {
@@ -3585,7 +3589,7 @@
 			var bo = null, bb = 1e9; MS.pal.forEach(function (o) { var p = o.body.translation(); if (Math.hypot(p.x - g.x, p.z - g.z) < g.r) return; var dd = Math.hypot(p.x - t.x, p.z - t.z); if (dd < bb) { bb = dd; bo = p; } });
 			if (bo) return { x: bo.x, y: bo.y + 0.6, z: bo.z, r: 1.1, col: "#ffd23f" };
 		}
-		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" || g.t === "cargo" ? "#4fd8ff" : "#ffd23f" };
+		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" || g.t === "cargo" || g.t === "park" ? "#4fd8ff" : "#ffd23f" };
 	}
 	/* brackets round the target, or an arrow on the screen edge (the dogfight HUD canvas, like the rings) */
 	function msHud() {
@@ -3631,10 +3635,36 @@
 			coins.frustumCulled = false; coins.castShadow = true; grp.add(coins);
 			halo = new THREE.InstancedMesh(new THREE.SphereGeometry(2, 12, 8), mk(0xffd23f, 0.16, true), MS.plan.coins.length); halo.frustumCulled = false; grp.add(halo);
 		}
+		/* the painted parking spaces: a white frame with an arrow, the one to use now in blue */
+		var bays = MS.plan.steps.map(function (g) {
+			if (g.t !== "park") return null;
+			var sh = new THREE.Shape(), w = g.wid / 2, l = g.len / 2, t = 0.16, ho = new THREE.Path();
+			sh.moveTo(-w, -l); sh.lineTo(w, -l); sh.lineTo(w, l); sh.lineTo(-w, l); ho.moveTo(-w + t, -l + t); ho.lineTo(-w + t, l - t); ho.lineTo(w - t, l - t); ho.lineTo(w - t, -l + t); sh.holes.push(ho);
+			var b = new THREE.Group(), fr = new THREE.Mesh(new THREE.ShapeGeometry(sh), mk(0xffffff, 0.9)), fi = new THREE.Mesh(new THREE.PlaneGeometry(g.wid, g.len), mk(0x4fd8ff, 0.3));
+			[fr, fi].forEach(function (o) { o.rotation.x = -Math.PI / 2; o.renderOrder = 3; b.add(o); }); fr.position.y = 0.02;
+			b.position.set(g.x, hAt(g.x, g.z) + 0.07, g.z); b.rotation.y = g.yaw; b.fi = fi; b.fr = fr; grp.add(b); return b;
+		});
+		if (MS.m.pad) { /* tarmac under them */
+			var pd = MS.m.pad, pm = new THREE.Mesh(new THREE.PlaneGeometry(pd[2], pd[3]).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3c4046, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+			pm.position.set(pd[0], hAt(pd[0], pd[1]) + 0.03, pd[1]); pm.receiveShadow = true; grp.add(pm);
+		}
+		/* little people waiting at a bus stop, beside the circle; they go when they got on, and stand there when they got off */
+		var folk = MS.plan.steps.map(function (g, si) {
+			var n = g.on || g.off; if (!n) return null;
+			var b = new THREE.Group(), cols = [0xe4572e, 0x2e86ab, 0xf2c14e, 0x7b5ea7, 0x3bb273, 0xd1495b, 0x30638e], skin = [0xf1c9a5, 0xc68642, 0x8d5524, 0xe0ac69];
+			for (var k = 0; k < n; k++) {
+				var a = -0.5 + k * 1.15 / g.r, px = g.x + Math.sin(a) * (g.r + 1.6), pz = g.z + Math.cos(a) * (g.r + 1.6), p = new THREE.Group(), h = 0.9 + (k * 7 + si * 3) % 4 * 0.05;
+				var lam = function (c) { return new THREE.MeshLambertMaterial({ color: c }); };
+				var legs = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.8, 8), lam(0x2b3550)), top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.68, 10), lam(cols[(k + si * 2) % 7])), head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), lam(skin[(k + si) % 4])), hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8, 0, 6.3, 0, 1.5), lam([0x2a1a12, 0x6b4423, 0xd8b25c][(k + si) % 3]));
+				legs.position.y = 0.4; top.position.y = 1.12; head.position.y = 1.62; hair.position.y = 1.66; [legs, top, head, hair].forEach(function (o) { o.castShadow = true; p.add(o); });
+				p.scale.setScalar(h); p.position.set(px, hAt(px, pz), pz); b.add(p);
+			}
+			grp.add(b); return b;
+		});
 		var flee = null;
 		if (MS.flee) { flee = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 4).rotateX(Math.PI), mk(0xff3b3b, 0.95)); flee.frustumCulled = false; grp.add(flee); }
 		scene.add(grp);
-		MSV = { grp: grp, col: col, disc: disc, nextCol: nextCol, gate: gate, gglow: gglow, coins: coins, halo: halo, flee: flee, at: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
+		MSV = { grp: grp, col: col, disc: disc, nextCol: nextCol, gate: gate, gglow: gglow, coins: coins, halo: halo, flee: flee, bays: bays, folk: folk, at: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
 	}
 	function msHide() { if (!MSV) return; scene.remove(MSV.grp); MSV.grp.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); MSV = null; }
 	function msDraw() {
@@ -3655,6 +3685,8 @@
 			}
 			if (n && (n.t === "go" || n.t === "stop") && n.ground) { V.nextCol.visible = true; V.nextCol.position.set(n.x, n.y - 1, n.z); V.nextCol.scale.set(n.r, 1, n.r); }
 		}
+		V.bays.forEach(function (b, k) { if (!b) return; var now = k === st.i; b.fi.visible = now; b.fi.material.opacity = 0.22 + 0.2 * pul; b.fr.material.color.setHex(k < st.i ? 0x6dff8a : now ? 0x4fd8ff : 0xffffff); });
+		V.folk.forEach(function (b, k) { if (b) b.visible = steps[k].on ? k >= st.i : k < st.i; });
 		if (V.coins) {
 			var c = cars[player], ct = c ? c.body.translation() : { x: 0, z: 0 };
 			MS.plan.coins.forEach(function (q, k) {
@@ -3673,7 +3705,7 @@
 		function dot(x, z, col, r) { g.fillStyle = col; g.beginPath(); g.arc(x, z, r * dpr * px, 0, 6.283); g.fill(); g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = dpr * px; g.stroke(); }
 		if (MS.plan.coins) MS.plan.coins.forEach(function (q, k) { if (!MS.st.got[k]) dot(q.x, q.z, "#ffd23f", 3.5); });
 		else if (MS.flee) { var f = MS.flee.body.translation(); dot(f.x, f.z, Math.floor(simT * 4) % 2 ? "#ff3b3b" : "#3b6bff", 5); }
-		else { var s = MS.plan.steps, i = MS.st.i; for (var k = Math.min(s.length, i + 4) - 1; k >= i; k--) if (s[k].x != null && s[k].t !== "land") dot(s[k].x, s[k].z, k === i ? (s[k].t === "stop" ? "#4fd8ff" : "#ffd23f") : "rgba(255,255,255,0.6)", k === i ? 5 : 3); }
+		else { var s = MS.plan.steps, i = MS.st.i; for (var k = Math.min(s.length, i + 4) - 1; k >= i; k--) if (s[k].x != null && s[k].t !== "land") dot(s[k].x, s[k].z, k === i ? (s[k].t === "stop" || s[k].t === "park" ? "#4fd8ff" : "#ffd23f") : "rgba(255,255,255,0.6)", k === i ? 5 : 3); }
 		g.restore();
 	}
 	/* the list of missions (an overlay on the picture) */

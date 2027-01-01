@@ -1439,13 +1439,15 @@
 	/* ---------- missions (2026-12-14): goals with stars, in three chapters ----------
 	   A mission = world + vehicle + start + steps done in order: go (reach a point; air gates have h = height above the ground and are flown
 	   through anywhere inside the radius), stop (park inside the circle and wait), land (touch down on a runway and roll to a stop), speed
-	   (reach an air speed), coins (pick up every coin, any order), chase (stay close to the fleeing car for need seconds), goals (stunts:
+	   (reach an air speed), park (stand still inside a painted space: x, z, yaw, len, wid; parked = the cars round it, pushing one fails),
+	   coins (pick up every coin, any order), chase (stay close to the fleeing car for need seconds), goals (stunts:
 	   any order, stars = how many). stars: {time: [3-star, 2-star] seconds} = finish faster for more; {land: true} = how soft the touchdown
 	   was; {kills: [1, 2, 3]} = dogfight kills. limit = seconds before it is failed. fragile = felt g that breaks the cargo. */
 	C.PLACES = { bakery: [-280, 250, "the bakery"], village: [200, 420, "the village"], farm: [330, 300, "Sunny Farm"], hospital: [-320, -200, "the hospital"],
 		mine: [620, -250, "the old mine"], camp: [380, -250, "the campsite"], apron: [320, -695, "Mountain Airport"], quarry: [-200, -420, "the quarry"], peak: [-980, 480, "the hiker on Eagle Peak"] };
 	function P(k, o) { var p = C.PLACES[k]; return Object.assign({ x: p[0], z: p[1], name: p[2] }, o || {}); }
 	C.MISSION_CH = [["road", "🚗 On the road", 0], ["air", "✈ In the air", 6], ["space", "🌙 Other worlds", 15]];
+	var PK = [-55, 0]; /* the parking test: flat empty ground inside the oval */
 	C.MISSIONS = [
 		{ id: "oval", ch: "road", icon: "🏁", name: "Oval sprint", car: "sports", world: "earth", start: "track", desc: "Two laps of the oval in the sports car. Every gate counts.",
 			route: { oval: true, laps: 2, every: 75 }, limit: 150, stars: { time: [56, 68] } },
@@ -1470,6 +1472,14 @@
 			limit: 220, stars: { time: [78, 104] } },
 		{ id: "stunt", ch: "road", icon: "🤸", name: "Stunt show", car: "monster", world: "earth", start: "track", desc: "Three tricks for the crowd: a 35 m jump, 2.5 seconds in the air, and a flip you land on your wheels.",
 			goals: [{ k: "jump", v: 35, label: "Jump 35 m" }, { k: "air", v: 2.5, label: "2.5 s in the air" }, { k: "flip", label: "Land a flip or roll" }], limit: 180, stars: { goals: true } },
+		{ id: "parking", ch: "road", icon: "🅿️", name: "Parking test", car: "hatch", world: "earth", start: { at: { x: PK[0] - 26, z: PK[1], yaw: Math.PI / 2 } }, desc: "Three parking spaces: a wide one at the side of the road, one between two cars, and a tight one. Don't push the parked cars.",
+			pad: [PK[0] + 14, PK[1] - 2, 96, 22],
+			parked: [["sedan", "#3b6ea5", -7.4, 3.2, 1], ["suv", "#7a3b3b", 7.4, 3.2, 1], ["taxi", "#f5c518", 18.7, -7, 0], ["sedan", "#e8e8e8", 25.3, -7, 0], ["muscle", "#2e7d4f", 37, 3.2, 1], ["hatch", "#d08a2a", 50.6, 3.2, 1]].map(function (q) { return [q[0], q[1], PK[0] + q[2], PK[1] + q[3], q[4] ? Math.PI / 2 : 0]; }),
+			steps: [{ t: "park", x: PK[0], z: PK[1] + 3.2, yaw: Math.PI / 2, len: 9.4, wid: 2.9, label: "Park at the side of the road, between the two cars" }, { t: "park", x: PK[0] + 22, z: PK[1] - 7, yaw: 0, len: 5.8, wid: 3.4, label: "Now the space between the two cars" }, { t: "park", x: PK[0] + 44, z: PK[1] + 3.2, yaw: Math.PI / 2, len: 8.4, wid: 2.9, label: "The tight one: drive past it, then back in" }],
+			limit: 270, stars: { time: [80, 130] } },
+		{ id: "busround", ch: "road", icon: "🚌", name: "Bus round", car: "bus", world: "earth", start: "track", desc: "Pick people up at the bakery and the village and take them where they want to go. Stop in the circle, and drive smoothly: they are standing.",
+			steps: [{ t: "stop", at: "village", wait: 2.5, on: 4, say: "4 people get on", label: "Pick up 4 people in the village" }, { t: "stop", at: "farm", wait: 2, off: 2, say: "2 people get off", label: "2 people want to go to Sunny Farm" }, { t: "stop", at: "bakery", wait: 2.5, on: 5, say: "5 people get on", label: "Pick up 5 people at the bakery" }, { t: "stop", at: "hospital", wait: 2, off: 7, say: "Everybody is there!", label: "Take all 7 to the hospital" }],
+			fragile: 3.6, limit: 330, stars: { time: [140, 185] } },
 		{ id: "first", ch: "air", icon: "🛫", name: "First flight", car: "plane", world: "earth", start: "runway", desc: "Take off, fly the circuit through 5 gates and land back on the runway. The softer the landing, the more stars.",
 			steps: [{ t: "go", x: 450, z: 180, h: 50, r: 32 }, { t: "go", x: 700, z: 420, h: 70, r: 32 }, { t: "go", x: 300, z: 650, h: 80, r: 32 }, { t: "go", x: -450, z: 560, h: 70, r: 32 }, { t: "go", x: -700, z: 330, h: 55, r: 32 }, { t: "go", x: -560, z: 180, h: 30, r: 32, label: "Line up with the runway" }, { t: "land", rw: "main" }],
 			limit: 420, stars: { land: true } },
@@ -1523,6 +1533,7 @@
 			var s = Object.assign({}, s0), at = s.at ? C.PLACES[s.at] : null;
 			if (at) { s.x = at[0]; s.z = at[1]; s.name = at[2]; }
 			if (s.t === "go" || s.t === "stop" || s.t === "cargo") { s.y = H(s.x, s.z) + (s.h || 0); s.ground = !s.h; s.r = s.r || (s.t === "stop" ? 10 : 13); }
+			if (s.t === "park") { s.y = H(s.x, s.z); s.ground = true; s.r = s.wid / 2; }
 			if (s.t === "land") { var R = s.rw === "airport" ? C.AIRPORT : C.RUNWAY; s.R = R; s.x = R.x; s.z = R.z; s.y = 0; s.label = s.label || "Land on the " + (R.big ? R.name : "runway") + " and stop"; }
 			steps.push(s);
 		});
@@ -1545,6 +1556,11 @@
 	/* one tick. s = {t (s), p, pp ([x, y, z] now / before), v (ground speed m/s), V (air speed), ground (wheels down), g (felt g, smoothed),
 	   touch ({sink, rw: runway object or null} at a touchdown), air ({t, dist, flip} when a jump ends), chaseD (m to the fleeing car), wreck}.
 	   Returns events: {t: "start" | "step" (i = the step just done) | "coin" (k) | "load" | "goal" (k) | "done" | "fail" (why) | "near"} */
+	/* is a car (middle x, z, heading yaw, kind) inside the painted space g? Nose in or nose out both count. */
+	C.inBay = function (g, car, x, z, yaw) {
+		var d = C.CARS[car], dx = x - g.x, dz = z - g.z, sn = Math.sin(g.yaw), cs = Math.cos(g.yaw), da = Math.abs(Math.sin(yaw - g.yaw));
+		return Math.abs(dx * sn + dz * cs) <= (g.len - d.l) / 2 + 0.3 && Math.abs(dx * cs - dz * sn) <= (g.wid - d.w) / 2 + 0.25 && da < 0.3;
+	};
 	C.missionStep = function (st, m, plan, s) {
 		var ev = [], steps = plan.steps;
 		st.now = s.t; if (st.done || st.fail) return ev;
@@ -1553,7 +1569,8 @@
 		function finish() { st.done = true; st.time = el; st.stars = C.missionStars(m, st); ev.push({ t: "done", stars: st.stars, time: el }); }
 		function fail(why) { st.fail = why; ev.push({ t: "fail", why: why }); }
 		if (s.wreck && !m.dogfight) { fail(m.car && C.CARS[m.car] && C.CARS[m.car].fly ? "The plane crashed." : "The vehicle is wrecked."); return ev; }
-		if (m.fragile && st.loaded && s.g > m.fragile) { fail(m.id === "rescue" ? "Too rough: the patient got hurt (" + s.g.toFixed(1) + " g)." : "Too rough: the cargo broke (" + s.g.toFixed(1) + " g)."); return ev; }
+		if (m.fragile && st.loaded && s.g > m.fragile) { fail(m.id === "busround" ? "Too rough: somebody fell over (" + s.g.toFixed(1) + " g)." : m.id === "rescue" ? "Too rough: the patient got hurt (" + s.g.toFixed(1) + " g)." : "Too rough: the cargo broke (" + s.g.toFixed(1) + " g)."); return ev; }
+		if (m.parked && s.push > 0.5) { fail("You pushed a parked car."); return ev; }
 		if (plan.coins) {
 			plan.coins.forEach(function (c, k) { if (!st.got[k] && Math.hypot(c.x - s.p[0], c.z - s.p[2]) < 4.2 && Math.abs(c.y - s.p[1]) < 6) { st.got[k] = true; st.n++; ev.push({ t: "coin", k: k, n: st.n }); } });
 			if (st.n >= plan.coins.length) finish();
@@ -1586,6 +1603,8 @@
 					st.wait = inside ? st.wait + (s.dt || 0) : 0;
 					if (inside && st.wait > 0 && !g._said) { g._said = true; ev.push({ t: "say", say: g.say }); }
 					hit = st.wait >= (g.wait || 1);
+				} else if (g.t === "park") {
+					st.wait = s.ground && s.v < 0.4 && C.inBay(g, m.car, s.p[0], s.p[2], s.yaw || 0) ? st.wait + (s.dt || 0) : 0; hit = st.wait >= 0.8;
 				} else if (g.t === "cargo") { /* s.cargo = how many loads stand in the circle, off the forks */
 					var had = st.n; st.n = Math.min(g.n, s.cargo || 0); if (st.n > had) ev.push({ t: "cargo", n: st.n, of: g.n });
 					st.wait = st.n >= g.n ? st.wait + (s.dt || 0) : 0; hit = st.wait >= 0.4;
@@ -1604,7 +1623,7 @@
 				}
 				if (hit) {
 					if (g.t === "stop" && m.fragile && st.i === 0) st.loaded = true;
-					st.wait = 0; ev.push({ t: "step", i: st.i, say: g.say }); st.i++;
+					st.wait = 0; st.pax = (st.pax || 0) + (g.on || 0) - (g.off || 0); ev.push({ t: "step", i: st.i, say: g.t === "park" ? "Parked!" : g.say }); st.i++;
 					if (st.i >= steps.length) finish();
 				}
 			}

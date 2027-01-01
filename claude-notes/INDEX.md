@@ -17,7 +17,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: 1.2 for phones, 1.1.0 for computers: pause and sections; Pause and sections while recording; Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
 - `audiobook.md`: Text width and safer recordings; MES Audiobook
-- `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
+- `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; 110 games, Rising, Block bank; `games-plus.js`; Fourth level "Rising"; Block bank; Two fingers and held keys; Tests; Rounded look, floating boxes, map and walking; 3D look; The working sheets are ...
 - `backgammon.md`: Backgammon
 - `basketball.md`: MES Basketball; `lib.js`
 - `bible.md`: MES Bible
@@ -25,7 +25,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone; Zoom
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
-- `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
+- `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive; Drag-the-blocks game
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit; BMI Tracker; App 1.3 (8), iPhone and Android, 2026-12-29
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`; Path line
 - `brave-setup.md`: MES Setup for Brave
@@ -35,7 +35,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
 - `calendar.md`: Calendar; MES Calendar, the app; Today is a holiday, dark mode
-- `car-sandbox.md`: Car Sandbox: forklift, toy animals, birds; MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
+- `car-sandbox.md`: Car Sandbox: parking test + bus round, missions could not start; Car Sandbox: forklift, toy animals, birds; MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
 - `chords.md`: Chords & Scales
@@ -159,6 +159,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
+- `parking-game.md`: MES Parking Game; Source; `lib.js` and `view.js` are also joined into `/avatar`; Levels are rules, not data; Tests; Physics; Traps hit; Save; Debug; Logos are placeholders; Related
 - `party.md`: Half-typed time zone
 - `password-check.md`: MES Password Breach Check
 - `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art

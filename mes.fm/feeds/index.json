@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-31T15:29:49-07:00",
-   "newest": "9/11 Spooks Clay Wright and Adam Eisenberg's Walls of Text",
+   "updated": "2026-12-31T23:18:29-07:00",
+   "newest": "Dice Templates",
    "latest": [
+    {
+     "t": "Dice Templates",
+     "l": "https://mes.fm/dice-templates",
+     "d": "2026-12-31"
+    },
     {
      "t": "9/11 Spooks Clay Wright and Adam Eisenberg's Walls of Text",
      "l": "https://mes.fm/clay-wright-adam-eisenberg-walls-text",
@@ -31,11 +36,6 @@
      "t": "Bubble Burst",
      "l": "https://mes.fm/bubble-burst",
      "d": "2026-12-30"
-    },
-    {
-     "t": "MES Jet Ski Racing",
-     "l": "https://mes.fm/jet-ski-racing",
-     "d": "2026-12-30"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-30T23:51:42-07:00",
-   "newest": "Bubble Burst",
+   "updated": "2026-12-31T23:18:29-07:00",
+   "newest": "Dice Templates",
    "latest": [
+    {
+     "t": "Dice Templates",
+     "l": "https://mes.fm/dice-templates",
+     "d": "2026-12-31"
+    },
     {
      "t": "Bubble Burst",
      "l": "https://mes.fm/bubble-burst",
@@ -69,11 +74,6 @@
     {
      "t": "Rock Rumble: Blast the Rocks",
      "l": "https://mes.fm/rock-rumble",
-     "d": "2026-12-30"
-    },
-    {
-     "t": "Password Strength Checker",
-     "l": "https://mes.fm/password-strength",
      "d": "2026-12-30"
     }
    ]

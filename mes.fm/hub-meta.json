@@ -138,7 +138,7 @@
 },
 "/blocks":{
 "added":"2026-11-20",
-"updated":"2026-12-24",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/bmi-calculator-kids":{
@@ -223,7 +223,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -503,7 +503,7 @@
 },
 "/flight-simulator":{
 "added":"2026-12-11",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Simulation"
 },
 "/flights":{
@@ -980,6 +980,11 @@
 "added":"2026-12-12",
 "updated":"2026-12-24",
 "type":"Tool"
+},
+"/parking-game":{
+"added":"2026-12-31",
+"updated":"2026-12-31",
+"type":"Game"
 },
 "/party":{
 "added":"2026-11-07",

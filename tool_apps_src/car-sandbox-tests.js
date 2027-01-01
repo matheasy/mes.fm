@@ -497,6 +497,17 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 		var W1 = function (tt, c) { return C.missionStep(ws, wm, wp, { t: tt, dt: 0.1, p: [0, 0, 0], v: 0, ground: true, g: 1, cargo: c }); }; W1(0, 0); var e1 = W1(1, 1); ok(e1.some(function (e) { return e.t === "cargo" && e.n === 1; }) && /1 \/ 3/.test(C.missionGoalText(wm, wp, ws)), "one delivered"); W1(2, 0); ok(ws.n === 0, "taken out again: not counted"); for (n = 0; n < 8; n++) W1(60 + n * 0.1, 3); ok(ws.done && ws.stars === 3, "all three: done"); }
 	Object.keys(C.OBJECTS).forEach(function (k) { var o = C.OBJECTS[k]; if (o.shape === "multi") o.cols.forEach(function (b) { [0, 1, 2].forEach(function (i) { ok(Math.abs(b[i + 3]) + b[i] <= o.size[i] / 2 + 0.36, k + " box inside its size"); }); }); });
 	// flying through an air gate: the closest point of the move counts
+	// the parking test: the spaces fit the car, no parked car stands in one, sloppy or unfinished parking does not count, pushing a car fails
+	var pm = C.mission("parking"), pp0 = C.missionPlan(pm, T), ps = C.missionNew(pm, pp0), ptt = 0, pd = C.CARS[pm.car];
+	var pk = function (x, z, yaw, push, v) { ptt += 0.2; return C.missionStep(ps, pm, pp0, { t: ptt, dt: 0.2, p: [x, 0, z], v: v || 0, ground: true, g: 1, yaw: yaw, push: push || 0 }); };
+	pp0.steps.forEach(function (g, i) {
+		ok(g.len > pd.l + 1 && g.wid > pd.w + 0.6, "space " + i + " is big enough"); pm.parked.forEach(function (q) { var d = C.CARS[q[0]], al = Math.abs(Math.sin(q[4])) > 0.5, hx = (al ? d.l : d.w) / 2, hz = (al ? d.w : d.l) / 2, gl = Math.abs(Math.sin(g.yaw)) > 0.5, gx = (gl ? g.len : g.wid) / 2, gz = (gl ? g.wid : g.len) / 2; ok(Math.abs(q[2] - g.x) >= hx + gx - 0.01 || Math.abs(q[3] - g.z) >= hz + gz - 0.01, "parked " + q[0] + " is not in space " + i); });
+		for (var a = 0; a < 6; a++) pk(g.x, g.z, g.yaw + 0.5); ok(ps.i === i, "crooked does not count"); for (a = 0; a < 6; a++) pk(g.x, g.z, g.yaw, 0, 2); ok(ps.i === i, "rolling through does not count");
+		for (a = 0; a < 6 && ps.i === i; a++) pk(g.x, g.z, g.yaw + (i % 2 ? Math.PI : 0)); ok(ps.i === i + 1, "parked in space " + i);
+	}); ok(ps.done && ps.stars === 3, "parking test done");
+	ps = C.missionNew(pm, pp0); pk(0, 0, 0); pk(0, 0, 0, 0.9); ok(/pushed/.test(ps.fail), "pushing a parked car fails");
+	var um = C.mission("busround"), pax = 0; um.steps.forEach(function (q) { pax += (q.on || 0) - (q.off || 0); ok(pax >= 0, "nobody gets off an empty bus"); }); ok(pax === 0, "everybody got off the bus");
+	ok(C.MISSIONS.every(function (q) { return typeof q.start === "string" || q.start.at || q.start.air; }), "every mission has a start");
 	var fm = C.mission("first"), fp = C.missionPlan(fm, T), fs = C.missionNew(fm, fp), g0 = fp.steps[0];
 	C.missionStep(fs, fm, fp, { t: 0, p: [g0.x - 50, g0.y, g0.z], ground: false });
 	C.missionStep(fs, fm, fp, { t: 1, pp: [g0.x - 20, g0.y + 5, g0.z], p: [g0.x + 20, g0.y + 5, g0.z], ground: false });

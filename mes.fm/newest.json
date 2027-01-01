@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/parking-game",
+   "title": "MES Parking Game",
+   "icon": "/img/parking-game-logo.png",
+   "desc": "400 levels: parallel parking, then pick people up with your bus and drop them off",
+   "added": "2026-12-31",
+   "kind": "tool"
+  },
+  {
    "href": "/dice-templates",
    "title": "Dice Templates",
    "icon": "/img/dice-templates-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Days, hours and seconds to midnight in any city, with fireworks, a world map and full screen for the party.",
    "added": "2026-12-27",
    "kind": "tool"
-  },
-  {
-   "href": "/new-years-resolutions",
-   "title": "New Year's Resolutions",
-   "icon": "/img/new-years-resolutions-logo.png",
-   "desc": "Pick goals, tick them off, keep your streak and print a card for the wall.",
-   "added": "2026-12-27",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/parking-game",
+   "title": "MES Parking Game",
+   "icon": "/img/parking-game-logo.png",
+   "desc": "400 levels: parallel parking, then pick people up with your bus and drop them off",
+   "added": "2026-12-31",
+   "kind": "tool"
+  },
   {
    "href": "/dice-templates",
    "title": "Dice Templates",
@@ -252,14 +260,6 @@
    "desc": "Log your weight and see your BMI over time on a chart and a calendar, with a goal. Stays on your device.",
    "added": "2026-12-29",
    "kind": "calculator"
-  },
-  {
-   "href": "/brave-setup",
-   "title": "MES Setup for Brave",
-   "icon": "/img/brave-setup-logo.png",
-   "desc": "Turn off Brave's wallet, AI, VPN, news and sponsored pictures step by step, and watch the window get cleaner as you tick.",
-   "added": "2026-12-29",
-   "kind": "tool"
   }
  ]
 }
