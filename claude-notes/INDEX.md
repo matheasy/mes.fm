@@ -60,7 +60,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: Notes 1.0.11, Sheets 1.0.9, PDF 1.3.0, Screenshot 1.2.0; Save As key moved, tests with real keys; Video Editor 1.2.0, Loudness 1.1.0, Calculators 1.1.0, Games 1.0.4, Ma; MES Sheets 1.0.8; "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2;...
+- `desktop-shell.md`: "New blank sheet" on the start card opened the file window; Notes 1.0.11, Sheets 1.0.9, PDF 1.3.0, Screenshot 1.2.0; Save As key moved, tests with real keys; Video Editor 1.2.0, Loudness 1.1.0, Calculators 1.1.0, Games 1.0.4, Ma; MES Sheets 1.0.8; "Always Open With" refused right after installing; N...
 - `dice-templates.md`: MES Dice Templates; `flips(t, top)`
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app

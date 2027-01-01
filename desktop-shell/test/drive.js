@@ -23,7 +23,8 @@ async function start(id, o) {
 		const until = async (x, m, ms) => { const end = Date.now() + (ms || 9000); while (Date.now() < end) { try { if (await ev("return !!(" + x + ")")) return true; } catch (e) { if (Date.now() > end - 500) throw e; } await sleep(100); } ok(false, "waited for " + m); return false; };
 		const shot = async f => { const s = await cdp("Page.captureScreenshot", { format: "png" }); if (s.result) fs.writeFileSync(f, Buffer.from(s.result.data, "base64")); };
 		const key = async (k, code, mod) => { for (const type of ["rawKeyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: k, code, windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0), modifiers: mod || 0 }); };
-		return { id: t.id, ws, cdp, ev, until, shot, key, type: s => cdp("Input.insertText", { text: s }), size: (w, h, dark) => Promise.all([cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }), cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] })]) };
+		const click = async q => { const at = await ev("const r=document.querySelector(" + JSON.stringify(q) + ").getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]"); for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: at[0], y: at[1], button: "left", clickCount: 1 }); };   // a real click with the mouse
+		return { id: t.id, ws, cdp, ev, until, shot, key, click, type: s => cdp("Input.insertText", { text: s }), size: (w, h, dark) => Promise.all([cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }), cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] })]) };
 	}
 	async function windows(n, ms) {   /* waits until there are n windows, attached; order = as they were first seen */
 		const end = Date.now() + (ms || 20000); let l;

@@ -220,7 +220,8 @@
 		},
 		app: function (a) {
 			A = a; C = window.MESDeskApp || { types: [] }; Object.keys(a.cmd || {}).forEach(function (k) { CMD[k] = a.cmd[k]; });
-			(a.openButtons || []).forEach(function (q) { [].forEach.call(document.querySelectorAll(q), function (b) { b.addEventListener("click", function (e) { e.stopImmediatePropagation(); e.preventDefault(); call("open"); }, true); }); });
+			(a.openButtons || []).forEach(function (q) { [].forEach.call(document.querySelectorAll(q), function (b) { b.addEventListener("click", function (e) { var t = e.target.closest("button,a,input,select,label"); if (t && t !== b && b.contains(t)) return;   /* a card that opens files may hold other buttons ("New blank sheet"): those do their own work */
+				e.stopImmediatePropagation(); e.preventDefault(); call("open"); }, true); }); });
 			B.onOpen(function (list) { list.forEach(function (p) { busy = busy.then(function () { return openPath(p); }).then(report, report); }); });
 			B.onCommand(function (c) { var f = cmdOf(c); if (f) Promise.resolve(f()).then(function () { setTimeout(report, 50); }, function (e) { if (A.toast) A.toast(String(e && e.message || e)); }); });
 			B.onAsk(function (what, answer) {
