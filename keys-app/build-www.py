@@ -13,7 +13,7 @@ APP = Path(__file__).resolve().parent
 sys.path.insert(0, str(APP.parent / "office-apps"))
 import office_app as O
 
-CFG = dict(key="keys", web="keys", id="fm.mes.keys", name="MES Keys", version="1.0", ios_id="", color="#0b5b2f", bar="#eef4f1", bard="#14181a",
+CFG = dict(key="keys", web="keys", id="fm.mes.keys", name="MES Keys", version="1.0.1", ios_id="", color="#0b5b2f", bar="#eef4f1", bard="#14181a",
            menu='<button type="button" class="r" id="app-off">Use it without internet</button>',
            private="<b>Your keys stay on this device, locked.</b> Nothing is uploaded. No account, no ads, no tracking. No outside security company has checked this app yet.")
 

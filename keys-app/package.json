@@ -1,6 +1,6 @@
 {
   "name": "keys-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MES Keys - mobile app",
   "private": true,
   "dependencies": {

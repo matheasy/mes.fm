@@ -7,7 +7,7 @@ HOW TO TRY IT
 1. Tap "Make a new vault", choose a password (for example dust-lid-spray-grant-tux-wasp-net), tick the box that says you wrote it down, and create it. Or tap "Just look around" for a pretend vault with made-up keys.
 2. Tap "Type or paste", write any words and save. Tap the item to see it, copy it or show it as a QR code.
 3. "Photo or QR code" asks for the camera and reads a code or printed text on the device.
-4. Passwords > "Unlock with Face ID" turns on Face ID. "Lock now" locks the vault; Face ID or the password opens it.
+4. After a password was typed, the app offers once to open the vault with Face ID next time; Passwords > "Unlock with Face ID" turns it on too. "Lock now" locks the vault; Face ID or the password opens it.
 5. Backups makes a locked copy as a file or on paper.
 A forgotten password can't be reset, by design. OUTSIDE SERVICES: none. No server, no sign-in, no AI, no payments, no analytics. The only connections ask whether there is a newer version (itunes.apple.com and one public file on mes.fm); nothing about the person or the vault is sent.
 REGIONS: the same everywhere, in English. Not offered in France for now, because France asks for a form of its own for encryption.
