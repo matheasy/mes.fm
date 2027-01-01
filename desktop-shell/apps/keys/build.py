@@ -9,16 +9,17 @@ SLUG = "keys"
 START = '<div class="tu kv" data-page-modes="3" id="kv" data-mes-panel>'
 CUT = ['<div class="tu-seo">']
 FIRST = ["desk-keys.js"]
+AUTOSAVE = True   # 1.0.0 was built without it: a vault linked to a file was only saved there on "Save now"
 LAZY = ["/main_js/photo-prep.js"]
 DROP = ["/main_js/desktop-card.js", "/main_js/app-links.js", "/main_js/hub-theatre.js", "/main_js/lazysizes.min.js", "/main_js/jquery-1.11.3.min.js"] + ["/keys/js/" + f.name for f in (KEYS / "js").glob("shell-*.js")]
 JS = [
-    ('"/keys/js/reader-html.js?v=3"', '"/js/reader-html.js"'), ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
+    ('"/keys/js/reader-html.js?v=4"', '"/js/reader-html.js"'), ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
     ("Vaults in this browser", "Vaults in this program"), ("USB, paper, this browser, cloud", "USB, paper, this computer"), ('"In this browser"', '"In this program"'),
     ("could not be stored in this browser", "could not be stored in this program"), ("This browser has a <b>newer</b>", "This program has a <b>newer</b>"), ("replaces the newer copy in this browser.", "replaces the newer copy in this program."),
     ("no backup outside this browser yet. If the browser's data is cleared,", "no backup outside this program yet. If this computer breaks,"),
     ("It is gone when the browser's data is cleared, so never let it be the only copy.", "It is gone when this computer breaks, so never let it be the only copy."), (", and the browser has promised not to throw it away", ""),
     ("This browser can't store it (a private window?).", "The program could not store it."), ("This browser can\\'t show", "The program can\\'t show"),
-    ("Lock when I leave the page for more than 20 seconds (another tab, another app)", "Lock when the window is hidden for more than 20 seconds"), ("Locked, because you left the page.", "Locked, because the window was hidden."),
+    ("Lock when I leave the page for more than 20 seconds (another tab, another app)", "Lock when the window is hidden for more than 20 seconds", "*"), ("Locked, because you left the page.", "Locked, because the window was hidden."),
     ('(X.noFs ? "app" : "browser")', '"program"', "*"), ('(X.noFs ? "phone" : "browser")', '"program"', "*"),
 ]
 CSS = """

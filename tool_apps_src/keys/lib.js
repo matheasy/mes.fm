@@ -191,7 +191,7 @@
 		var file = s.file;
 		return unseal(s.vk, file.index, idxAad(file)).catch(function () { throw fail("tampered", "The password is right, but this vault file has been changed or damaged since it was saved, so it was not opened. Use another copy."); })
 			.then(function (b) {
-				s.index = unframe(b).head; var ix = s.index; ix.items = ix.items || []; ix.locks = ix.locks || []; ix.backups = ix.backups || []; ix.set = ix.set || {}; ix.gone = ix.gone || {};
+				s.index = unframe(b).head; var ix = s.index; ix.items = ix.items || []; ix.locks = ix.locks || []; ix.backups = ix.backups || []; ix.set = ix.set || {}; ix.gone = ix.gone || {}; ix.folders = ix.folders || {};
 				var a = ix.locks.map(function (l) { return l.id; }).sort().join(), c = file.locks.map(function (l) { return l.id; }).sort().join();
 				if (a !== c) s.warnings.push({ code: "locks", msg: "The list of passwords in this file is not the one that was saved: somebody or something changed the file." });
 				ix.items.forEach(function (it) { if (it.blob && !file.blobs[it.blob]) { it.lost = true; s.warnings.push({ code: "blob", msg: "\"" + it.title + "\" is missing from this file." }); } });
@@ -225,6 +225,48 @@
 		});
 	};
 	S.removeItem = function (s, id) { (s.index.gone = s.index.gone || {})[id] = Date.now(); s.index.items = s.index.items.filter(function (x) { return x.id !== id; }); };
+
+	/* ---------- folders ----------
+	   An item's folder is a path: "Hive/mes" = the folder mes inside Hive. Folders exist because an item is in them or because they are in
+	   index.folders = {path: {at, off}} (so that an empty one stays; off = taken away at that time, for copies that are joined later).
+	   MES Keys 1.0 shows the path as one name and keeps index.folders as it is. */
+	function parts(p) { return String(p || "").split("/").map(function (x) { return x.replace(/\s+/g, " ").trim().slice(0, 60).trim(); }).filter(Boolean).slice(0, 10); }
+	function within(p, top) { return p === top || p.indexOf(top + "/") === 0; }
+	function low(s) { return s.toLowerCase(); }
+	S.folderName = function (p) { return parts(p).join("/"); };
+	S.inFolder = function (it, top) { return within(S.folderName(it.folder), top); };
+	/* every folder in the order of the tree: [{path, name, depth, own: items right in it, all: with its subfolders}] */
+	S.folderTree = function (s) {
+		var o = Object.create(null), add = function (p, n) { var a = parts(p), i; for (i = 1; i <= a.length; i++) { var k = a.slice(0, i).join("/"), f = o[k] = o[k] || { path: k, name: a[i - 1], depth: i - 1, own: 0, all: 0, a: a.slice(0, i) }; f.all += n; if (i === a.length) f.own += n; } }, m = s.index.folders || {};
+		Object.keys(m).forEach(function (k) { if (!m[k].off) add(k, 0); }); s.index.items.forEach(function (i) { add(i.folder, 1); });
+		return Object.keys(o).map(function (k) { return o[k]; }).sort(function (x, y) { for (var i = 0; i < x.a.length && i < y.a.length; i++) { var c = x.a[i].localeCompare(y.a[i], undefined, { numeric: true }) || (x.a[i] < y.a[i] ? -1 : x.a[i] > y.a[i] ? 1 : 0); if (c) return c; } return x.a.length - y.a.length; });
+	};
+	/* "hive / Mes" when there is a folder "Hive": "Hive/Mes", so that capitals never make a second one */
+	S.folderFit = function (s, p) {
+		var t = S.folderTree(s), out = ""; parts(p).forEach(function (x) { var w = out ? out + "/" + x : x, f = t.filter(function (y) { return y.path === w; })[0] || t.filter(function (y) { return low(y.path) === low(w); })[0]; out = f ? f.path : w; }); return out;
+	};
+	S.addFolder = function (s, p) { p = S.folderFit(s, p); var m = s.index.folders = s.index.folders || {}, a = parts(p), i, k; for (i = 1; i <= a.length; i++) { k = a.slice(0, i).join("/"); if (!m[k] || m[k].off) m[k] = { at: Date.now() }; } return p; };
+	function shift(s, from, to) {      // to = where a path under "from" goes; items only get another path, they are not sealed again
+		var m = s.index.folders = s.index.folders || {}, now = Date.now(), all = S.folderTree(s).filter(function (f) { return within(f.path, from); }).map(function (f) { return f.path; });
+		s.index.items.forEach(function (i) { var p = S.folderName(i.folder); if (within(p, from)) { i.folder = to(p); i.edited = Math.max(now, i.edited + 1); } });
+		all.forEach(function (k) { m[k] = { at: now, off: 1 }; }); all.forEach(function (k) { if (to(k)) m[to(k)] = { at: now }; });
+	}
+	/* another name and / or another place; its subfolders come along */
+	S.moveFolder = function (s, from, to) {
+		from = S.folderName(from); var a = parts(to), name = a.pop(), up = S.folderFit(s, a.join("/")); if (!name) throw fail("folder", "Give the folder a name."); to = up ? up + "/" + name : name; if (to === from) return to;
+		if (up && within(up, from)) throw fail("folder", "A folder can't go inside itself."); if (low(to) !== low(from) && S.folderTree(s).some(function (f) { return low(f.path) === low(to); })) throw fail("folder", "There is already a folder with this name here.");
+		if (up) S.addFolder(s, up); shift(s, from, function (p) { return to + p.slice(from.length); }); return to;
+	};
+	/* the folder goes, what is in it moves one level up: nothing is ever deleted with a folder */
+	S.dropFolder = function (s, path) {
+		var a = parts(path), from = a.join("/"), up = (a.pop(), a.join("/")), map = {}; S.folderTree(s).forEach(function (f) { if (within(f.path, from)) { var rest = f.path.slice(from.length + 1); map[f.path] = rest ? S.folderFit(s, up ? up + "/" + rest : rest) : up; } });
+		if (map[from] !== undefined) shift(s, from, function (p) { return map[p]; }); return up;
+	};
+	/* the folders used last, newest first */
+	S.recentFolders = function (s, n) {
+		var o = Object.create(null), m = s.index.folders || {}; s.index.items.forEach(function (i) { var p = S.folderName(i.folder); if (p) o[p] = Math.max(o[p] || 0, i.edited || 0); }); Object.keys(m).forEach(function (k) { if (!m[k].off) o[k] = Math.max(o[k] || 0, m[k].at || 0); });
+		return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || b.length - a.length || a.localeCompare(b); }).slice(0, n || 5);
+	};
 
 	/* ---------- passwords ---------- */
 	/* o.kfs = key files at hand (for the current password), o.kf = the new password needs this key file too */
@@ -286,6 +328,7 @@
 				if (a.vk === b.vk) { b.file = Object.assign({}, b.file, { rev: Math.max(a.file.rev, b.file.rev) }); if ((a.index.locksAt || 0) > (b.index.locksAt || 0)) { b.file.locks = a.file.locks; b.index.locks = a.index.locks; b.index.locksAt = a.index.locksAt; } }
 				(a.index.backups || []).forEach(function (x) { if (!b.index.backups.some(function (y) { return y.t === x.t; })) b.index.backups.push(x); });
 			}
+			var bf = b.index.folders = b.index.folders || {}, af = a.index.folders || {}; Object.keys(af).forEach(function (k) { var x = af[k], y = bf[k]; if (twin ? !y || x.at > y.at : !x.off && (!y || y.off)) bf[k] = twin && x.off ? { at: x.at, off: 1 } : { at: x.at }; });
 			return out;
 		});
 	};

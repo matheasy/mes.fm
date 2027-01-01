@@ -1,5 +1,5 @@
 {
- "id": "keys", "appId": "fm.mes.keys", "name": "MES Keys", "file": "MES-Keys", "version": "1.0.0", "web": "https://mes.fm/keys",
+ "id": "keys", "appId": "fm.mes.keys", "name": "MES Keys", "file": "MES-Keys", "version": "1.0.1", "web": "https://mes.fm/keys",
  "desc": "An encrypted vault for key files, private keys, recovery phrases and passwords. Works offline, with locked USB and paper backups.",
  "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESKeys",
  "plural": "vaults", "docs": "library", "defExt": "meskeys", "writes": ["meskeys", "html"], "exactSave": true, "anyFile": true, "vault": true, "crypto": true, "print": false,

@@ -39,7 +39,7 @@ def main():
     js = (O.SITE / "keys" / "js" / "keys.js").read_text(encoding="utf-8")
     js = O.patch(js, [
         ('gzip: true', 'gzip: false'),
-        ('"/keys/js/reader-html.js?v=3"', '"js/reader-html.js"'),
+        ('"/keys/js/reader-html.js?v=4"', '"js/reader-html.js"'),
         ('href="/privacy-policy#keys"', 'href="https://mes.fm/privacy-policy#keys"'),
         ('Vaults in this browser', 'Vaults in this app'), ('USB, paper, this browser, cloud', 'USB, paper, this phone, cloud'), ('"In this browser"', '"In this app"'),
         ('could not be stored in this browser', 'could not be stored in this app'), ('This browser has a <b>newer</b>', 'This app has a <b>newer</b>'), ('replaces the newer copy in this browser.', 'replaces the newer copy in this app.'),
@@ -50,7 +50,7 @@ def main():
     ], "keys.js")
     (www / "js" / "keys.js").write_text(js, encoding="utf-8")
     shutil.copy(O.SITE / "keys" / "js" / "reader-html.js", www / "js" / "reader-html.js")
-    O.main_js(www, "photo-prep.js")
+    O.main_js(www, "photo-prep.js", "select-search.js")
     for f in (O.SITE / "keys" / "js" / "vendor").iterdir():
         if f.suffix == ".gz":  # Android's packaging unpacks .gz files and renames them: unpack it here, on both phones
             (www / "vendor" / f.stem).write_bytes(gzip.decompress(f.read_bytes()))
@@ -60,7 +60,7 @@ def main():
     top = '<div id="app-top"><img src="img/logo.png" alt=""><b>MES Keys</b>%s</div>' % O.MENU_BTN
     before = 'window.MESAPP={name:"MES Keys",folder:"MES Keys",noHold:true,shareCounts:true};window.KV_VENDOR="vendor/";'
     after = 'document.getElementById("app-off").addEventListener("click",function(){window.KVAct("offline")});'
-    html = O.page(CFG, css, top + O.words(tool), CSS, before, ["native.js", "app.js", "../vendor/argon2.js", "keys.js"], after)
+    html = O.page(CFG, css, top + O.words(tool), CSS, before, ["native.js", "app.js", "../vendor/argon2.js", "select-search.js", "keys.js"], after)
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, 1).replace('src="js/../vendor/', 'src="vendor/').replace("privacy-policy#keys-app", "privacy-policy#keys").replace("<html lang", "<html data-secure-page lang", 1)
     O.finish(APP, CFG, html)
     java = APP / "android/app/src/main/java/fm/mes/keys"

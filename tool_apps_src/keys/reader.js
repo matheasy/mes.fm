@@ -31,7 +31,7 @@
 	function draw() {
 		var q = $("q").value.toLowerCase(), box = $("items"); if (!v) return; box.textContent = "";
 		v.index.items.filter(function (i) { return !q || [i.title, i.folder, (i.tags || []).join(" "), i.fname].join(" ").toLowerCase().indexOf(q) >= 0; }).forEach(function (i) {
-			var d = el("div", null, "it"), r = el("div", null, "r"), b = el("button", "Show"), out = el("div"); d.appendChild(el("b", i.title)); d.appendChild(el("div", [i.era === "old" ? "OLD" : i.era === "new" ? "In use" : "", i.folder, i.fname, new Date(i.edited).toLocaleDateString()].filter(Boolean).join(" · "), "m")); r.appendChild(b); d.appendChild(r); d.appendChild(out); box.appendChild(d);
+			var d = el("div", null, "it"), r = el("div", null, "r"), b = el("button", "Show"), out = el("div"); d.appendChild(el("b", i.title)); d.appendChild(el("div", [i.era === "old" ? "OLD" : i.era === "new" ? "In use" : "", String(i.folder || "").replace(/\//g, " / "), i.fname, new Date(i.edited).toLocaleDateString()].filter(Boolean).join(" · "), "m")); r.appendChild(b); d.appendChild(r); d.appendChild(out); box.appendChild(d);
 			b.onclick = function () {
 				if (out.firstChild) { out.textContent = ""; b.textContent = "Show"; return; }
 				var pw = null; if (i.own) { pw = prompt("This item has its own password:"); if (pw == null) return; }
