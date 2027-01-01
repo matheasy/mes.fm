@@ -30,7 +30,7 @@
 	PD.setTool = function (id) {
 		if (!byId[id]) return; endEdit(); PD.tool = id; PD.armed = null; [].forEach.call($("pd-tools").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === id)); });
 		if (id !== "select" && PD.sel) { var p = PD.page(PD.sel.page); PD.sel = null; if (p) PD.repaint(p); }
-		if (id === "edittext") preloadLines(); if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-view").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
+		if (id === "edittext") preloadLines(); if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-split").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
 	};
 
 	/* ---------- option bar: bound either to the tool's preferences or to the selected annotation ---------- */
@@ -84,7 +84,7 @@
 		PD.toast(M.fieldLabel(a) + " box added. Click again for another, or use Select to move or resize it.", 3000);
 	}
 	// on a phone the options row only shows when it has options, so selecting something would push the pages down under the finger: scroll by the same amount
-	function buildOpts() { var v = $("pd-view"), t0 = v.getBoundingClientRect().top; buildOpts0(); var d = v.getBoundingClientRect().top - t0; if (d && PD.doc) { v.scrollTop += d; if (editing) replace(); } }
+	function buildOpts() { var vs = PD.panes.map(function (v) { return [v.el, v.el.getBoundingClientRect().top]; }); buildOpts0(); if (!PD.doc) return; vs.forEach(function (v) { var d = v[0].getBoundingClientRect().top - v[1]; if (d) v[0].scrollTop += d; }); if (editing) replace(); }
 	function buildOpts0() {
 		var o = $("pd-opts"); o.innerHTML = ""; var add = function (x) { if (Array.isArray(x)) x.forEach(add); else if (x) o.appendChild(x); };
 		var a = PD.tool === "select" || (editing && editing.kind === "text") ? PD.selAnnot() : null, t = PD.tool;
@@ -123,7 +123,7 @@
 		return { p: p, vp: vp, px: px, py: py, x: pt[0], y: pt[1], e: e, tol: (PD.touchUI ? 12 : 5) / PD.zoom, pe: pe };
 	}
 	function toPdfFrom(c, e) { var r = c.pe.getBoundingClientRect(), pt = c.vp.toPdf(e.clientX - r.left, e.clientY - r.top); return pt; }
-	function setCur(p) { var i = PD.doc.pages.indexOf(p); if (i >= 0 && i !== PD.cur) { PD.cur = i; [].forEach.call($("pd-pages").children, function (x, k) { x.classList.toggle("is-cur", k === i); }); PD.emit("cur"); } }
+	function setCur(p) { var i = PD.doc.pages.indexOf(p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.curMoved(); } }
 	/* Touch (2026-12-02): the page scrolls with a finger (.pd-o has touch-action pan-x pan-y, and in Select the text layer is on top), so
 	   a drag that must not scroll (move, resize, draw, shapes) cancels the touch's scrolling in touchstart (blockTouch), and tap tools
 	   (Text, Edit text, Comment, Stamps, Image, Sign) act when the finger lifts without having moved, so swiping still scrolls. */
@@ -133,7 +133,7 @@
 	function onDown(e) {
 		if (!PD.doc || drag || e.button > 0 || (e.pointerType === "mouse" && e.button !== 0)) return; var fing = e.pointerType !== "mouse";
 		if (fing !== PD.touchUI) { PD.touchUI = fing; if (PD.sel && PD.page(PD.sel.page)) PD.repaint(PD.page(PD.sel.page)); }
-		blockTouch = false; tap = null; var c = ctxOf(e); if (!c) { if (!$("pd-textedit").hidden) { endEdit(); return; } if (PD.tool === "select" && PD.sel && (e.target.id === "pd-view" || e.target.id === "pd-pages")) PD.select(null, null); return; }
+		blockTouch = false; tap = null; var c = ctxOf(e); if (!c) { if (!$("pd-textedit").hidden) { endEdit(); return; } if (PD.tool === "select" && PD.sel && e.target.matches(".pd-view, .pd-pages")) PD.select(null, null); return; }
 		var ended = false; if (!$("pd-textedit").hidden) { endEdit(); ended = true; }
 		setCur(c.p); var tl = PD.tool;
 		if (tl === "select") return selectDown(c);
@@ -170,10 +170,10 @@
 		else if (d.kind === "move" && d.wasSel && PD.tool === "select") { if (d.a.t === "text") { eatTouchEnd = true; editText(p, d.a); } else if (d.a.t === "note") { eatTouchEnd = true; editNote(p, d.a); } }
 	}
 	document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", function () { tap = null; if (drag) { var p = drag.c.p; p._live = null; drag = null; PD.repaint(p); } });
-	function bindPointer() { var v = $("pd-view"); v.addEventListener("pointerdown", onDown);
+	function bindPointer() { var v = $("pd-split"); v.addEventListener("pointerdown", onDown);
 		v.addEventListener("touchstart", function (e) { if (blockTouch) e.preventDefault(); }, { passive: false });
 		v.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
-		v.addEventListener("touchend", function (e) { blockTouch = false; if (eatTouchEnd) { eatTouchEnd = false; e.preventDefault(); } }, { passive: false }); $("pd-view").addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
+		v.addEventListener("touchend", function (e) { blockTouch = false; if (eatTouchEnd) { eatTouchEnd = false; e.preventDefault(); } }, { passive: false }); v.addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
 
 	// a dragged item can go past the page edge but never right off it (it could not be found again)
 	function keepOn(p, a) { var b = M.bbox(a), m = Math.min(20, b.w / 2, b.h / 2 + 4), dx = 0, dy = 0; if (b.x + b.w < p.x0 + m) dx = p.x0 + m - b.x - b.w; else if (b.x > p.x0 + p.W - m) dx = p.x0 + p.W - m - b.x; if (b.y + b.h < p.y0 + m) dy = p.y0 + m - b.y - b.h; else if (b.y > p.y0 + p.H - m) dy = p.y0 + p.H - m - b.y; if (dx || dy) M.move(a, dx, dy); }
@@ -240,10 +240,10 @@
 	function replace() { if (!editing) return; if (editing.kind === "text") placeTa(editing.p, editing.a); else placeNote(editing.p, editing.a); }
 	// keep the box where the text is when the page scrolls or the phone keyboard opens, and scroll it above the keyboard
 	function keepVisible() {
-		if (!editing) return; var v = $("pd-view"), vr = v.getBoundingClientRect(), r = ta.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(vr.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - ((tebar && tebar.offsetHeight) || 40) - 12, top = Math.max(vr.top, vv ? vv.offsetTop : 0) + 8;
+		if (!editing) return; var v = PD.view(), vr = v.getBoundingClientRect(), r = ta.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(vr.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - ((tebar && tebar.offsetHeight) || 40) - 12, top = Math.max(vr.top, vv ? vv.offsetTop : 0) + 8;
 		if (r.bottom > bottom && r.top - (r.bottom - bottom) >= top) v.scrollTop += r.bottom - bottom; else if (r.top < top) v.scrollTop -= top - r.top; replace();
 	}
-	$("pd-view").addEventListener("scroll", function () { if (editing) replace(); }, { passive: true });
+	PD.on("scroll", function () { if (editing && PD.pane() === PD.active()) replace(); });
 	window.addEventListener("scroll", function () { if (editing) replace(); }, { passive: true }); window.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); });
 	if (window.visualViewport) { visualViewport.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); }); visualViewport.addEventListener("scroll", function () { if (editing) replace(); }); }
 	function editText(p, a, isNew) {
@@ -398,13 +398,13 @@
 				["Bring to front", function () { PD.orderSel(true); }], ["Send to back", function () { PD.orderSel(false); }], "-", ["Delete", function () { PD.removeSel(); }, "Del"]]);
 		} else openCtx(e, [["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has]].concat(has ? [] : [["Copy an item first (select it, then " + MOD + "C)", function () {}, "", true]]));
 	}
-	$("pd-view").addEventListener("contextmenu", onCtx);
+	$("pd-split").addEventListener("contextmenu", onCtx);
 
 	/* ---------- page list (thumbnails): rotate, delete, duplicate, reorder, add ---------- */
 	var thumbQueue = Promise.resolve();
 	function thumbRender(p, canvas) {
 		thumbQueue = thumbQueue.then(async function () {
-			if (!canvas.isConnected) return; var vp = PD.vp(p, 1), sc = 120 / vp.width, tv = PD.vp(p, sc), k = 1.5; canvas.width = Math.round(tv.width * k); canvas.height = Math.round(tv.height * k); var ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+			if (!canvas.isConnected) return; var vp = PD.vp(p, 1), sc = Math.max(120, Math.min(600, canvas.clientWidth || 0)) / vp.width, tv = PD.vp(p, sc), k = 1.5; canvas.width = Math.round(tv.width * k); canvas.height = Math.round(tv.height * k); var ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
 			if (!p.blank) { try { await p.proxy.render({ canvasContext: ctx, viewport: p.proxy.getViewport({ scale: sc * k, rotation: (p.rot0 + p.rot) % 360 }) }).promise; } catch (e) {} }
 			ctx.save(); ctx.scale(k, k); PD.paintAll(ctx, tv, p.annots); ctx.restore();
 		}).catch(function () {});
@@ -412,7 +412,7 @@
 	function buildThumbs() {
 		var box = $("pd-thumbs"); box.classList.toggle("is-off", !PD.thumbsOn() || !PD.doc); if (!PD.doc) { box.innerHTML = ""; thSig = ""; return; } if (!PD.thumbsOn()) { thSig = ""; return; }
 		var sig = PD.doc.pages.map(function (p) { return p.id + ":" + p.rot; }).join(","); if (sig === thSig && box.querySelector(".pd-th")) return; thSig = sig;
-		box.innerHTML = PD.doc.pages.map(function (p, i) { return '<div class="pd-th' + (i === PD.cur ? " is-cur" : "") + '" draggable="true" data-i="' + i + '"><canvas></canvas><div class="pd-th-n">' + (i + 1) + '</div><div class="pd-th-act"><button type="button" data-a="rl" title="Rotate left" aria-label="Rotate page ' + (i + 1) + ' left">↶</button><button type="button" data-a="rr" title="Rotate right" aria-label="Rotate page ' + (i + 1) + ' right">↷</button><button type="button" data-a="dup" title="Duplicate page" aria-label="Duplicate page ' + (i + 1) + '">⧉</button><button type="button" data-a="blank" title="Add a blank page after this one" aria-label="Add a blank page after page ' + (i + 1) + '">+</button><button type="button" data-a="del" title="Delete page" aria-label="Delete page ' + (i + 1) + '">✕</button></div></div>'; }).join("") + '<div class="pd-thumbs-add"><button type="button" data-a="addblank">+ Blank page</button><button type="button" data-a="addpdf">+ Pages from a PDF</button></div>';
+		box.innerHTML = '<div class="pd-col-h"><b>Pages</b>' + PD.sideBtn() + '</div>' + PD.doc.pages.map(function (p, i) { return '<div class="pd-th' + (i === PD.cur ? " is-cur" : "") + '" draggable="true" data-i="' + i + '"><canvas></canvas><div class="pd-th-n">' + (i + 1) + '</div><div class="pd-th-act"><button type="button" data-a="rl" title="Rotate left" aria-label="Rotate page ' + (i + 1) + ' left">↶</button><button type="button" data-a="rr" title="Rotate right" aria-label="Rotate page ' + (i + 1) + ' right">↷</button><button type="button" data-a="dup" title="Duplicate page" aria-label="Duplicate page ' + (i + 1) + '">⧉</button><button type="button" data-a="blank" title="Add a blank page after this one" aria-label="Add a blank page after page ' + (i + 1) + '">+</button><button type="button" data-a="del" title="Delete page" aria-label="Delete page ' + (i + 1) + '">✕</button></div></div>'; }).join("") + '<div class="pd-thumbs-add"><button type="button" data-a="addblank">+ Blank page</button><button type="button" data-a="addpdf">+ Pages from a PDF</button></div>';
 		// small pictures are drawn only when they scroll into the list (drawing all of a 1,000-page book first held up the pages themselves)
 		if (thIO) thIO.disconnect(); thIO = new IntersectionObserver(function (es) { es.forEach(function (e) { var th = e.target, p = PD.doc && PD.doc.pages[+th.dataset.i]; th._vis = e.isIntersecting; if (e.isIntersecting && p && !th._done) { th._done = true; thumbRender(p, th.querySelector("canvas")); } }); }, { root: box, rootMargin: "400px 0px" });
 		[].forEach.call(box.querySelectorAll(".pd-th"), function (th, i) { var vp = PD.vp(PD.doc.pages[i], 120 / PD.vp(PD.doc.pages[i], 1).width), c = th.querySelector("canvas"); c.style.aspectRatio = vp.width + " / " + vp.height; thIO.observe(th); });
@@ -420,9 +420,9 @@
 	var thIO, thSig = "";
 	function pageOp(op, i) {
 		var d = PD.doc, p = d.pages[i]; PD.endEdit();
-		if (op === "rl" || op === "rr") { p.rot = (p.rot + (op === "rl" ? 270 : 90)) % 360; p._rendered = false; }
-		else if (op === "del") { if (d.pages.length < 2) return PD.toast("A PDF needs at least one page"); d.pages.splice(i, 1); PD.sel = null; PD.cur = Math.min(PD.cur, d.pages.length - 1); }
-		else if (op === "dup") { var c = Object.assign({}, p, { id: M.newId("p"), annots: JSON.parse(JSON.stringify(p.annots)), _rendered: false, _live: null }); c.annots.forEach(function (a) { a.id = M.newId("a"); delete a.coverOf; delete a.textId; }); d.pages.splice(i + 1, 0, c); }
+		if (op === "rl" || op === "rr") { p.rot = (p.rot + (op === "rl" ? 270 : 90)) % 360; }
+		else if (op === "del") { if (d.pages.length < 2) return PD.toast("A PDF needs at least one page"); d.pages.splice(i, 1); PD.sel = null; }
+		else if (op === "dup") { var c = Object.assign({}, p, { id: M.newId("p"), annots: JSON.parse(JSON.stringify(p.annots)), _live: null }); c.annots.forEach(function (a) { a.id = M.newId("a"); delete a.coverOf; delete a.textId; }); d.pages.splice(i + 1, 0, c); }
 		else if (op === "blank") { var q = PD.vp(p, 1); d.pages.splice(i + 1, 0, PD.blankPage(p.W, p.H)); }
 		PD.commit(); PD.layout(); if (op === "blank" || op === "dup") PD.goPage(i + 1);
 	}
@@ -435,6 +435,7 @@
 		box.addEventListener("dragend", function () { from = null; [].forEach.call(box.querySelectorAll(".is-over"), function (x) { x.classList.remove("is-over"); }); });
 	}
 	var thumbT; PD.on("layout", function () { clearTimeout(thumbT); thumbT = setTimeout(buildThumbs, 120); }); PD.on("cur", function () { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (x, i) { x.classList.toggle("is-cur", i === PD.cur); }); var cur = $("pd-thumbs").querySelector(".is-cur"); if (cur && PD.thumbsOn()) { var box = $("pd-thumbs"); if (cur.offsetTop < box.scrollTop || cur.offsetTop + cur.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = cur.offsetTop - 20; } });
+	PD.redrawThumbs = function () { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (!PD.doc || !PD.doc.pages[i]) return; if (th._vis) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); else th._done = false; }); };   // the list got wider or narrower
 	PD.refreshThumb = function (p) { var i = PD.doc.pages.indexOf(p), th = $("pd-thumbs").querySelectorAll(".pd-th")[i]; if (th) thumbRender(p, th.querySelector("canvas")); };
 	var tt; PD.on("history", function () { clearTimeout(tt); tt = setTimeout(function () { if (PD.doc && PD.thumbsOn()) { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (!PD.doc.pages[i]) return; if (th._vis) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); else th._done = false; }); } }, 600); });
 	PD.init = { buildTools: buildTools, bindPointer: bindPointer, bindThumbs: bindThumbs };

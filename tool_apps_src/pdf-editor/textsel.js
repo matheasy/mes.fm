@@ -23,7 +23,7 @@
 	function selRange() {
 		var s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null;
 		var r = s.getRangeAt(0), n = r.commonAncestorContainer; n = n.nodeType === 1 ? n : n.parentNode;
-		if (!n || !n.closest || !n.closest("#pd-pages")) return null;
+		if (!n || !n.closest || !n.closest(".pd-pages")) return null;
 		var a = r.startContainer.parentNode, b = r.endContainer.parentNode;
 		if (!(a.closest && a.closest(".pd-tl")) && !(b.closest && b.closest(".pd-tl"))) return null;
 		return String(s).trim() ? r : null;
@@ -38,9 +38,9 @@
 	}
 	var t = 0;
 	document.addEventListener("selectionchange", function () { clearTimeout(t); t = setTimeout(function () { if (!selRange()) hideBar(); }, 60); });
-	$("pd-view").addEventListener("pointerup", function () { setTimeout(showBar, 10); });
-	$("pd-view").addEventListener("keyup", function (e) { if (e.shiftKey) showBar(); });
-	$("pd-view").addEventListener("scroll", function () { if (!bar.hidden) showBar(); }, { passive: true });
+	$("pd-split").addEventListener("pointerup", function () { setTimeout(showBar, 10); });
+	$("pd-split").addEventListener("keyup", function (e) { if (e.shiftKey) showBar(); });
+	PD.on("scroll", function () { if (!bar.hidden) showBar(); });
 	bar.addEventListener("pointerdown", function (e) { e.preventDefault(); });   // keep the selection while pressing the bar
 	bar.addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
@@ -50,7 +50,7 @@
 
 	/* copy: lines of the PDF become lines of text */
 	function textOf(r) {
-		var out = [], spans = [].slice.call(document.querySelectorAll("#pd-pages .pd-tl span")).filter(function (sp) { return r.intersectsNode(sp); });
+		var out = [], spans = [].slice.call(PD.paneOf(r.startContainer).pages.querySelectorAll(".pd-tl span")).filter(function (sp) { return r.intersectsNode(sp); });
 		spans.forEach(function (sp) {
 			var s = sp.textContent, a = 0, z = s.length;
 			if (sp.contains(r.startContainer)) a = r.startOffset; if (sp.contains(r.endContainer)) z = r.endOffset;
@@ -70,12 +70,13 @@
 	});
 
 	/* highlight: one box per line part, in PDF coordinates */
-	function highlight(r) {
+	function highlight(r) { PD.inPane(PD.paneOf(r.startContainer), function () { highlightIn(r); }); }
+	function highlightIn(r) {
 		var col = (PD.S && PD.S.prefs && PD.S.prefs.hl && PD.S.prefs.hl.color) || "#ffeb3b", touched = {}, n = 0;
 		[].slice.call(r.getClientRects()).forEach(function (cr) {
 			if (cr.width < 2 || cr.height < 2) return;
 			var el = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2), pe = el && el.closest && el.closest(".pd-page");
-			if (!pe) { var pages = document.querySelectorAll("#pd-pages .pd-page"); for (var i = 0; i < pages.length; i++) { var b = pages[i].getBoundingClientRect(); if (cr.top >= b.top - 2 && cr.bottom <= b.bottom + 2) { pe = pages[i]; break; } } }
+			if (!pe) { var pages = PD.view().querySelectorAll(".pd-page"); for (var i = 0; i < pages.length; i++) { var b = pages[i].getBoundingClientRect(); if (cr.top >= b.top - 2 && cr.bottom <= b.bottom + 2) { pe = pages[i]; break; } } }
 			var p = pe && PD.page(pe.dataset.id); if (!p) return;
 			var vp = PD.vp(p), pr = pe.getBoundingClientRect(), a = vp.toPdf(cr.left - pr.left, cr.top - pr.top), z = vp.toPdf(cr.right - pr.left, cr.bottom - pr.top);
 			var x = Math.min(a[0], z[0]), y = Math.min(a[1], z[1]), w = Math.abs(a[0] - z[0]), h = Math.abs(a[1] - z[1]);

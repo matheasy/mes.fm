@@ -37,24 +37,34 @@
 
 	/* ---------- the state of one tab ---------- */
 	function newTab() { var T = { id: M.newId("t"), name: "PDF", doc: null, images: {}, hist: new M.History(80), cur: 0, dirty: false, zoom: 1, fit: true, off: 0 }; tabs.push(T); return T; }
-	function offset() { var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
-	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; if (PD.notePlace) PD.notePlace(); }
+	function offset() { var v = PD.view(), el = PD.pane().pages.children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
+	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; act.split = PD.splitState(); twins(act); if (PD.notePlace) PD.notePlace(); }
+	/* the same PDF open twice (PD.dupTab): the tabs share one doc, its history and its pictures, so an edit in one is an edit in the other */
+	function twins(T) { if (T.doc) tabs.forEach(function (x) { if (x !== T && x.doc === T.doc) { x.dirty = T.dirty; x.name = T.name; } }); }
+	function others(T) { return T.doc ? tabs.filter(function (x) { return x !== T && x.doc === T.doc; }) : []; }
 	PD.placeOffset = offset;
-	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.cur = 0; PD.dirty = false; PD.layout(); }
+	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.setSplit("1"); PD.cur = 0; PD.dirty = false; PD.layout(); }
 	function apply(T) {
-		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.cur = Math.min(T.cur || 0, T.doc.pages.length - 1); PD.dirty = T.dirty; PD.zoom = T.zoom || 1; PD.fitMode = T.fit !== false;
-		T.doc._keep = true; T.doc.pages.forEach(function (p) { p._rendered = false; p._vis = false; });
-		$("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%";
+		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.dropViews(); PD.setSplit(T.split || "1", T); PD.dirty = T.dirty;
+		T.doc._keep = true; PD.zoomText();
 		PD.switching = true; try { PD.layout(); PD.emit("open"); PD.emit("history"); } finally { PD.switching = false; }
 		if (PD.fitMode && api) api.refit();
-		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent(); T.doc._placed = true;
+		PD.eachPane(function (v) { var el = v.pages.children[PD.cur]; if (el) v.el.scrollTop = el.offsetTop + (v.off0 || 0) * PD.zoom; PD.trackCurrent(); }); T.doc._placed = true;
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
-	PD.openDocs = function () { capture(); return tabs.filter(function (T) { return T.doc; }).map(function (T) { return T.doc; }); };
-	PD.dirtyDocs = function () { capture(); return tabs.filter(function (T) { return T.doc && T.dirty; }).map(function (T) { return T.doc; }); };
-	PD.showDoc = function (d) { var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
+	PD.openDocs = function () { capture(); return uniq(tabs.filter(function (T) { return T.doc; })); };
+	function uniq(l) { return l.map(function (T) { return T.doc; }).filter(function (d, i, a) { return a.indexOf(d) === i; }); }
+	PD.dirtyDocs = function () { capture(); return uniq(tabs.filter(function (T) { return T.doc && T.dirty; })); };
+	PD.showDoc = function (d) { if (act && act.doc === d && PD.doc === d) return Promise.resolve(); var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
 	PD.closeTab = function () { return act ? close(act) : Promise.resolve(false); };
+	// the same PDF in a second tab, at the same place
+	PD.dupTab = function () {
+		if (!act || !PD.doc) return; if (PD.isEditing && PD.isEditing()) PD.endEdit(); if (!PD.doc.share) PD.doc.share = M.newId("s"); capture(); var S = act, T = newTab(); tabs.splice(tabs.indexOf(T), 1); tabs.splice(tabs.indexOf(S) + 1, 0, T);
+		["name", "doc", "images", "hist", "cur", "dirty", "zoom", "fit", "off"].forEach(function (k) { T[k] = S[k]; }); apply(T); saveNow(); PD.toast("The same PDF in a second tab. What you change in one shows in the other.", 4000);
+	};
+	PD.tabsOf = function (share) { capture(); return tabs.filter(function (T) { return T.doc && T.doc.share === share; }); };
+	PD.tabsChanged = function () { render(); saveSoon(); };
 	PD.stepTab = function (n) { if (tabs.length > 1) activate(tabs[(tabs.indexOf(act) + n + tabs.length) % tabs.length]); };
 	PD.anyDirty = function () { capture(); return tabs.some(function (T) { return T.dirty; }); };
 
@@ -67,8 +77,10 @@
 		if (total > MAXB) { if (!T.noKeep) { T.noKeep = true; writeMeta(); } return Promise.resolve(); }
 		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, bm0: d.bm0 || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
 			images: Object.keys(T.images).reduce(function (o, k) { var r = T.images[k]; o[k] = { data: r.data, w: r.w, h: r.h }; return o; }, {}) };
+		rec.share = d.share || null; rec.split = T.split;
+		var all = [rec].concat(others(T).map(function (x) { return Object.assign({}, rec, { id: x.id, cur: x.cur, off: x.off, zoom: x.zoom, fit: x.fit, split: x.split }); }));
 		writeMeta();
-		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); t.objectStore("tab").put(rec); })
+		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); all.forEach(function (r) { t.objectStore("tab").put(r); }); })
 			.catch(function (e) { d.srcs.forEach(function (s) { s._stored = false; }); console.warn("PDF not kept for a refresh", e); });
 	}
 	// records of tabs closed or not opened for 3 days go, then the files no tab uses any more
@@ -87,14 +99,19 @@
 	// a tab listed after a refresh: its PDF is read back from IndexedDB the first time it is shown
 	async function load(T) {
 		var rec = await getOne("tab", T.id); if (!rec) throw new Error("gone");
+		T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.split = rec.split || "1";
+		function joined() { var x = rec.share && tabs.filter(function (x) { return x !== T && x.doc && x.doc.share === rec.share; })[0]; if (x) { T.doc = x.doc; T.images = x.images; T.hist = x.hist; T.dirty = x.dirty; T.name = x.name; T.pend = false; } return !!x; }
+		if (joined()) return;
 		PD.busy(true, "Opening " + rec.name + "...");
 		try {
 			var srcs = [];
 			for (var i = 0; i < rec.srcs.length; i++) { var r = await getOne("src", rec.srcs[i]); if (!r) throw new Error("gone"); var s = await PD.loadSource(r.bytes, r.name); s._key = rec.srcs[i]; s._stored = true; srcs.push(s); }
+			if (joined()) return;   // the other tab of the same PDF got there first
 			var d = JSON.parse(rec.snap);
-			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
-			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
+			T.doc = { name: rec.name, share: rec.share || undefined, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
+			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
 		} finally { PD.busy(false); }
+		if (rec.share && PD.sameAsk) PD.sameAsk(T.doc);
 	}
 	async function activate(T) {
 		if (PD.saving) await PD.saving;
@@ -111,10 +128,12 @@
 	async function close(T) {
 		if (PD.saving) await PD.saving; if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		if (T === act) capture();
-		if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
+		if (others(T).length) { /* it stays open in the other tab: nothing is lost */ }
+		else if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
 			await activate(T); var a = await PD.ask("Save the changes to " + T.name + "?", "Your changes are lost if you don't save them.", [["save", "Save", 1], ["lose", "Don't save", 0], ["no", "Cancel", 0]]);
 			if (a === "save") { if (!(await PD.saveHome())) return false; } else if (a !== "lose") return false;
 		} else if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return false;
+		if (T.doc && !others(T).length && PD.sameBye) PD.sameBye(T.doc);
 		var i = tabs.indexOf(T); drop(T); forget(T);
 		if (T !== act) return;
 		var next = tabs[Math.min(i, tabs.length - 1)];
@@ -134,6 +153,8 @@
 			} finally { opening--; }
 		};
 	}
+	// a PDF that came from another window of the same PDF (same.js): make() -> { doc, images, dirty, snap }
+	PD.openMade = wrapOpen(async function (name, make) { PD.busy(true, "Opening " + name + "..."); try { await PD.ensureLibs(); var r = await make(); PD.doc = r.doc; PD.images = r.images; PD.sel = null; PD.cur = 0; PD.dirty = r.dirty; PD.hist.reset(r.snap); PD.layout(true); PD.emit("open"); } finally { PD.busy(false); } });
 	PD.open = wrapOpen(PD.open); PD.newBlank = wrapOpen(PD.newBlank);
 
 	/* ---------- the strip ---------- */
@@ -158,7 +179,7 @@
 	function render() {
 		if (!strip) return; var root = $("pd"), on = tabs.length > 0; strip.hidden = !on; root.classList.toggle("pd-hastabs", on); place();
 		strip.innerHTML = tabs.map(function (T) {
-			var me = T === act, nm = M.esc(T.name || "PDF"), dirty = me ? PD.dirty : T.dirty;
+			var me = T === act, nth = T.doc ? tabs.filter(function (x) { return x.doc === T.doc; }).indexOf(T) : 0, nm = M.esc((T.name || "PDF") + (nth ? " (" + (nth + 1) + ")" : "")), dirty = me ? PD.dirty : T.dirty;
 			return '<div class="pd-dt' + (me ? " is-on" : "") + '" role="tab" tabindex="' + (me ? 0 : -1) + '" aria-selected="' + me + '" draggable="true" data-id="' + T.id + '" title="' + nm + (T.noKeep ? " (too big to keep after a refresh)" : "") + '"><span class="pd-dt-n">' + nm + '</span>' + (dirty ? '<span class="pd-dt-d" aria-label="unsaved edits" title="Unsaved edits">●</span>' : "") + '<button type="button" class="pd-dt-x" data-x="' + T.id + '" aria-label="Close ' + nm + '" title="Close">✕</button></div>';
 		}).join("") + '<button type="button" class="pd-dt-add" id="pd-dt-add" title="Open another PDF in a new tab (Ctrl+O)" aria-label="Open another PDF in a new tab">+</button>';
 		var cur = strip.querySelector(".is-on"); if (cur && cur.scrollIntoView) { var r = cur.getBoundingClientRect(), s = strip.getBoundingClientRect(); if (r.left < s.left || r.right > s.right) strip.scrollLeft += r.left - s.left - 20; }
@@ -189,9 +210,9 @@
 	/* ---------- start ---------- */
 	PD.tabsInit = function (a) {
 		api = a; wire();
-		var st0 = PD.status; PD.status = function () { st0(); var nb = $("pd-nativebtn"); if (nb) nb.hidden = !PD.doc; if (act && act.doc === PD.doc && act.dirty !== PD.dirty) { act.dirty = PD.dirty; render(); } else if (act && PD.doc && act.name !== PD.doc.name) { act.name = PD.doc.name; render(); } };
+		var st0 = PD.status; PD.status = function () { st0(); var nb = $("pd-nativebtn"); if (nb) nb.hidden = !PD.doc; if (act && act.doc === PD.doc && act.dirty !== PD.dirty) { act.dirty = PD.dirty; twins(act); render(); } else if (act && PD.doc && act.name !== PD.doc.name) { act.name = PD.doc.name; twins(act); render(); } };
 		PD.on("history", function () { saveSoon(); }); PD.on("cur", function () { saveSoon(900); }); PD.on("layout", function () { saveSoon(900); });
-		$("pd-view").addEventListener("scroll", function () { if (PD.doc) saveSoon(600); }, { passive: true });
+		PD.on("scroll", function () { if (PD.doc) saveSoon(600); }); PD.on("panes", function () { saveSoon(); });
 		window.addEventListener("pagehide", function () { saveNow(); }); document.addEventListener("visibilitychange", function () { if (document.hidden) saveNow(); });
 		if (window.MutationObserver) { var w0 = a.isWin(); new MutationObserver(function () { var w = a.isWin(); if (w !== w0) { w0 = w; writeMeta(); } }).observe($("pd"), { attributes: true, attributeFilter: ["class"] }); }
 		// Ctrl+Tab is taken by the browser: Alt+PageDown / Alt+PageUp go to the next / previous PDF

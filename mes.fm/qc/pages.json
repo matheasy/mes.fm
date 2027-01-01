@@ -1648,7 +1648,7 @@
 ["/password-strength","MES Password Strength Checker",22,"2026-12-30","2026-12-30",[]],
 ["/paste","Free Pastebin: Share Text and Code Privately",22,"2026-12-21","2026-12-31",[]],
 ["/paste-view","MES Paste",15,"2026-12-21","2026-12-31",[]],
-["/pdf","MES PDF Editor",22,"2026-10-15","2026-12-30",["iphone","android","mac","windows"]],
+["/pdf","MES PDF Editor",22,"2026-10-15","2026-12-31",["iphone","android","mac","windows"]],
 ["/pdf-to-jpg","PDF to JPG",15,"2026-10-15","2026-12-29",["iphone","android","mac","windows"]],
 ["/pdf-tools","PDF Tools",22,"2026-10-15","2026-12-29",["iphone","android","mac","windows"]],
 ["/percent-keisan","パーセント計算機（無料・オンライン）| MES",15,"2026-12-03","2026-12-29",[]],

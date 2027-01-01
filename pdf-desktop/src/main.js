@@ -105,7 +105,7 @@ function createMain() {
 		if (closeOk || !state.unsaved.length) return;
 		e.preventDefault(); askClose();
 	});
-	win.on("closed", () => { win = null; pageReady = false; allowed.clear(); });
+	win.on("closed", () => { sameWins.forEach(w => { if (!w.isDestroyed()) w.destroy(); }); win = null; pageReady = false; allowed.clear(); });
 	win.webContents.on("render-process-gone", (e, d) => { if (d.reason === "clean-exit") return; pageReady = false; state.unsaved = []; dialog.showMessageBox(win, { type: "error", message: "MES PDF ran into a problem and has to start again", detail: "Your PDFs on disk are as you last saved them." }).then(() => { if (win) win.reload(); }); });
 }
 let asking = false, upd = null;   /* upd: the "new version" notice (update-host.js, copied from desktop-shell) */
@@ -120,7 +120,18 @@ async function askClose() {
 function stayOpen() { quitting = false; if (upd) upd.held(); }
 function finishClose() { const q = quitting; if (win) win.close(); if (q) app.quit(); }
 function showMain() { if (!win) createMain(); if (process.env.MES_PDF_HIDDEN) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
-function send(c) { if (win && pageReady) win.webContents.send("cmd", c); }
+/* the same PDF in a second window (Split menu, View menu). It gets the PDF, and every change, from the main window through the page (a BroadcastChannel); it reads and writes
+   no files itself: saving is done by the main window, which also asks about unsaved changes. So it closes with the main window. */
+const sameWins = new Set();
+function openSame(share, name) {
+	if (!/^[\w-]{4,40}$/.test(String(share))) throw new Error("not a PDF of this window");
+	const b = win.getBounds(), a = screen.getDisplayMatching(b).workArea, wd = Math.min(b.width, 1100), x = b.x + b.width + wd <= a.x + a.width ? b.x + b.width : Math.min(b.x + 60 + sameWins.size * 30, a.x + a.width - wd);
+	const w = new BrowserWindow({ x: Math.max(a.x, x), y: Math.max(a.y, b.y + (x === b.x + b.width ? 0 : 40)), width: wd, height: b.height, minWidth: 420, minHeight: 420, show: false, title: C.safeName(name) + " (2)", backgroundColor: "#1f2228", webPreferences: { preload: path.join(__dirname, "preload.js"), additionalArguments: ["--mes-same"], contextIsolation: true, sandbox: true, spellcheck: false } });
+	sameWins.add(w); guard(w); w.on("page-title-updated", e => e.preventDefault()); w.on("closed", () => sameWins.delete(w)); w.once("ready-to-show", () => { if (!HIDDEN) w.show(); }); w.loadURL(ORIGIN + "/index.html#same=" + share);
+}
+/* a menu line works in the window in front */
+function send(c) { const f = BrowserWindow.getFocusedWindow(); if (f && sameWins.has(f)) f.webContents.send("cmd", c); else sendMain(c); }
+function sendMain(c) { if (win && pageReady) win.webContents.send("cmd", c); }
 const toolWins = {};
 function openTool(url) {
 	const id = (url.match(/\/([\w-]+)\.html/) || [])[1], t = TOOLS.find(x => x[0] === id); if (!t) return;
@@ -130,14 +141,18 @@ function openTool(url) {
 }
 
 /* ---------- what the page asks for ---------- */
+const SAME_OK = ["pdf:toMain", "pdf:open", "pdf:print", "pdf:saveCopy", "pdf:isDefault", "pdf:help", "pdf:recent", "pdf:openRecent", "pdf:forgetRecent", "pdf:keepRecent"];   /* a second window may not read or write a file */
 function on(ch, fn) {
 	ipcMain.handle(ch, async (e, ...a) => {
-		if (!win || e.sender !== win.webContents || !e.senderFrame || !e.senderFrame.url.startsWith(ORIGIN + "/")) return { error: "not allowed" };
+		const two = SAME_OK.includes(ch) && [...sameWins].some(w => !w.isDestroyed() && w.webContents === e.sender);
+		if (!win || (e.sender !== win.webContents && !two) || !e.senderFrame || !e.senderFrame.url.startsWith(ORIGIN + "/")) return { error: "not allowed" };
 		try { return { value: await fn(...a) }; } catch (er) { return { error: C.friendly(er, typeof a[0] === "string" ? path.basename(a[0]) : "") }; }
 	});
 }
 on("pdf:ready", () => { pageReady = true; flush(); });
 on("pdf:grant", p => allow(p));
+on("pdf:openSame", (share, name) => openSame(share, String(name || "PDF")));
+on("pdf:toMain", p => { if (!C.isPdf(String(p))) return false; openPaths([String(p)]); showMain(); return true; });
 on("pdf:read", async p => { const a = known(p), bytes = await fs.promises.readFile(a.file); a.stamp = C.stamp(await fs.promises.stat(a.file)); return { name: path.basename(a.file), bytes: new Uint8Array(bytes) }; });
 on("pdf:same", (a, b) => { if (key(a) === key(b)) return true; try { const x = fs.statSync(a), y = fs.statSync(b); return !!x.ino && x.ino === y.ino && x.dev === y.dev; } catch (e) { return false; } });
 on("pdf:changed", async p => { const a = known(p); try { return C.stamp(await fs.promises.stat(a.file)) !== a.stamp; } catch (e) { return false; } });
@@ -221,19 +236,21 @@ function buildMenu() {
 	const recent = list.length ? list.map((x, i) => ({ label: names[i], click: () => openRecent(x.path).catch(e => console.error(e)) })).concat([sep, { label: "Clear This List", click: () => forgetRecent("") }]) : [{ label: rec().off ? "Not remembered (see the start screen)" : "No recent PDFs", enabled: false }];
 	if (IS_MAC) t.push({ label: "MES PDF", submenu: [{ role: "about" }, { label: "Make MES PDF the Default…", click: makeDefault }, sep, { role: "services" }, sep, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, sep, { role: "quit" }] });
 	t.push({ label: "File", submenu: [
-		{ label: "New Blank PDF", accelerator: "CmdOrCtrl+N", click: () => { showMain(); if (pageReady) send("new"); } },
+		{ label: "New Blank PDF", accelerator: "CmdOrCtrl+N", click: () => { showMain(); sendMain("new"); } },
 		{ label: "Open…", accelerator: "CmdOrCtrl+O", click: () => { showMain(); openDialog(); } }
 	].concat([{ label: "Open Recent", submenu: recent }], [sep,
-		{ id: "save", label: "Save", accelerator: "CmdOrCtrl+S", enabled: false, click: c("save") }, { id: "saveas", label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", enabled: false, click: c("save-as") },
+		{ id: "save", label: "Save", accelerator: "CmdOrCtrl+S", enabled: false, click: c("save") }, { id: "saveas", label: "Save As…", accelerator: "CmdOrCtrl+Alt+Shift+S", enabled: false, click: c("save-as") },
 		{ id: "copyas", label: "Save a Copy, Flattened…", enabled: false, click: c("export") }, sep,
 		{ id: "print", label: "Print…", accelerator: "CmdOrCtrl+P", enabled: false, click: c("print") },
-		{ label: "Open on mes.fm…", click: () => { showMain(); send("web"); } },
+		{ label: "Open on mes.fm…", click: () => { showMain(); sendMain("web"); } },
 		{ id: "reveal", label: IS_MAC ? "Show in Finder" : "Show in Folder", enabled: false, click: () => { if (state.path) shell.showItemInFolder(state.path); } }, sep,
 		{ id: "close", label: "Close Tab", accelerator: "CmdOrCtrl+W", click: () => { const f = BrowserWindow.getFocusedWindow(); if (f && f !== win) f.close(); else if (state.name) send("close-tab"); else if (win) win.close(); } }
 	], IS_MAC ? [] : [sep, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
 	t.push({ label: "Edit", submenu: [{ label: "Undo", accelerator: "CmdOrCtrl+Z", click: c("undo") }, { label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: c("redo") }, sep, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }, sep, { label: "Find…", accelerator: "CmdOrCtrl+F", click: c("find") }] });
 	t.push({ label: "View", submenu: [{ label: "Zoom In", accelerator: "CmdOrCtrl+=", click: c("zoom-in") }, { label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: c("zoom-out") }, { label: "Fit Width", accelerator: "CmdOrCtrl+0", click: c("fit") }, sep,
-		{ label: "Read Mode", click: c("read") }, { label: "Dark Pages", click: c("dark") }, { label: "Page List", click: c("pages") }, { label: "Bookmarks", click: c("bookmarks") }, sep,
+		{ label: "Read Mode", click: c("read") }, { label: "Dark Pages", click: c("dark") }, { label: "Page List", click: c("pages") }, { label: "Bookmarks", click: c("bookmarks") }, { label: "Page List and Bookmarks on the Other Side", click: c("side") }, sep,
+		{ label: "One View", accelerator: "CmdOrCtrl+1", click: c("split-1") }, { label: "Two Views, Side by Side", accelerator: "CmdOrCtrl+2", click: c("split-2h") }, { label: "Two Views, Stacked", accelerator: "CmdOrCtrl+3", click: c("split-2v") }, { label: "Four Views", accelerator: "CmdOrCtrl+4", click: c("split-4") },
+		{ label: "Same PDF in a New Tab", click: () => sendMain("dup-tab") }, { label: "Same PDF in a New Window", accelerator: "CmdOrCtrl+Shift+N", click: () => sendMain("same") }, sep,
 		{ label: "Next PDF", accelerator: "Ctrl+Tab", click: c("next-tab") }, { label: "Previous PDF", accelerator: "Ctrl+Shift+Tab", click: c("prev-tab") }, sep, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
 	t.push({ label: "Tools", submenu: TOOLS.map(x => ({ label: x[1] + "…", click: () => openTool(ORIGIN + "/" + x[0] + ".html") })) });
 	if (IS_MAC) t.push({ role: "windowMenu" });

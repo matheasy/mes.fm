@@ -47,13 +47,13 @@
 		if (s === lastNote) return; lastNote = s; r.t = Date.now(); setPlaces(M.placePut(places(), r));
 	};
 	function noteSoon() { clearTimeout(noteT); noteT = setTimeout(PD.notePlace, 500); }
-	PD.on("cur", noteSoon); PD.on("layout", noteSoon); PD.on("saved", function () { lastNote = ""; noteSoon(); }); $("pd-view").addEventListener("scroll", noteSoon, { passive: true });
+	PD.on("cur", noteSoon); PD.on("layout", noteSoon); PD.on("saved", function () { lastNote = ""; noteSoon(); }); PD.on("scroll", noteSoon);
 	window.addEventListener("pagehide", function () { PD.notePlace(); }); document.addEventListener("visibilitychange", function () { if (document.hidden) PD.notePlace(); });
 	function goBack(d) {
-		var r = off || !kept ? null : M.placeFind(places(), placeKey(d), d.name, d.pages.length), el, v = $("pd-view");
+		var r = off || !kept ? null : M.placeFind(places(), placeKey(d), d.name, d.pages.length), el, v = PD.view();
 		if (r) {
 			if (!r.z) PD.emit("room"); else if (Math.abs(r.z - PD.zoom) > 0.001) PD.setZoom(r.z);   // "room" = fit to the width now, not in a moment: that would move the page
-			el = $("pd-pages").children[Math.min(r.cur || 0, d.pages.length - 1)];
+			el = PD.pane().pages.children[Math.min(r.cur || 0, d.pages.length - 1)];
 			if (el && (r.cur || r.off > 0)) { v.scrollTop = el.offsetTop + (r.off || 0) * PD.zoom; PD.trackCurrent(); if (r.cur > 0) PD.toast("Back on page " + (r.cur + 1) + " of " + d.pages.length + ", where you were", 3000); }
 		}
 		d._placed = true;

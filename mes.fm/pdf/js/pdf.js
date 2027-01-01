@@ -410,13 +410,26 @@
 /* MES PDF Editor: the model (sources, pages, annotations), library loading, page rendering, annotation painting, history. Global `PD`. */
 (function () {
 	"use strict";
-	var M = window.PDM, PD = window.PD = { M: M, doc: null, zoom: 1, tool: "select", sel: null, cur: 0, dirty: false, images: {}, S: { thumbs: true, win: null }, hooks: {}, clip: null };
+	var M = window.PDM, PD = window.PD = { M: M, doc: null, tool: "select", sel: null, dirty: false, images: {}, S: { thumbs: true, win: null }, hooks: {}, clip: null };
 	var $ = PD.$ = function (id) { return document.getElementById(id); };
+	/* ---------- panes (split view): every view of the PDF is a pane with its own page, zoom, scroll and drawn pages. There is one PD.doc for all of them.
+	   V = the pane the code works on now, A = the active one (the last one pressed); they differ only inside PD.inPane. PD.zoom / PD.cur / PD.fitMode are V's. ---------- */
+	function mkPane(el, pages) { return { el: el, pages: pages, zoom: 1, cur: 0, fit: true, st: {}, tasks: {}, drawn: [], io: null }; }
+	var V = mkPane($("pd-view"), $("pd-pages")), A = V; PD.panes = [V]; PD.mkPane = mkPane;
+	[["zoom", "zoom"], ["cur", "cur"], ["fitMode", "fit"]].forEach(function (k) { Object.defineProperty(PD, k[0], { get: function () { return V[k[1]]; }, set: function (v) { V[k[1]] = v; } }); });
+	function st(p) { return V.st[p.id] || (V.st[p.id] = {}); }   // how a page is drawn in this pane: _vis, _rendered, _rkey, _rt, _dr, _dt
+	PD.pane = function () { return V; }; PD.active = function () { return A; }; PD.view = function () { return V.el; };
+	PD.inPane = function (v, fn) { var o = V; V = v; try { return fn(); } finally { V = o; } };
+	PD.eachPane = function (fn) { PD.panes.slice().forEach(function (v) { PD.inPane(v, function () { fn(v); }); }); };
+	PD.paneOf = function (node) { return PD.panes.filter(function (v) { return v.el.contains(node); })[0] || A; };
+	PD.activate = function (v) { if (v === A || PD.panes.indexOf(v) < 0) return; if (PD.isEditing && PD.isEditing()) PD.endEdit(); V = A = v; PD.emit("active", v); if (PD.doc) PD.emit("cur"); };
+	PD.dropViews = function () { PD.eachPane(function (v) { if (v.io) v.io.disconnect(); Object.keys(v.tasks).forEach(function (k) { try { v.tasks[k].cancel(); } catch (e) {} }); v.tasks = {}; v.st = {}; v.drawn = []; v.pages.innerHTML = ""; }); };   // another PDF is shown next
+	$("pd-split").addEventListener("scroll", function (e) { var v = PD.panes.filter(function (x) { return x.el === e.target; })[0]; if (v) PD.inPane(v, function () { PD.emit("scroll", v); }); }, { capture: true, passive: true });
 	var KEY = "mes-pdf-editor:v1";
-	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { if (sv.thumbs === false) PD.S.thumbs = false; if (sv.win === false) PD.S.win = false; PD.S.prefs = sv.prefs || {}; if (sv.dark) PD.S.dark = true; if (sv.thumbsM) PD.S.thumbsM = true; if (sv.h) PD.S.h = sv.h; if (sv.hM) PD.S.hM = sv.hM; if (sv.bm) PD.S.bm = true; if (sv.bmM) PD.S.bmM = true; if (sv.read === true || sv.read === false) PD.S.read = sv.read; } } catch (e) {}
+	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { if (sv.thumbs === false) PD.S.thumbs = false; if (sv.win === false) PD.S.win = false; PD.S.prefs = sv.prefs || {}; if (sv.dark) PD.S.dark = true; if (sv.thumbsM) PD.S.thumbsM = true; if (sv.h) PD.S.h = sv.h; if (sv.hM) PD.S.hM = sv.hM; if (sv.bm) PD.S.bm = true; if (sv.bmM) PD.S.bmM = true; if (sv.side === "right") PD.S.side = "right"; PD.S.thW = +sv.thW || 0; PD.S.bmW = +sv.bmW || 0; PD.S.cut = sv.cut || null; if (sv.read === true || sv.read === false) PD.S.read = sv.read; } } catch (e) {}
 	PD.S.prefs = PD.S.prefs || {};
 	PD.thumbsOn = function () { var r = document.getElementById("pd"); return r && r.classList.contains("pd-compact") ? !!PD.S.thumbsM : PD.S.thumbs !== false; };
-	PD.saveS = function () { try { localStorage.setItem(KEY, JSON.stringify({ thumbs: PD.S.thumbs, win: PD.S.win, dark: !!PD.S.dark, prefs: PD.S.prefs, thumbsM: !!PD.S.thumbsM, h: PD.S.h || 0, hM: PD.S.hM || 0, bm: !!PD.S.bm, bmM: !!PD.S.bmM, read: PD.S.read })); } catch (e) {} };
+	PD.saveS = function () { try { localStorage.setItem(KEY, JSON.stringify({ thumbs: PD.S.thumbs, win: PD.S.win, dark: !!PD.S.dark, prefs: PD.S.prefs, thumbsM: !!PD.S.thumbsM, h: PD.S.h || 0, hM: PD.S.hM || 0, bm: !!PD.S.bm, bmM: !!PD.S.bmM, read: PD.S.read, side: PD.S.side, thW: PD.S.thW || 0, bmW: PD.S.bmW || 0, cut: PD.S.cut || null })); } catch (e) {} };
 	PD.on = function (n, f) { (PD.hooks[n] = PD.hooks[n] || []).push(f); }; PD.emit = function (n, a) { (PD.hooks[n] || []).forEach(function (f) { try { f(a); } catch (e) { console.error(e); } }); };
 	PD.toast = function (msg, ms) { var t = $("pd-toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(PD.toast._t); PD.toast._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2200); };
 	PD.hint = function (s) { $("pd-hint").textContent = s || ""; };
@@ -480,8 +493,9 @@
 		if (!snap || !PD.doc) return; var d = JSON.parse(snap), selId = PD.sel && PD.sel.id;
 		PD.doc.pages = d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : PD.doc.srcs[q.src].proxies[q.index]; return p; });
 		PD.sel = null; if (selId) PD.doc.pages.forEach(function (p) { p.annots.forEach(function (a) { if (a.id === selId) PD.sel = { page: p.id, id: a.id }; }); });
-		PD.doc.bms = d.bms || []; PD.cur = Math.min(PD.cur, PD.doc.pages.length - 1); PD.dirty = true; PD.layout(); PD.emit("history"); PD.status();
+		PD.doc.bms = d.bms || []; PD.dirty = true; PD.layout(); PD.emit("history"); PD.status();
 	}
+	PD.restore = restore;
 	PD.undo = function () { var s = PD.hist.undo(); if (s) restore(s); }; PD.redo = function () { var s = PD.hist.redo(); if (s) restore(s); };
 
 	/* ---------- text measuring with the real PDF font metrics (so the editor wraps exactly as the export will) ---------- */
@@ -546,91 +560,97 @@
 	PD.paintAll = function (ctx, vp, annots, state) { annots.forEach(function (a) { if (a.formKey && a.t !== "img" && state && state.skipForm) return; PD.paintAnnot(ctx, vp, a, state); }); };
 
 	/* ---------- the pages on screen ---------- */
-	var pagesEl, io, renderTasks = {};
-	PD.pageEl = function (p) { return pagesEl.querySelector('.pd-page[data-id="' + p.id + '"]'); };
-	PD.fitWidth = function () { var v = $("pd-view"), p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)]; if (!p) return; var q = (p.rot0 + p.rot) % 180 === 90, w = q ? p.H : p.W; return Math.max(0.2, Math.min(4, (v.clientWidth - 40) / w)); };
+	PD.pageEl = function (p) { return V.pages.querySelector('.pd-page[data-id="' + p.id + '"]'); };
+	PD.fitWidth = function () { var v = V.el, p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)]; if (!p || !v.clientWidth) return; var q = (p.rot0 + p.rot) % 180 === 90, w = q ? p.H : p.W; return Math.max(0.2, Math.min(4, (v.clientWidth - 40) / w)); };
 	// zoom about a point (the middle of the view, or the mouse for Ctrl+wheel): remember which page is under it and where on that page,
 	// then put the same spot back under the same point. (Scaling scrollTop by the zoom ratio drifted pages away: the gaps between pages
 	// do not grow with the zoom, so in a long PDF every zoom step jumped further.)
 	PD.maxZoom = function () { return M.maxZoom(PD.doc ? PD.doc.pages.reduce(function (h, p) { return h + ((p.rot0 + p.rot) % 180 === 90 ? p.W : p.H); }, 0) : 0); };
 	PD.setZoom = function (z, at) {
-		z = Math.max(0.2, Math.min(PD.maxZoom(), z)); if (Math.abs(z - PD.zoom) < 0.001) return; var v = $("pd-view"), vr = v.getBoundingClientRect();
+		z = Math.max(0.2, Math.min(PD.maxZoom(), z)); if (Math.abs(z - PD.zoom) < 0.001) return; var v = V.el, vr = v.getBoundingClientRect();
 		var ax = at && at.x != null ? at.x - vr.left : v.clientWidth / 2, ay = at && at.y != null ? at.y - vr.top : v.clientHeight / 2;
-		var kids = $("pd-pages").children, hit = null, fx = 0.5, fy = 0, best = Infinity;
+		var kids = V.pages.children, hit = null, fx = 0.5, fy = 0, best = Infinity;
 		for (var i = 0; i < kids.length; i++) { var r = kids[i].getBoundingClientRect(), y = vr.top + ay; var dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if (dy < best) { best = dy; hit = kids[i]; fy = r.height ? (y - r.top) / r.height : 0; fx = r.width ? (vr.left + ax - r.left) / r.width : 0.5; if (!dy) break; } else if (r.top > y) break; }
 		var id = hit && hit.dataset.id; PD.zoom = z; PD.layout(false, true);
-		var el = id && $("pd-pages").querySelector('.pd-page[data-id="' + id + '"]');
+		var el = id && V.pages.querySelector('.pd-page[data-id="' + id + '"]');
 		if (el) { var r2 = el.getBoundingClientRect(), vr2 = v.getBoundingClientRect(); v.scrollTop += (r2.top + fy * r2.height) - (vr2.top + ay); v.scrollLeft += (r2.left + fx * r2.width) - (vr2.left + ax); }
-		details();
-		$("pd-zoom").textContent = Math.round(z * 100) + "%";
+		details(); zoomText();
 	};
+	function zoomText() { if (V === A) $("pd-zoom").textContent = Math.round(V.zoom * 100) + "%"; PD.emit("pane", V); } PD.zoomText = zoomText;
+	PD.on("active", zoomText);
+	/* zoomOnly = only this pane changed (its zoom); else every pane is laid out again */
 	PD.layout = function (fresh, zoomOnly) {
-		pagesEl = $("pd-pages"); var d = PD.doc; $("pd-empty").hidden = !!d; if (!d) { pagesEl.innerHTML = ""; return; }
-		if (fresh) { PD.zoom = 1; var z = PD.fitWidth(); PD.zoom = z || 1; $("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%"; }
-		if (io) io.disconnect(); io = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = PD.page(e.target.dataset.id); if (p) { if (e.isIntersecting) { p._vis = true; sizeOverlay(p, true); clearTimeout(p._rt); p._rt = setTimeout(function () { renderPage(p); detail(p); }, 60); } else { p._vis = false; dropDetail(p); clearTimeout(p._rt); if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (x) {} delete renderTasks[p.id]; } } } }); trimPages(); }, { root: $("pd-view"), rootMargin: "700px 0px" });
+		var d = PD.doc; $("pd-empty").hidden = !!d; $("pd").classList.toggle("pd-nodoc", !d); if (!d) { PD.dropViews(); return; }
+		if (zoomOnly) layPane(); else PD.eachPane(function () { if (fresh) PD.cur = 0; PD.cur = Math.max(0, Math.min(PD.cur, d.pages.length - 1)); layPane(fresh); });
+		PD.inPane(A, function () { PD.emit("layout"); });
+	};
+	function layPane(fresh) {
+		var v = V, d = PD.doc, pagesEl = v.pages; if (fresh) { PD.zoom = 1; PD.zoom = PD.fitWidth() || 1; zoomText(); }
+		if (v.io) v.io.disconnect(); v.io = new IntersectionObserver(function (es) { if (v.dead) return; PD.inPane(v, function () { es.forEach(function (e) { var p = PD.page(e.target.dataset.id), s; if (p) { s = st(p); if (e.isIntersecting) { s._vis = true; sizeOverlay(p, true); clearTimeout(s._rt); s._rt = setTimeout(function () { if (!v.dead) PD.inPane(v, function () { renderPage(p); detail(p); }); }, 60); } else { s._vis = false; dropDetail(p); clearTimeout(s._rt); if (v.tasks[p.id]) { try { v.tasks[p.id].cancel(); } catch (x) {} delete v.tasks[p.id]; } } } }); trimPages(); }); }, { root: v.el, rootMargin: PD.panes.length > 1 ? "350px 0px" : "700px 0px" });
 		var existing = {}; [].forEach.call(pagesEl.children, function (el) { existing[el.dataset.id] = el; }); var frag = document.createDocumentFragment();
 		d.pages.forEach(function (p, i) {
 			var vp = PD.vp(p), el = existing[p.id]; delete existing[p.id];
-			if (!el) { el = document.createElement("div"); el.className = "pd-page"; el.dataset.id = p.id; el.innerHTML = '<canvas class="pd-c"></canvas><canvas class="pd-o" tabindex="-1"></canvas><span class="pd-pagenum"></span>'; }
+			if (!el) { delete v.st[p.id]; el = document.createElement("div"); el.className = "pd-page"; el.dataset.id = p.id; el.innerHTML = '<canvas class="pd-c"></canvas><canvas class="pd-o" tabindex="-1"></canvas><span class="pd-pagenum"></span>'; }
 			el.style.width = Math.round(vp.width) + "px"; el.style.height = Math.round(vp.height) + "px"; el.querySelector(".pd-pagenum").textContent = i + 1; el.classList.toggle("is-cur", i === PD.cur);
-			if (p._rkey !== zkey(p)) p._rendered = false; frag.appendChild(el); io.observe(el);
+			if (st(p)._rkey !== zkey(p)) st(p)._rendered = false; frag.appendChild(el); v.io.observe(el);
 		});
 		pagesEl.innerHTML = ""; pagesEl.appendChild(frag); d.pages.forEach(function (p) { sizeCanvas(p); paintOverlay(p); });
-		var vw = $("pd-view"), ex = vw.scrollWidth - vw.clientWidth; if (PD.fitMode && ex > 0 && vw.scrollLeft === 0) vw.scrollLeft = ex / 2;   // a wider (landscape) page elsewhere in the PDF: keep the fitted pages in view
-		PD.emit("layout");
-	};
+		for (var gone in existing) delete v.st[gone];
+		var vw = v.el, ex = vw.scrollWidth - vw.clientWidth; if (PD.fitMode && ex > 0 && vw.scrollLeft === 0) vw.scrollLeft = ex / 2;   // a wider (landscape) page elsewhere in the PDF: keep the fitted pages in view
+	}
 	/* Zoomed in far, a whole page no longer fits in a canvas (browsers stop at 16,384 px a side, phones much earlier): the page keeps one picture of at
 	   most PAGE_PX pixels, and the part in view gets its own sharp pair of canvases on top (.pd-dc = the page, .pd-do = what was added), redrawn on scrolling. */
 	var PAGE_PX = window.matchMedia && matchMedia("(pointer: coarse)").matches ? 10e6 : 24e6;
 	function pageK(p) { var vp = PD.vp(p); return M.pageScale(vp.width, vp.height, dpr(), PAGE_PX); }   // canvas pixels per screen pixel of the whole-page picture
 	function zkey(p) { return (PD.zoom * pageK(p)).toFixed(3) + "|" + (p.rot0 + p.rot); }
-	function dropDetail(p) { if (p._dt) { try { p._dt.cancel(); } catch (e) {} p._dt = null; } p._dr = null; var el = PD.pageEl(p); if (el) [].forEach.call(el.querySelectorAll(".pd-dc,.pd-do"), function (c) { c.width = c.height = 0; c.remove(); }); }
+	function dropDetail(p) { var s = st(p); if (s._dt) { try { s._dt.cancel(); } catch (e) {} s._dt = null; } s._dr = null; var el = PD.pageEl(p); if (el) [].forEach.call(el.querySelectorAll(".pd-dc,.pd-do"), function (c) { c.width = c.height = 0; c.remove(); }); }
 	function detail(p) {
-		var el = PD.pageEl(p); if (!el) return; if (!p._vis || pageK(p) >= dpr()) { if (p._dr) dropDetail(p); return; }
-		var v = $("pd-view").getBoundingClientRect(), r = el.getBoundingClientRect(), k = dpr(), see = M.viewPart([v.left - r.left, v.top - r.top, v.right - r.left, v.bottom - r.top], r.width, r.height, 0, k);
-		if (!see) return dropDetail(p); var o = p._dr, key = PD.zoom.toFixed(4) + "|" + (p.rot0 + p.rot) + "|" + k;
+		var pn = V, s = st(p), el = PD.pageEl(p); if (!el) return; if (!s._vis || pageK(p) >= dpr()) { if (s._dr) dropDetail(p); return; }
+		var v = V.el.getBoundingClientRect(), r = el.getBoundingClientRect(), k = dpr(), see = M.viewPart([v.left - r.left, v.top - r.top, v.right - r.left, v.bottom - r.top], r.width, r.height, 0, k);
+		if (!see) return dropDetail(p); var o = s._dr, key = PD.zoom.toFixed(4) + "|" + (p.rot0 + p.rot) + "|" + k;
 		if (o && o.key === key && o.x <= see.x && o.y <= see.y && o.x + o.w >= see.x + see.w && o.y + o.h >= see.y + see.h) return;
 		if (o && o.key !== key) { dropDetail(p); }
-		var g = p._dr = M.viewPart([v.left - r.left, v.top - r.top, v.right - r.left, v.bottom - r.top], r.width, r.height, 0.15, k); g.key = key;
+		var g = s._dr = M.viewPart([v.left - r.left, v.top - r.top, v.right - r.left, v.bottom - r.top], r.width, r.height, 0.15, k); g.key = key;
 		function put(cv) { cv.style.left = g.x + "px"; cv.style.top = g.y + "px"; cv.style.width = g.w + "px"; cv.style.height = g.h + "px"; }
 		var top = el.querySelector(".pd-do"); if (!top) { top = document.createElement("canvas"); top.className = "pd-do"; el.querySelector(".pd-o").after(top); }
 		top.width = Math.round(g.w * k); top.height = Math.round(g.h * k); put(top); paintOverlay(p);
-		if (p._dt) { try { p._dt.cancel(); } catch (e) {} p._dt = null; } if (p.blank) return;
+		if (s._dt) { try { s._dt.cancel(); } catch (e) {} s._dt = null; } if (p.blank) return;
 		var off = document.createElement("canvas"); off.className = "pd-dc"; off.width = top.width; off.height = top.height; var ctx = off.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, off.width, off.height);
-		var task = p._dt = p.proxy.render({ canvasContext: ctx, viewport: p.proxy.getViewport({ scale: PD.zoom * k, rotation: (p.rot0 + p.rot) % 360, offsetX: -g.x * k, offsetY: -g.y * k }) });
-		task.promise.then(function () { if (p._dt !== task) return; p._dt = null; if (p._dr !== g || PD.pageEl(p) !== el) return; var old = el.querySelector(".pd-dc"); put(off); el.querySelector(".pd-c").after(off); if (old) { old.width = old.height = 0; old.remove(); } PD.emit("detail", p); },
+		var task = s._dt = p.proxy.render({ canvasContext: ctx, viewport: p.proxy.getViewport({ scale: PD.zoom * k, rotation: (p.rot0 + p.rot) % 360, offsetX: -g.x * k, offsetY: -g.y * k }) });
+		task.promise.then(function () { if (pn.dead || s._dt !== task) return; PD.inPane(pn, function () { s._dt = null; if (s._dr !== g || PD.pageEl(p) !== el) return; var old = el.querySelector(".pd-dc"); put(off); el.querySelector(".pd-c").after(off); if (old) { old.width = old.height = 0; old.remove(); } PD.emit("detail", p); }); },
 			function (e) { if (!(e && e.name === "RenderingCancelledException")) console.error(e); });
 	}
-	function details() { if (PD.doc) PD.doc.pages.forEach(function (p) { if (p._vis || p._dr) detail(p); }); }
-	var detT = 0; PD.detailSoon = function () { if (!detT) detT = setTimeout(function () { detT = 0; details(); }, 50); };
+	function details() { if (PD.doc) PD.doc.pages.forEach(function (p) { var s = V.st[p.id]; if (s && (s._vis || s._dr)) detail(p); }); }
+	PD.detailSoon = function () { var v = V; if (!v.detT) v.detT = setTimeout(function () { v.detT = 0; if (!v.dead) PD.inPane(v, details); }, 50); };
 	// only pages near the view get real canvas memory: a 1,000-page book at 200% would otherwise ask for many GB
-	function sizeCanvas(p) { var el = PD.pageEl(p); if (!el) return; var vp = PD.vp(p); [".pd-c", ".pd-o"].forEach(function (s) { var c = el.querySelector(s); c.style.width = Math.round(vp.width) + "px"; c.style.height = Math.round(vp.height) + "px"; }); if (p._dr && p._dr.key.indexOf(PD.zoom.toFixed(4) + "|" + (p.rot0 + p.rot) + "|") !== 0) dropDetail(p); sizeOverlay(p); }
-	function sizeOverlay(p, paint) { var el = PD.pageEl(p); if (!el) return; var c = el.querySelector(".pd-o"); if (!p._vis) { if (c.width) { c.width = 0; c.height = 0; } return; } var vp = PD.vp(p), k = dpr(), far = pageK(p) < k, w = far ? 1 : Math.round(vp.width * k), h = far ? 1 : Math.round(vp.height * k); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; if (paint) paintOverlay(p); } }
+	function sizeCanvas(p) { var el = PD.pageEl(p); if (!el) return; var vp = PD.vp(p); [".pd-c", ".pd-o"].forEach(function (s) { var c = el.querySelector(s); c.style.width = Math.round(vp.width) + "px"; c.style.height = Math.round(vp.height) + "px"; }); if (st(p)._dr && st(p)._dr.key.indexOf(PD.zoom.toFixed(4) + "|" + (p.rot0 + p.rot) + "|") !== 0) dropDetail(p); sizeOverlay(p); }
+	function sizeOverlay(p, paint) { var el = PD.pageEl(p); if (!el) return; var c = el.querySelector(".pd-o"); if (!st(p)._vis) { if (c.width) { c.width = 0; c.height = 0; } return; } var vp = PD.vp(p), k = dpr(), far = pageK(p) < k, w = far ? 1 : Math.round(vp.width * k), h = far ? 1 : Math.round(vp.height * k); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; if (paint) paintOverlay(p); } }
 	var KEEP = 8;   // drawn pages kept off screen, newest first
-	var drawn = [];
 	function trimPages() {
-		if (!PD.doc) { drawn = []; return; } drawn = drawn.filter(function (p) { return PD.doc.pages.indexOf(p) >= 0; }); PD.doc.pages.forEach(function (p) { if (p._rendered && drawn.indexOf(p) < 0) drawn.unshift(p); }); var off = drawn.filter(function (p) { return !p._vis; });
-		off.slice(0, Math.max(0, off.length - KEEP)).forEach(function (p) { var el = PD.pageEl(p); if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (e) {} } if (el) { var c = el.querySelector(".pd-c"); c.width = 0; c.height = 0; sizeOverlay(p); } p._rendered = false; drawn.splice(drawn.indexOf(p), 1); });
+		if (!PD.doc) { V.drawn = []; return; } V.drawn = V.drawn.filter(function (p) { return PD.doc.pages.indexOf(p) >= 0; }); PD.doc.pages.forEach(function (p) { if (st(p)._rendered && V.drawn.indexOf(p) < 0) V.drawn.unshift(p); }); var off = V.drawn.filter(function (p) { return !st(p)._vis; });
+		off.slice(0, Math.max(0, off.length - (PD.panes.length > 1 ? 4 : KEEP))).forEach(function (p) { var el = PD.pageEl(p); if (V.tasks[p.id]) { try { V.tasks[p.id].cancel(); } catch (e) {} } if (el) { var c = el.querySelector(".pd-c"); c.width = 0; c.height = 0; sizeOverlay(p); } st(p)._rendered = false; V.drawn.splice(V.drawn.indexOf(p), 1); });
 	}
 	async function renderPage(p, ahead) {
-		var el = PD.pageEl(p); if (!el || !(p._vis || ahead)) return; var key = zkey(p); if (p._rendered && p._rkey === key) return; var cv = el.querySelector(".pd-c"), k = pageK(p), vp = PD.vp(p);
-		if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (e) {} }
+		var pn = V, el = PD.pageEl(p); if (!el || !(st(p)._vis || ahead)) return; var key = zkey(p); if (st(p)._rendered && st(p)._rkey === key) return; var cv = el.querySelector(".pd-c"), k = pageK(p), vp = PD.vp(p);
+		if (V.tasks[p.id]) { try { V.tasks[p.id].cancel(); } catch (e) {} }
 		var w = Math.round(vp.width * k), h = Math.round(vp.height * k), off = document.createElement("canvas"); off.width = w; off.height = h; var ctx = off.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
 		if (!p.blank) {
-			try { var pv = p.proxy.getViewport({ scale: PD.zoom * k, rotation: (p.rot0 + p.rot) % 360 }), task = p.proxy.render({ canvasContext: ctx, viewport: pv }); renderTasks[p.id] = task; await task.promise; }
+			try { var pv = p.proxy.getViewport({ scale: PD.zoom * k, rotation: (p.rot0 + p.rot) % 360 }), task = p.proxy.render({ canvasContext: ctx, viewport: pv }); V.tasks[p.id] = task; await task.promise; }
 			catch (e) { if (e && e.name === "RenderingCancelledException") return; console.error(e); }
 		}
-		if (!PD.doc || PD.pageEl(p) !== el || zkey(p) !== key) return; vp = PD.vp(p); cv.width = w; cv.height = h; cv.style.width = Math.round(vp.width) + "px"; cv.style.height = Math.round(vp.height) + "px"; cv.getContext("2d").drawImage(off, 0, 0); p._rendered = true; p._rkey = key; var di = drawn.indexOf(p); if (di >= 0) drawn.splice(di, 1); drawn.push(p); sizeOverlay(p); paintOverlay(p); trimPages(); PD.emit("rendered", p);
+		if (pn.dead) return; return PD.inPane(pn, function () {
+		if (!PD.doc || PD.pageEl(p) !== el || zkey(p) !== key) return; vp = PD.vp(p); cv.width = w; cv.height = h; cv.style.width = Math.round(vp.width) + "px"; cv.style.height = Math.round(vp.height) + "px"; cv.getContext("2d").drawImage(off, 0, 0); st(p)._rendered = true; st(p)._rkey = key; var di = V.drawn.indexOf(p); if (di >= 0) V.drawn.splice(di, 1); V.drawn.push(p); sizeOverlay(p); paintOverlay(p); trimPages(); PD.emit("rendered", p); });
 	}
 	PD.renderPage = renderPage;
 	/* reading ahead: once the pages in view are drawn, the next two (and the one before) are drawn too while the worker is idle,
 	   so turning the page is instant. Some PDFs (book scans re-saved with a dozen fonts per page) take pdf.js seconds per page. */
 	var aheadT, aheadRun = 0;
 	function readAhead() {
+		if (V !== A) return;   // only in the pane you are using
 		clearTimeout(aheadT); aheadT = setTimeout(async function () {
 			if (!PD.doc) return; var run = ++aheadRun, i0 = PD.cur, list = [i0 + 1, i0 + 2, i0 - 1, i0 + 3];
-			if (PD.doc.pages.some(function (p) { return p._vis && !p._rendered && !p.blank; })) return;   // pages in view come first
-			for (var j = 0; j < list.length; j++) { var p = PD.doc.pages[list[j]]; if (run !== aheadRun || !PD.doc) return; if (!p || p.blank || (p._rendered && p._rkey === zkey(p))) continue; await renderPage(p, true); }
+			if (PD.doc.pages.some(function (p) { return st(p)._vis && !st(p)._rendered && !p.blank; })) return;   // pages in view come first
+			for (var j = 0; j < list.length; j++) { var p = PD.doc.pages[list[j]]; if (run !== aheadRun || !PD.doc) return; if (!p || p.blank || (st(p)._rendered && st(p)._rkey === zkey(p))) continue; await renderPage(p, true); }
 		}, 250);
 	}
 	PD.on("rendered", readAhead); PD.on("cur", readAhead);
@@ -638,7 +658,7 @@
 	// pixels of the page's own picture (the PDF's real colours, whatever the Dark pages view shows) in a PDF-space box:
 	// ring = points just outside the box (the paper round it), else a grid inside it
 	function pagePixels(p, x, y, w, h, ring) {
-		var el = PD.pageEl(p); if (!el || !p._rendered) return []; var cv = el.querySelector(".pd-c"); if (!cv || !cv.width) return []; var vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"),
+		var el = PD.pageEl(p); if (!el || !st(p)._rendered) return []; var cv = el.querySelector(".pd-c"); if (!cv || !cv.width) return []; var vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"),
 			L = Math.min(a[0], b[0]), R = Math.max(a[0], b[0]), T = Math.min(a[1], b[1]), B = Math.max(a[1], b[1]), pts = [], i, j;
 		if (ring) { var o = 3; for (i = 0; i <= 8; i++) { var px = L - o + (R - L + 2 * o) * i / 8; pts.push([px, T - o], [px, B + o]); } for (i = 1; i < 4; i++) { var py = T + (B - T) * i / 4; pts.push([L - o, py], [R + o, py]); } }
 		else { var nx = Math.max(4, Math.min(80, Math.round((R - L) * k / 2))), ny = Math.max(3, Math.min(20, Math.round((B - T) * k / 2))); for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) pts.push([L + (R - L) * (i + 0.5) / nx, T + (B - T) * (j + 0.5) / ny]); }
@@ -669,7 +689,7 @@
 		ctx.restore();
 	}
 	function paintOverlay(p) {
-		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"), g = null; if (!cv.width) return; if (pageK(p) < dpr()) { g = p._dr; cv = el.querySelector(".pd-do"); if (!g || !cv) return; }
+		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"), g = null; if (!cv.width) return; if (pageK(p) < dpr()) { g = st(p)._dr; cv = el.querySelector(".pd-do"); if (!g || !cv) return; }
 		var k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
 		ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, g ? -g.x * k : 0, g ? -g.y * k : 0);
 		var st = { skipForm: PD.tool === "form", dark: PD.darkPages() }; PD.paintAll(ctx, vp, p.annots, st); if (p._live) PD.paintAnnot(ctx, vp, p._live, st);
@@ -682,17 +702,19 @@
 			if (a.t === "note" && a.text) { var o = vp.toView(a.x + 20, a.y); ctx.save(); ctx.font = "12px sans-serif"; var tw = Math.min(220, ctx.measureText(a.text).width + 14); ctx.fillStyle = "#fff8d6"; ctx.strokeStyle = "#8a6d00"; ctx.fillRect(o[0], o[1] - 40, tw, 26); ctx.strokeRect(o[0], o[1] - 40, tw, 26); ctx.fillStyle = "#333"; ctx.fillText(a.text.slice(0, 40) + (a.text.length > 40 ? "..." : ""), o[0] + 7, o[1] - 23); ctx.restore(); }
 		}
 	}
-	PD.paintOverlay = paintOverlay; PD.repaint = function (p) { if (p) paintOverlay(p); else if (PD.doc) PD.doc.pages.forEach(paintOverlay); };
+	PD.paintOverlay = PD.repaint = function (p) { PD.eachPane(function () { if (p) paintOverlay(p); else if (PD.doc) PD.doc.pages.forEach(paintOverlay); }); };   // in every pane: what is drawn in one shows in the others at once
+	PD.isDrawn = function (p) { return !!st(p)._rendered; };
 	PD.on("imgload", function () { PD.repaint(); });
 	PD.zoomTo = function (z) { PD.setZoom(z); };
 	/* the current page = the one at the middle of the view */
 	PD.trackCurrent = function () {
-		if (!PD.doc) return; var v = $("pd-view"), mid = v.getBoundingClientRect().top + v.clientHeight / 2, best = PD.cur, bd = 1e9;
-		[].forEach.call(pagesEl.children, function (el, i) { var r = el.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (r.top <= mid && r.bottom >= mid) { bd = -1; best = i; } else if (bd >= 0 && d < bd) { bd = d; best = i; } });
-		if (best !== PD.cur) { PD.cur = best; [].forEach.call(pagesEl.children, function (el, i) { el.classList.toggle("is-cur", i === best); }); PD.emit("cur"); }
+		if (!PD.doc) return; var v = V.el, mid = v.getBoundingClientRect().top + v.clientHeight / 2, best = PD.cur, bd = 1e9;
+		[].forEach.call(V.pages.children, function (el, i) { var r = el.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (r.top <= mid && r.bottom >= mid) { bd = -1; best = i; } else if (bd >= 0 && d < bd) { bd = d; best = i; } });
+		if (best !== PD.cur) { PD.cur = best; PD.curMoved(); }
 	};
+	PD.curMoved = function () { [].forEach.call(V.pages.children, function (el, i) { el.classList.toggle("is-cur", i === V.cur); }); PD.emit("pane", V); if (V === A) PD.emit("cur"); };
 	// a far jump goes straight there (a smooth scroll past hundreds of pages started drawing each of them)
-	PD.goPage = function (i) { var el = pagesEl && pagesEl.children[i]; if (el) { el.scrollIntoView({ block: "start", behavior: Math.abs(i - PD.cur) > 3 ? "auto" : "smooth" }); PD.cur = i; PD.emit("cur"); } };
+	PD.goPage = function (i) { var el = V.pages.children[i]; if (el) { V.el.scrollTo({ top: el.offsetTop, behavior: Math.abs(i - PD.cur) > 3 ? "auto" : "smooth" }); PD.cur = i; PD.curMoved(); } };
 
 	/* ---------- annotation helpers ---------- */
 	PD.addAnnot = function (p, a, noSelect) { a.id = a.id || M.newId("a"); p.annots.push(a); if (!noSelect) PD.sel = { page: p.id, id: a.id }; PD.repaint(p); return a; };
@@ -738,7 +760,7 @@
 	PD.setTool = function (id) {
 		if (!byId[id]) return; endEdit(); PD.tool = id; PD.armed = null; [].forEach.call($("pd-tools").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === id)); });
 		if (id !== "select" && PD.sel) { var p = PD.page(PD.sel.page); PD.sel = null; if (p) PD.repaint(p); }
-		if (id === "edittext") preloadLines(); if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-view").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
+		if (id === "edittext") preloadLines(); if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-split").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
 	};
 
 	/* ---------- option bar: bound either to the tool's preferences or to the selected annotation ---------- */
@@ -792,7 +814,7 @@
 		PD.toast(M.fieldLabel(a) + " box added. Click again for another, or use Select to move or resize it.", 3000);
 	}
 	// on a phone the options row only shows when it has options, so selecting something would push the pages down under the finger: scroll by the same amount
-	function buildOpts() { var v = $("pd-view"), t0 = v.getBoundingClientRect().top; buildOpts0(); var d = v.getBoundingClientRect().top - t0; if (d && PD.doc) { v.scrollTop += d; if (editing) replace(); } }
+	function buildOpts() { var vs = PD.panes.map(function (v) { return [v.el, v.el.getBoundingClientRect().top]; }); buildOpts0(); if (!PD.doc) return; vs.forEach(function (v) { var d = v[0].getBoundingClientRect().top - v[1]; if (d) v[0].scrollTop += d; }); if (editing) replace(); }
 	function buildOpts0() {
 		var o = $("pd-opts"); o.innerHTML = ""; var add = function (x) { if (Array.isArray(x)) x.forEach(add); else if (x) o.appendChild(x); };
 		var a = PD.tool === "select" || (editing && editing.kind === "text") ? PD.selAnnot() : null, t = PD.tool;
@@ -831,7 +853,7 @@
 		return { p: p, vp: vp, px: px, py: py, x: pt[0], y: pt[1], e: e, tol: (PD.touchUI ? 12 : 5) / PD.zoom, pe: pe };
 	}
 	function toPdfFrom(c, e) { var r = c.pe.getBoundingClientRect(), pt = c.vp.toPdf(e.clientX - r.left, e.clientY - r.top); return pt; }
-	function setCur(p) { var i = PD.doc.pages.indexOf(p); if (i >= 0 && i !== PD.cur) { PD.cur = i; [].forEach.call($("pd-pages").children, function (x, k) { x.classList.toggle("is-cur", k === i); }); PD.emit("cur"); } }
+	function setCur(p) { var i = PD.doc.pages.indexOf(p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.curMoved(); } }
 	/* Touch (2026-12-02): the page scrolls with a finger (.pd-o has touch-action pan-x pan-y, and in Select the text layer is on top), so
 	   a drag that must not scroll (move, resize, draw, shapes) cancels the touch's scrolling in touchstart (blockTouch), and tap tools
 	   (Text, Edit text, Comment, Stamps, Image, Sign) act when the finger lifts without having moved, so swiping still scrolls. */
@@ -841,7 +863,7 @@
 	function onDown(e) {
 		if (!PD.doc || drag || e.button > 0 || (e.pointerType === "mouse" && e.button !== 0)) return; var fing = e.pointerType !== "mouse";
 		if (fing !== PD.touchUI) { PD.touchUI = fing; if (PD.sel && PD.page(PD.sel.page)) PD.repaint(PD.page(PD.sel.page)); }
-		blockTouch = false; tap = null; var c = ctxOf(e); if (!c) { if (!$("pd-textedit").hidden) { endEdit(); return; } if (PD.tool === "select" && PD.sel && (e.target.id === "pd-view" || e.target.id === "pd-pages")) PD.select(null, null); return; }
+		blockTouch = false; tap = null; var c = ctxOf(e); if (!c) { if (!$("pd-textedit").hidden) { endEdit(); return; } if (PD.tool === "select" && PD.sel && e.target.matches(".pd-view, .pd-pages")) PD.select(null, null); return; }
 		var ended = false; if (!$("pd-textedit").hidden) { endEdit(); ended = true; }
 		setCur(c.p); var tl = PD.tool;
 		if (tl === "select") return selectDown(c);
@@ -878,10 +900,10 @@
 		else if (d.kind === "move" && d.wasSel && PD.tool === "select") { if (d.a.t === "text") { eatTouchEnd = true; editText(p, d.a); } else if (d.a.t === "note") { eatTouchEnd = true; editNote(p, d.a); } }
 	}
 	document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", function () { tap = null; if (drag) { var p = drag.c.p; p._live = null; drag = null; PD.repaint(p); } });
-	function bindPointer() { var v = $("pd-view"); v.addEventListener("pointerdown", onDown);
+	function bindPointer() { var v = $("pd-split"); v.addEventListener("pointerdown", onDown);
 		v.addEventListener("touchstart", function (e) { if (blockTouch) e.preventDefault(); }, { passive: false });
 		v.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
-		v.addEventListener("touchend", function (e) { blockTouch = false; if (eatTouchEnd) { eatTouchEnd = false; e.preventDefault(); } }, { passive: false }); $("pd-view").addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
+		v.addEventListener("touchend", function (e) { blockTouch = false; if (eatTouchEnd) { eatTouchEnd = false; e.preventDefault(); } }, { passive: false }); v.addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
 
 	// a dragged item can go past the page edge but never right off it (it could not be found again)
 	function keepOn(p, a) { var b = M.bbox(a), m = Math.min(20, b.w / 2, b.h / 2 + 4), dx = 0, dy = 0; if (b.x + b.w < p.x0 + m) dx = p.x0 + m - b.x - b.w; else if (b.x > p.x0 + p.W - m) dx = p.x0 + p.W - m - b.x; if (b.y + b.h < p.y0 + m) dy = p.y0 + m - b.y - b.h; else if (b.y > p.y0 + p.H - m) dy = p.y0 + p.H - m - b.y; if (dx || dy) M.move(a, dx, dy); }
@@ -948,10 +970,10 @@
 	function replace() { if (!editing) return; if (editing.kind === "text") placeTa(editing.p, editing.a); else placeNote(editing.p, editing.a); }
 	// keep the box where the text is when the page scrolls or the phone keyboard opens, and scroll it above the keyboard
 	function keepVisible() {
-		if (!editing) return; var v = $("pd-view"), vr = v.getBoundingClientRect(), r = ta.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(vr.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - ((tebar && tebar.offsetHeight) || 40) - 12, top = Math.max(vr.top, vv ? vv.offsetTop : 0) + 8;
+		if (!editing) return; var v = PD.view(), vr = v.getBoundingClientRect(), r = ta.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(vr.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - ((tebar && tebar.offsetHeight) || 40) - 12, top = Math.max(vr.top, vv ? vv.offsetTop : 0) + 8;
 		if (r.bottom > bottom && r.top - (r.bottom - bottom) >= top) v.scrollTop += r.bottom - bottom; else if (r.top < top) v.scrollTop -= top - r.top; replace();
 	}
-	$("pd-view").addEventListener("scroll", function () { if (editing) replace(); }, { passive: true });
+	PD.on("scroll", function () { if (editing && PD.pane() === PD.active()) replace(); });
 	window.addEventListener("scroll", function () { if (editing) replace(); }, { passive: true }); window.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); });
 	if (window.visualViewport) { visualViewport.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); }); visualViewport.addEventListener("scroll", function () { if (editing) replace(); }); }
 	function editText(p, a, isNew) {
@@ -1106,13 +1128,13 @@
 				["Bring to front", function () { PD.orderSel(true); }], ["Send to back", function () { PD.orderSel(false); }], "-", ["Delete", function () { PD.removeSel(); }, "Del"]]);
 		} else openCtx(e, [["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has]].concat(has ? [] : [["Copy an item first (select it, then " + MOD + "C)", function () {}, "", true]]));
 	}
-	$("pd-view").addEventListener("contextmenu", onCtx);
+	$("pd-split").addEventListener("contextmenu", onCtx);
 
 	/* ---------- page list (thumbnails): rotate, delete, duplicate, reorder, add ---------- */
 	var thumbQueue = Promise.resolve();
 	function thumbRender(p, canvas) {
 		thumbQueue = thumbQueue.then(async function () {
-			if (!canvas.isConnected) return; var vp = PD.vp(p, 1), sc = 120 / vp.width, tv = PD.vp(p, sc), k = 1.5; canvas.width = Math.round(tv.width * k); canvas.height = Math.round(tv.height * k); var ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+			if (!canvas.isConnected) return; var vp = PD.vp(p, 1), sc = Math.max(120, Math.min(600, canvas.clientWidth || 0)) / vp.width, tv = PD.vp(p, sc), k = 1.5; canvas.width = Math.round(tv.width * k); canvas.height = Math.round(tv.height * k); var ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
 			if (!p.blank) { try { await p.proxy.render({ canvasContext: ctx, viewport: p.proxy.getViewport({ scale: sc * k, rotation: (p.rot0 + p.rot) % 360 }) }).promise; } catch (e) {} }
 			ctx.save(); ctx.scale(k, k); PD.paintAll(ctx, tv, p.annots); ctx.restore();
 		}).catch(function () {});
@@ -1120,7 +1142,7 @@
 	function buildThumbs() {
 		var box = $("pd-thumbs"); box.classList.toggle("is-off", !PD.thumbsOn() || !PD.doc); if (!PD.doc) { box.innerHTML = ""; thSig = ""; return; } if (!PD.thumbsOn()) { thSig = ""; return; }
 		var sig = PD.doc.pages.map(function (p) { return p.id + ":" + p.rot; }).join(","); if (sig === thSig && box.querySelector(".pd-th")) return; thSig = sig;
-		box.innerHTML = PD.doc.pages.map(function (p, i) { return '<div class="pd-th' + (i === PD.cur ? " is-cur" : "") + '" draggable="true" data-i="' + i + '"><canvas></canvas><div class="pd-th-n">' + (i + 1) + '</div><div class="pd-th-act"><button type="button" data-a="rl" title="Rotate left" aria-label="Rotate page ' + (i + 1) + ' left">↶</button><button type="button" data-a="rr" title="Rotate right" aria-label="Rotate page ' + (i + 1) + ' right">↷</button><button type="button" data-a="dup" title="Duplicate page" aria-label="Duplicate page ' + (i + 1) + '">⧉</button><button type="button" data-a="blank" title="Add a blank page after this one" aria-label="Add a blank page after page ' + (i + 1) + '">+</button><button type="button" data-a="del" title="Delete page" aria-label="Delete page ' + (i + 1) + '">✕</button></div></div>'; }).join("") + '<div class="pd-thumbs-add"><button type="button" data-a="addblank">+ Blank page</button><button type="button" data-a="addpdf">+ Pages from a PDF</button></div>';
+		box.innerHTML = '<div class="pd-col-h"><b>Pages</b>' + PD.sideBtn() + '</div>' + PD.doc.pages.map(function (p, i) { return '<div class="pd-th' + (i === PD.cur ? " is-cur" : "") + '" draggable="true" data-i="' + i + '"><canvas></canvas><div class="pd-th-n">' + (i + 1) + '</div><div class="pd-th-act"><button type="button" data-a="rl" title="Rotate left" aria-label="Rotate page ' + (i + 1) + ' left">↶</button><button type="button" data-a="rr" title="Rotate right" aria-label="Rotate page ' + (i + 1) + ' right">↷</button><button type="button" data-a="dup" title="Duplicate page" aria-label="Duplicate page ' + (i + 1) + '">⧉</button><button type="button" data-a="blank" title="Add a blank page after this one" aria-label="Add a blank page after page ' + (i + 1) + '">+</button><button type="button" data-a="del" title="Delete page" aria-label="Delete page ' + (i + 1) + '">✕</button></div></div>'; }).join("") + '<div class="pd-thumbs-add"><button type="button" data-a="addblank">+ Blank page</button><button type="button" data-a="addpdf">+ Pages from a PDF</button></div>';
 		// small pictures are drawn only when they scroll into the list (drawing all of a 1,000-page book first held up the pages themselves)
 		if (thIO) thIO.disconnect(); thIO = new IntersectionObserver(function (es) { es.forEach(function (e) { var th = e.target, p = PD.doc && PD.doc.pages[+th.dataset.i]; th._vis = e.isIntersecting; if (e.isIntersecting && p && !th._done) { th._done = true; thumbRender(p, th.querySelector("canvas")); } }); }, { root: box, rootMargin: "400px 0px" });
 		[].forEach.call(box.querySelectorAll(".pd-th"), function (th, i) { var vp = PD.vp(PD.doc.pages[i], 120 / PD.vp(PD.doc.pages[i], 1).width), c = th.querySelector("canvas"); c.style.aspectRatio = vp.width + " / " + vp.height; thIO.observe(th); });
@@ -1128,9 +1150,9 @@
 	var thIO, thSig = "";
 	function pageOp(op, i) {
 		var d = PD.doc, p = d.pages[i]; PD.endEdit();
-		if (op === "rl" || op === "rr") { p.rot = (p.rot + (op === "rl" ? 270 : 90)) % 360; p._rendered = false; }
-		else if (op === "del") { if (d.pages.length < 2) return PD.toast("A PDF needs at least one page"); d.pages.splice(i, 1); PD.sel = null; PD.cur = Math.min(PD.cur, d.pages.length - 1); }
-		else if (op === "dup") { var c = Object.assign({}, p, { id: M.newId("p"), annots: JSON.parse(JSON.stringify(p.annots)), _rendered: false, _live: null }); c.annots.forEach(function (a) { a.id = M.newId("a"); delete a.coverOf; delete a.textId; }); d.pages.splice(i + 1, 0, c); }
+		if (op === "rl" || op === "rr") { p.rot = (p.rot + (op === "rl" ? 270 : 90)) % 360; }
+		else if (op === "del") { if (d.pages.length < 2) return PD.toast("A PDF needs at least one page"); d.pages.splice(i, 1); PD.sel = null; }
+		else if (op === "dup") { var c = Object.assign({}, p, { id: M.newId("p"), annots: JSON.parse(JSON.stringify(p.annots)), _live: null }); c.annots.forEach(function (a) { a.id = M.newId("a"); delete a.coverOf; delete a.textId; }); d.pages.splice(i + 1, 0, c); }
 		else if (op === "blank") { var q = PD.vp(p, 1); d.pages.splice(i + 1, 0, PD.blankPage(p.W, p.H)); }
 		PD.commit(); PD.layout(); if (op === "blank" || op === "dup") PD.goPage(i + 1);
 	}
@@ -1143,6 +1165,7 @@
 		box.addEventListener("dragend", function () { from = null; [].forEach.call(box.querySelectorAll(".is-over"), function (x) { x.classList.remove("is-over"); }); });
 	}
 	var thumbT; PD.on("layout", function () { clearTimeout(thumbT); thumbT = setTimeout(buildThumbs, 120); }); PD.on("cur", function () { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (x, i) { x.classList.toggle("is-cur", i === PD.cur); }); var cur = $("pd-thumbs").querySelector(".is-cur"); if (cur && PD.thumbsOn()) { var box = $("pd-thumbs"); if (cur.offsetTop < box.scrollTop || cur.offsetTop + cur.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = cur.offsetTop - 20; } });
+	PD.redrawThumbs = function () { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (!PD.doc || !PD.doc.pages[i]) return; if (th._vis) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); else th._done = false; }); };   // the list got wider or narrower
 	PD.refreshThumb = function (p) { var i = PD.doc.pages.indexOf(p), th = $("pd-thumbs").querySelectorAll(".pd-th")[i]; if (th) thumbRender(p, th.querySelector("canvas")); };
 	var tt; PD.on("history", function () { clearTimeout(tt); tt = setTimeout(function () { if (PD.doc && PD.thumbsOn()) { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (!PD.doc.pages[i]) return; if (th._vis) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); else th._done = false; }); } }, 600); });
 	PD.init = { buildTools: buildTools, bindPointer: bindPointer, bindThumbs: bindThumbs };
@@ -1173,8 +1196,14 @@
 	}
 	var pending = null; function commitSoon() { clearTimeout(pending); pending = setTimeout(function () { PD.commit(); }, 250); }
 	async function build(p) {
-		var el = PD.pageEl(p); if (!el) return; var old = el.querySelector(".pd-ff"); if (old) old.remove(); if (PD.tool !== "form") return;
-		var fl = await PD.fields(p); if (!fl.length) return; var vp = PD.vp(p), box = document.createElement("div"); box.className = "pd-ff"; box.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
+		var pn = PD.pane(), el = PD.pageEl(p); if (!el) return; if (PD.tool !== "form") { var o0 = el.querySelector(".pd-ff"); if (o0) o0.remove(); return; }
+		var fl = await PD.fields(p); if (!pn.dead && PD.tool === "form") PD.inPane(pn, function () { boxes(p, fl); });
+	}
+	function boxes(p, fl) {
+		var el = PD.pageEl(p); if (!el) return; var old = el.querySelector(".pd-ff"), zk = PD.zoom + "|" + p.rot, ae = document.activeElement;
+		// the field you are typing in stays as it is (making it anew took the cursor out of it), unless Undo or another view changed it
+		if (old && old._zk === zk && old.contains(ae) && ae._now && ae._now()) return;
+		if (old) old.remove(); if (!fl.length) return; var vp = PD.vp(p), box = document.createElement("div"); box.className = "pd-ff"; box._zk = zk; box.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
 		if (vp.rot !== 0) { var n = document.createElement("div"); n.className = "pd-note"; n.style.cssText = "position:absolute;left:6px;top:6px;background:#fff8d6;color:#333;padding:4px 8px;border-radius:4px;pointer-events:auto"; n.textContent = "Rotated page: form fields cannot be filled here. Rotate it back or use the Text tool."; box.appendChild(n); el.appendChild(box); return; }
 		var s = PD.zoom;
 		fl.forEach(function (f) {
@@ -1196,18 +1225,19 @@
 				var vis = document.createElement("div"); vis.style.cssText = wrapStyle + "display:flex;align-items:center;justify-content:center;color:#000;font:bold " + (Math.min(r.w, r.h) * s * 0.85) + "px sans-serif;line-height:1;"; var on = !!cur || (!cur && !annotFor(p, key(f)) && (f.fieldValue && f.fieldValue !== "Off" && f.fieldValue === (f.buttonValue || f.exportValue || "Yes") || f.fieldValue === true)); inp.checked = !!cur; vis.textContent = cur ? "✓" : ""; box.appendChild(vis);
 				inp.setAttribute("aria-label", f.alternativeText || f.fieldName || "Form option"); inp.addEventListener("change", function () { if (f.radioButton) { var grp = (p._ff || []).filter(function (x) { return x.radioButton && x.fieldName === f.fieldName; }); drop(p, key(f)); if (inp.checked) setCheck(p, f, true); box.querySelectorAll('input[type=radio]').forEach(function (rr) { if (rr !== inp && rr.dataset.g === f.fieldName) { rr.checked = false; rr._vis.textContent = ""; } }); } else setCheck(p, f, inp.checked); vis.textContent = inp.checked ? "✓" : ""; PD.repaint(p); commitSoon(); }); inp.dataset.g = f.fieldName || ""; inp._vis = vis;
 			}
+			if (f.fieldType === "Tx") inp._now = function () { var c = annotFor(p, k); return inp.value === (c ? c.text : (f.fieldValue || "")) || (!c && !inp.value.trim()); };
 			box.appendChild(inp);
 		});
 		el.appendChild(box);
 	}
 	// place a signature image fitted into a signature box (the newest saved signature, or the one just made)
 	PD.signInto = function (p, r, k) {
-		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); build(p); PD.toast("Signed. Click the box again to use another signature.", 3000); };
+		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); PD.eachPane(function () { build(p); }); PD.toast("Signed. Click the box again to use another signature.", 3000); };
 		var list = PD.savedSigs(); if (PD.armed && PD.armed.kind === "sig" && PD.armed.sig) return put(PD.armed.sig);
 		if (list.length === 1) return put(list[0]);
 		PD.chooseSig(put);
 	};
-	PD.formRefresh = function () { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { build(p); PD.repaint(p); }); };
+	PD.formRefresh = function () { if (!PD.doc) return; PD.eachPane(function () { PD.doc.pages.forEach(function (p) { build(p); }); }); PD.repaint(); };
 	PD.on("layout", function () { if (PD.tool === "form") PD.formRefresh(); }); PD.on("history", function () { if (PD.tool === "form") PD.formRefresh(); });
 	PD.on("rendered", function (p) { if (PD.tool === "form") build(p); });
 	// tell the person when a PDF has fillable fields
@@ -1396,7 +1426,7 @@
 	}
 	function render(scanned) {
 		var on = PD.bmOn() && !!PD.doc; panel.hidden = !on; btn.setAttribute("aria-pressed", String(on)); if (!on) return;
-		var list = bms(), html = '<div class="pd-bm-h"><b>Bookmarks</b><span class="pd-note">' + (list.length || "") + '</span><button type="button" class="pd-ib pd-bm-x" data-a="close" aria-label="Close bookmarks">&#10005;</button></div>';
+		var list = bms(), html = '<div class="pd-bm-h"><b>Bookmarks</b><span class="pd-note">' + (list.length || "") + '</span>' + PD.sideBtn() + '<button type="button" class="pd-ib pd-bm-x" data-a="close" aria-label="Close bookmarks">&#10005;</button></div>';
 		html += '<div class="pd-bm-act">' + (busy ? '<button type="button" class="pd-btn" data-a="stop">Stop</button>' : '<button type="button" class="pd-btn pd-btn--primary" data-a="make" title="Find the table of contents or the headings and make bookmarks">&#10024; Make bookmarks</button><button type="button" class="pd-btn" data-a="add" title="Add a bookmark for the page you are on">+ Add</button>' + (list.length ? '<button type="button" class="pd-btn pd-bm-del" data-a="clear" title="Delete every bookmark in this PDF (asks first; Undo brings them back)">&#128465; Delete all</button>' : "")) + '</div>';
 		if (scanned === true && !busy) html += '<div class="pd-bm-act"><button type="button" class="pd-btn pd-btn--primary" data-a="ocr">Read the pages (OCR)</button></div>';
 		html += busy ? '<div class="pd-bm-prog"><i></i></div><div class="pd-bm-note">Working...</div>' : '<div class="pd-bm-note">' + esc(made || "") + '</div>';
@@ -1455,9 +1485,9 @@
 	});
 	function goTo(b) {
 		var pi = pageIndex(b.pg); if (pi < 0) return PD.toast("The page of this bookmark was deleted");
-		var p = PD.doc.pages[pi], el = PD.pageEl(p), v = $("pd-view"); if (!el) return PD.goPage(pi);
+		var p = PD.doc.pages[pi], el = PD.pageEl(p), v = PD.view(); if (!el) return PD.goPage(pi);
 		var dy = 0; if (b.y != null) { var pt = PD.vp(p).toView(p.x0, b.y); dy = Math.max(0, pt[1] - 12); }
-		v.scrollTo({ top: el.offsetTop + dy - 8, behavior: "smooth" }); PD.cur = pi; PD.emit("cur");
+		v.scrollTo({ top: el.offsetTop + dy - 8, behavior: "smooth" }); PD.cur = pi; PD.curMoved();
 		if (compact()) show(false);
 	}
 	function rename(b) {
@@ -1469,7 +1499,7 @@
 	}
 	panel.addEventListener("click", function (e) {
 		var b0 = e.target.closest("button"); if (!b0) return; var a = b0.dataset.a, row = b0.closest(".pd-bmr"), list = bms(), i = row ? list.findIndex(function (x) { return x.id === row.dataset.id; }) : -1, b = list[i];
-		if (a === "close") return show(false); if (a === "make") return make(false); if (a === "ocr") return make(true); if (a === "stop") { if (busy) busy.stop = true; return; }
+		if (a === "side") return PD.flipSide(); if (a === "close") return show(false); if (a === "make") return make(false); if (a === "ocr") return make(true); if (a === "stop") { if (busy) busy.stop = true; return; }
 		if (a === "qclear") { query = ""; var qi = panel.querySelector(".pd-bm-q"); if (qi) { qi.value = ""; qi.focus(); } filter(); reveal(true); return; }
 		if (a === "clear") { if (window.confirm("Delete ALL " + list.length + " bookmarks in this PDF?\n(To clear the search instead, press the \u2715 in the search box.)")) { PD.doc.bms = []; selId = null; changed(""); } return; }
 		if (a === "add") { var p = PD.doc.pages[PD.cur], nb = { id: M.newId("b"), t: "Page " + (PD.cur + 1), pg: p.id, y: null, lv: 0 }, at = list.length; for (var k = 0; k < list.length; k++) if (pageIndex(list[k].pg) > PD.cur) { at = k; break; } if (at > 0) nb.lv = Math.min(list[at - 1].lv, 5); list.splice(at, 0, nb); selId = nb.id; editId = nb.id; revealNext = true; changed(); rename(nb); return; }
@@ -1804,7 +1834,7 @@
 	"use strict";
 	var F = window.MESFind, PD = window.PD, M = window.PDM, $ = function (id) { return document.getElementById(id); };
 	if (!F || !PD || !M) return;
-	var root = $("pd"), view = $("pd-view"), wrap = $("pd-findwrap");
+	var root = $("pd"), wrap = $("pd-findwrap");
 	if (!root || !wrap) return;
 	async function linesOf(p) {
 		if (p.blank || !p.proxy) return [];
@@ -1847,14 +1877,14 @@
 		hits.forEach(function (h) { var rs = rangesFor(h); all = all.concat(rs); if (h === curHit) cur = rs; });
 		F.paint(all, null);
 		if (window.Highlight && CSS.highlights) { var hc = new Highlight(); cur.forEach(function (r) { hc.add(r); }); CSS.highlights.set("mes-find-cur", hc); }
-		if (scroll && cur[0]) F.reveal(view, cur[0].getBoundingClientRect());
-		else if (scroll && curHit) { var el = PD.pageEl(curHit.p); if (el) F.reveal(view, el.getBoundingClientRect()); }
+		if (scroll && cur[0]) F.reveal(PD.view(), cur[0].getBoundingClientRect());
+		else if (scroll && curHit) { var el = PD.pageEl(curHit.p); if (el) F.reveal(PD.view(), el.getBoundingClientRect()); }
 	}
 	var paintT = 0;
 	function go(h) {
 		curHit = h;
-		var i = PD.doc.pages.indexOf(h.p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.emit("cur"); }
-		var el = PD.pageEl(h.p); if (el && !el.querySelector(".pd-tl")) F.reveal(view, el.getBoundingClientRect());
+		var i = PD.doc.pages.indexOf(h.p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.curMoved(); }
+		var el = PD.pageEl(h.p); if (el && !el.querySelector(".pd-tl")) F.reveal(PD.view(), el.getBoundingClientRect());
 		clearTimeout(paintT); paintT = setTimeout(function () { paintAll(true); }, 0);
 	}
 	function clear() { curHit = null; F.unpaint(); if (PD.tlKeep) { PD.tlKeep.find = []; PD.tlSweep(); } }
@@ -1866,6 +1896,7 @@
 	F.keys(root, { open: openFind, next: function () { if (bar.isOpen()) bar.next(); else openFind(); }, prev: function () { if (bar.isOpen()) bar.prev(); else openFind(); }, when: function () { return !!PD.doc; } });
 	PD.on("open", function () { if (bar.isOpen()) bar.refresh(false); else clear(); });
 	PD.on("layout", function () { if (bar.isOpen() && bar.hits().length) { clearTimeout(paintT); paintT = setTimeout(function () { paintAll(false); }, 60); } });
+	PD.on("active", function () { if (bar.isOpen() && bar.hits().length) { clearTimeout(paintT); paintT = setTimeout(function () { paintAll(false); }, 60); } });   // the pane you use shows the matches
 	/* page box */
 	var pb = F.pageBox({ label: "Page", theme: "dark", aria: "Page number: type one and press Enter", onGo: function (n) { PD.goPage(n - 1); } });
 	$("pd-pagebox").appendChild(pb.el);
@@ -1898,7 +1929,7 @@
 	function selRange() {
 		var s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null;
 		var r = s.getRangeAt(0), n = r.commonAncestorContainer; n = n.nodeType === 1 ? n : n.parentNode;
-		if (!n || !n.closest || !n.closest("#pd-pages")) return null;
+		if (!n || !n.closest || !n.closest(".pd-pages")) return null;
 		var a = r.startContainer.parentNode, b = r.endContainer.parentNode;
 		if (!(a.closest && a.closest(".pd-tl")) && !(b.closest && b.closest(".pd-tl"))) return null;
 		return String(s).trim() ? r : null;
@@ -1913,9 +1944,9 @@
 	}
 	var t = 0;
 	document.addEventListener("selectionchange", function () { clearTimeout(t); t = setTimeout(function () { if (!selRange()) hideBar(); }, 60); });
-	$("pd-view").addEventListener("pointerup", function () { setTimeout(showBar, 10); });
-	$("pd-view").addEventListener("keyup", function (e) { if (e.shiftKey) showBar(); });
-	$("pd-view").addEventListener("scroll", function () { if (!bar.hidden) showBar(); }, { passive: true });
+	$("pd-split").addEventListener("pointerup", function () { setTimeout(showBar, 10); });
+	$("pd-split").addEventListener("keyup", function (e) { if (e.shiftKey) showBar(); });
+	PD.on("scroll", function () { if (!bar.hidden) showBar(); });
 	bar.addEventListener("pointerdown", function (e) { e.preventDefault(); });   // keep the selection while pressing the bar
 	bar.addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
@@ -1925,7 +1956,7 @@
 
 	/* copy: lines of the PDF become lines of text */
 	function textOf(r) {
-		var out = [], spans = [].slice.call(document.querySelectorAll("#pd-pages .pd-tl span")).filter(function (sp) { return r.intersectsNode(sp); });
+		var out = [], spans = [].slice.call(PD.paneOf(r.startContainer).pages.querySelectorAll(".pd-tl span")).filter(function (sp) { return r.intersectsNode(sp); });
 		spans.forEach(function (sp) {
 			var s = sp.textContent, a = 0, z = s.length;
 			if (sp.contains(r.startContainer)) a = r.startOffset; if (sp.contains(r.endContainer)) z = r.endOffset;
@@ -1945,12 +1976,13 @@
 	});
 
 	/* highlight: one box per line part, in PDF coordinates */
-	function highlight(r) {
+	function highlight(r) { PD.inPane(PD.paneOf(r.startContainer), function () { highlightIn(r); }); }
+	function highlightIn(r) {
 		var col = (PD.S && PD.S.prefs && PD.S.prefs.hl && PD.S.prefs.hl.color) || "#ffeb3b", touched = {}, n = 0;
 		[].slice.call(r.getClientRects()).forEach(function (cr) {
 			if (cr.width < 2 || cr.height < 2) return;
 			var el = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2), pe = el && el.closest && el.closest(".pd-page");
-			if (!pe) { var pages = document.querySelectorAll("#pd-pages .pd-page"); for (var i = 0; i < pages.length; i++) { var b = pages[i].getBoundingClientRect(); if (cr.top >= b.top - 2 && cr.bottom <= b.bottom + 2) { pe = pages[i]; break; } } }
+			if (!pe) { var pages = PD.view().querySelectorAll(".pd-page"); for (var i = 0; i < pages.length; i++) { var b = pages[i].getBoundingClientRect(); if (cr.top >= b.top - 2 && cr.bottom <= b.bottom + 2) { pe = pages[i]; break; } } }
 			var p = pe && PD.page(pe.dataset.id); if (!p) return;
 			var vp = PD.vp(p), pr = pe.getBoundingClientRect(), a = vp.toPdf(cr.left - pr.left, cr.top - pr.top), z = vp.toPdf(cr.right - pr.left, cr.bottom - pr.top);
 			var x = Math.min(a[0], z[0]), y = Math.min(a[1], z[1]), w = Math.abs(a[0] - z[0]), h = Math.abs(a[1] - z[1]);
@@ -2003,24 +2035,34 @@
 
 	/* ---------- the state of one tab ---------- */
 	function newTab() { var T = { id: M.newId("t"), name: "PDF", doc: null, images: {}, hist: new M.History(80), cur: 0, dirty: false, zoom: 1, fit: true, off: 0 }; tabs.push(T); return T; }
-	function offset() { var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
-	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; if (PD.notePlace) PD.notePlace(); }
+	function offset() { var v = PD.view(), el = PD.pane().pages.children[PD.cur]; return el ? (v.scrollTop - el.offsetTop) / PD.zoom : 0; }
+	function capture() { if (!act || !PD.doc) return; act.doc = PD.doc; act.images = PD.images; act.hist = PD.hist; act.cur = PD.cur; act.dirty = PD.dirty; act.zoom = PD.zoom; act.fit = !!PD.fitMode; act.off = offset(); act.name = PD.doc.name; act.split = PD.splitState(); twins(act); if (PD.notePlace) PD.notePlace(); }
+	/* the same PDF open twice (PD.dupTab): the tabs share one doc, its history and its pictures, so an edit in one is an edit in the other */
+	function twins(T) { if (T.doc) tabs.forEach(function (x) { if (x !== T && x.doc === T.doc) { x.dirty = T.dirty; x.name = T.name; } }); }
+	function others(T) { return T.doc ? tabs.filter(function (x) { return x !== T && x.doc === T.doc; }) : []; }
 	PD.placeOffset = offset;
-	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.cur = 0; PD.dirty = false; PD.layout(); }
+	function blank() { PD.doc = null; PD.images = {}; PD.hist = new M.History(80); PD.sel = null; PD.setSplit("1"); PD.cur = 0; PD.dirty = false; PD.layout(); }
 	function apply(T) {
-		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.cur = Math.min(T.cur || 0, T.doc.pages.length - 1); PD.dirty = T.dirty; PD.zoom = T.zoom || 1; PD.fitMode = T.fit !== false;
-		T.doc._keep = true; T.doc.pages.forEach(function (p) { p._rendered = false; p._vis = false; });
-		$("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%";
+		act = T; PD.doc = T.doc; PD.images = T.images; PD.hist = T.hist; PD.sel = null; PD.dropViews(); PD.setSplit(T.split || "1", T); PD.dirty = T.dirty;
+		T.doc._keep = true; PD.zoomText();
 		PD.switching = true; try { PD.layout(); PD.emit("open"); PD.emit("history"); } finally { PD.switching = false; }
 		if (PD.fitMode && api) api.refit();
-		var v = $("pd-view"), el = $("pd-pages").children[PD.cur]; if (el) v.scrollTop = el.offsetTop + (T.off || 0) * PD.zoom; PD.trackCurrent(); T.doc._placed = true;
+		PD.eachPane(function (v) { var el = v.pages.children[PD.cur]; if (el) v.el.scrollTop = el.offsetTop + (v.off0 || 0) * PD.zoom; PD.trackCurrent(); }); T.doc._placed = true;
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
-	PD.openDocs = function () { capture(); return tabs.filter(function (T) { return T.doc; }).map(function (T) { return T.doc; }); };
-	PD.dirtyDocs = function () { capture(); return tabs.filter(function (T) { return T.doc && T.dirty; }).map(function (T) { return T.doc; }); };
-	PD.showDoc = function (d) { var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
+	PD.openDocs = function () { capture(); return uniq(tabs.filter(function (T) { return T.doc; })); };
+	function uniq(l) { return l.map(function (T) { return T.doc; }).filter(function (d, i, a) { return a.indexOf(d) === i; }); }
+	PD.dirtyDocs = function () { capture(); return uniq(tabs.filter(function (T) { return T.doc && T.dirty; })); };
+	PD.showDoc = function (d) { if (act && act.doc === d && PD.doc === d) return Promise.resolve(); var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
 	PD.closeTab = function () { return act ? close(act) : Promise.resolve(false); };
+	// the same PDF in a second tab, at the same place
+	PD.dupTab = function () {
+		if (!act || !PD.doc) return; if (PD.isEditing && PD.isEditing()) PD.endEdit(); if (!PD.doc.share) PD.doc.share = M.newId("s"); capture(); var S = act, T = newTab(); tabs.splice(tabs.indexOf(T), 1); tabs.splice(tabs.indexOf(S) + 1, 0, T);
+		["name", "doc", "images", "hist", "cur", "dirty", "zoom", "fit", "off"].forEach(function (k) { T[k] = S[k]; }); apply(T); saveNow(); PD.toast("The same PDF in a second tab. What you change in one shows in the other.", 4000);
+	};
+	PD.tabsOf = function (share) { capture(); return tabs.filter(function (T) { return T.doc && T.doc.share === share; }); };
+	PD.tabsChanged = function () { render(); saveSoon(); };
 	PD.stepTab = function (n) { if (tabs.length > 1) activate(tabs[(tabs.indexOf(act) + n + tabs.length) % tabs.length]); };
 	PD.anyDirty = function () { capture(); return tabs.some(function (T) { return T.dirty; }); };
 
@@ -2033,8 +2075,10 @@
 		if (total > MAXB) { if (!T.noKeep) { T.noKeep = true; writeMeta(); } return Promise.resolve(); }
 		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, bm0: d.bm0 || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
 			images: Object.keys(T.images).reduce(function (o, k) { var r = T.images[k]; o[k] = { data: r.data, w: r.w, h: r.h }; return o; }, {}) };
+		rec.share = d.share || null; rec.split = T.split;
+		var all = [rec].concat(others(T).map(function (x) { return Object.assign({}, rec, { id: x.id, cur: x.cur, off: x.off, zoom: x.zoom, fit: x.fit, split: x.split }); }));
 		writeMeta();
-		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); t.objectStore("tab").put(rec); })
+		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); all.forEach(function (r) { t.objectStore("tab").put(r); }); })
 			.catch(function (e) { d.srcs.forEach(function (s) { s._stored = false; }); console.warn("PDF not kept for a refresh", e); });
 	}
 	// records of tabs closed or not opened for 3 days go, then the files no tab uses any more
@@ -2053,14 +2097,19 @@
 	// a tab listed after a refresh: its PDF is read back from IndexedDB the first time it is shown
 	async function load(T) {
 		var rec = await getOne("tab", T.id); if (!rec) throw new Error("gone");
+		T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.split = rec.split || "1";
+		function joined() { var x = rec.share && tabs.filter(function (x) { return x !== T && x.doc && x.doc.share === rec.share; })[0]; if (x) { T.doc = x.doc; T.images = x.images; T.hist = x.hist; T.dirty = x.dirty; T.name = x.name; T.pend = false; } return !!x; }
+		if (joined()) return;
 		PD.busy(true, "Opening " + rec.name + "...");
 		try {
 			var srcs = [];
 			for (var i = 0; i < rec.srcs.length; i++) { var r = await getOne("src", rec.srcs[i]); if (!r) throw new Error("gone"); var s = await PD.loadSource(r.bytes, r.name); s._key = rec.srcs[i]; s._stored = true; srcs.push(s); }
+			if (joined()) return;   // the other tab of the same PDF got there first
 			var d = JSON.parse(rec.snap);
-			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
-			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
+			T.doc = { name: rec.name, share: rec.share || undefined, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
+			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
 		} finally { PD.busy(false); }
+		if (rec.share && PD.sameAsk) PD.sameAsk(T.doc);
 	}
 	async function activate(T) {
 		if (PD.saving) await PD.saving;
@@ -2077,10 +2126,12 @@
 	async function close(T) {
 		if (PD.saving) await PD.saving; if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		if (T === act) capture();
-		if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
+		if (others(T).length) { /* it stays open in the other tab: nothing is lost */ }
+		else if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
 			await activate(T); var a = await PD.ask("Save the changes to " + T.name + "?", "Your changes are lost if you don't save them.", [["save", "Save", 1], ["lose", "Don't save", 0], ["no", "Cancel", 0]]);
 			if (a === "save") { if (!(await PD.saveHome())) return false; } else if (a !== "lose") return false;
 		} else if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return false;
+		if (T.doc && !others(T).length && PD.sameBye) PD.sameBye(T.doc);
 		var i = tabs.indexOf(T); drop(T); forget(T);
 		if (T !== act) return;
 		var next = tabs[Math.min(i, tabs.length - 1)];
@@ -2100,6 +2151,8 @@
 			} finally { opening--; }
 		};
 	}
+	// a PDF that came from another window of the same PDF (same.js): make() -> { doc, images, dirty, snap }
+	PD.openMade = wrapOpen(async function (name, make) { PD.busy(true, "Opening " + name + "..."); try { await PD.ensureLibs(); var r = await make(); PD.doc = r.doc; PD.images = r.images; PD.sel = null; PD.cur = 0; PD.dirty = r.dirty; PD.hist.reset(r.snap); PD.layout(true); PD.emit("open"); } finally { PD.busy(false); } });
 	PD.open = wrapOpen(PD.open); PD.newBlank = wrapOpen(PD.newBlank);
 
 	/* ---------- the strip ---------- */
@@ -2124,7 +2177,7 @@
 	function render() {
 		if (!strip) return; var root = $("pd"), on = tabs.length > 0; strip.hidden = !on; root.classList.toggle("pd-hastabs", on); place();
 		strip.innerHTML = tabs.map(function (T) {
-			var me = T === act, nm = M.esc(T.name || "PDF"), dirty = me ? PD.dirty : T.dirty;
+			var me = T === act, nth = T.doc ? tabs.filter(function (x) { return x.doc === T.doc; }).indexOf(T) : 0, nm = M.esc((T.name || "PDF") + (nth ? " (" + (nth + 1) + ")" : "")), dirty = me ? PD.dirty : T.dirty;
 			return '<div class="pd-dt' + (me ? " is-on" : "") + '" role="tab" tabindex="' + (me ? 0 : -1) + '" aria-selected="' + me + '" draggable="true" data-id="' + T.id + '" title="' + nm + (T.noKeep ? " (too big to keep after a refresh)" : "") + '"><span class="pd-dt-n">' + nm + '</span>' + (dirty ? '<span class="pd-dt-d" aria-label="unsaved edits" title="Unsaved edits">●</span>' : "") + '<button type="button" class="pd-dt-x" data-x="' + T.id + '" aria-label="Close ' + nm + '" title="Close">✕</button></div>';
 		}).join("") + '<button type="button" class="pd-dt-add" id="pd-dt-add" title="Open another PDF in a new tab (Ctrl+O)" aria-label="Open another PDF in a new tab">+</button>';
 		var cur = strip.querySelector(".is-on"); if (cur && cur.scrollIntoView) { var r = cur.getBoundingClientRect(), s = strip.getBoundingClientRect(); if (r.left < s.left || r.right > s.right) strip.scrollLeft += r.left - s.left - 20; }
@@ -2155,9 +2208,9 @@
 	/* ---------- start ---------- */
 	PD.tabsInit = function (a) {
 		api = a; wire();
-		var st0 = PD.status; PD.status = function () { st0(); var nb = $("pd-nativebtn"); if (nb) nb.hidden = !PD.doc; if (act && act.doc === PD.doc && act.dirty !== PD.dirty) { act.dirty = PD.dirty; render(); } else if (act && PD.doc && act.name !== PD.doc.name) { act.name = PD.doc.name; render(); } };
+		var st0 = PD.status; PD.status = function () { st0(); var nb = $("pd-nativebtn"); if (nb) nb.hidden = !PD.doc; if (act && act.doc === PD.doc && act.dirty !== PD.dirty) { act.dirty = PD.dirty; twins(act); render(); } else if (act && PD.doc && act.name !== PD.doc.name) { act.name = PD.doc.name; twins(act); render(); } };
 		PD.on("history", function () { saveSoon(); }); PD.on("cur", function () { saveSoon(900); }); PD.on("layout", function () { saveSoon(900); });
-		$("pd-view").addEventListener("scroll", function () { if (PD.doc) saveSoon(600); }, { passive: true });
+		PD.on("scroll", function () { if (PD.doc) saveSoon(600); }); PD.on("panes", function () { saveSoon(); });
 		window.addEventListener("pagehide", function () { saveNow(); }); document.addEventListener("visibilitychange", function () { if (document.hidden) saveNow(); });
 		if (window.MutationObserver) { var w0 = a.isWin(); new MutationObserver(function () { var w = a.isWin(); if (w !== w0) { w0 = w; writeMeta(); } }).observe($("pd"), { attributes: true, attributeFilter: ["class"] }); }
 		// Ctrl+Tab is taken by the browser: Alt+PageDown / Alt+PageUp go to the next / previous PDF
@@ -2223,13 +2276,13 @@
 		if (s === lastNote) return; lastNote = s; r.t = Date.now(); setPlaces(M.placePut(places(), r));
 	};
 	function noteSoon() { clearTimeout(noteT); noteT = setTimeout(PD.notePlace, 500); }
-	PD.on("cur", noteSoon); PD.on("layout", noteSoon); PD.on("saved", function () { lastNote = ""; noteSoon(); }); $("pd-view").addEventListener("scroll", noteSoon, { passive: true });
+	PD.on("cur", noteSoon); PD.on("layout", noteSoon); PD.on("saved", function () { lastNote = ""; noteSoon(); }); PD.on("scroll", noteSoon);
 	window.addEventListener("pagehide", function () { PD.notePlace(); }); document.addEventListener("visibilitychange", function () { if (document.hidden) PD.notePlace(); });
 	function goBack(d) {
-		var r = off || !kept ? null : M.placeFind(places(), placeKey(d), d.name, d.pages.length), el, v = $("pd-view");
+		var r = off || !kept ? null : M.placeFind(places(), placeKey(d), d.name, d.pages.length), el, v = PD.view();
 		if (r) {
 			if (!r.z) PD.emit("room"); else if (Math.abs(r.z - PD.zoom) > 0.001) PD.setZoom(r.z);   // "room" = fit to the width now, not in a moment: that would move the page
-			el = $("pd-pages").children[Math.min(r.cur || 0, d.pages.length - 1)];
+			el = PD.pane().pages.children[Math.min(r.cur || 0, d.pages.length - 1)];
 			if (el && (r.cur || r.off > 0)) { v.scrollTop = el.offsetTop + (r.off || 0) * PD.zoom; PD.trackCurrent(); if (r.cur > 0) PD.toast("Back on page " + (r.cur + 1) + " of " + d.pages.length + ", where you were", 3000); }
 		}
 		d._placed = true;
@@ -2322,6 +2375,209 @@
 	if (!desk) show();
 })();
 
+/* MES PDF Editor: split view and the side columns.
+   Split view: the same PDF in 1, 2 (side by side / stacked) or 4 views, each with its own page, zoom and scroll (the panes of core.js; the first keeps the ids
+   pd-view / pd-pages). The dividers can be dragged (double-click = halves, arrow keys too); where they are is kept for next time (PD.S.cut). The views of each open
+   PDF are part of its tab (tabs.js: PD.splitState / PD.setSplit). Small screens show two at most.
+   Columns: the page list and the bookmarks get a grip to make them wider or narrower, and a button that moves them to the other side; both are remembered. Uses PD. */
+(function () {
+	"use strict";
+	var PD = window.PD, M = PD.M, $ = PD.$, root = $("pd"), split = $("pd-split"), btn = $("pd-splitbtn"), menu = $("pd-splitmenu");
+	var COUNT = { "1": 1, "2h": 2, "2v": 2, "4": 4 }, mode = "1", wanted = "1", first = PD.panes[0]; first.wrap = first.el.parentNode;
+	function small() { return root.classList.contains("pd-compact"); }
+
+	/* ---------- the small bar over each view (only when there is more than one) ---------- */
+	function barOf(v) {
+		var b = v.wrap.querySelector(".pd-pbar"); v.bar = b;
+		b.innerHTML = '<label class="pd-pb-p">Page <input type="text" inputmode="numeric" autocomplete="off" aria-label="Page in this view: type a number and press Enter"> / <span></span></label><span class="pd-pb-z"><button type="button" data-a="out" title="Zoom out" aria-label="Zoom out in this view">&minus;</button><button type="button" data-a="fit" title="Fit the page width">100%</button><button type="button" data-a="in" title="Zoom in" aria-label="Zoom in in this view">+</button></span><button type="button" data-a="only" title="Keep only this view" aria-label="Keep only this view">&#10005; <span class="pd-lbl">Only this</span></button>';
+		var inp = b.querySelector("input");
+		function go() { var n = parseInt(inp.value, 10); if (PD.doc && n) PD.inPane(v, function () { PD.goPage(Math.max(1, Math.min(PD.doc.pages.length, n)) - 1); }); show(v); }
+		inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); go(); inp.select(); } else if (e.key === "Escape") { show(v, true); inp.blur(); } });
+		inp.addEventListener("focus", function () { inp.select(); }); inp.addEventListener("change", go);
+		b.addEventListener("click", function (e) {
+			var x = e.target.closest("button"); if (!x || !PD.doc) return; PD.activate(v); var a = x.dataset.a;
+			if (a === "out" || a === "in") PD.setZoom(M.zoomStep(PD.zoom, a === "in" ? 1 : -1)); else if (a === "fit") { var z = PD.fitWidth(); if (z) { PD.setZoom(z); PD.fitMode = true; } } else PD.setSplit("1");
+		});
+	}
+	function show(v, force) {
+		if (!v.bar || mode === "1") return; var n = PD.doc ? PD.doc.pages.length : 0, i = v.bar.querySelector("input"); if (force || document.activeElement !== i || i.value === "") i.value = n ? v.cur + 1 : ""; else if (+i.value !== v.cur + 1) i.value = v.cur + 1;
+		i.style.width = Math.max(2, String(n).length) + 1.6 + "ch"; v.bar.querySelector(".pd-pb-p span").textContent = n; v.bar.querySelector('[data-a="fit"]').textContent = Math.round(v.zoom * 100) + "%";
+	}
+	function showAll() { PD.panes.forEach(function (v) { show(v); v.wrap.classList.toggle("is-act", v === PD.active()); }); }
+	PD.on("pane", show); ["active", "layout", "history", "open"].forEach(function (n) { PD.on(n, showAll); });
+	split.addEventListener("pointerdown", function (e) { var w = e.target.closest(".pd-pane"); if (w) PD.panes.forEach(function (v) { if (v.wrap === w) PD.activate(v); }); }, true);
+	split.addEventListener("focusin", function (e) { var w = e.target.closest(".pd-pane"); if (w && !e.target.closest(".pd-pbar")) PD.panes.forEach(function (v) { if (v.wrap === w) PD.activate(v); }); });
+
+	/* ---------- making and taking away views ---------- */
+	function add() {
+		var w = document.createElement("div"); w.className = "pd-pane pd-n" + PD.panes.length; w.innerHTML = '<div class="pd-pbar"></div><div class="pd-view"><div class="pd-pages"></div></div>'; split.insertBefore(w, $("pd-empty"));
+		var v = PD.mkPane(w.querySelector(".pd-view"), w.querySelector(".pd-pages")); v.wrap = w; PD.panes.push(v); barOf(v); if (ro) ro.observe(v.el); return v;
+	}
+	function drop(v) {
+		v.dead = true; if (v.io) v.io.disconnect(); clearTimeout(v.scrollT); if (ro) ro.unobserve(v.el);
+		Object.keys(v.tasks).forEach(function (k) { try { v.tasks[k].cancel(); } catch (e) {} }); Object.keys(v.st).forEach(function (k) { clearTimeout(v.st[k]._rt); if (v.st[k]._dt) try { v.st[k]._dt.cancel(); } catch (e) {} });
+		[].forEach.call(v.el.querySelectorAll("canvas"), function (c) { c.width = c.height = 0; }); v.wrap.remove(); PD.panes.splice(PD.panes.indexOf(v), 1);
+	}
+	function stateOf() { var l = []; PD.eachPane(function (v) { l.push({ cur: v.cur, off: PD.placeOffset(), zoom: v.zoom, fit: v.fit }); }); return l; }
+	PD.splitState = function () { return mode === "1" ? "1" : { m: wanted, act: PD.panes.indexOf(PD.active()), p: stateOf() }; };
+	function fits(m) { var n = root.classList.contains("pd-narrow"); return !small() ? m : m === "4" ? n ? "2v" : "2h" : m === "2v" && !n && window.innerHeight < 560 ? "2h" : m; }   // a phone: two views at most, and side by side when it is held sideways
+	/* how = "1" | "2h" | "2v" | "4", or what splitState gave. tab = the tab being shown (tabs.js lays it out and scrolls it itself) */
+	PD.setSplit = function (how, tab) {
+		if (PD.isEditing && PD.isEditing()) PD.endEdit();
+		var s = how && how.p ? how : null, m = s ? s.m : COUNT[how] ? how : "1", list = s ? s.p.slice() : tab ? [tab] : stateOf(), act = s ? s.act || 0 : tab ? 0 : PD.panes.indexOf(PD.active());
+		if (!tab && !PD.doc && m !== "1") return PD.toast("Open a PDF first");
+		wanted = m; m = fits(m);
+		var n = COUNT[m], on = list[act] || list[0];
+		while (list.length > n) { var k = list.length - 1; if (list[k] === on) k--; list.splice(k, 1); } while (list.length < n) list.push(Object.assign({}, on)); act = list.indexOf(on);
+		mode = m; while (PD.panes.length > n) drop(PD.panes[PD.panes.length - 1]); while (PD.panes.length < n) add();
+		PD.panes.forEach(function (v, i) { var q = list[i]; v.cur = Math.max(0, q.cur || 0); v.zoom = q.zoom || 1; v.fit = q.fit !== false; v.off0 = q.off || 0; });
+		["1", "2h", "2v", "4"].forEach(function (x) { split.classList.toggle("is-" + x, x === m); }); root.classList.toggle("pd-split-on", n > 1); btn.setAttribute("aria-pressed", String(n > 1)); cut();
+		PD.activate(PD.panes[act]); showAll(); if (tab || !PD.doc) return;
+		PD.layout(); PD.emit("room");
+		PD.eachPane(function (v) { var el = v.pages.children[v.cur]; if (el) v.el.scrollTop = el.offsetTop + v.off0 * v.zoom; PD.trackCurrent(); }); PD.zoomText(); PD.emit("panes");
+	};
+	PD.splitMode = function () { return mode; };
+	PD.splitFit = function () { if (fits(wanted) !== mode) PD.setSplit(wanted); };   // the window became small or big again
+
+	/* ---------- dividers ---------- */
+	function part(x) { x = +x; return x > 0 ? Math.max(0.12, Math.min(0.88, x)) : 0.5; }
+	function cut() {
+		var c = PD.S.cut || {}, x = part(c.x), y = part(c.y), t = function (a) { return "minmax(0," + a + "fr) var(--pd-gap) minmax(0," + (1 - a) + "fr)"; };
+		split.style.gridTemplateColumns = mode === "2h" || mode === "4" ? t(x) : "minmax(0,1fr)"; split.style.gridTemplateRows = mode === "2v" || mode === "4" ? t(y) : "minmax(0,1fr)";
+		$("pd-cutx").setAttribute("aria-valuenow", Math.round(x * 100)); $("pd-cuty").setAttribute("aria-valuenow", Math.round(y * 100));
+	}
+	var roomT = 0; function room() { if (!roomT) roomT = setTimeout(function () { roomT = 0; PD.emit("room"); }, 70); }
+	function setCut(x, y) { var c = PD.S.cut = Object.assign({}, PD.S.cut); if (x != null) c.x = part(x); if (y != null) c.y = part(y); cut(); room(); }
+	function drag(el, move, done, twice) {
+		el.addEventListener("pointerdown", function (e) {
+			if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId); el.classList.add("is-drag"); var any = false;
+			function mv(ev) { any = true; move(ev); } function up() { el.classList.remove("is-drag"); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); if (any) done(); }
+			el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+		});
+		el.addEventListener("dblclick", function (e) { e.preventDefault(); e.stopPropagation(); twice(); done(); });
+	}
+	function keys(el, fn) { el.addEventListener("keydown", function (e) { var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); fn(d[0], d[1]); PD.saveS(); }); }
+	[["pd-cutx", 1, 0], ["pd-cuty", 0, 1], ["pd-cutc", 1, 1]].forEach(function (q) {
+		var el = $(q[0]); drag(el, function (e) { var r = split.getBoundingClientRect(); setCut(q[1] ? (e.clientX - r.left) / r.width : null, q[2] ? (e.clientY - r.top) / r.height : null); }, PD.saveS, function () { setCut(q[1] ? 0.5 : null, q[2] ? 0.5 : null); });
+		keys(el, function (x, y) { var c = PD.S.cut || {}; setCut(q[1] && x ? part(c.x) + x * 0.04 : null, q[2] && y ? part(c.y) + y * 0.04 : null); });
+	});
+	var ro = window.ResizeObserver ? new ResizeObserver(room) : null; if (ro) ro.observe(first.el);
+
+	/* ---------- the menu ---------- */
+	var PIC = { "1": "", "2h": '<path d="M12 3v14"/>', "2v": '<path d="M2 10h20"/>', "4": '<path d="M12 3v14M2 10h20"/>' }, NAME = { "1": "One view", "2h": "Side by side", "2v": "Stacked", "4": "Four views" };
+	function fill() {
+		var app = window.Capacitor || window.MESAppSave, h = '<div class="pd-sm-t">See different pages of this PDF at the same time</div><div class="pd-sm-g">' + ["1", "2h", "2v", "4"].map(function (m, i) { return fits(m) !== m ? "" : '<button type="button" data-m="' + m + '" aria-pressed="' + (m === mode) + '" title="' + NAME[m] + " (" + (i + 1) + ')"><svg viewBox="0 0 24 20" width="46" height="38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1.5"/>' + PIC[m] + "</svg>" + NAME[m] + "</button>"; }).join("") + "</div>";
+		h += '<button type="button" class="pd-sm-b" data-m="tab">&#10697; Same PDF in a new tab</button>' + (app || !PD.sameWindow ? "" : '<button type="button" class="pd-sm-b" data-m="win">&#10064; Same PDF in a new window</button>') + '<div class="pd-sm-n">What you change in one view, tab or window shows in the others.</div>';
+		menu.innerHTML = h;
+	}
+	function shut() { if (menu.hidden) return; menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+	btn.addEventListener("click", function (e) {
+		e.stopPropagation(); if (!menu.hidden) return shut(); var at = btn.getBoundingClientRect(), r = root.getBoundingClientRect(), more = $("pd-morebar");
+		if (!PD.doc) return PD.toast("Open a PDF first"); if (more.contains(btn)) { at = $("pd-more").getBoundingClientRect(); more.hidden = true; $("pd-more").setAttribute("aria-expanded", "false"); }
+		fill(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); var w = menu.offsetWidth; menu.style.left = Math.max(8, Math.min(at.left - r.left, r.width - w - 8)) + "px"; menu.style.top = at.bottom - r.top + 4 + "px"; menu.style.maxHeight = Math.max(150, Math.min(r.bottom, window.innerHeight) - at.bottom - 14) + "px"; menu.querySelector("button").focus({ preventScroll: true });
+	});
+	menu.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return; var m = b.dataset.m; shut(); if (m === "tab") PD.dupTab(); else if (m === "win") PD.sameWindow(); else PD.setSplit(m); });
+	menu.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); shut(); btn.focus(); } });
+	document.addEventListener("pointerdown", function (e) { if (!menu.contains(e.target) && !btn.contains(e.target)) shut(); }, true); window.addEventListener("resize", shut);
+
+	/* ---------- the page list and the bookmarks: width and side ---------- */
+	PD.sideBtn = function () { var r = PD.S.side === "right"; return '<button type="button" class="pd-ib pd-side" data-a="side" title="Move this column to the ' + (r ? "left" : "right") + ' side" aria-label="Move this column to the ' + (r ? "left" : "right") + ' side">' + (r ? "&#8676;" : "&#8677;") + "</button>"; };
+	function widths() {
+		root.classList.toggle("pd-right", PD.S.side === "right");
+		[["thW", "--pd-thw"], ["bmW", "--pd-bmw"]].forEach(function (q) { if (PD.S[q[0]]) root.style.setProperty(q[1], PD.S[q[0]] + "px"); else root.style.removeProperty(q[1]); });
+	}
+	PD.flipSide = function () {
+		PD.S.side = PD.S.side === "right" ? "left" : "right"; PD.saveS(); widths(); if (PD.renderBookmarks) PD.renderBookmarks();
+		[].forEach.call(root.querySelectorAll("#pd-thumbs .pd-side"), function (b) { b.outerHTML = PD.sideBtn(); });
+	};
+	$("pd-thumbs").addEventListener("click", function (e) { if (e.target.closest(".pd-side")) { e.stopPropagation(); PD.flipSide(); } }, true);
+	[["pd-thgrip", "pd-thumbs", "thW"], ["pd-bmgrip", "pd-bm", "bmW"]].forEach(function (q) {
+		var g = $(q[0]), col = $(q[1]), key = q[2];
+		function set(w) { PD.S[key] = w ? Math.round(Math.max(key === "thW" ? 84 : 150, Math.min(root.clientWidth * 0.5, w))) : 0; widths(); room(); }
+		function done() { PD.saveS(); PD.emit("room"); if (key === "thW" && PD.redrawThumbs) PD.redrawThumbs(); }
+		drag(g, function (e) { var r = col.getBoundingClientRect(); set(PD.S.side === "right" ? r.right - e.clientX : e.clientX - r.left); }, done, function () { set(0); });
+		keys(g, function (x) { if (x) { set(col.offsetWidth + x * 16 * (PD.S.side === "right" ? -1 : 1)); done(); } });
+	});
+	widths(); barOf(first); cut();
+})();
+
+/* MES PDF Editor: the same PDF in a second WINDOW ("Same PDF in a new window"; a second tab inside the editor is PD.dupTab in tabs.js). The windows talk over a
+   BroadcastChannel of this browser / this program: the new one (address #same=<id>) asks for the PDF and gets it from the one that has it, and every change after that
+   goes to the others as a snapshot (the same one Undo uses). Nothing is uploaded. Saving into the file is done by the window that opened the file. Uses PD. */
+(function () {
+	"use strict";
+	var PD = window.PD, M = PD.M, D = window.MESPdfDesk, ME = M.newId("w") + Math.random().toString(36).slice(2, 7), ch = null;
+	if (!window.BroadcastChannel) return;
+	function post(k, share, o) { if (ch) ch.postMessage(Object.assign({ k: k, s: share, from: ME }, o)); }
+	function holder(share) { return PD.tabsOf(share)[0]; }
+	function srcs(d, from) { return d.srcs.slice(from || 0).map(function (s) { return { name: s.name, bytes: s.bytes }; }); }
+	function imgs(list) { var o = {}; Object.keys(list).forEach(function (k) { o[k] = { data: list[k].data, w: list[k].w, h: list[k].h }; }); return o; }
+	function snapOf(T) { return T.doc === PD.doc ? PD.snapshot() : T.hist.stack[T.hist.i]; }
+	PD.sameWindow = function () {
+		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit(); var d = PD.doc; if (!d.share) d.share = M.newId("s"); listen(); PD.tabsChanged();
+		if (D) return D.openSame(d.share, d.name).catch(function (e) { PD.toast("Could not open a window: " + e.message, 5000); });
+		// noopener: the new window starts empty (else it would also get this tab's list of open PDFs)
+		window.open(location.pathname + "#same=" + d.share, "_blank", "noopener,width=" + Math.round(Math.min(1100, screen.availWidth * 0.6)) + ",height=" + Math.round(screen.availHeight * 0.9));
+		PD.toast("What you change in one window shows in the other.", 3500);
+	};
+
+	/* ---------- telling the others ---------- */
+	var mute = false, told = {}, saving = {};
+	function tell() { var d = PD.doc; if (mute || !ch || !d || !d.share) return; var n = d._told == null ? d.srcs.length : d._told; post("edit", d.share, { snap: PD.snapshot(), at: n, srcs: srcs(d, n), images: imgs(PD.images), dirty: PD.dirty, name: d.name }); d._told = d.srcs.length; told[d.share] = PD.dirty; }
+	PD.on("history", tell);
+	var st0 = PD.status; PD.status = function () { st0.apply(PD, arguments); var d = PD.doc; if (!mute && ch && d && d.share && told[d.share] !== PD.dirty + d.name) { told[d.share] = PD.dirty + d.name; post("state", d.share, { dirty: PD.dirty, name: d.name }); } };
+	PD.sameBye = function (d) { if (d.share) post("bye", d.share); };
+	window.addEventListener("blur", function () { if (ch && PD.doc && PD.doc.share && PD.isEditing()) PD.endEdit(); });   // going over to the other window: what you typed goes along
+	PD.sameAsk = function (d) { listen(); post("hi", d.share, { have: d.srcs.length }); };   // after a refresh: did the other window go on without us?
+
+	/* ---------- hearing from them ---------- */
+	async function take(T, m) {
+		var d = T.doc, add = m.srcs || []; for (var i = Math.max(0, d.srcs.length - (m.at || 0)); i < add.length; i++) d.srcs.push(await PD.loadSource(add[i].bytes, add[i].name)); d._told = d.srcs.length;
+		Object.keys(m.images || {}).forEach(function (k) { if (!T.images[k]) T.images[k] = m.images[k]; }); if (m.name) d.name = m.name;
+		mute = true;
+		try {
+			told[d.share] = m.dirty + d.name;
+			if (d === PD.doc) { if (m.snap !== PD.snapshot()) { if (PD.isEditing()) PD.endEdit(); PD.hist.push(m.snap); PD.restore(m.snap); } PD.dirty = m.dirty; PD.status(); }
+			else { var q = JSON.parse(m.snap); d.pages = q.pages.map(function (p) { p.proxy = p.blank ? null : d.srcs[p.src].proxies[p.index]; return p; }); d.bms = q.bms || []; T.hist.push(m.snap); PD.tabsOf(d.share).forEach(function (x) { x.dirty = m.dirty; x.name = d.name; }); PD.tabsChanged(); }
+		} finally { mute = false; }
+	}
+	var joining = null, line = Promise.resolve();
+	async function hear(m) {
+		var T = holder(m.s), d = T && T.doc;
+		if (m.k === "doc" && m.to === ME && joining && joining.s === m.s) { var j = joining; joining = null; return j.got(m); }
+		if (m.k === "ack" && m.to === ME && saving[m.s]) return saving[m.s].ack(); if (m.k === "done" && m.to === ME && saving[m.s]) return saving[m.s].done(m);
+		if (!d) return;
+		if (m.k === "hi") { var snap = snapOf(T); if (!snap) return; if (m.have != null) post("edit", m.s, { to: m.from, snap: snap, at: m.have, srcs: srcs(d, m.have), images: imgs(T.images), dirty: T.dirty, name: d.name }); else post("doc", m.s, { to: m.from, name: d.name, srcs: srcs(d), snap: snap, images: imgs(T.images), bmFrom: d.bmFrom || null, bm0: d.bm0 || null, cur: T.cur, dirty: T.dirty }); return; }
+		if (m.k === "edit" && (!m.to || m.to === ME)) return take(T, m);
+		if (m.k === "state") { mute = true; try { told[m.s] = m.dirty + m.name; d.name = m.name; PD.tabsOf(m.s).forEach(function (x) { x.dirty = m.dirty; x.name = m.name; }); if (d === PD.doc) { PD.dirty = m.dirty; PD.status(); } PD.tabsChanged(); } finally { mute = false; } return; }
+		if (m.k === "bye") { if (D && D.second) window.close(); return; }
+		if (m.k === "save" && (d.home || (PD.pickHome && !(D && D.second)))) { post("ack", m.s, { to: m.from }); save(m, d); }
+	}
+	async function save(m, d) { var ok = false; try { await PD.showDoc(d); ok = await PD.saveHome(!!m.as); } catch (e) { console.error(e); } post("done", m.s, { to: m.from, ok: !!ok, name: d.name }); }
+	function listen() { if (ch) return; ch = new BroadcastChannel("mes-pdf-same"); ch.onmessage = function (e) { var m = e.data; if (m && m.from !== ME) line = line.then(function () { return hear(m); }).catch(function (x) { console.error(x); }); }; }
+
+	/* Save pressed in a window that did not open the file: the one that did writes it. true = being done */
+	PD.saveOther = function (as) {
+		var d = PD.doc; if (!ch || !d || !d.joined || d.home) return false; if (saving[d.share]) return true;
+		var no = setTimeout(function () { delete saving[d.share]; d.joined = false; if (PD.pickHome) PD.saveHome(as); else PD.exportDialog(); }, 1200), ask = 0;   // that window is gone, or its PDF has no file of its own
+		saving[d.share] = { ack: function () { clearTimeout(no); ask = setTimeout(function () { PD.toast("The other window is saving it, or has a question for you there.", 5000); }, 2500); }, done: function (r) { clearTimeout(ask); delete saving[d.share]; PD.toast(r.ok ? "Saved " + r.name : "Not saved", 2500); } };
+		post("save", d.share, { as: !!as }); return true;
+	};
+
+	/* ---------- this IS the second window ---------- */
+	async function join(share) {
+		listen(); if (!D) history.replaceState(null, "", location.pathname + location.search); PD.busy(true, "Getting the PDF from the other window...");
+		var m = await new Promise(function (res) { joining = { s: share, got: res }; post("hi", share); setTimeout(function () { if (joining) { joining = null; res(null); } }, 15000); }); PD.busy(false);
+		if (!m) return PD.toast("The other window is closed, or it no longer has this PDF. Open the PDF here instead.", 7000);
+		await PD.openMade(m.name, async function () {
+			var list = []; for (var i = 0; i < m.srcs.length; i++) list.push(await PD.loadSource(m.srcs[i].bytes, m.srcs[i].name)); var q = JSON.parse(m.snap);
+			return { images: m.images || {}, dirty: m.dirty, snap: m.snap, doc: { name: m.name, share: share, joined: true, _told: list.length, srcs: list, bms: q.bms || [], bmFrom: m.bmFrom || undefined, bm0: m.bm0 || undefined, pages: q.pages.map(function (p) { p.proxy = p.blank ? null : list[p.src].proxies[p.index]; return p; }) } };
+		});
+		if (PD.doc) { told[share] = PD.dirty + PD.doc.name; PD.goPage(m.cur || 0); }
+	}
+	PD.sameInit = function () { var m = /^#same=([\w-]{4,40})$/.exec(location.hash); if (m) join(m[1]).catch(function (e) { PD.busy(false); console.error(e); PD.toast("Could not open it here: " + ((e && e.message) || e), 6000); }); };
+})();
+
 /* MES PDF Editor -- mes.fm/pdf (wiring: files, drag and drop, zoom, keyboard, window mode). The work is in core.js / tools.js / sign.js / export.js (global PD, helpers in lib.js as PDM). */
 (function () {
 	"use strict";
@@ -2372,14 +2628,14 @@
 		if (LO.fromQuery()) { var q0 = LO.fromQuery(); $("pd-link").value = q0; openLink(q0); }
 	}, function (e) { linkNote(e.message, true); PD.toast(e.message, 7000); });
 	/* drag and drop: a PDF opens, a picture is placed on the page under the pointer */
-	var view = $("pd-view"), depth = 0;
+	var view = $("pd-split"), depth = 0;
 	function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
 	view.addEventListener("dragenter", function (e) { if (hasFiles(e)) { depth++; view.classList.add("is-over"); } }); view.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) view.classList.remove("is-over"); });
 	view.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
 	view.addEventListener("drop", async function (e) {
 		depth = 0; view.classList.remove("is-over"); if (!hasFiles(e)) return; e.preventDefault(); var f = e.dataTransfer.files[0]; if (!f) return;
 		var pdfs = [].filter.call(e.dataTransfer.files, function (x) { return /pdf/i.test(x.type) || /\.pdf$/i.test(x.name); }); if (pdfs.length) return openFiles(pdfs);   // several PDFs dropped: one tab each
-		if (/^image\//.test(f.type) && PD.doc) { var pe = e.target.closest && e.target.closest(".pd-page"), p = (pe && PD.page(pe.dataset.id)) || PD.doc.pages[PD.cur], x = p.x0 + p.W / 2, y = p.y0 + p.H / 2; if (pe) { var r = pe.getBoundingClientRect(), pt = PD.vp(p).toPdf(e.clientX - r.left, e.clientY - r.top); x = pt[0]; y = pt[1]; } var im = await PD.loadImageFile(f); if (im) PD.placeImage(p, x, y, im.id, im.w, im.h, "img"); }
+		if (/^image\//.test(f.type) && PD.doc) { PD.activate(PD.paneOf(e.target)); var pe = e.target.closest && e.target.closest(".pd-page"), p = (pe && PD.page(pe.dataset.id)) || PD.doc.pages[PD.cur], x = p.x0 + p.W / 2, y = p.y0 + p.H / 2; if (pe) { var r = pe.getBoundingClientRect(), pt = PD.vp(p).toPdf(e.clientX - r.left, e.clientY - r.top); x = pt[0]; y = pt[1]; } var im = await PD.loadImageFile(f); if (im) PD.placeImage(p, x, y, im.id, im.w, im.h, "img"); }
 	});
 	document.addEventListener("paste", async function (e) {
 		if (!PD.doc || PD.isEditing() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; var cd = e.clipboardData, f = null; if (cd && cd.files) for (var i = 0; i < cd.files.length; i++) if (/^image\//.test(cd.files[i].type)) { f = cd.files[i]; break; }
@@ -2392,8 +2648,8 @@
 	PD.on("sel", function () { var a = PD.selAnnot(); $("pd-st-sel").textContent = a ? "Selected: " + a.t : ""; });
 	/* zoom */
 	$("pd-zin").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, 1)); }; $("pd-zout").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, -1)); }; $("pd-zoom").onclick = function () { var z = PD.fitWidth(); if (!z) return; if (Math.abs(PD.zoom - z) < 0.01) PD.setZoom(1); else { PD.setZoom(z); PD.fitMode = true; } };
-	view.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || !PD.doc) return; e.preventDefault(); PD.setZoom(PD.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX, y: e.clientY }); }, { passive: false });
-	var scrollT; view.addEventListener("scroll", function () { clearTimeout(scrollT); scrollT = setTimeout(PD.trackCurrent, 80); PD.detailSoon(); });
+	view.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || !PD.doc) return; e.preventDefault(); PD.activate(PD.paneOf(e.target)); PD.setZoom(PD.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX, y: e.clientY }); }, { passive: false });
+	PD.on("scroll", function (v) { clearTimeout(v.scrollT); v.scrollT = setTimeout(function () { if (!v.dead) PD.inPane(v, PD.trackCurrent); }, 80); PD.detailSoon(); });
 	var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(refit, 200); });
 	/* page list and window mode */
 	function showThumbs() { var on = PD.thumbsOn(); $("pd-thumbbtn").setAttribute("aria-pressed", String(on)); $("pd-thumbs").classList.toggle("is-off", !on || !PD.doc); }
@@ -2438,21 +2694,21 @@
 	$("pd-print").onclick = function () { PD.printPdf(); }; $("pd-export").onclick = function () { PD.exportDialog(); };
 	PD.fitMode = true; var oz = PD.setZoom; PD.setZoom = function (z) { PD.fitMode = false; oz.apply(PD, arguments); };
 	// a refit (window mode, width mode, sidebar, resize) keeps the zoom in 'fit width' mode; only the person's own zoom choice turns it off
-	function refit() { if (!PD.doc || !PD.fitMode) return; var z = PD.fitWidth(); if (z && Math.abs(z - PD.zoom) > 0.01) { oz.call(PD, z); PD.fitMode = true; } }
+	function refit() { if (PD.doc) PD.eachPane(function () { if (!PD.fitMode) return; var z = PD.fitWidth(); if (z && Math.abs(z - PD.zoom) > 0.01) { oz.call(PD, z); PD.fitMode = true; } }); }
 	/* keyboard */
 	document.addEventListener("keydown", function (e) {
 		if (!PD.doc && !(e.ctrlKey || e.metaKey)) return; var t = e.target, typing = t && /INPUT|TEXTAREA|SELECT/.test(t.tagName); if (typing || PD.isEditing() || !$("pd-modal").hidden) { if (e.key === "Escape" && !$("pd-modal").hidden) PD.closeDialog(); return; }
 		var k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
 		if (mod && k === "z") { e.preventDefault(); e.shiftKey ? PD.redo() : PD.undo(); return; } if (mod && k === "y") { e.preventDefault(); PD.redo(); return; }
-		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (cloud && cloud.save(PD.doc)) return; if (PD.doc && (PD.doc.home || PD.pickHome)) { PD.saveHome(); return; } PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
+		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && e.code === "KeyS" && e.altKey === e.shiftKey) { /* Save = Ctrl / Cmd + S, Save as = Ctrl / Cmd + Alt + Shift + S; Cmd + Shift + S belongs to MES Screenshot */ e.preventDefault(); PD.endEdit(); if (!PD.doc) return; if (PD.saveOther && PD.saveOther(e.shiftKey)) return; if (!e.shiftKey && cloud && cloud.save(PD.doc)) return; if (PD.pickHome || (PD.doc.home && !e.shiftKey)) { PD.saveHome(e.shiftKey); return; } PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
-		if (k === "+" || k === "=") { PD.setZoom(M.zoomStep(PD.zoom, 1)); return; } if (k === "-") { PD.setZoom(M.zoomStep(PD.zoom, -1)); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
+		if (k === "+" || k === "=") { PD.setZoom(M.zoomStep(PD.zoom, 1)); return; } if (k === "-") { PD.setZoom(M.zoomStep(PD.zoom, -1)); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (/^[1-4]$/.test(k) && !e.altKey) { PD.setSplit(["1", "2h", "2v", "4"][k - 1]); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
 		if (!PD.isReading()) PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
 	});
 	/* the width mode (Standard / Wide / Theatre), the sidebar and Full window all change the room: keep a fit-to-width zoom fitted */
-	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); }
+	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); PD.on("panes", function () { if (ra && ra.v && ra.v.dead && window.MESReadAloud) window.MESReadAloud.stop(); }); }
 	/* ---- read aloud: the MES Read Aloud engine (main_js/site-read-aloud.js, the browser extension's reader) reads the PDF's own text.
 	   Each page gets an invisible text layer (one span per line, from pdf.js getTextContent grouped by PDM.groupText), laid out at zoom 1
 	   and scaled with the page, so the word being read is highlighted on the page itself. Reading starts at the page you are on. Text you
@@ -2464,12 +2720,15 @@
 		return p._lines;
 	}
 	async function textLayer(p) {
-		var el = PD.pageEl(p); if (!el || p.blank || !p.proxy) return 0;
+		var pn = PD.pane(); if (!PD.pageEl(p) || p.blank || !p.proxy) return 0;
+		if (!p._lines) await pageLines(p);
+		return pn.dead ? 0 : PD.inPane(pn, function () { return layerOf(p); });
+	}
+	function layerOf(p) {
+		var el = PD.pageEl(p); if (!el) return 0;
 		var tl = el.querySelector(".pd-tl");
 		if (!tl || tl._key !== (p.rot0 + p.rot)) {
 			if (tl) tl.remove();
-			await pageLines(p);
-			el = PD.pageEl(p); if (!el) return 0; tl = el.querySelector(".pd-tl"); if (tl && tl._key === (p.rot0 + p.rot)) { tl.style.transform = "scale(" + PD.zoom + ")"; return tl.childNodes.length; } if (tl) tl.remove();
 			var vp = PD.vp(p, 1); tl = document.createElement("div"); tl.className = "pd-tl"; tl._key = p.rot0 + p.rot;
 			tl.style.width = vp.width + "px"; tl.style.height = vp.height + "px"; tl.setAttribute("aria-hidden", "false");
 			var q = (p.rot0 + p.rot) % 180 === 90;
@@ -2493,16 +2752,15 @@
 	PD.tlKeep = { read: [], find: [] };
 	function tlSweep() {
 		if (!PD.doc) return; var keep = PD.tlKeep.read.concat(PD.tlKeep.find);
-		document.querySelectorAll("#pd-pages .pd-tl").forEach(function (tl) {
-			var el = tl.parentNode, p = null; for (var i = 0; i < PD.doc.pages.length; i++) if (PD.pageEl(PD.doc.pages[i]) === el) { p = PD.doc.pages[i]; break; }
-			if (!p || (!p._rendered && keep.indexOf(p) < 0)) tl.remove();
-		});
+		PD.eachPane(function (v) { v.pages.querySelectorAll(".pd-tl").forEach(function (tl) {
+			var p = PD.page(tl.parentNode.dataset.id); if (!p || (!PD.isDrawn(p) && keep.indexOf(p) < 0)) tl.remove();
+		}); });
 	}
 	var sweepT = 0; PD.tlSweep = function () { clearTimeout(sweepT); sweepT = setTimeout(tlSweep, 400); };
 	PD.on("rendered", PD.tlSweep);
-	PD.on("layout", function () { if (PD.doc) PD.doc.pages.forEach(function (p) { var el = PD.pageEl(p), tl = el && el.querySelector(".pd-tl"); if (tl) { if (tl._key !== (p.rot0 + p.rot)) tl.remove(); else tl.style.transform = "scale(" + PD.zoom + ")"; } }); });
+	PD.on("layout", function () { if (PD.doc) PD.eachPane(function (v) { v.pages.querySelectorAll(".pd-tl").forEach(function (tl) { var p = PD.page(tl.parentNode.dataset.id); if (!p || tl._key !== (p.rot0 + p.rot)) tl.remove(); else tl.style.transform = "scale(" + PD.zoom + ")"; }); }); });
 	function startPage() {
-		var p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)], v = $("pd-view").getBoundingClientRect();
+		var p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)], v = PD.view().getBoundingClientRect();
 		if (PD.doc) for (var i = 0; i < PD.doc.pages.length; i++) { var el = PD.pageEl(PD.doc.pages[i]); if (el && el.getBoundingClientRect().bottom > v.top + 40) { p = PD.doc.pages[i]; break; } }
 		return Math.max(0, PD.doc.pages.indexOf(p));
 	}
@@ -2519,9 +2777,10 @@
 		}
 		return { pages: got, next: i };
 	}
+	function raIn(fn) { return PD.inPane(ra && ra.v && !ra.v.dead ? ra.v : PD.active(), fn); }   // it stays in the view where it was started
 	async function raUse(w) {
 		var old = PD.tlKeep.read; PD.tlKeep.read = w.pages; ra.next = w.next; var n = 0;
-		for (var j = 0; j < w.pages.length; j++) n += await textLayer(w.pages[j]);
+		for (var j = 0; j < w.pages.length; j++) n += await raIn(function () { return textLayer(w.pages[j]); });
 		if (old.length) tlSweep();
 		for (var k = w.next; k < Math.min(PD.doc.pages.length, w.next + RA_MAXP); k++) { var p = PD.doc.pages[k]; if (!p.blank && p.proxy && !p._lines) pageLines(p); }   // read ahead, no DOM
 		return n;
@@ -2532,9 +2791,9 @@
 			if (!ra) {   // the header's speaker button: start from the drawn pages from the one in view on (they already have their layer); more follows
 				var from = startPage(), got = [];
 				for (var i = from; i < PD.doc.pages.length && got.length < RA_MAXP; i++) { var pg = PD.doc.pages[i], e = PD.pageEl(pg); if (e && e.querySelector(".pd-tl")) got.push(pg); else if (got.length) break; }
-				ra = { next: got.length ? PD.doc.pages.indexOf(got[got.length - 1]) + 1 : from }; PD.tlKeep.read = got;
+				ra = { v: PD.pane(), next: got.length ? PD.doc.pages.indexOf(got[got.length - 1]) + 1 : from }; PD.tlKeep.read = got;
 			}
-			return PD.tlKeep.read.map(function (p) { var el = PD.pageEl(p); return el && el.querySelector(".pd-tl"); }).filter(Boolean);
+			return raIn(function () { return PD.tlKeep.read.map(function (p) { var el = PD.pageEl(p); return el && el.querySelector(".pd-tl"); }).filter(Boolean); });
 		},
 		start: function () { return null; },
 		more: async function () {
@@ -2549,7 +2808,7 @@
 		if (!PD.doc) { PD.toast("Open a PDF first"); return; }
 		if (window.MESReadAloud && window.MESReadAloud.isActive && window.MESReadAloud.isActive()) { window.MESReadAloud.toggle(); return; }
 		if (raLoading) return; raLoading = true; raBtn.setAttribute("aria-busy", "true");
-		ra = { next: 0 }; var n = 0, from = startPage();
+		ra = { next: 0, v: PD.active() }; var n = 0, from = startPage();
 		while (from < PD.doc.pages.length && !n) { var w = await raWindow(from); if (!w.pages.length) { from = w.next; if (w.next >= PD.doc.pages.length) break; continue; } n = await raUse(w); from = w.next; }
 		if (!n) { ra = null; PD.tlKeep.read = []; raLoading = false; raBtn.removeAttribute("aria-busy"); PD.toast(startPage() > 0 ? "No text to read from this page on. Scroll up to read earlier pages." : "This PDF has no text to read: it is probably a scan (pictures of pages). mes.fm/image-to-text can read text from a picture.", 6000); return; }
 		var go = function () { raLoading = false; raBtn.removeAttribute("aria-busy"); if (window.MESReadAloud) window.MESReadAloud.read(); };
@@ -2604,8 +2863,8 @@
 	function measure() {
 		var w = root.clientWidth || window.innerWidth, wh = window.innerHeight, c = w < 700 || wh < 560, n = c && w < 620 && wh > w * 0.9;
 		root.classList.toggle("pd-narrow", n);
-		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
-		showThumbs(); applyH(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
+		if (c === compact) { if (PD.splitFit) PD.splitFit(); return; } compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
+		showThumbs(); applyH(); if (PD.splitFit) PD.splitFit(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
 	}
 	// on a phone, bring the whole editor into view right under the site's floating bar when a PDF opens
 	PD.on("open", function () { if (PD.switching || !root.classList.contains("pd-compact") || root.classList.contains("pd-win")) return; var nav = document.getElementById("compact-nav"), off = nav ? Math.max(nav.offsetHeight, 52) : 0; window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - off - 4), behavior: "smooth" }); });
@@ -2623,6 +2882,6 @@
 	grip.addEventListener("dblclick", function () { PD.S[root.classList.contains("pd-compact") ? "hM" : "h"] = 0; PD.saveS(); applyH(); refit(); });
 	grip.addEventListener("keydown", function (e) { var d = e.key === "ArrowDown" ? 40 : e.key === "ArrowUp" ? -40 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); var key = root.classList.contains("pd-compact") ? "hM" : "h", h = Math.max(320, root.offsetHeight + d); PD.S[key] = h; PD.saveS(); applyH(); });
 	PD.tabsInit({ refit: refit, isWin: function () { return root.classList.contains("pd-win"); }, toggleWin: function (auto) { toggleWin(auto); } });
-	PD.homeInit(); PD.openInInit();
+	PD.homeInit(); PD.openInInit(); if (PD.sameInit) PD.sameInit();
 	PD.status();
 })();
