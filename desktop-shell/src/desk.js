@@ -229,7 +229,7 @@
 			});
 			/* keys that belong to the menu: the page must not also act on them (the menu still gets the key when the page leaves it alone) */
 			var own = new RegExp("^[" + (a.menuKeys || "sopwn") + "]$", "i");
-			window.addEventListener("keydown", function (e) { if ((B.mac ? e.metaKey && !e.ctrlKey : e.ctrlKey) && !e.altKey && own.test(e.key)) e.stopImmediatePropagation(); }, true);
+			window.addEventListener("keydown", function (e) { if ((B.mac ? e.metaKey && !e.ctrlKey : e.ctrlKey) && (!e.altKey && own.test(e.key) || e.altKey && e.shiftKey && e.code === "KeyS")) e.stopImmediatePropagation(); }, true);
 			setInterval(report, 700); ["input", "click", "keyup"].forEach(function (t) { document.addEventListener(t, function () { clearTimeout(report.t); report.t = setTimeout(report, 60); }, true); });
 			return Promise.resolve(a.start ? a.start() : null).then(function () { report(); return call("ready"); });
 		}

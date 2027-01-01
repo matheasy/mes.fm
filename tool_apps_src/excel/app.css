@@ -193,6 +193,16 @@ html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the f
 #xl .xl-fh { position: absolute; width: 9px; height: 9px; background: var(--xl-selb); border: 1px solid var(--xl-cell); box-sizing: border-box; z-index: 5; cursor: crosshair; touch-action: none; }
 #xl .xl-edhl { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(14.2px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; pointer-events: none; }
 #xl .xl-ed.xl-ed--hl { background: transparent; color: transparent; caret-color: var(--xl-ink); z-index: 6; }
+#xl .xl-edhl span { font: inherit; letter-spacing: inherit; word-spacing: inherit; line-height: inherit; }   /* the site's reset gives every span Helvetica: the letters then stood beside the cursor */
+#xl .xl-ed, #xl .xl-edhl { font-kerning: none; font-variant-ligatures: none; }
+#xl .xl-tm { max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; }
+#xl .xl-tms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #xl .xl-tms button { font: inherit; font-weight: 600; min-height: 38px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; cursor: pointer; }
+#xl .xl-tms button[aria-pressed="true"] { border-color: var(--xl-acc); box-shadow: 0 0 0 1px var(--xl-acc); }
+#xl .xl-tmg { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; } #xl .xl-tm .xl-tmn { margin: 0; font-weight: 400; } #xl .xl-tmn span { display: block; font-size: 13px; color: var(--xl-mute); margin-bottom: 3px; }
+#xl .xl-tm .xl-tmn input { font-weight: 400; width: 100%; box-sizing: border-box; font-family: inherit; font-size: 16px; padding: 7px 8px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; }
+@media (max-width: 420px) { #xl .xl-tmg { grid-template-columns: 1fr 1fr; } }
+#xl .xl-tmr { margin: 12px 0 8px; font-size: 17px; color: var(--xl-ink); } #xl .xl-tmr b { color: inherit; }
+#xl .xl-tm .xl-tmo { display: flex; gap: 8px; font-weight: 400; align-items: baseline; margin: 7px 0; font-size: 14.5px; color: var(--xl-ink); cursor: pointer; } #xl .xl-tmo span, #xl .xl-tmo b { color: inherit; } #xl .xl-tmo small { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--xl-mute); overflow-wrap: anywhere; }
 html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-tfb { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; padding: 0; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.92); color: #333; border-radius: 3px; font-size: 10px; line-height: 15px; cursor: pointer; z-index: 3; }
 #xl .xl-tfb.is-on { background: #fff3c4; }

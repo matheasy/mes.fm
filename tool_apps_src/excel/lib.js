@@ -140,8 +140,8 @@
 	// a typed time like Excel reads it: 9:00 AM, 5:14 pm, 17:33:05, 7:45, 0:30.5 -> a fraction of a day with a time format
 	// (over 24 hours, e.g. 25:30, is a duration: [h]:mm)
 	function parseTimeText(s) {
-		var m = /^\s*(\d{1,4}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?\s*(?:([AaPp])\.?\s?[Mm]\.?)?\s*$/.exec(s);
-		if (!m) return null;
+		var m = /^\s*(\d{1,4}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?\s*(?:([AaPp])(?:\.?\s?[Mm]\.?)?)?\s*$/.exec(s) || /^\s*(\d{1,2})(?=\s*[AaPp])()()\s*([AaPp])\.?[Mm]\.?\s*$/.exec(s);   // also "4 PM" and "4:20 p"
+		if (!m) return null; if (m[3] === "") m[3] = null;
 		var h = +m[1], mi = +m[2], se = m[3] != null ? +m[3] : 0, ap = m[4] ? m[4].toUpperCase() : "";
 		if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (ap === "P" ? 12 : 0); }
 		var v = (h * 3600 + mi * 60 + se) / 86400, sec = m[3] != null;
@@ -165,6 +165,9 @@
 		if (dt) return dt;
 		var tm = parseTimeText(s);
 		if (tm) return tm;
+		// a date with a time behind it: 12/31/2026 4:20 PM, 2026-12-31 16:20
+		var both = /^(.*\d),?(?:\s+|T)(\d{1,2}(?::\d.*|\s*[AaPp]\.?[Mm]\.?))$/.exec(s.trim());
+		if (both && (dt = parseDateText(both[1])) && (tm = parseTimeText(both[2])) && tm.v < 1) return { t: "n", v: dt.v + tm.v, z: dt.z + " " + tm.z, date: true, clock: true };
 		var n = parseNumberText(s);
 		if (n) return n.pct ? { t: "n", v: n.v, z: "0%" } : { t: "n", v: n.v };
 		return { t: "s", v: s };
@@ -385,11 +388,11 @@
 	var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 	function ymdSerial(y, m, d) { var t = Date.UTC(y, m - 1, d); var s = (t - Date.UTC(1899, 11, 30)) / 864e5; return s < 61 ? s - 1 : s; }
 	function timeText(t) {
-		var m = /^(\d{1,2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*([ap]\.?m\.?)?$/i.exec(t);
+		var m = /^(\d{1,4}):(\d{2})(?::(\d{2}(?:\.\d+)?))?\s*([ap](?:\.?m\.?)?)?$/i.exec(t) || /^(\d{1,2})()()\s*([ap]\.?m\.?)$/i.exec(t);
 		if (!m) return null;
 		var h = +m[1], mi = +m[2], se = m[3] ? +m[3] : 0;
 		if (m[4]) { if (h > 12) return null; var pm = /^p/i.test(m[4]); if (h === 12) h = 0; if (pm) h += 12; }
-		if (h > 23 || mi > 59 || se >= 60) return null;
+		if (mi > 59 || se >= 60) return null;   // "25:00" is a length of time, like in Excel
 		return (h * 3600 + mi * 60 + se) / 86400;
 	}
 	function dateText(t) {

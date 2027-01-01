@@ -24,6 +24,9 @@ var bd = N.bounds(P, {}); ok(bd.w === 110 && bd.h >= 60, "bounds");
 var sel = N.lassoPick(P, [-5, -5, 30, -5, 30, 5, -5, 5], {}); eq(sel.ink.length, 1, "lasso ink"); eq(sel.blocks.length, 0, "lasso no block");
 eq(N.turnPts([10, 0, .5, 0, 0, 1], 0, 0, 90), [0, 10, .5, 0, 0, 1], "turn: a quarter to the right"); eq(N.turnPts(N.turnPts([3, 7, 1], 2, 2, -90), 2, 2, 90), [3, 7, 1], "turn: there and back");
 eq([44, 46.9, 30.4, 179, -179, 270, 1].map(function (d) { return N.turnSnap(d); }), [44, 47, 30, 179, -179, -90, 1], "turn: every single degree, held nowhere"); eq([N.turnSnap(20, 15), N.turnSnap(-52, 15)], [15, -45], "turn: Shift = steps of 15");
+{ const px = (v, n) => Array(n).fill([v, v, v, 255]).flat(), A = N.turnedBox(10, 20, 100, 40, 0, 60, 40, true), B = N.turnedBox(10, 20, 100, 40, Math.PI / 2, 60, 40, true), D = N.turnedBox(50, 30, 20, 10, 0, 60, 35, false);
+	eq([N.isLight(px(255, 9).concat(px(0, 4))), N.isLight(px(30, 9).concat(px(255, 4))), N.isLight([])], [true, false, true], "a picture is light when most of it is"); eq([A.q, A.x, A.y, A.w, A.h], [[10, 20, 110, 20, 110, 60, 10, 60], 10, 20, 100, 40], "a picture's corners"); eq([B.x, B.y, B.w, B.h], [40, -10, 40, 100], "a turned picture's space");
+	eq([N.lightAt([A], 12, 22), N.lightAt([A], 9, 22), N.lightAt([B], 12, 22), N.lightAt([B], 60, -5), N.lightAt([A, D], 60, 35), N.lightAt([A, D], 20, 35), N.lightAt([], 1, 1)], [true, false, false, true, false, true, false], "which points lie on a light picture"); }
 eq(N.blockBox({ x: 0, y: 0, w: 100, h: 20, r: 90 }, 20), { x: 40, y: -40, w: 20, h: 100 }, "turn: the space a turned box takes"); eq(N.blockBox({ x: 5, y: 6, w: 100 }, 20), { x: 5, y: 6, w: 100, h: 20 }, "not turned: as it is");
 N.moveItems(P, sel, 5, 5); eq(P.ink[0].p.slice(0, 2), [5, 5], "move");
 eq(N.thin([0, 0, 1, 0.1, 0, 1, 0.2, 0, 1, 5, 0, 1, 6, 0, 1], 2), [0, 0, 1, 5, 0, 1, 6, 0, 1], "thin");

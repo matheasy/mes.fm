@@ -60,7 +60,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: Video Editor 1.2.0, Loudness 1.1.0, Calculators 1.1.0, Games 1.0.4, Ma; MES Sheets 1.0.8; "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2; Audio 1.1.0 and Video 1.1.0; Update notice in every program and every kind of copy; Versions rele...
+- `desktop-shell.md`: Save As key moved, tests with real keys; Video Editor 1.2.0, Loudness 1.1.0, Calculators 1.1.0, Games 1.0.4, Ma; MES Sheets 1.0.8; "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2; Audio 1.1.0 and Video 1.1.0; Update notice in every prog...
 - `dice-templates.md`: MES Dice Templates; `flips(t, top)`
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
@@ -73,7 +73,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: + opens the start screen as a tab; A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table column...
+- `excel.md`: Cursor beside a sign, times and dates in formulas; + opens the start screen as a tab; A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, a...
 - `expense-splitter.md`: MES Expense Splitter
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
@@ -154,7 +154,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`; Search work, 2026-12-31; Full screen, practice, order of places (owner's request, 2026-12-31)
 - `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First and second assists (A1, A2)
-- `notes.md`: Dark moon on the light toolbar; Delete a picture in a text: the cursor is where it was; Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed address no longer comes out twice; A recording kee...
+- `notes.md`: Automatic pen over light pictures in dark mode; Dark moon on the light toolbar; Delete a picture in a text: the cursor is where it was; Writing stays with the text when a script or a menu changes it; Right-click on a text in the program; Pause and sections explained on the page; A link on a typed ad...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -266,7 +266,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
 - `shared-mobile-apps.md`: Version in the update notice; `build-www.py` needs Pillow; A page's CSS in the app builds; Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Phot...
-- `shared-page-scripts.md`: "?" window: how to use + changeable keys; Text on a graph; Colour panel; `main_js/eq-view.js`; Symbol window; `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descripti...
+- `shared-page-scripts.md`: Save keys, and the keys of MES Screenshot; "?" window: how to use + changeable keys; Text on a graph; Colour panel; `main_js/eq-view.js`; Symbol window; `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool...
 - `shared-ride-kit.md`: `tool_apps_src/ride-kit/scene.js`
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen

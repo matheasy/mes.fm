@@ -64,6 +64,7 @@
 						<button type="button" role="menuitem" data-ins="chart:pie"><b>Pie chart</b></button>
 						<button type="button" role="menuitem" data-ins="chart:scatter"><b>Scatter chart</b><small>first column = x</small></button>
 						<button type="button" role="menuitem" data-ins="chart:area"><b>Area chart</b></button>
+						<button type="button" role="menuitem" data-ins="time"><b>Add or subtract time&hellip;</b><small>1 hour before 4:20 PM, 30 days after a date: for the selected cells, no formula needed</small></button>
 						<button type="button" role="menuitem" data-ins="symbol"><b>&#937; Symbols</b><small>&ge; &le; &ne; &pi; &rarr; and more, into the cell or formula bar</small></button>
 						<button type="button" role="menuitem" data-ins="fill-down"><b>Fill down</b><small>Ctrl+D (drag the square at the corner of a selection to fill)</small></button>
 						<button type="button" role="menuitem" data-ins="fill-right"><b>Fill right</b><small>Ctrl+R</small></button>
@@ -192,7 +193,7 @@
 				<div class="xl-scroll" id="xl-scroll" tabindex="0" role="grid" aria-label="Spreadsheet cells" aria-readonly="false">
 					<div class="xl-sizer" id="xl-sizer"><div class="xl-cells" id="xl-cells"></div><div class="xl-objs" id="xl-objs"></div></div>
 				</div>
-				<textarea class="xl-ed" id="xl-ed" hidden spellcheck="false" aria-label="Edit cell"></textarea>
+				<textarea class="xl-ed" id="xl-ed" hidden spellcheck="false" rows="1" aria-label="Edit cell"></textarea>
 				<div class="xl-empty" id="xl-empty">
 					<div class="xl-drop" id="xl-drop" tabindex="0" role="button" aria-label="Open a spreadsheet">
 						<div class="xl-drop-ic" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>1</span><span></span><span></span><span>2</span><span></span><span></span></div>
@@ -242,6 +243,7 @@
 			<dl>
 				<dt>Is my spreadsheet uploaded anywhere?</dt><dd>No. The page and the open-source library that reads spreadsheets run in your browser. If you tick &ldquo;Remember files I open here&rdquo;, recent files and your unsaved edits are kept in this browser's own storage on this device, and you can forget them at any time.</dd>
 				<dt>What is kept when I save as .xlsx?</dt><dd>Every sheet with its values, formulas, number formats, cell styles, column widths, freeze panes, tables, charts, pictures, pivot tables and conditional formatting. If something of the file could not be kept (this can happen when you add or remove columns inside an Excel table), the page says so before it saves.</dd>
+				<dt>How do I add or subtract times and dates?</dt><dd>Click the cell with the time or date, then <b>Insert &#9662; &rsaquo; Add or subtract time</b> (it is also in the right-click menu). It shows the answer first and can write the formula for you. By hand, with 4:20 PM in A1: <code>=A1-TIME(1,0,0)</code> is one hour earlier, 3:20 PM; <code>=A1+TIME(0,45,0)</code> is 45 minutes later; <code>=A1-"1:30"</code> and <code>=A1+1/24</code> work too. Going back past midnight: <code>=MOD(A1-TIME(6,0,0),1)</code>. With dates, a whole number is days: <code>=A1+30</code> is 30 days later, <code>=B1-A1</code> is the number of days between two dates and <code>=EDATE(A1,1)</code> is one month later. To count days without a spreadsheet, use the <a href="/days-between-dates-calculator">Days Between Dates Calculator</a>.</dd>
 				<dt>Does saving a CSV change my data?</dt><dd>No. Cells you did not touch keep their exact text (such as 007 or 2026-06-15), and the file keeps its separator and line ends.</dd>
 				<dt>Why does a formula show a small corner mark?</dt><dd>It uses a function this page cannot calculate. It shows the value Excel saved in the file, which may be out of date after you change the cells it uses. Open the saved file in Excel, LibreOffice or Google Sheets to recalculate it.</dd>
 				<dt>Does it work on a phone?</dt><dd>Yes. Open a file from your Files app, scroll the grid with your finger, tap a cell to select it and tap it again (or press Edit) to change it.</dd>

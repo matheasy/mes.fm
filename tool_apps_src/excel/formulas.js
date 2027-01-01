@@ -465,7 +465,7 @@
 		M.DAYS = lift(function (b, a) { b = num(b); a = num(a); if (firstErr(a, b)) return firstErr(a, b); return Math.floor(b) - Math.floor(a); });
 		M.DAYS360 = lift(function (a, b, m) { a = num(a); b = num(b); if (firstErr(a, b)) return firstErr(a, b); return days360(Math.floor(a), Math.floor(b), m !== undefined && bool(m) === true); });
 		M.DATEVALUE = T1(function (s) { var d = X.dateText(txt(s)); return d == null ? VAL : Math.floor(d); });
-		M.TIMEVALUE = T1(function (s) { var t = txt(s).trim(), d = X.timeText(t); if (d == null) { var dd = X.dateText(t); if (dd == null) return VAL; d = dd - Math.floor(dd); } return d; });
+		M.TIMEVALUE = T1(function (s) { var t = txt(s).trim(), d = X.timeText(t); if (d == null) { var dd = X.dateText(t); if (dd == null) return VAL; d = dd; } return d - Math.floor(d); });
 		M.NETWORKDAYS = function (a) { var s = num(scalar(a[0])), e = num(scalar(a[1])); if (firstErr(s, e)) return firstErr(s, e); return networkdays(s, e, holidaySet(a[2]), weekendMask(1)); };
 		M["NETWORKDAYS.INTL"] = function (a) { var s = num(scalar(a[0])), e = num(scalar(a[1])); if (firstErr(s, e)) return firstErr(s, e); var w = weekendMask(a[2] === undefined ? 1 : scalar(a[2])); if (!w) return NUM; return networkdays(s, e, holidaySet(a[3]), w); };
 		M.WORKDAY = function (a) { var s = num(scalar(a[0])), d = num(scalar(a[1])); if (firstErr(s, d)) return firstErr(s, d); return workday(s, d, holidaySet(a[2]), weekendMask(1)); };

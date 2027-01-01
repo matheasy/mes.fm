@@ -2707,7 +2707,7 @@
 		if (!$("vd-modal").hidden) { if (k === "Escape") closeDialog(); return; }
 		if (mod && (k === "z" || k === "Z")) { e.preventDefault(); if (e.shiftKey) VE.redo(); else VE.undo(); return; }
 		if (mod && (k === "y" || k === "Y")) { e.preventDefault(); VE.redo(); return; }
-		if (mod && (k === "s" || k === "S")) { e.preventDefault(); saveProject(e.shiftKey); return; }
+		if (mod && (k === "s" || k === "S" || e.code === "KeyS")) { if (e.shiftKey !== e.altKey) return; e.preventDefault(); saveProject(e.shiftKey); return; }   // Save as = Ctrl+Alt+Shift+S; with only Shift or only Alt the keys are MES Screenshot's
 		if (mod && (k === "e" || k === "E")) { e.preventDefault(); openExport(); return; }
 		if (mod && (k === "i" || k === "I")) { e.preventDefault(); $("vd-file").click(); return; }
 		if (mod && !e.altKey && (k === "t" || k === "T")) { e.preventDefault(); if (e.repeat) return; if (e.shiftKey) VE.splitAll(); else VE.split(); return; }   // Camtasia's own keys on a Mac; a browser keeps them for its tabs, the programs don't

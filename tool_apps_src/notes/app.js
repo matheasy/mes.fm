@@ -594,8 +594,65 @@
 	function view(ctx) { ctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -scroll.scrollLeft * dpr, -scroll.scrollTop * dpr); }
 	function isDark() { return document.body.classList.contains("dark-mode") && !ui.light; }
 	function inkColor(c) { return c === "auto" ? (isDark() ? "#f2f2f2" : "#111111") : c; }
-	function strokeOn(ctx, s, pts, extra) {
-		var p = pts || s.p, n = p.length / 3, col = inkColor(s.c);
+	/* Dark mode: the automatic pen is white, but on a light picture (a page of a book, a scan) white can't be read. So the part of a
+	   line that lies on a light picture is drawn black, the rest white. Only how it is drawn: the notes keep "auto". The places of the
+	   pictures are measured when the page is drawn or changes, never while the pen moves. */
+	var pics = [], picSig = "", picLook = new WeakMap(), picRaf = 0, lookCv = null;
+	function lightPic(im) {
+		var k = picLook.get(im); if (k && k.src === im.src) return k.light;
+		var light = true;   /* a picture of another site can't be looked into: most are light */
+		try {
+			if (!lookCv) { lookCv = document.createElement("canvas"); lookCv.width = lookCv.height = 24; }
+			var x = lookCv.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#1e1f22"; x.fillRect(0, 0, 24, 24); x.drawImage(im, 0, 0, 24, 24);   /* see-through parts show the dark page */
+			light = N.isLight(x.getImageData(0, 0, 24, 24).data);
+		} catch (e) { lookCv = null; }
+		picLook.set(im, { src: im.src, light: light }); return light;
+	}
+	/* the pictures in a page's boxes, in the order they lie on each other: corners in page px, turned boxes too */
+	function picsUnder(box) {
+		var out = [];
+		box.querySelectorAll(".nt-blk img").forEach(function (im) {
+			if (!im.complete || !im.naturalWidth || !im.offsetWidth) return;
+			var bl = im.closest(".nt-blk"), x = 0, y = 0, w = im.offsetWidth, h = im.offsetHeight, e = im;
+			while (e && e !== bl) { x += e.offsetLeft + (e === im ? 0 : e.clientLeft); y += e.offsetTop + (e === im ? 0 : e.clientTop); e = e.offsetParent; }
+			if (!e) return;
+			if (im.classList.contains("nt-im")) { var f = Math.min(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * f, ih = im.naturalHeight * f; x += (w - iw) / 2; y += (h - ih) / 2; w = iw; h = ih; }
+			x += bl.offsetLeft + bl.clientLeft; y += bl.offsetTop + bl.clientTop;
+			var r = /rotate\((-?[\d.]+)deg/.exec(bl.style.transform), a = r ? r[1] * Math.PI / 180 : 0;
+			out.push(N.turnedBox(x, y, w, h, a, bl.offsetLeft + bl.offsetWidth / 2, bl.offsetTop + bl.offsetHeight / 2, lightPic(im)));
+		});
+		return out.some(function (p) { return p.light; }) ? out : [];
+	}
+	/* measured again; true = something is somewhere else now */
+	function findPics() {
+		pics = page && isDark() ? picsUnder(blocksEl) : [];
+		var k = JSON.stringify(pics), ch = k !== picSig; picSig = k; return ch;
+	}
+	function picsMoved() {
+		if (picRaf || !isDark()) return;
+		picRaf = requestAnimationFrame(function () { picRaf = 0; if (live) { setTimeout(picsMoved, 250); return; } if (findPics()) drawInkNow(); });
+	}
+	new MutationObserver(picsMoved).observe(blocksEl, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style", "src", "width", "height"] });
+	blocksEl.addEventListener("load", picsMoved, true);
+	function corners(ctx, q) { ctx.moveTo(q[0], q[1]); ctx.lineTo(q[2], q[3]); ctx.lineTo(q[4], q[5]); ctx.lineTo(q[6], q[7]); ctx.closePath(); }
+	function without(ctx, q) { ctx.beginPath(); ctx.rect(-1e6, -1e6, 3e6, 3e6); corners(ctx, q); ctx.clip("evenodd"); }
+	/* paint(colour) for the page, then for each picture under the line (b = the line's box) */
+	function inkOver(ctx, s, b, over, paint) {
+		var near = s.c === "auto" && over.length && isDark() ? over.filter(function (p) { return p.x <= b.x + b.w && p.y <= b.y + b.h && p.x + p.w >= b.x && p.y + p.h >= b.y; }) : over, col = inkColor(s.c);
+		if (!near.length || s.c !== "auto" || !isDark() || !near.some(function (p) { return p.light; })) { paint(col); return; }
+		ctx.save(); near.forEach(function (p) { without(ctx, p.q); }); paint(col); ctx.restore();
+		near.forEach(function (p, i) { ctx.save(); ctx.beginPath(); corners(ctx, p.q); ctx.clip(); near.slice(i + 1).forEach(function (o) { without(ctx, o.q); }); paint(p.light ? "#111111" : col); ctx.restore(); });
+	}
+	function colorAt(c, x, y) { return c === "auto" && pics.length && isDark() && N.lightAt(pics, x, y) ? "#111111" : inkColor(c); }
+	function ptsBox(all, i0, i1, pad) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (var i = i0 * 3; i < i1 * 3; i += 3) { x0 = Math.min(x0, all[i]); y0 = Math.min(y0, all[i + 1]); x1 = Math.max(x1, all[i]); y1 = Math.max(y1, all[i + 1]); } return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad }; }
+	function strokeOn(ctx, s, pts, extra, over) {
+		over = over || pics;
+		if (s.c !== "auto" || !over.length) { strokeIn(ctx, s, pts, extra, inkColor(s.c)); return; }
+		var all = extra ? (pts || s.p).concat(extra) : pts || s.p;
+		inkOver(ctx, s, ptsBox(all, 0, all.length / 3, s.s * 2), over, function (col) { strokeIn(ctx, s, pts, extra, col); });
+	}
+	function strokeIn(ctx, s, pts, extra, col) {
+		var p = pts || s.p, n = p.length / 3;
 		ctx.save();
 		if (s.k === "hl") { ctx.globalAlpha = 0.38; if (!isDark()) ctx.globalCompositeOperation = "multiply"; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.lineWidth = s.s; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (var j = 3; j < p.length; j += 3) ctx.lineTo(p[j], p[j + 1]); if (extra) for (var q = 0; q < extra.length; q += 3) ctx.lineTo(extra[q], extra[q + 1]); if (n === 1) ctx.lineTo(p[0] + 0.1, p[1]); ctx.stroke(); ctx.restore(); return; }
 		if (s.k === "laser") { ctx.shadowColor = "#ff2a2a"; ctx.shadowBlur = 10; }
@@ -620,7 +677,12 @@
 			ctx.stroke();
 		}
 	}
-	function penStyle(ctx, s) { var col = inkColor(s.c); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
+	/* a piece of the line being written */
+	function segsOn(ctx, s, all, i0, i1) {
+		ctx.lineCap = "round"; ctx.lineJoin = "round";
+		function paint(col) { ctx.strokeStyle = col; segs(ctx, s, all, i0, i1); }
+		if (s.c !== "auto" || !pics.length) paint(inkColor(s.c)); else inkOver(ctx, s, ptsBox(all, Math.max(0, i0 - 2), i1, s.s * 2), pics, paint);
+	}
 	var inkRaf = 0;
 	function drawInk() { if (inkRaf) return; inkRaf = requestAnimationFrame(function () { inkRaf = 0; drawInkNow(); }); }
 	/* The ink is drawn once into a cached band (the screen plus a margin around it) and scrolling only copies the right part
@@ -667,7 +729,7 @@
 		if (w > 0 && h > 0) ictx.drawImage(band.cv, sx, sy, w, h, 0, 0, w, h);
 		if (sel) { view(ictx); paintSelBox(); }
 	}
-	function drawInkNow() { band.ok = false; blitInk(); }
+	function drawInkNow() { band.ok = false; if (!live || !live.s) findPics(); blitInk(); }
 	scroll.addEventListener("scroll", function () { blitInk(); if (live || laser.length) drawLive(); else clearLive(); placeSelbar(); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(function () { layout(); drawInkNow(); }).observe(stage);
 	var wasDark = isDark();
@@ -810,7 +872,7 @@
 			cursorEl.className = "nt-cursor";
 			w = ui.tool === "eraser" ? Math.max(4, ui.es + 2) : ui.tool === "laser" ? 10 : Math.max(6, N.widthAt(p.s, drawing ? e.pressure : 0.5, ui.press) * ui.z);
 			cursorEl.style.width = cursorEl.style.height = w + "px";
-			cursorEl.style.background = ui.tool === "eraser" ? "rgba(255,255,255,0.6)" : ui.tool === "laser" ? "#ff2a2a" : inkColor(p.c);
+			cursorEl.style.background = ui.tool === "eraser" ? "rgba(255,255,255,0.6)" : ui.tool === "laser" ? "#ff2a2a" : pics.length && p.c === "auto" ? colorAt(p.c, (e.clientX - sr.left + scroll.scrollLeft) / ui.z, (e.clientY - sr.top + scroll.scrollTop) / ui.z) : inkColor(p.c);
 		}
 		cursorEl.style.left = (e.clientX - sr.left) + "px"; cursorEl.style.top = (e.clientY - sr.top) + "px"; cursorEl.hidden = false;
 		root.classList.toggle("nt-hidecur", !big && want);
@@ -946,7 +1008,7 @@
 		live.pred = live.raw ? [live.raw[0], live.raw[1], lpr] : [];
 		if (!trail && e.getPredictedEvents && live.raw) { var pe = e.getPredictedEvents(); if (pe.length) { var pq = toPage(pe[0], r); if (Math.hypot(pq.x - live.raw[0], pq.y - live.raw[1]) * ui.z < 8) live.pred.push(pq.x, pq.y, lpr); } }
 		drawLive(); showCursor(e, true);
-		if (trail) { try { inkTrail.updateInkTrailStartPoint(e, { color: inkColor(live.s.c), diameter: Math.max(1, N.widthAt(live.s.s, lpr, ui.press) * ui.z) }); } catch (x) { /* ignore */ } }
+		if (trail) { try { inkTrail.updateInkTrailStartPoint(e, { color: colorAt(live.s.c, pts[pts.length - 3], pts[pts.length - 2]), diameter: Math.max(1, N.widthAt(live.s.s, lpr, ui.press) * ui.z) }); } catch (x) { /* ignore */ } }
 	});
 	/* Low-latency ink (Edge and Chrome on Windows): the page draws the line up to the pen's latest position, then hands
 	   that point to the browser, which draws the last stretch to the pen tip itself, straight from the pen's newest input,
@@ -1008,11 +1070,11 @@
 			if (c.cv.width !== liveCv.width || c.cv.height !== liveCv.height) { c.cv.width = liveCv.width; c.cv.height = liveCv.height; }
 			else { lcx.setTransform(1, 0, 0, 1, 0, 0); lcx.clearRect(0, 0, c.cv.width, c.cv.height); }
 		}
-		if (m - 1 > c.n) { view(lcx); penStyle(lcx, s); segs(lcx, s, all, c.n, m - 1); c.n = m - 1; }
+		if (m - 1 > c.n) { view(lcx); segsOn(lcx, s, all, c.n, m - 1); c.n = m - 1; }
 		lctx.drawImage(c.cv, 0, 0);
-		view(lctx); lctx.save(); penStyle(lctx, s);
+		view(lctx); lctx.save();
 		var ext = live.pred && live.pred.length ? all.concat(live.pred) : all;
-		segs(lctx, s, ext, c.n, ext.length / 3);
+		segsOn(lctx, s, ext, c.n, ext.length / 3);
 		lctx.restore();
 	}
 	function drawLive() {
@@ -2489,7 +2551,7 @@
 		if (mod && e.key === "0" && !typing) { e.preventDefault(); zoomTo(1); return; }
 		if (mod && (e.key === "k" || e.key === "K") && editing()) { e.preventDefault(); $("nt-fmt").querySelector('[data-cmd="link"]').click(); return; }
 		if (mod && (e.key === "c" || e.key === "C") && sel && !typing) { e.preventDefault(); copySel(); return; }
-		if (mod && (e.key === "s" || e.key === "S")) { e.preventDefault(); flushAll().then(function () { if (api.cloud && api.cloud.linked && api.cloud.linked(api.cloudDoc())) api.cloud.save(api.cloudDoc()); else toast("Saved in this browser."); }); return; }
+		if (mod && !e.shiftKey && !e.altKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); flushAll().then(function () { if (api.cloud && api.cloud.linked && api.cloud.linked(api.cloudDoc())) api.cloud.save(api.cloudDoc()); else toast("Saved in this browser."); }); return; }
 		if (e.key === "Escape" && t && t.isContentEditable && t.closest(".nt-tx")) { e.preventDefault(); t.blur(); return; }
 		/* Huion / Wacom buttons send plain key presses (E = eraser while held). With a text box focused those used to type an "e"
 		   (or replace the selected words). While the pen is near the screen the eraser key is the pen button, not a letter. */
@@ -2622,7 +2684,7 @@
 		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; }, ask: ask,
 		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, blobDel: blobDel, kvGet: kvGet, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,
-		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
+		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, picsUnder: function (el) { return isDark() ? picsUnder(el) : []; }, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
 	api.paper = paper; api.openIn = openIn; api.editMath = editMath; api.eqHtml = eqHtml; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.stepBack = stepBack; api.zoomTo = zoomTo; api.editing = editing;
