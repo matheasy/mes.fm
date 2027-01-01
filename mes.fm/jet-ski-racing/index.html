@@ -360,6 +360,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#jt .js-bars {display:grid;grid-template-columns:auto 1fr;gap:3px 7px;padding:5px 10px 0;font-size:13px;align-items:center;} #jt .js-bars i {display:block;height:7px;border-radius:4px;background:linear-gradient(90deg,var(--js-sel) calc(var(--v) * 100%),var(--js-line) 0);}
 	#jt .js-seg {display:flex;gap:6px;margin:0 0 12px;} #jt .js-seg .js-b {flex:1 1 0;min-height:44px;padding:4px 6px;} #jt .js-res {width:100%;border-collapse:collapse;margin:6px 0 4px;} #jt .js-res td {padding:7px 6px;border-bottom:1px solid var(--js-line);font-size:16px;font-variant-numeric:tabular-nums;color:var(--js-ink) !important;background:none !important;} #jt .js-res tr.me td {font-weight:800;background:rgba(255,200,60,0.18) !important;} #jt .js-res td:last-child {text-align:right;} #jt .js-load {margin:auto;text-align:center;color:#fff;font-size:18px;font-weight:700;max-width:24em;line-height:1.5;}
 	@media (hover:hover) {#jt .js-c1:hover {border-color:var(--js-sel);}}
+	/* names, riders, the finder */
+	#jt .js-name {align-self:center;display:inline-flex;gap:8px;align-items:center;min-height:44px;border-radius:99px;padding:3px 16px 3px 8px;border:0;background:var(--js-hud);color:var(--js-hudink);font-size:15px;} #jt .js-face {width:36px;height:36px;border-radius:50%;display:inline-block;vertical-align:middle;margin:0 8px 0 0;object-fit:cover;background:var(--js-btn);} #jt .js-name .js-face {margin:0;}
+	#jt .js-o img {width:76px;height:76px;border-radius:12px;display:block;} #jt .js-hel {font-size:48px;line-height:76px;height:76px;} #jt .js-find {width:100%;font-size:16px;min-height:44px;margin:0 0 10px;} #jt .js-cups {grid-template-columns:repeat(auto-fit,minmax(220px,1fr));} #jt .js-cups .js-c1 canvas {height:78px;} #jt .js-cups small b {padding:0;font-size:13px;}
+	#jt .js-post {border:2px solid var(--js-line);border-radius:16px;padding:8px 12px;margin:10px 0 0;} #jt .js-lbk {flex-wrap:wrap;} #jt #js-lbfind {margin-top:0.6em;} #jt .is-low .js-menu {max-width:100%;} #jt .is-low .js-name {min-height:40px;}
+	#jt .js-c1 {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;} #jt .js-foot {position:sticky;bottom:calc(-12px - var(--js-b));z-index:2;background:var(--js-card);margin:0 -18px -18px;padding:10px 18px 16px;border-top:1px solid var(--js-line);} #jt .js-win.w {overflow:clip;} #jt .js-foot .js-seg {margin:0 0 8px;} #jt .is-thin .js-foot .js-seg .js-b {font-size:14px;padding:4px 3px;} #jt .is-low .js-foot {margin:0 -14px -12px;padding:8px 14px 10px;display:flex;gap:8px;flex-wrap:wrap;} #jt .is-low .js-foot .js-seg, #jt .is-low .js-foot .js-bs {flex:1 1 240px;margin:0 !important;}
+	/* a narrow phone: the brake does not lie on the steering pad */
+	#jt .is-thin:not(.is-low) .js-pad i {left:calc(10px + var(--js-l));} #jt .is-thin:not(.is-low) .js-pad b {left:calc(59px + var(--js-l));} #jt .is-thin:not(.is-low) .js-tb.bo {right:calc(12px + var(--js-r));} #jt .is-thin:not(.is-low) .js-tb.br {right:calc(115px + var(--js-r));width:60px;height:60px;}
 
 
 	@media print {
@@ -498,15 +505,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/jet-ski-racing" />            <meta property="og:title" content="MES Jet Ski Racing | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/jet-ski-racing/img/logo-big.png" />
-        <meta property="og:description" content="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download." />
+        <meta property="og:description" content="Free 3D jet ski racing game: real waves, jumps and flips, 10 courses, two cups, your avatar drives, online leaderboard. Keyboard, touch or gamepad." />
 
-        <meta name="description" content="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free 3D jet ski racing game: real waves, jumps and flips, 10 courses, two cups, your avatar drives, online leaderboard. Keyboard, touch or gamepad.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Jet Ski Racing">
-        <meta name="twitter:description" content="Free 3D jet ski racing game: real waves, jumps and flips, five courses, five rivals, speedboats too. Keyboard, touch or gamepad, no download.">
+        <meta name="twitter:description" content="Free 3D jet ski racing game: real waves, jumps and flips, 10 courses, two cups, your avatar drives, online leaderboard. Keyboard, touch or gamepad.">
         <meta name="twitter:image" content="https://mes.fm/jet-ski-racing/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Jet Ski Racing">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Jet Ski Racing", "url": "https://mes.fm/jet-ski-racing", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Race five rivals through a lagoon, a smuggler's cave, a neon harbour, a glacier and a storm. Gates and flips charge the boost. Four jet skis, two boats, a cup, and time trials with a ghost and a Hive leaderboard."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Jet Ski Racing", "url": "https://mes.fm/jet-ski-racing", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Ten courses: a lagoon, a smuggler's cave, a neon harbour, a glacier, a storm, a lake of pink trees, a red canyon, a jungle river, the northern lights and a volcano. Gates and flips charge the boost. Four jet skis, two boats, two cups, four levels, your own avatar as the driver, and time trials with a ghost and an online leaderboard."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -693,7 +700,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Jet Ski Racing: 3D Boat Racing on Real Waves</h1>                                        <p class="page-description">A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Race five rivals through a lagoon, a smuggler's cave, a neon harbour, a glacier and a storm. Gates and flips charge the boost. Four jet skis, two boats, a cup, and time trials with a ghost and a Hive leaderboard.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Jet Ski Racing: 3D Boat Racing on Real Waves</h1>                                        <p class="page-description">A free 3D jet ski and speedboat racing game in the browser. The water has real waves: they lift the hull, slow you down or push you on, and throw you into the air. Ten courses: a lagoon, a smuggler's cave, a neon harbour, a glacier, a storm, a lake of pink trees, a red canyon, a jungle river, the northern lights and a volcano. Gates and flips charge the boost. Four jet skis, two boats, two cups, four levels, your own avatar as the driver, and time trials with a ghost and an online leaderboard.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu js-root" id="jt">
 		<div class="js-tabs" role="tablist" aria-label="Jet Ski Racing sections">
@@ -718,11 +725,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</section>
 		<section id="js-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
 			<div class="tu-card">
-				<div class="js-lbtop"><div class="tu-seg" id="js-lbk" role="group" aria-label="Which course"></div><button type="button" class="tu-btn" id="js-lbref">↻ Refresh</button></div>
+				<div class="js-lbtop"><div class="tu-seg" id="js-lbb" role="group" aria-label="Which leaderboard"><button type="button" data-v="n" aria-pressed="true">Everybody</button><button type="button" data-v="h" aria-pressed="false">Hive</button></div><button type="button" class="tu-btn" id="js-lbref">↻ Refresh</button></div>
+				<div id="js-lbfind"></div>
+				<div class="tu-seg js-lbk" id="js-lbk" role="group" aria-label="Which course"></div>
 				<p class="js-sub" id="js-lbnote"></p>
 				<div id="js-lb"></div>
 			</div>
-			<div class="tu-card" style="margin-top:0.9em"><h2 class="js-h">Your Hive account</h2><div id="js-login"></div><p class="tu-note">Only time trials saved to Hive appear here, and only after mes.fm has driven the whole ride again from your moves and got exactly the same time. Races are not ranked, because the rivals change them.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="js-namecard"><h2 class="js-h">Your name</h2><div id="js-namebox"></div><p class="tu-note">After a time trial, press "Put it on the leaderboard". mes.fm drives the whole ride again from your moves and only accepts exactly the same time. Races are not ranked, because the rivals change them.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="js-hivecard" hidden><h2 class="js-h">Your Hive account</h2><div id="js-login"></div><p class="tu-note">Only time trials saved to Hive appear here, and only after mes.fm has driven the whole ride again from your moves and got exactly the same time. Races are not ranked, because the rivals change them.</p></div>
 		</section>
 		<div class="tu-toast" id="js-toast" role="status" aria-live="polite"></div>
 
@@ -739,13 +749,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Slipstream</dt><dd>Close behind another rider you go a little faster.</dd>
 				<dt>Other keys</dt><dd><kbd>C</kbd> camera, <kbd>B</kbd> look back, <kbd>P</kbd> pause, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window. A gamepad works too.</dd>
 			</dl>
-			<h3>The five courses</h3>
+			<h3>The ten courses</h3>
 			<dl id="js-courses"></dl>
 			<h3>Race, Cup and Time trial</h3>
-			<p><b>Race</b> is against five rivals at three levels. The <b>Cup</b> is all five courses in a row with points for every place. In a <b>Time trial</b> you are alone with the ghost of your own best ride, and you can put your time on the Hive leaderboard.</p>
+			<p><b>Race</b> is against five rivals at four levels, from Easy to Expert. A <b>Cup</b> is five courses in a row with points for every place: the Sun Cup, or the harder Star Cup. In a <b>Time trial</b> you are alone with the ghost of your own best ride, and you can put your time on the online leaderboard with a player name of your choice, or save it to Hive.</p>
+			<h3>Be yourself</h3>
+			<p>Press your name on the start screen to change it. Press <b>Rider</b> to choose who drives: a person you made in the <a href="/avatar">Avatar maker</a> sits on the craft with the same hair, hat and colours.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>It is slow on my device</dt><dd>The picture gets a little coarser by itself when a device cannot keep up. A smaller window also helps.</dd>
+				<dt>Do I need an account for the leaderboard?</dt><dd>No. Use a nickname, not your real name. On the leaderboard page you can take your times off again.</dd>
 				<dt>What does saving a time to Hive do?</dt><dd>It sends one small public message (a custom_json operation with the id mes_jetski) signed with your posting key through Hive Keychain. It holds your moves, so the time can be checked. It costs no HIVE and stays public for good.</dd>
 				<dt>Does it need the internet?</dt><dd>Yes, to start: the 3D part (three.js) is loaded from a public library server. After that only the leaderboard and the cloud need it.</dd>
 				<dt>Is there anything to buy?</dt><dd>No. All craft and courses are open from the start.</dd>
@@ -822,7 +835,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=6" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/game-kit.js?v=1" defer></script><script src="/jet-ski-racing/js/jet-ski-racing.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=6" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/game-kit.js?v=1" defer></script><script src="/main_js/arcade-names.js?v=1" defer></script><script src="/jet-ski-racing/js/jet-ski-racing.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

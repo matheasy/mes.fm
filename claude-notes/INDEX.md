@@ -121,7 +121,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default; Android note under the day chart
 - `iq-test.md`: MES IQ Test; `lib.js` and `bank.js` are copied byte for byte to `mes.fm/api/_iq-lib; Questions; Score; Server data (Upstash)
 - `iran-war-tracker.md`: MES Iran War Tracker
-- `jet-ski-racing.md`: MES Jet Ski Racing; Different from /hover-racer; Rules; Mirror; Water; Speed; Not offline; Boards; Testing without requestAnimationFrame; CSS
+- `jet-ski-racing.md`: MES Jet Ski Racing; Different from /hover-racer; Rules; Mirror; Water; Speed; Not offline; Boards; Testing without requestAnimationFrame; CSS; Ten courses, two cups, Expert; A new course; Scenery; The driver is an avatar; Names leaderboard
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
 - `keys.md`: MES Keys; Source; Build order; Crypto; Strict page; Google sign-in; Same origin; Reading keys; Hive; Hooks for the apps; Trying it locally; The apps; Which key is this, public keys, new or old; Locked but still showing the open vault (fixed 2026-12-29, js v4); Computer download link; Two-factor (own...
@@ -188,7 +188,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2
 - `reynolds-number-calculator.md`: Reynolds Number Calculator + Sum of Integers Calculator
-- `rock-rumble.md`: MES Rock Rumble; Source; Two arenas; Exact arithmetic; Levels are not ranked; Balance; Avatars; Rocks turn but the light does not; Debug; Icon and share picture
+- `rock-rumble.md`: MES Rock Rumble; Source; Two arenas; Exact arithmetic; Levels are not ranked; Balance; Avatars; Rocks turn but the light does not; Debug; Icon and share picture; Version 2; Teleport; Team play; Team play on localhost; Names leaderboard
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
 - `school-physics.md`: School Physics hub + simulators; Shared kit
@@ -258,6 +258,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `sfx.md`: MES Sound Effect Maker
 - `shaders.md`: MES Shader Gallery
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
+- `shared-arcade-names.md`: `main_js/arcade-names.js` (`MESArcadeNames`) + the acts `name` / `rena; `MESArcadeNames.make({game, lib, toast, onName})`; Names; The server; Add a game; On localhost / `?mock=1`
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: BMI pages sign in on the page itself; The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
 - `shared-dna-calculator.md`: MES Shared DNA Calculator; `SEEN`
