@@ -42,7 +42,7 @@ NAV_RE = re.compile(r'<!-- APPS-NAV -->.*?<!-- /APPS-NAV -->', re.S)
 GAME_GROUPS = [
     ("board", "Board, card &amp; arcade", None),   # default
     ("sports", "Sports", lambda s: s.endswith("-picks") or s in ("march-madness", "free-kick", "billiards", "golf", "basketball", "bowling", "curling")),
-    ("chance", "Chance &amp; random", lambda s: s in ("random-number-generator", "dice-roller", "click-test")),
+    ("chance", "Chance &amp; random", lambda s: s in ("random-number-generator", "dice-roller", "dice-templates", "click-test")),
     ("kids", "Kids &amp; toddlers", lambda s: s.startswith("kids")),
 ]
 SIM_GROUPS = [

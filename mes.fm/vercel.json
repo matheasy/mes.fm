@@ -245,6 +245,7 @@
     { "source": "/:k(coin-flip|flip-a-coin)", "destination": "/random-number-generator?tab=coin", "permanent": true },
     { "source": "/:k(shuffle-cards|card-shuffler)", "destination": "/random-number-generator?tab=cards", "permanent": true },
     { "source": "/is-my-die-fair", "destination": "/random-number-generator?tab=stats", "permanent": true },
+    { "source": "/:k(dice-template|printable-dice|paper-dice|dice-net|dice-nets|giant-dice|foldable-dice|dice-maker|print-dice|photo-cube)", "destination": "/dice-templates", "permanent": true },
     { "source": "/:k(dice|roll-dice|dice-roll|d20|dnd-dice)", "destination": "/dice-roller", "permanent": true },
     { "source": "/:k(annulus|annulus-calculator|area-of-a-ring|ring-area-calculator)", "destination": "/shapes-calculator?s=annulus", "permanent": true },
     { "source": "/:k(birthdays|celebrity-birthdays|famous-birthdays|who-shares-my-birthday|born-today|same-birthday|famous-people-born-today|born-on-this-day|celebrity-birthday|birthday-twin)", "destination": "/birthday", "permanent": true },

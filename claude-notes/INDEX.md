@@ -61,6 +61,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
 - `desktop-shell.md`: Video Editor 1.2.0, Loudness 1.1.0, Calculators 1.1.0, Games 1.0.4, Ma; MES Sheets 1.0.8; "Always Open With" refused right after installing; Notes 1.0.10; Notes 1.0.9, Draw 1.0.3, Screen Recorder 1.0.2; Audio 1.1.0 and Video 1.1.0; Update notice in every program and every kind of copy; Versions rele...
+- `dice-templates.md`: MES Dice Templates; `flips(t, top)`
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum

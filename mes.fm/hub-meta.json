@@ -18,7 +18,7 @@
 },
 "/3d-studio":{
 "added":"2026-10-31",
-"updated":"2026-12-26",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/age-calculator":{
@@ -378,7 +378,7 @@
 },
 "/dice-roller":{
 "added":"2026-10-23",
-"updated":"2026-12-24",
+"updated":"2026-12-31",
 "type":"Game"
 },
 "/dice-templates":{

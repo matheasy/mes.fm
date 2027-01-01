@@ -1,0 +1,61 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu" id="dt">
+		<div class="tu-card">
+			<div class="dt-head"><h2>1. Pick a die</h2><input class="tu-input" id="dt-find" type="search" placeholder="Find a die or an idea: d20, giant, photo..." aria-label="Find a die or an idea" autocomplete="off"></div>
+			<div class="dt-dice" id="dt-dice" role="group" aria-label="Kind of die"></div>
+			<p class="tu-note" id="dt-note" aria-live="polite"></p>
+			<div class="dt-ih">Or start from an idea</div>
+			<div class="tu-chips" id="dt-ideas"></div>
+		</div>
+		<div class="tu-card dt-view" id="dt-view">
+			<div class="dt-bar" id="dt-bar"><h2>2. Make it yours</h2></div>
+			<div class="dt-opts" id="dt-opts">
+				<fieldset><legend>Hold it together with</legend>
+					<div class="tu-seg dt-seg" id="dt-join" role="group" aria-label="How the sides are joined"><button type="button" data-v="tabs">Glue tabs</button><button type="button" data-v="slots">Folds only, no glue</button><button type="button" data-v="none">Tape or stickers</button></div>
+					<p class="tu-note" id="dt-joinnote"></p>
+				</fieldset>
+				<fieldset><legend>Size</legend>
+					<div class="tu-seg dt-seg" id="dt-size" role="group" aria-label="Size"><button type="button" data-v="sheet">Fill a sheet</button><button type="button" data-v="mm">Exact size</button><button type="button" data-v="poster">Giant</button></div>
+					<div id="dt-s-sheet" class="dt-sub"><label for="dt-per">Dice on each sheet</label><select id="dt-per" class="tu-select"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>9</option></select></div>
+					<div id="dt-s-mm" class="dt-sub" hidden><label for="dt-mm">How tall the finished die is</label><div class="dt-row"><input type="range" id="dt-mmr" min="0" max="100" step="0.5" aria-label="Height slider"><input type="number" id="dt-mm" class="tu-input" min="0.4" step="any" inputmode="decimal"><div class="tu-seg" id="dt-unit" role="group" aria-label="Unit"><button type="button" data-v="mm">mm</button><button type="button" data-v="in">in</button></div></div>
+						<label for="dt-copies">How many dice</label><input type="number" id="dt-copies" class="tu-input" min="1" max="100" step="1" inputmode="numeric"></div>
+					<div id="dt-s-poster" class="dt-sub" hidden><label>Spread one die over</label><div class="dt-row dt-grid"><input type="number" id="dt-cols" class="tu-input" min="1" max="10" aria-label="Sheets across"><span>sheets across,</span><input type="number" id="dt-rows" class="tu-input" min="1" max="10" aria-label="Sheets down"><span>down</span></div><div class="tu-chips" id="dt-grids"><button type="button" class="tu-chip" data-g="1,2">1 &times; 2</button><button type="button" class="tu-chip" data-g="2,2">2 &times; 2</button><button type="button" class="tu-chip" data-g="3,3">3 &times; 3</button><button type="button" class="tu-chip" data-g="4,4">4 &times; 4</button><button type="button" class="tu-chip" data-g="6,6">6 &times; 6</button></div></div>
+					<label class="dt-ck"><input type="checkbox" id="dt-split"> Cut out every side on its own <span class="tu-note">(bigger sides, matching letters show what goes where)</span></label>
+				</fieldset>
+				<fieldset><legend>Paper</legend>
+					<label for="dt-paper" class="dt-vh">Paper size</label><select id="dt-paper" class="tu-select"></select>
+					<div class="dt-row dt-sub" id="dt-custom" hidden><input type="number" id="dt-pw" class="tu-input" aria-label="Paper width in mm"><span>&times;</span><input type="number" id="dt-ph" class="tu-input" aria-label="Paper height in mm"><span>mm</span></div>
+					<div class="dt-two"><div><label for="dt-stock">Printed on</label><select id="dt-stock" class="tu-select"><option value="plain">Plain paper</option><option value="card">Card stock</option><option value="photo">Photo paper</option><option value="sticker">Sticker paper</option><option value="box">Glued on a cereal box</option><option value="foam">Glued on foam board</option></select></div>
+					<div><label for="dt-margin">Printer margin</label><select id="dt-margin" class="tu-select"><option value="4">4 mm</option><option value="6">6 mm (most printers)</option><option value="10">10 mm</option><option value="13">13 mm (safest)</option></select></div></div>
+					<p class="tu-note" id="dt-stocknote"></p>
+				</fieldset>
+				<fieldset><legend>On the sides</legend>
+					<div class="tu-seg dt-seg" id="dt-mode" role="group" aria-label="What is on the sides"><button type="button" data-v="numbers">Numbers</button><button type="button" data-v="dots">Dots</button><button type="button" data-v="list">My words</button><button type="button" data-v="photos">Photos</button><button type="button" data-v="blank">Blank</button></div>
+					<div id="dt-m-dots" class="dt-sub" hidden><div class="tu-chips" id="dt-pip"><button type="button" class="tu-chip" data-v="dot">● Dots</button><button type="button" class="tu-chip" data-v="heart">♥ Hearts</button><button type="button" class="tu-chip" data-v="star">★ Stars</button><button type="button" class="tu-chip" data-v="square">■ Squares</button></div></div>
+					<div id="dt-m-list" class="dt-sub" hidden><label for="dt-list">One side per line (words, emoji, sums)</label><textarea id="dt-list" class="tu-input" rows="6" spellcheck="false"></textarea><p class="tu-note" id="dt-listnote"></p></div>
+					<div id="dt-m-photos" class="dt-sub" hidden><p class="tu-note">Tap a side to put a picture on it, or add several at once. They stay on your device.</p><div class="dt-photos" id="dt-photos"></div><div class="dt-row"><button type="button" class="tu-btn tu-btn--primary" id="dt-addph">Add pictures</button><button type="button" class="tu-btn tu-btn--ghost" id="dt-clrph">Remove all</button></div><input type="file" id="dt-file" accept="image/*" multiple hidden></div>
+				</fieldset>
+				<fieldset><legend>Look</legend>
+					<div class="dt-themes" id="dt-themes" role="group" aria-label="Colours"></div>
+					<div class="dt-row dt-sub" id="dt-own" hidden><label>Sides <input type="color" id="dt-c1"></label><label>Numbers <input type="color" id="dt-c2"></label></div>
+					<label for="dt-big">Size of the numbers and pictures</label><input type="range" id="dt-big" min="40" max="130" step="1">
+					<div class="dt-two"><div><label for="dt-font">Letters</label><select id="dt-font" class="tu-select"><option value="sans">Clean</option><option value="round">Friendly</option><option value="serif">Classic</option><option value="slab">Typewriter</option><option value="black">Extra bold</option></select></div><div><label>Options</label><label class="dt-ck"><input type="checkbox" id="dt-outline"> Hollow (colour in, saves ink)</label><label class="dt-ck"><input type="checkbox" id="dt-letters"> Matching letters on the edges</label></div></div>
+				</fieldset>
+			</div>
+			<div class="dt-stage" id="dt-stage">
+				<div class="dt-tabs"><div class="tu-seg" id="dt-show" role="group" aria-label="View"><button type="button" data-v="fold">Fold it in 3D</button><button type="button" data-v="sheets">Sheets to print</button></div><button type="button" class="tu-btn tu-btn--ghost" id="dt-net" title="Same die, cut out in another shape">Another shape</button></div>
+				<div id="dt-p-fold" class="dt-pane">
+					<canvas id="dt-cv" role="img" aria-label="The die folding up from paper. Drag to turn it."></canvas>
+					<div class="dt-foldbar"><span>Flat</span><input type="range" id="dt-fold" min="0" max="1000" value="1000" aria-label="Fold"><span>Folded</span><button type="button" class="tu-btn" id="dt-play">Fold it</button><button type="button" class="tu-btn" id="dt-roll">Roll it</button></div>
+					<p class="dt-rolled" id="dt-rolled" aria-live="polite"></p>
+				</div>
+				<div id="dt-p-sheets" class="dt-pane" hidden><div id="dt-map"></div><div id="dt-sheets" class="dt-sheets"></div></div>
+				<div class="dt-get"><p id="dt-facts" class="dt-facts" aria-live="polite"></p>
+					<div class="dt-row"><button type="button" class="tu-btn tu-btn--primary dt-main" id="dt-pdf">Download PDF</button><button type="button" class="tu-btn" id="dt-print">Print</button><button type="button" class="tu-btn tu-btn--ghost" id="dt-svg">SVG for cutting machines</button><button type="button" class="tu-btn tu-btn--ghost" id="dt-set">All 7 game dice, one PDF</button><button type="button" class="tu-btn tu-btn--ghost" id="dt-link">Copy link</button></div></div>
+			</div>
+			<div class="tu-toast" id="dt-toast" role="status"></div>
+		</div>
+		<div class="tu-card"><h2 style="margin-top:0;">3. Print, cut and fold</h2><ol class="dt-steps" id="dt-steps"></ol></div>
+		<div class="tu-card dt-3d"><div><b>Got a 3D printer?</b> Download the same shape as a solid STL file, or open a numbered one in MES 3D Studio to change it.</div><div class="dt-row"><button type="button" class="tu-btn" id="dt-stl">Download STL</button><a class="tu-btn tu-btn--ghost" id="dt-studio" href="/3d-studio">Open 3D Studio</a><a class="tu-btn tu-btn--ghost" href="/dice-roller">Roll dice online</a></div></div>
+{{SEO}}
+	</div>

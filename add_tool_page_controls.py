@@ -217,6 +217,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("protractor", "Protractor"),
     ("eye-test", "Eye Test"),
     ("random-generators", "Random Generators"),
+    ("dice-templates", "Dice Templates"),   # 2026-12-31
     ("dice-roller", "Dice Roller"),   # 2026-10-23
     ("exif-viewer", "EXIF Viewer"),
     ("gps-camera", "GPS Camera"),

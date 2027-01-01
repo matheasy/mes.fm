@@ -9,6 +9,20 @@
 	function g(children, ext) { var r = { type: 'group', op: 'union', children: children, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1], color: null }; for (var k in ext || {}) r[k] = ext[k]; return r; }
 	function pts(a) { return a.map(function (p) { return [+p[0].toFixed(3), +p[1].toFixed(3)]; }); }
 
+	/* Game dice with sunk numbers (made by mes.fm/dice-templates' geometry): h = height for an inradius of 1, f = [turn x, y, z (degrees), number] of every side.
+	 * The solid = the space left where one big block per side overlaps; the numbers are holes. */
+	var DICE = {"d4":{"h":4,"f":[[-180,0,120,"2"],[-180,0,-120,"1"],[-180,0,0,"3"],[-70.529,0,-180,"4"],[-70.529,0,-60,"1"],[-70.529,0,60,"2"],[54.736,54.736,150,"3"],[54.736,54.736,-90,"1"],[54.736,54.736,30,"4"],[54.736,-54.736,-30,"4"],[54.736,-54.736,90,"2"],[54.736,-54.736,-150,"3"]],"r":1.4142},"d8":{"h":2,"f":[[-180,0,120,"5"],[-109.471,0,-180,"3"],[125.264,54.736,90,"1"],[-54.736,54.736,-150,"7"],[125.264,-54.736,30,"2"],[-54.736,-54.736,-90,"8"],[70.529,0,60,"6"],[0,0,-120,"4"]],"r":0.7071},"d10":{"h":2,"f":[[-180,0,115.874,"2"],[-128.199,0,167.728,"8"],[-90.069,38.173,-154.057,"0"],[-154.1,89.94,-90,"6."],[141.87,38.173,-25.943,"5"],[25.9,-89.94,90,"3"],[-38.13,-38.173,-25.858,"4"],[0,0,-64.073,"7"],[51.801,0,-167.728,"1"],[89.931,-38.173,154.057,"9."]],"r":0.6541},"d12":{"h":2,"f":[[-180,0,144,"3"],[121.717,31.717,54,"11"],[-148.283,58.283,-126,"9."],[-116.565,0,-180,"6."],[121.717,-31.717,90,"5"],[31.717,58.283,90,"1"],[63.435,0,36,"7"],[-58.283,31.717,-162,"8"],[-148.283,-58.283,126,"12"],[0,0,72,"10"],[-58.283,-31.717,162,"2"],[31.717,-58.283,54,"4"]],"r":0.618},"d20":{"h":2,"f":[[-180,0,120,"10"],[-159.095,69.095,-30,"9."],[110.905,-20.905,90,"15"],[65.905,35.264,112.239,"17"],[-114.095,-35.264,-112.239,"4"],[-69.095,20.905,150,"6."],[20.905,-69.095,30,"12"],[0,0,120,"11"],[155.905,35.264,67.761,"5"],[-138.19,0,180,"18"],[155.905,-35.264,172.239,"19"],[110.905,20.905,30,"7"],[-114.095,35.264,-127.761,"13"],[-159.095,-69.095,150,"1"],[-69.095,-20.905,-150,"14"],[65.905,-35.264,127.761,"8"],[20.905,69.095,90,"20"],[-24.095,-35.264,-67.761,"16"],[41.81,0,60,"3"],[-24.095,35.264,-172.239,"2"]],"r":0.382}};
+	function gameDie(id, H, color) {
+		var d = DICE[id], r = H / d.h, B = 8 * r, seen = {}, blocks = [], nums = [], deep = Math.max(0.5, H * 0.035), size = r * d.r * (id === 'd4' ? 0.36 : id === 'd12' ? 0.8 : 0.72);
+		d.f.forEach(function (q) {
+			var a = q[0] * Math.PI / 180, b = q[1] * Math.PI / 180, n = [Math.sin(b), -Math.sin(a) * Math.cos(b), Math.cos(a) * Math.cos(b)], k = n.map(function (x) { return Math.round(x * 100); }).join();
+			if (!seen[k]) { seen[k] = 1; blocks.push(o('box', { w: B, d: B, h: B }, [n[0] * (r - B / 2), n[1] * (r - B / 2), r + n[2] * (r - B / 2)], { rot: [q[0], q[1], 0] })); }
+			var c = q[2] * Math.PI / 180, up = id === 'd4' ? r * d.r * 0.95 : 0, sx = Math.sin(a), cx = Math.cos(a), sy = Math.sin(b), cy = Math.cos(b), u = [-cy * Math.sin(c), cx * Math.cos(c) - sx * sy * Math.sin(c), sx * Math.cos(c) + cx * sy * Math.sin(c)], t = r - deep / 2 + 0.05;
+			nums.push(hole('text', { text: q[3], size: +(size * (q[3].length > 1 && !/\./.test(q[3]) ? 0.72 : 1)).toFixed(2), depth: +(deep + 0.1).toFixed(2), font: 'helvetiker_bold' }, [n[0] * t + u[0] * up, n[1] * t + u[1] * up, r + n[2] * t + u[2] * up], { rot: [q[0], q[1], q[2]] }));
+		});
+		return [g([g(blocks, { op: 'intersect' })].concat(nums), { color: color, name: id + ' die' })];
+	}
+
 	var T = [
 		{ id: 'keychain', name: 'Name keychain', emoji: '🔑', tags: 'key ring tag name text gift', desc: 'A rounded tag with your name and a ring hole. Select it and type a new name in the Shape panel.',
 			make: function () { return [g([o('plate', { w: 50, d: 18, h: 3, r: 5 }, [0, 0, 1.5]), o('text', { text: 'MES', size: 9, depth: 2, font: 'helvetiker_bold' }, [4, 0, 4]), hole('cylinder', { w: 5, d: 5, h: 10, seg: 32 }, [-18.5, 0, 1.5])], { color: '#f97316', name: 'Name keychain' })]; } },
@@ -69,6 +83,16 @@
 				[[-s, -s], [0, -s], [s, -s], [-s, s], [0, s], [s, s]].forEach(function (q) { pip(q[0], q[1], 0); }); // 6 underneath
 				return [g(c, { color: '#f8fafc', name: 'Dice' })];
 			} },
+		{ id: 'dice-d4', name: 'd4 with numbers', emoji: '🎲', tags: 'dice die game four pyramid role playing numbers polyhedral', desc: 'A 4-sided game die with sunk numbers, 18 mm tall. Scale it up for a giant one. For a paper version see mes.fm/dice-templates.',
+			make: function () { return gameDie('d4', 18, '#ef4444'); } },
+		{ id: 'dice-d8', name: 'd8 with numbers', emoji: '🎲', tags: 'dice die game eight role playing numbers polyhedral', desc: 'A 8-sided game die with sunk numbers, 18 mm tall. Scale it up for a giant one. For a paper version see mes.fm/dice-templates.',
+			make: function () { return gameDie('d8', 18, '#3b82f6'); } },
+		{ id: 'dice-d10', name: 'd10 with numbers', emoji: '🎲', tags: 'dice die game ten role playing numbers polyhedral', desc: 'A 10-sided game die with sunk numbers, 18 mm tall. Scale it up for a giant one. For a paper version see mes.fm/dice-templates.',
+			make: function () { return gameDie('d10', 18, '#10b981'); } },
+		{ id: 'dice-d12', name: 'd12 with numbers', emoji: '🎲', tags: 'dice die game twelve role playing numbers polyhedral', desc: 'A 12-sided game die with sunk numbers, 20 mm tall. Scale it up for a giant one. For a paper version see mes.fm/dice-templates.',
+			make: function () { return gameDie('d12', 20, '#f59e0b'); } },
+		{ id: 'dice-d20', name: 'd20 with numbers', emoji: '🎲', tags: 'dice die game twenty dnd rpg role playing numbers polyhedral', desc: 'A 20-sided game die with sunk numbers, 22 mm tall. Scale it up for a giant one. For a paper version see mes.fm/dice-templates.',
+			make: function () { return gameDie('d20', 22, '#8b5cf6'); } },
 		{ id: 'ring', name: 'Finger ring', emoji: '💍', tags: 'ring finger jewellery band tube', desc: 'A plain band ring, 17 mm inside (about US size 6.5). Change the Tube size for other fingers.',
 			make: function () { return [o('tube', { w: 21, d: 21, h: 6, wall: 2, seg: 96 }, [0, 0, 3], { color: '#fbbf24', name: 'Ring' })]; } },
 		{ id: 'pencil-holder', name: 'Pencil holder', emoji: '✏️', tags: 'pencil pen holder cup desk hexagon', desc: 'A six-sided pen cup with 3 mm walls.',

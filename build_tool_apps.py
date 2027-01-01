@@ -2314,7 +2314,7 @@ APPS = {
                 content="content.html", js_v="4", vars={"MODE": "numbers", "SEO": "@seo/numbers.html"}),
     # MES Dice Templates (2026-12-31, /edits 59ddce7a4241, mes.fm/dice-templates): printable nets for d3 to d120, glue tabs or no-glue slits, giant dice over
     # several sheets, PDF / SVG / STL, 3D folding view. lib.js = MESDice; tests tool_apps_src/dice-templates-tests.js; notes claude-notes/dice-templates.md
-    "dice-templates": dict(title="MES Dice Templates", page_title="Printable Dice Templates: d4, d6, d20 and Giant Paper Dice (PDF)",
+    "dice-templates": dict(title="MES Dice Templates", doc_title="Printable Dice Templates: d4, d6, d8, d10, d12, d20 (PDF) | MES", page_title="Printable Dice Templates: d4, d6, d20 and Giant Paper Dice (PDF)",
                 tag="Print, fold and roll your own dice.", accent="#0f766e", dark="#0b5a54", tint="#ddf3f0",
                 desc="Free printable dice templates: 29 kinds of paper dice from d3 to d120, with glue tabs or folds that need no glue. Any paper size, exact size, or a giant die over many sheets. Numbers, dots, your own words, emoji or photos on the sides, a 3D view that folds the paper into the die, and a true-to-size PDF. Nothing is uploaded.",
                 meta_desc="Free printable dice templates: d4 to d120, no-glue or glue tabs, giant dice over several sheets, your own words or photos. True-to-size PDF.",

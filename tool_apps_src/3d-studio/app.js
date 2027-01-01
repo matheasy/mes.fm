@@ -1504,6 +1504,7 @@
 		}).then(function (a) {
 			if (a && a.objs) { try { var objs = JSON.parse(a.objs); if (objs.length) { MESH = a.meshes || {}; S.objs = objs; S.name = a.name || S.name; toast('Welcome back: your last project is restored.', ['Start new', function () { S.objs = []; S.sel = []; S.name = 'My model'; commit('New'); }]); } } catch (e) {} }
 			hist = [snapshot()]; hpos = 0; sync(); undoBtns(); frame(); cloudInit();
+			var tm = /[?&]template=([\w-]+)/.exec(location.search), tt = tm && window.TD_TEMPLATES.find(function (x) { return x.id === tm[1] && x.make; }); if (tt) { history.replaceState(null, '', location.pathname + location.hash); textReady().catch(function () {}).then(function () { fromTemplate(tt); }); }   // mes.fm/3d-studio?template=dice-d20
 			walk(S.objs, function (o) { if (o.type === 'text') needFont(o.p.font || 'helvetiker_bold'); });
 			needFont('helvetiker_bold');
 		}).catch(function (e) {
