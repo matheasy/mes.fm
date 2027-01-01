@@ -15,6 +15,7 @@
 					<button type="button" class="sp-ob" id="vt-modeb" title="The train drives itself, or you do (R)"></button>
 					<span class="vt-seg" id="vt-cam" role="group" aria-label="View (keys 1 to 5)"><button type="button" class="sp-ob" data-v="front" title="Front window (1)">Front</button><button type="button" class="sp-ob" data-v="left" title="Left window (2)">Left</button><button type="button" class="sp-ob" data-v="right" title="Right window (3)">Right</button><button type="button" class="sp-ob" data-v="follow" title="Next to the train (4)">Beside</button><button type="button" class="sp-ob" data-v="air" title="From the air (5)">Air</button></span>
 					<button type="button" class="sp-ob" id="vt-speed" title="How fast time passes (F)">1× time</button>
+					<button type="button" class="sp-ob" id="vt-hover" aria-pressed="false" title="Flying cars next to the train (H)">🛸 Hover cars</button>
 				</div>
 				<div class="sp-hint" id="vt-hint" role="status"></div>
 				<div class="vt-say" id="vt-say" aria-live="polite"></div>
@@ -33,6 +34,7 @@
 					<div class="vt-f vt-2"><label for="vt-st">Go to station</label><select id="vt-st" class="tu-select sp-mini"></select></div>
 					<div class="vt-f"><label for="vt-hour">Time of day <b id="vt-hourv"></b></label><input type="range" id="vt-hour" min="0" max="23.9" step="0.1"><div class="vt-sw" id="vt-hq"><button type="button" class="sp-ob" data-h="6.4">Sunrise</button><button type="button" class="sp-ob" data-h="10">Morning</button><button type="button" class="sp-ob" data-h="17">Evening sun</button><button type="button" class="sp-ob" data-h="19">Sunset</button><button type="button" class="sp-ob" data-h="22">Night</button></div></div>
 					<div class="vt-f"><span id="vt-wx-l">Weather</span><div class="vt-sw" id="vt-wx" role="group" aria-labelledby="vt-wx-l"><button type="button" class="sp-ob" data-v="clear">Clear</button><button type="button" class="sp-ob" data-v="clouds">Clouds</button><button type="button" class="sp-ob" data-v="mist">Mist</button><button type="button" class="sp-ob" data-v="rain">Rain</button></div></div>
+					<div class="vt-f"><span id="vt-life-l">People and cars</span><div class="vt-sw" id="vt-life" role="group" aria-labelledby="vt-life-l"><button type="button" class="sp-ob" data-v="0">None</button><button type="button" class="sp-ob" data-v="1">Some</button><button type="button" class="sp-ob" data-v="1.8">Many</button></div><label class="vt-c"><input type="checkbox" id="vt-hovo"> Hover cars (not in the real Vancouver yet)</label></div>
 					<div class="vt-f"><label for="vt-vol">Sounds of the train</label><input type="range" id="vt-vol" min="0" max="1" step="0.02"><label class="vt-c"><input type="checkbox" id="vt-voice"> Speak the announcements (your device's own voice)</label></div>
 					<div class="vt-f"><label class="vt-c"><input type="checkbox" id="vt-shud"> Station line and next stop on the picture</label><label class="vt-c"><input type="checkbox" id="vt-notes"> Tell me what there is to see</label><label class="vt-c"><input type="checkbox" id="vt-mph"> Miles instead of kilometres</label><label class="vt-c"><input type="checkbox" id="vt-frame"> Show the window frame</label><label class="vt-c"><input type="checkbox" id="vt-steady"> Steady picture (no shaking, no turning into curves)</label></div>
 					<div class="vt-f vt-2"><label>Picture quality <select id="vt-q" class="tu-select sp-mini"><option value="auto">Automatic</option><option value="0">Lowest</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option><option value="4">Highest</option></select></label><small id="vt-qn"></small></div>
@@ -40,7 +42,7 @@
 				<div class="sp-banner" id="vt-banner" hidden></div>
 			</div>
 		</div>
-		<p class="tu-note">Keys: <kbd>1</kbd> to <kbd>5</kbd> views, <kbd>R</kbd> drive or ride, <kbd>↑</kbd> <kbd>↓</kbd> lever, <kbd>Enter</kbd> close doors, <kbd>Space</kbd> lever to zero, <kbd>X</kbd> emergency brake, <kbd>F</kbd> faster time, <kbd>O</kbd> options, <kbd>P</kbd> photo, <kbd>N</kbd> start again, <kbd>M</kbd> sound. Drag the picture to look around.</p>
+		<p class="tu-note">Keys: <kbd>1</kbd> to <kbd>5</kbd> views, <kbd>R</kbd> drive or ride, <kbd>↑</kbd> <kbd>↓</kbd> lever, <kbd>Enter</kbd> close doors, <kbd>Space</kbd> lever to zero, <kbd>X</kbd> emergency brake, <kbd>F</kbd> faster time, <kbd>O</kbd> options, <kbd>H</kbd> hover cars, <kbd>P</kbd> photo, <kbd>N</kbd> start again, <kbd>M</kbd> sound. Drag the picture to look around.</p>
 		<p class="tu-note"><b>Not an official TransLink product.</b> This is an independent simulator. It is not made, approved or supported by TransLink.</p>
 		<div class="tu-toast" id="vt-toast" role="status" aria-live="polite"></div>
 
@@ -65,13 +67,14 @@
 				<li><b>The city:</b> about 5,600 buildings next to the line, with their real outlines. Many heights are estimated from the number of floors.</li>
 				<li><b>The times:</b> compared with the weekday timetable, 35 minutes for this trip.</li>
 			</ul>
-			<p>Homes and trees farther away are filled in by the page. Stations, trains, signs, sounds and announcements are our own simple designs. The height of the track is calculated from the ground and the type of structure, so it can be a few metres off.</p>
+			<p>Homes and trees farther away are filled in by the page. So are the people and the cars: they use the real streets, but they are made up. The hover cars are only for fun. Stations, trains, signs, sounds and announcements are our own simple designs. The height of the track is calculated from the ground and the type of structure, so it can be a few metres off.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Can I drive the train myself?</dt><dd>Yes. Press "I drive". Close the doors, push the lever up for power and pull it down to brake. Stop within 1.5 metres of the mark and the doors open. The real trains on this line drive themselves, without a driver.</dd>
 				<dt>How long is the ride?</dt><dd>About 33 minutes with all stops. Press "1× time" to make time pass 2 or 4 times as fast, or press a station on the line to go straight there.</dd>
 				<dt>Which side has the best view?</dt><dd>Before the river, the front window. On the bridge and in New Westminster, the river is on both sides. In Burnaby and Vancouver the mountains are on the right.</dd>
 				<dt>Is this the official SkyTrain simulator?</dt><dd>No. It is an independent page and has no connection to TransLink. It uses no logos, chimes or recorded voices from the real trains.</dd>
+				<dt>How do I get the hover cars?</dt><dd>Press "🛸 Hover cars" on the picture, or the H key. They fly next to the train and over the streets. In the options you can also choose how many people and cars you see.</dd>
 				<dt>It is not smooth on my device. What can I do?</dt><dd>The page measures how long each picture takes and changes the quality by itself in the first seconds. You can also choose a lower quality in the options.</dd>
 				<dt>The movement makes me feel unwell.</dt><dd>Switch on "Steady picture" and use the view from the air. If your device is set to reduce motion, the steady picture is on from the start.</dd>
 			</dl>

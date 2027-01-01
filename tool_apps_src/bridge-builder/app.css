@@ -48,18 +48,37 @@
 	.bz-result.is-ok {background:linear-gradient(rgba(60,190,110,0.16),rgba(60,190,110,0.16)),var(--bz-panel);} .bz-result.is-bad {background:linear-gradient(rgba(220,60,60,0.15),rgba(220,60,60,0.15)),var(--bz-panel);}
 	.bz-rbtn {display:flex;gap:0.5em;flex-wrap:wrap;margin-top:0.5em;}
 	.bz-stars {margin:0.3em 0 0;font-weight:700;color:#b7791f;}
-	.bz-view.mes-pfill {display:flex !important;flex-direction:column;padding:0 !important;}
-	.bz-view.mes-pfill {overflow:hidden !important;}
-	.bz-view.mes-pfill > * {flex:0 0 auto;}
-	.bz-view.mes-pfill .bz-stage {flex:1 1 0;min-height:0;height:auto;}
-	.bz-view.mes-pfill.mes-pside > .bz-stage {align-self:stretch;position:relative;height:auto !important;overflow:hidden;}   /* a phone held sideways: the side-panel rules of panel-view.js left the picture without a width */
-	.bz-view.mes-pfill .bz-bar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0.3em 0.5em;}
-	.bz-view.mes-pfill .bz-seg, .bz-view.mes-pfill .bz-mats, .bz-view.mes-pfill .bz-size, .bz-view.mes-pfill .bz-bar .mes-pbtns {flex:0 0 auto;flex-wrap:nowrap;}
+	.bz-menu, .bz-hide {display:none;}
+	#bz .bz-pb {display:inline-flex;}
+	/* Fill window / Full screen: the picture is everything, the menus lie on it (--bz-t, -b, -r = what they cover, set by app.js) */
+	.bz-view.mes-pfill {display:block !important;padding:0 !important;overflow:hidden !important;border:0;}
+	.bz-view.mes-pfill .bz-stage {position:absolute;inset:0;height:auto;}
+	.bz-view.mes-pfill .bz-over {position:absolute;z-index:5;left:max(8px, env(safe-area-inset-left, 0px));right:max(8px, env(safe-area-inset-right, 0px));top:max(8px, env(safe-area-inset-top, 0px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;}
+	.bz-view.mes-pfill :is(.bz-menu, .bz-bar) {display:flex;flex-wrap:wrap;gap:5px;align-items:center;box-sizing:border-box;max-width:100%;pointer-events:auto;background:var(--bz-hud);border:1px solid var(--bz-line);border-radius:12px;padding:5px;box-shadow:0 2px 10px rgba(0,0,0,0.18);}
+	.bz-view.mes-pfill .bz-menu {width:100%;padding-left:126px;}
+	.bz-view.mes-pfill .bz-pb {margin-left:auto;}
+	.bz-view.mes-pfill .bz-bar {gap:5px 12px;}
+	#bz .bz-menu > button, #bz .bz-hide, #bz .bz-dh button {font:inherit;font-size:0.9em;font-weight:600;cursor:pointer;border:1px solid var(--bz-line);background:var(--bz-btn);color:var(--bz-text);border-radius:9px;min-height:38px;padding:0 11px;white-space:nowrap;}
+	#bz .bz-menu > button:hover, #bz .bz-hide:hover {border-color:var(--bz-on);}
+	#bz .bz-menu > button[aria-expanded="true"] {background:var(--bz-on);border-color:var(--bz-on);color:var(--bz-onfg);}
+	#bz .mes-pfill .bz-hide {display:block;position:absolute;z-index:6;left:calc(max(8px, env(safe-area-inset-left, 0px)) + 6px);top:calc(max(8px, env(safe-area-inset-top, 0px)) + 6px);min-width:114px;padding:0 6px;}
+	.bz-view.mes-pfill .bz-run {top:calc(var(--bz-t, 0px) + 8px);right:calc(var(--bz-r, 0px) + 10px);max-width:50%;}
+	.bz-view.mes-pfill .bz-badge {top:calc(var(--bz-t, 0px) + 8px);left:10px;bottom:auto;max-width:44%;}
+	.bz-view.mes-pfill .bz-zoom {right:calc(var(--bz-r, 0px) + 10px);bottom:calc(var(--bz-b, 0px) + 8px);}
+	.bz-view.mes-pfill :is(.bz-tip, .bz-info) {bottom:calc(var(--bz-b, 0px) + 8px);}
+	.bz-view.mes-pfill .bz-info {max-height:calc(100% - var(--bz-t, 0px) - var(--bz-b, 0px) - 60px);}
+	.bz-view.mes-pfill .bz-result {left:10px;right:calc(var(--bz-r, 0px) + 10px);bottom:calc(var(--bz-b, 0px) + 8px);max-width:46em;}
+	.bz-view.mes-pfill .bz-readouts {position:absolute;z-index:4;left:8px;bottom:max(8px, env(safe-area-inset-bottom, 0px));max-width:calc(100% - var(--bz-r, 0px) - 16px);box-sizing:border-box;display:flex;gap:4px;overflow-x:auto;padding:4px;border:1px solid var(--bz-line);border-radius:12px;background:var(--bz-hud);}
+	.bz-view.mes-pfill .bz-ro {flex:0 0 auto;max-width:17em;} .bz-view.mes-pfill .bz-ro b {font-size:1em;} .bz-view.mes-pfill .bz-ro span {font-size:0.64em;} .bz-view.mes-pfill .bz-ro small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 	.bz-view.mes-pfill .bz-chart {display:none !important;}
-	.bz-view.mes-pfill .bz-ro b {font-size:1em;} .bz-view.mes-pfill .bz-ro span {font-size:0.62em;}
-	.bz-view.mes-pfill .bz-readouts {display:flex;gap:0.4em;overflow-x:auto;padding:0.35em 0.5em;}
-	.bz-view.mes-pfill .bz-ro {flex:0 0 auto;min-width:9em;max-width:16em;}
-	.bz-view.mes-pfill .bz-ro small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	.bz-view.mes-pfill.is-bare :is(.bz-over, .bz-readouts) {display:none;}
+	.bz-view.mes-pfill.is-bare :is(.bz-zoom, .bz-hide) {opacity:0.75;}
+	.bz-view.mes-pfill.is-bare .bz-run {top:max(10px, env(safe-area-inset-top, 0px));}
+	.bz-drawer {position:absolute;z-index:7;right:max(8px, env(safe-area-inset-right, 0px));top:calc(var(--bz-t, 0px) + 8px);bottom:8px;width:min(430px, 46%);box-sizing:border-box;display:flex;flex-direction:column;background:var(--bz-panel);color:var(--bz-text);border:1px solid var(--bz-line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.35);overflow:hidden;}
+	.bz-dh {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--bz-line);flex:0 0 auto;} .bz-dh b {font-size:1.05em;}
+	#bz .bz-dh button {min-width:42px;}
+	.bz-db {flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;} .bz-db .tu-card {margin:0;padding:0;border:0;box-shadow:none;background:none;} .bz-db .bz-cols {grid-template-columns:minmax(0, 1fr);} .bz-db .bz-mine > summary {display:none;} .bz-db .bz-share {margin:0;flex-direction:column;align-items:stretch;} .bz-db .bz-share .tu-btn {text-align:center;}
+	#bz .mes-pfill .tu-toast {position:absolute;z-index:9;}
 	.bz-tabs {display:flex;flex-wrap:wrap;gap:0.3em;margin:1em 0 0;border-bottom:2px solid var(--bz-line);}
 	#bz .bz-tabs button {cursor:pointer;font:inherit;font-weight:600;padding:0.5em 0.9em;border:0;border-radius:0.5em 0.5em 0 0;background:transparent;color:var(--bz-dim);border-bottom:3px solid transparent;margin-bottom:-2px;}
 	#bz .bz-tabs button:hover {background:var(--bz-panel);}
@@ -126,3 +145,26 @@
 	#bz .bz-myopen img {width:6em;border-radius:0.35em;flex:0 0 auto;} #bz .bz-myopen span {min-width:0;overflow-wrap:anywhere;color:var(--bz-text);} #bz .bz-myopen b {color:var(--bz-text);} #bz .bz-myopen small {display:block;color:var(--bz-dim);} #bz .bz-mydel {min-width:44px;min-height:44px;}
 	#bz .bz-undel {border:0;background:none;color:var(--bz-on);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
 	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#bz .bz-bar button {min-height:40px;min-width:40px;}}
+	@media (max-width:1100px) { #bz .mes-pfill .bz-bar .bz-tl {display:none;} }
+	@media (max-width:759px) {
+		.bz-view.mes-pfill .bz-menu {padding:5px;} .bz-view.mes-pfill .bz-pb {order:-1;min-height:38px;align-items:center;}
+		#bz .bz-menu > button {flex:1 1 0;min-width:0;min-height:46px;padding:2px 0;font-size:17px;line-height:1.1;} #bz .bz-menu > button span {display:block;font-size:10.5px;font-weight:600;overflow:hidden;}
+		.bz-view.mes-pfill .bz-pb {flex:1 0 100%;justify-content:flex-end;}
+		.bz-view.mes-pfill :is(.bz-seg, .bz-mats, .bz-size) {flex:0 1 auto;flex-wrap:nowrap;} .bz-view.mes-pfill .bz-bar {flex-wrap:wrap;overflow:visible;gap:5px 8px;} #bz .mes-pfill .bz-mats {overflow-x:auto;max-width:100%;}
+		.bz-view.mes-pfill .bz-badge {max-width:60%;} .bz-view.mes-pfill .bz-ro small {display:none;}
+		#bz .mes-pfill .bz-hide {min-width:0;padding:0 8px;font-size:0.8em;} #bz .bz-menu > button span {letter-spacing:-0.02em;font-size:10px;}
+		.bz-view.mes-pfill .bz-bar > :nth-child(1) {order:1;} .bz-view.mes-pfill .bz-hist {order:2;} .bz-view.mes-pfill .bz-bar .bz-seg {flex:1 1 40%;gap:3px;} #bz .mes-pfill .bz-bar .bz-seg button {flex:1 1 0;min-width:0;padding:0;} .bz-view.mes-pfill .bz-mats {order:3;} .bz-view.mes-pfill .bz-size {order:4;}
+		#bz .mes-pfill .bz-bar button {min-height:38px;padding:0 9px;} #bz .mes-pfill .bz-mats {width:100%;gap:4px;} #bz .mes-pfill .bz-mats button {flex:1 1 0;min-width:0;padding:0 2px;font-size:11px;line-height:1.15;white-space:normal;justify-content:center;} #bz .mes-pfill .bz-mats button i {display:none;}
+		.bz-view.mes-pfill.is-menu :is(.bz-bar, .bz-zoom, .bz-readouts) {display:none;}   /* a menu is open: leave what room there is to the bridge */
+		.bz-drawer {left:8px;right:8px;width:auto;top:auto;height:52%;bottom:max(8px, env(safe-area-inset-bottom, 0px));}
+	}
+	/* a phone held sideways: two thin lines of menus, the drawer uses the whole height */
+	@media (max-height:480px) and (min-width:500px) {
+		.bz-view.mes-pfill .bz-over {top:4px;gap:4px;} .bz-view.mes-pfill :is(.bz-menu, .bz-bar) {padding:3px;flex-wrap:nowrap;} .bz-view.mes-pfill .bz-menu {padding-left:112px;} #bz .mes-pfill .bz-hide {top:8px;left:calc(max(8px, env(safe-area-inset-left, 0px)) + 4px);min-width:104px;min-height:34px;font-size:0.8em;}
+		#bz .bz-menu > button {min-height:34px;font-size:15px;padding:0 4px;flex:1 1 0;min-width:34px;} #bz .bz-menu > button span {display:none;} .bz-view.mes-pfill .bz-pb {flex:0 0 auto;order:0;min-height:0;}
+		.bz-view.mes-pfill .bz-bar {overflow-x:auto;gap:8px;} .bz-view.mes-pfill :is(.bz-seg, .bz-mats, .bz-size) {flex:0 0 auto;flex-wrap:nowrap;} #bz .mes-pfill .bz-bar button {min-height:34px;min-width:34px;}
+		.bz-view.mes-pfill .bz-hist {order:0;} .bz-view.mes-pfill .bz-bar > :nth-child(1) {order:-1;} .bz-view.mes-pfill .bz-mats {order:1;} .bz-view.mes-pfill .bz-size {order:2;}
+		#bz .mes-pfill .bz-mats button {font-size:11px;padding:0 5px;} #bz .mes-pfill .bz-mats button i {display:none;} #bz .mes-pfill .bz-size {font-size:11px;}
+		.bz-view.mes-pfill .bz-ro small {display:none;} .bz-view.mes-pfill .bz-ro {flex-direction:row;gap:0.5em;align-items:baseline;padding:1px 6px;} .bz-view.mes-pfill .bz-readouts {max-width:calc(100% - var(--bz-r, 0px) - 16px);}
+		.bz-drawer {left:auto;right:max(8px, env(safe-area-inset-right, 0px));width:min(390px, 54%);top:8px;height:auto;bottom:8px;}
+	}

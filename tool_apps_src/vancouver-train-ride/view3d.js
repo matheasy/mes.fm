@@ -4,10 +4,10 @@
 	"use strict";
 	if (typeof window === "undefined") return;
 	var R = window.MESTrain, K = window.MESRideKit;
-	/* px: pixels per point, cells/split: ground, tn/tf: trees near/far, bf: buildings, gw: track with rails, cars on the roads, cq: cloud quality */
+	/* px: pixels per point, cells/split: ground, tn/tf: trees near/far, bf: buildings, gw: track with rails, cars, folk, hov: how many of each move near you (life.js), cq: cloud quality */
 	var LEVELS = [
-		{ px: 1, cells: 16, split: 0.8, tn: 0, tf: 420, bf: 1500, gw: 500, cars: 0, cq: 0 }, { px: 1.25, cells: 16, split: 0.95, tn: 60, tf: 620, bf: 2200, gw: 700, cars: 30, cq: 0 },
-		{ px: 1.5, cells: 24, split: 1, tn: 90, tf: 850, bf: 3200, gw: 900, cars: 60, cq: 1 }, { px: 1.75, cells: 32, split: 1.05, tn: 130, tf: 1100, bf: 4500, gw: 1200, cars: 110, cq: 1 }, { px: 2, cells: 32, split: 1.3, tn: 190, tf: 1600, bf: 7000, gw: 1600, cars: 160, cq: 1 }];
+		{ px: 1, cells: 16, split: 0.8, tn: 0, tf: 420, bf: 1500, gw: 500, cars: 30, folk: 24, hov: 24, cq: 0 }, { px: 1.25, cells: 16, split: 0.95, tn: 60, tf: 620, bf: 2200, gw: 700, cars: 64, folk: 60, hov: 36, cq: 0 },
+		{ px: 1.5, cells: 24, split: 1, tn: 90, tf: 850, bf: 3200, gw: 900, cars: 105, folk: 100, hov: 50, cq: 1 }, { px: 1.75, cells: 32, split: 1.05, tn: 130, tf: 1100, bf: 4500, gw: 1200, cars: 160, folk: 150, hov: 70, cq: 1 }, { px: 2, cells: 32, split: 1.3, tn: 190, tf: 1600, bf: 7000, gw: 1600, cars: 200, folk: 190, hov: 90, cq: 1 }];
 
 	window.TrainView = function (el, T) {
 		K.init(T);
@@ -18,6 +18,14 @@
 		scene.add(sky); scene.add(sea); scene.add(rain); scene.add(world); V.scene = scene; V.cam = cam;
 		var close = new T.Scene(), cam2 = new T.PerspectiveCamera(60, 1.6, 0.03, 12), cabin = makeCabin(T); close.add(cabin.root);
 		var uDark = { value: 0 }, uRainy = { value: 0 };
+		/* nothing of the surface is drawn inside a tunnel: see R.tunnels. uTn: number of boxes, with the open cuts before the mouths / without them */
+		var TN = 32, uT = { uTa: { value: [] }, uTb: { value: [] }, uTh: { value: new Float32Array(TN) }, uTn: { value: new T.Vector2() }, uTx: { value: new T.Vector4() }, uTy: { value: new T.Vector2() } }, tunnels = [], tunNow = null; for (var ti = 0; ti < TN; ti++) { uT.uTa.value.push(new T.Vector4()); uT.uTb.value.push(new T.Vector4()); }
+		var BORE = "uniform vec4 uTa[32],uTb[32],uTx;uniform float uTh[32];uniform vec2 uTn,uTy;bool bored(vec3 p,float n){if(n<.5||p.x<uTx.x||p.z<uTx.y||p.x>uTx.z||p.z>uTx.w||p.y<uTy.x||p.y>uTy.y)return false;for(int i=0;i<32;i++){if(float(i)>=n)break;vec2 q=p.xz-uTa[i].xy;vec4 b=uTb[i];float w=q.y*uTa[i].z-q.x*uTa[i].w;if(abs(dot(q,uTa[i].zw))<uTh[i]&&w>b.x&&w<b.y&&p.y>b.z&&p.y<b.w)return true;}return false;}\n";
+		function boreMat(m) { for (var k in uT) m.uniforms[k] = uT[k]; m.needsUpdate = true; return m; }
+		function setTunnel(s) {
+			var t = null, d = 2200; tunnels.forEach(function (q) { var e = Math.max(0, q.a - s, s - q.b); if (e < d) { d = e; t = q; } }); if (t === tunNow) return; tunNow = t; uT.uTn.value.set(0, 0); if (!t) return; var x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+			t.seg.slice(0, TN).forEach(function (g, i) { uT.uTa.value[i].set(g.x, g.z, g.sn, g.cs); uT.uTb.value[i].set(g.l, g.r, g.y0, g.y1); uT.uTh.value[i] = g.h; x0 = Math.min(x0, g.x - 30); x1 = Math.max(x1, g.x + 30); z0 = Math.min(z0, g.z - 30); z1 = Math.max(z1, g.z + 30); y0 = Math.min(y0, g.y0); y1 = Math.max(y1, g.y1); }); uT.uTx.value.set(x0, z0, x1, z1); uT.uTy.value.set(y0, y1); uT.uTn.value.set(Math.min(TN, t.seg.length), t.n);
+		}
 		function lin(c) { var k = new T.Color(c); return [k.r, k.g, k.b]; }
 
 		/* ---- one material for everything built of flat faces. tint.a: 0 outdoors, 1 in a tunnel or hall. uv.x: 0 plain, 1 sleepers, 2 a lamp, 3 tiles, 4 painted steel ---- */
@@ -53,10 +61,10 @@
 			var t = new T.DataTexture(d, w, h, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
 		}
 		function groundMat() {
-			var g = W.d.g; return K.mat({ uniforms: { uCls: { value: classTex() }, uBox: { value: new T.Vector4(g.x0, g.z0, 1 / (g.nx * g.d), 1 / (g.nz * g.d)) }, uRainy: uRainy },
+			var g = W.d.g; return boreMat(K.mat({ uniforms: { uCls: { value: classTex() }, uBox: { value: new T.Vector4(g.x0, g.z0, 1 / (g.nx * g.d), 1 / (g.nz * g.d)) }, uRainy: uRainy },
 				vs: "attribute vec2 ab;varying vec3 vW,vN;varying vec2 vA;void main(){vW=position;vN=normal;vA=ab;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}",
 				fs: ["varying vec3 vW,vN;varying vec2 vA;uniform sampler2D uCls;uniform vec4 uBox;uniform float uRainy;float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
-					"void main(){vec2 p=vW.xz;float d=distance(vW,uEye);float nr=exp(-d*.012);vec4 n1=texture2D(uNz,p/7.),n2=texture2D(uNz,p/53.),n3=texture2D(uNz,p/410.);vec3 n=normalize(vN);vec2 q=(p-uBox.xy)*uBox.zw;vec4 k=texture2D(uCls,q);float ins=step(0.,q.x)*step(0.,q.y)*step(q.x,1.)*step(q.y,1.);k=mix(vec4(1.,0.,0.,1.),k,ins);",
+					BORE + "void main(){if(bored(vW,uTn.x))discard;vec2 p=vW.xz;float d=distance(vW,uEye);float nr=exp(-d*.012);vec4 n1=texture2D(uNz,p/7.),n2=texture2D(uNz,p/53.),n3=texture2D(uNz,p/410.);vec3 n=normalize(vN);vec2 q=(p-uBox.xy)*uBox.zw;vec4 k=texture2D(uCls,q);float ins=step(0.,q.x)*step(0.,q.y)*step(q.x,1.)*step(q.y,1.);k=mix(vec4(1.,0.,0.,1.),k,ins);",
 					"vec3 lawn=mix(vec3(.105,.19,.045),vec3(.215,.27,.085),n2.r*.7+n1.g*.4)*(.72+.5*n1.b);vec3 wood=vec3(.05,.095,.035)*(.6+1.1*n2.b+.5*n1.r);vec3 grey=mix(vec3(.30,.295,.285),vec3(.43,.42,.40),n2.g)*(.8+.3*n1.r);",
 					"float open=smoothstep(170.,215.,vA.x);vec2 g=vec2(mod(p.x,180.),mod(p.y,100.));float st=max(smoothstep(6.,4.6,abs(g.x-90.)),smoothstep(5.6,4.2,abs(g.y-50.)));float lane=smoothstep(3.4,2.2,abs(mod(p.y,100.)));",
 					"vec2 ce=floor(p/vec2(15.,25.));float h=h2(ce);vec2 cf=abs(fract(p/vec2(15.,25.))-.5);float rf=step(max(cf.x,cf.y),.34)*step(.14,h);vec3 rc=mix(vec3(.20,.19,.19),vec3(.37,.30,.25),h2(ce+7.));rc=mix(rc,vec3(.42,.42,.42),step(.82,h));",
@@ -68,7 +76,7 @@
 					"if(uRainy>.1)o=o*.8+skyBase(reflect(v,n))*uRainy*.14*pow(1.-max(dot(-v,n),0.),3.);",
 					// lit streets and windows of the parts that are only painted
 					"float nl=uNight*open*ins*(1.-smoothstep(.3,.6,k.r))*(1.-smoothstep(.3,.6,k.b));if(nl>.01){vec2 lc=floor(p/vec2(30.,50.)),lf=fract(p/vec2(30.,50.))-.5;float w=max(.02,min(.4,fwidth(p.x)/30.*1.2));o+=vec3(1.,.66,.30)*nl*smoothstep(w,0.,length(lf*vec2(1.,1.66)))*step(.25,h2(lc))*.9*min(1.,.05/w);o+=vec3(1.,.7,.35)*.035*nl*st;}",
-					"gl_FragColor=vec4(haze(o,vW),1.);" + K.END + "}"].join("\n") });
+					"gl_FragColor=vec4(haze(o,vW),1.);" + K.END + "}"].join("\n") }));
 		}
 		function makeGround() {
 			if (ground) { scene.remove(ground.group); ground.dispose(); } var t = {}, q = LEVELS[V.level]; V.cells = q.cells;
@@ -90,7 +98,7 @@
 		function buildMat() {
 			return K.mat({ side: T.DoubleSide, vs: "attribute vec3 tint;attribute vec4 inf;varying vec3 vW,vN,vC;varying vec2 vU;varying vec4 vI;void main(){vC=tint;vU=uv;vI=inf;vW=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}",
 				fs: ["varying vec3 vW,vN,vC;varying vec2 vU;varying vec4 vI;float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
-					"void main(){vec3 v=vW-uEye;float d=length(v);v/=d;vec3 n=normalize(vN);if(dot(n,v)>0.)n=-n;vec3 a=vC*(.86+.2*texture2D(uNz,vec2(vU.x*.05,vU.y*.03)+vI.y).g);float sh=cloudShade(vW.xz);vec3 gl=vec3(0.);float ga=0.,em=0.;",
+					BORE + "void main(){if(bored(vW,uTn.y))discard;vec3 v=vW-uEye;float d=length(v);v/=d;vec3 n=normalize(vN);if(dot(n,v)>0.)n=-n;vec3 a=vC*(.86+.2*texture2D(uNz,vec2(vU.x*.05,vU.y*.03)+vI.y).g);float sh=cloudShade(vW.xz);vec3 gl=vec3(0.);float ga=0.,em=0.;",
 					"if(vI.x<8.&&vI.z>2.){float k=vI.x,tall=smoothstep(28.,42.,vI.z);vec2 bay=k<.5?vec2(3.3,2.9):k<1.5?mix(vec2(3.4,3.),vec2(2.2,2.95),tall):k<2.5?vec2(6.,4.5):vec2(1.7,3.7);vec2 wn=k<.5?vec2(.38,.42):k<1.5?mix(vec2(.55,.5),vec2(.86,.74),tall):k<2.5?vec2(.6,.18):vec2(.9,.8);",
 					"vec2 q=vU/bay,id=floor(q),f=fract(q)-.5;if(k>1.5&&k<2.5)f.y-=.18;vec2 e=fwidth(q);vec2 m=smoothstep(wn*.5+e*.6,wn*.5-e*.6-.001,abs(f));float w=m.x*m.y;float far=smoothstep(.35,1.1,max(e.x,e.y));w=mix(w,wn.x*wn.y,far);w*=step(.3,vU.y)*step(vU.y,vI.z-.5);if(k>1.5&&k<2.5)w*=step(3.,vU.y);ga=w;",
 					"float r=h2(id+vI.y*91.);em=mix(step(mix(k>2.5?.62:.55,.42,far),r)*(.45+.8*h2(id+3.)),.38,far)*w;if(k>.5&&k<1.5){float sl=smoothstep(.40,.44,abs(f.y))*(1.-far);a=mix(a,vec3(.72,.71,.68),sl*(.35+.5*tall));if(tall>.5&&h2(vec2(floor(q.x/2.),vI.y))>.62)a*=mix(vec3(1.),vec3(.7,.78,.8),.6);}}",
@@ -107,15 +115,15 @@
 			b.tri(a, c, d, r, inf); b.tri(a, d, f, r, inf); b.tri(f, d, k, r, inf); b.tri(f, k, g, r, inf); b.tri(w(B.a0, B.b0, e), w(B.a0, B.b1, e), w(B.a0, m, t - 0.15), col, inf); b.tri(w(B.a1, B.b0, e), w(B.a1, B.b1, e), w(B.a1, m, t - 0.15), col, inf); if (B.a1 - B.a0 > 7 && seed > 0.45) { var cx = B.a0 + (B.a1 - B.a0) * 0.3, br = lin("#8a5a48"); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (z, i, L) { var y = L[(i + 1) % 4], p0 = w(cx + z[0] * 0.8, m + z[1] * 0.8 + 0.4, e), p1 = w(cx + y[0] * 0.8, m + y[1] * 0.8 + 0.4, e), p2 = [p1[0], t + 0.7, p1[2]], p3 = [p0[0], t + 0.7, p0[2]]; b.tri(p0, p1, p2, br, inf); b.tri(p0, p2, p3, br, inf); }); }
 			return e;
 		}
-		function occupy(x, z) { W.occ[Math.floor(x / 7) + ":" + Math.floor(z / 7)] = 1; }
+		function occupy(x, z, top) { var k = Math.floor(x / 7) + ":" + Math.floor(z / 7); W.occ[k] = 1; if (top !== undefined) W.roof[k] = Math.max(top, W.roof[k] === undefined ? -99 : W.roof[k]); }
 		V.free = function (x, z) { return !W.occ[Math.floor(x / 7) + ":" + Math.floor(z / 7)]; };
 		function buildings() {
-			bmat = buildMat(); var D = W.d, k0 = 0, sets = {}, len = 400, v2 = T.ShapeUtils; W.occ = {};
+			bmat = boreMat(buildMat()); var D = W.d, k0 = 0, sets = {}, len = 400, v2 = T.ShapeUtils; W.occ = {}; W.roof = {};
 			D.b.forEach(function (r, i) {
 				k0 += D.bi[i]; var kd = r[0], h = r[1] / 2, x = r[2] / 2, z = r[3] / 2, P = [[x, z]], j, cx = 0, cz = 0; for (j = 4; j < r.length; j += 2) { x += r[j] / 2; z += r[j + 1] / 2; P.push([x, z]); } P.forEach(function (p) { cx += p[0]; cz += p[1]; }); cx /= P.length; cz /= P.length;
 				if (Math.hypot(cx - LM.dome[0], cz - LM.dome[1]) < 60 && h > 9 || Math.hypot(cx - LM.stadium[0], cz - LM.stadium[1]) < 70 || Math.hypot(cx - LM.arena[0], cz - LM.arena[1]) < 45) { P.forEach(function (p) { occupy(p[0], p[1]); }); return; }
 				var key = Math.floor(k0 * W.step / len) + (h > 32 ? "t" : ""), S = sets[key] || (sets[key] = { b: new Walls(), tall: h > 32 }), b = S.b, seed = R.hash2(i, 77), pal = PAL[kd], col = pal[Math.floor(seed * pal.length)], n = P.length, y0 = 1e9, y1 = -1e9; P.forEach(function (p) { var y = W.H(p[0], p[1]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); if (y1 < 0) return; y0 = Math.max(y0, 0.6); var base = Math.min((y0 + y1) / 2, y0 + 3), top = base + h, eave = top;
-				for (j = 0; j < n; j++) { var p = P[j], q = P[(j + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m; for (m = 0; m <= l; m += 5) occupy(p[0] + (q[0] - p[0]) * m / (l || 1), p[1] + (q[1] - p[1]) * m / (l || 1)); } occupy(cx, cz);
+				for (j = 0; j < n; j++) { var p = P[j], q = P[(j + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m; for (m = 0; m <= l; m += 5) occupy(p[0] + (q[0] - p[0]) * m / (l || 1), p[1] + (q[1] - p[1]) * m / (l || 1), top + 4); } occupy(cx, cz, top + 4);
 				if (kd === 0) eave = house(b, P, base, Math.max(h, 5), col, seed) || top; var u = 0, inf = [kd, seed, eave - base];
 				for (j = 0; j < n; j++) { p = P[j]; q = P[(j + 1) % n]; l = Math.hypot(q[0] - p[0], q[1] - p[1]); var bw = kd === 3 ? 1.7 : kd === 2 ? 6 : kd === 0 ? 3.3 : 2.2, un = Math.max(1, Math.round(l / bw)) * bw, A = [p[0], y0 - 1, p[1]], B = [q[0], y0 - 1, q[1]], C = [q[0], eave, q[1]], E = [p[0], eave, p[1]], w0 = y0 - 1 - base, w1 = eave - base; if (l < bw * 0.7) { b.tri(A, B, C, col, [9, seed, h]); b.tri(A, C, E, col, [9, seed, h]); } else { b.tri(A, B, C, col, inf, [0, w0], [un, w0], [un, w1]); b.tri(A, C, E, col, inf, [0, w0], [un, w1], [0, w1]); } }
 				if (kd !== 0) { var V2 = P.map(function (p) { return new T.Vector2(p[0], p[1]); }), F = v2.triangulateShape(V2, []), rc = FLAT[Math.floor(seed * 3)]; F.forEach(function (f) { var a = P[f[0]], c = P[f[1]], d = P[f[2]]; b.tri([a[0], top, a[1]], [c[0], top, c[1]], [d[0], top, d[1]], rc, [9, seed, h]); });
@@ -124,29 +132,23 @@
 			for (var k in sets) { var m = sets[k].b.mesh(); m.userData.tall = sets[k].tall; chunks.push(m); world.add(m); }
 		}
 
-		/* ---- roads, with cars on them ---- */
-		var roads = [], cars = null;
+		/* ---- roads; what moves on them is in life.js ---- */
+		var life = null;
 		function roadMeshes() {
+				life = window.TrainLife(T, K, R, W, { world: world, top: function (x, z) { return W.roof[Math.floor(x / 7) + ":" + Math.floor(z / 7)]; } });
 			var D = W.d, k0 = 0, sets = {}, mat = K.mat({ side: T.DoubleSide, vs: "attribute vec2 rd;varying vec3 vW;varying vec2 vU,vR;void main(){vU=uv;vR=rd;vec3 q=position;q.y+=min(3.,distance(q,uEye)*.0022)*step(rd.y,.5);vW=q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}",
-				fs: "varying vec3 vW;varying vec2 vU,vR;void main(){float d=distance(vW,uEye);vec4 n=texture2D(uNz,vW.xz/6.);float w=vR.x*.5,x=vU.x*w;vec3 c=vec3(.215,.215,.222)*(.82+.3*n.g);float e=fwidth(x);float f=1.-smoothstep(.1,.5,e);if(vR.x>9.5){c=mix(c,vec3(.75,.62,.2),smoothstep(.22,.1,abs(abs(x)-.22))*f*.8);float q=step(.5,fract(vU.y/9.));c=mix(c,vec3(.72),smoothstep(.14,.05,abs(abs(x)-w*.5))*q*f*.8);}else c=mix(c,vec3(.2),0.);c=mix(c,vec3(.44,.43,.41)*(.85+.2*n.r),smoothstep(w-1.15,w-1.,abs(x))*step(vR.y,.5));vec3 o=lit(c,vec3(0.,1.,0.),cloudShade(vW.xz));vec2 l=vec2(x,mod(vU.y,34.)-17.);o+=vec3(1.,.68,.32)*uNight*.32*exp(-dot(l,l)*.012);gl_FragColor=vec4(haze(o,vW),1.);" + K.END + "}" });
+				fs: BORE + "varying vec3 vW;varying vec2 vU,vR;void main(){if(bored(vW,uTn.y))discard;float d=distance(vW,uEye);vec4 n=texture2D(uNz,vW.xz/6.);float w=vR.x*.5,x=vU.x*w;vec3 c=vec3(.215,.215,.222)*(.82+.3*n.g);float e=fwidth(x);float f=1.-smoothstep(.1,.5,e);if(vR.x>9.5){c=mix(c,vec3(.75,.62,.2),smoothstep(.22,.1,abs(abs(x)-.22))*f*.8);float q=step(.5,fract(vU.y/9.));c=mix(c,vec3(.72),smoothstep(.14,.05,abs(abs(x)-w*.5))*q*f*.8);}else c=mix(c,vec3(.2),0.);c=mix(c,vec3(.44,.43,.41)*(.85+.2*n.r),smoothstep(w-1.15,w-1.,abs(x))*step(vR.y,.5));vec3 o=lit(c,vec3(0.,1.,0.),cloudShade(vW.xz));vec2 l=vec2(x,mod(vU.y,34.)-17.);o+=vec3(1.,.68,.32)*uNight*.32*exp(-dot(l,l)*.012);gl_FragColor=vec4(haze(o,vW),1.);" + K.END + "}" }); boreMat(mat);
 			D.r.forEach(function (r, i) {
 				k0 += D.ri[i]; var w = r[0], br = r[1], x = r[2], z = r[3], P = [[x, z]], j, L = 0, Q = []; for (j = 4; j < r.length; j += 2) { x += r[j]; z += r[j + 1]; P.push([x, z]); } for (j = 1; j < P.length; j++) L += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (L < 6) return;
 				var s = 0, ya = Math.max(1, W.H(P[0][0], P[0][1])), yb = Math.max(1, W.H(P[P.length - 1][0], P[P.length - 1][1])), wet = 0; for (j = 1; j < P.length; j++) { var a = P[j - 1], b = P[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 14)); for (var q = j === 1 ? 0 : 1; q <= n; q++) { var f = q / n, X = a[0] + (b[0] - a[0]) * f, Z = a[1] + (b[1] - a[1]) * f; if (W.water(X, Z) > 0.6) wet++; Q.push([X, 0, Z, s + l * f]); } s += l; }
 				var bigB = br && wet * 14 > 250, hi = br ? (bigB ? 44 : Math.min(7, L * 0.05)) : 0; Q.forEach(function (p) { var t = p[3] / L; p[1] = br ? ya + (yb - ya) * t + hi * Math.pow(Math.max(0, Math.sin(Math.PI * R.clamp(bigB ? 0.08 + t * 0.84 : t, 0, 1))), 0.8) - (bigB ? hi * 0.33 : 0) : W.H(p[0], p[2]) + 0.16; if (!br && p[1] < 0.8) p[1] = 0.8; });
 				var key = Math.floor(k0 * W.step / 600), S = sets[key] || (sets[key] = { p: [], u: [], r: [] }), pa = null; Q.forEach(function (p, j) { var a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2, c = [[p[0] - nx, p[1], p[2] - nz, -1, p[3]], [p[0] + nx, p[1], p[2] + nz, 1, p[3]]]; if (pa) [pa[0], c[0], c[1], pa[0], c[1], pa[1]].forEach(function (v) { S.p.push(v[0], v[1], v[2]); S.u.push(v[3], v[4]); S.r.push(w, br); }); pa = c; if (!br) { occupy(p[0], p[2]); occupy(p[0] - nx, p[2] - nz); occupy(p[0] + nx, p[2] + nz); } });
-				if (bigB && !V.river) V.river = []; if (bigB) V.river.push(Q); if (w >= 9 && L > 60 || w >= 8 && L > 150) roads.push({ Q: Q, L: L, w: w });
+				if (bigB && !V.river) V.river = []; if (bigB) V.river.push(Q); life.road(Q, L, w, br);
 			});
 			for (var k in sets) { var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(sets[k].p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(sets[k].u, 2)); g.setAttribute("rd", new T.Float32BufferAttribute(sets[k].r, 2)); var m = mesh(g, mat); chunks.push(m); world.add(m); }
-			var cb = new K.Bag(); cb.add(new T.BoxGeometry(1.8, 0.75, 4.4), { m: M(0, 0.62, 0, 1), color: "#ffffff" }); cb.add(new T.BoxGeometry(1.6, 0.6, 2.3), { m: M(0, 1.25, -0.2, 1), color: "#2a3138" }); cb.add(new T.BoxGeometry(1.5, 0.05, 2), { m: M(0, 1.56, -0.2, 1), color: "#ffffff" }); [-0.6, 0.6].forEach(function (x) { cb.add(new T.BoxGeometry(0.35, 0.18, 0.06), { m: M(x, 0.7, 2.21, 1), color: "#fff6df", glow: 1.6 }); cb.add(new T.BoxGeometry(0.35, 0.14, 0.06), { m: M(x, 0.75, -2.21, 1), color: "#a81414", glow: 0.25 }); });
-			cars = new T.InstancedMesh(cb.done(), K.mat({ side: T.DoubleSide, vs: "attribute vec4 tint;varying vec3 vW,vN,vC;varying vec2 vU;void main(){vec4 w=instanceMatrix*vec4(position,1.);float h=fract(sin(float(gl_InstanceID)*12.9)*4375.5);vec3 k=h<.3?vec3(.8):h<.5?vec3(.08,.09,.1):h<.65?vec3(.35,.37,.4):h<.77?vec3(.45,.06,.05):h<.9?vec3(.08,.16,.35):vec3(.3,.33,.28);vC=tint.r>.95&&tint.b>.95?k:tint.rgb;vU=uv;vN=mat3(instanceMatrix)*normal;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}", fs: "varying vec3 vW,vN,vC;varying vec2 vU;void main(){vec3 n=normalize(vN);vec3 v=normalize(vW-uEye);vec3 c=lit(vC,n,cloudShade(vW.xz))+skyBase(reflect(v,n))*.08;c+=vC*vU.y*uNight*1.6;gl_FragColor=vec4(haze(c,vW),1.);" + K.END + "}" }), 160); cars.frustumCulled = false; cars.count = 0; world.add(cars); cars.userData.l = [];
+			life.ready();
 		}
-		var cm = new T.Matrix4(), cq = new T.Quaternion(), cp = new T.Vector3(), one = new T.Vector3(1, 1, 1), upv = new T.Vector3(0, 1, 0), nearR = [], nearT = 0;
-		function drive(dt, x, z) {
-			var n = LEVELS[V.level].cars, L = cars.userData.l; nearT -= dt; if (nearT <= 0) { nearT = 1; nearR = roads.filter(function (r) { var a = r.Q[0], b = r.Q[r.Q.length - 1]; return Math.min(Math.hypot(a[0] - x, a[2] - z), Math.hypot(b[0] - x, b[2] - z)) < 650; }); }
-			while (L.length < n) L.push({ r: null }); var c = 0; for (var i = 0; i < n; i++) { var q = L[i], r = q.r; if (r) { q.s += q.v * dt * q.d; if (q.s < 1 || q.s > r.L - 1 || Math.hypot(q.x - x, q.z - z) > 760) q.r = null; } if (!q.r) { if (!nearR.length) continue; r = q.r = nearR[Math.floor(Math.random() * nearR.length)]; q.d = Math.random() < 0.5 ? 1 : -1; q.s = 2 + Math.random() * (r.L - 4); q.v = 8 + Math.random() * 6; q.k = 1; }
-				var Q = r.Q, k = 1; while (k < Q.length - 1 && Q[k][3] < q.s) k++; var a = Q[k - 1], b = Q[k], f = R.clamp((q.s - a[3]) / ((b[3] - a[3]) || 1), 0, 1), dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, off = r.w * 0.24; q.x = a[0] + dx * f - dz / l * off * q.d; q.z = a[2] + dz * f + dx / l * off * q.d; cq.setFromAxisAngle(upv, Math.atan2(dx * q.d, dz * q.d)); cm.compose(cp.set(q.x, a[1] + (b[1] - a[1]) * f + 0.1, q.z), cq, one); cars.setMatrixAt(c++, cm); }
-			cars.count = c; cars.instanceMatrix.needsUpdate = true;
-		}
+		var cp = new T.Vector3(), one = new T.Vector3(1, 1, 1), upv = new T.Vector3(0, 1, 0);
 
 		/* ---- homes, sheds and trees beyond the mapped strip, trees everywhere ---- */
 		function simple(kind) {
@@ -177,6 +179,11 @@
 		var TC = [[CON, 0], [CON2, 0], [CON3, 1], [CON2, 0], [CON, 0], [CON, 0], [CON2, 0], [CON3, 0], [CON2, 0], [CON, 0]];
 		function bar(x, w, y0, y1, d) { return function (o) { var q = (d ? o.opp : 0) + x; return [[q - w, y0], [q - w, y1], [q + w, y1], [q + w, y0]]; }; }
 		function run(s0, s1, f) { var a = s0, k = W.kind(s0 + 1); for (var s = s0; s < s1; s += 10) { var q = W.kind(s + 1); if (q !== k) { f(a, s, k); a = s; k = q; } } f(a, s1, k); }
+		/* the inside of a tunnel: 3.3 m of wall and an arch of 1.75 m */
+		function arch(o) { var l = o.opp - R.BORE, r = R.BORE, m = (l + r) / 2, w = (r - l) / 2, P = [[l, -0.6]]; for (var j = 0; j <= 8; j++) { var t = Math.PI * (1 - j / 8); P.push([m + Math.cos(t) * w, 3.3 + Math.sin(t) * 1.75]); } P.push([r, -0.6]); return P; }
+		var ARCH = Array.apply(null, Array(10)).map(function () { return [CON3, 0]; });
+		/* a wall with an arch-shaped hole, from the arch up to y */
+		function over(b, f, y, dark) { var P = arch(f); for (var j = 1; j < 9; j++) b.quad(pt(f, P[j][0], P[j][1]), pt(f, P[j + 1][0], P[j + 1][1]), pt(f, P[j + 1][0], y), pt(f, P[j][0], y), CON, dark || 0); }
 		function trackChunk(i) {
 			var s0 = i * TR, s1 = Math.min(W.len - 2, s0 + TR), b = new Bag(), f = new Bag(); if (s1 - s0 < 5) return { a: null, b: null };
 			run(s0, s1, function (a, e, k) {
@@ -184,7 +191,7 @@
 					if (k === 0) sweep(b, a, e, 5, function (o) { var q = d ? o.opp : 0; return [[q - 2.2, -0.72], [q - 1.5, -0.2], [q + 1.5, -0.2], [q + 2.2, -0.7]]; }, [[BALL, 0], [BALL, 1], [BALL, 0]], 0); else sweep(b, a, e, 5, trough(d, !!W.station(a + 20)), k === 2 ? TC.slice(1, 4).reduce(function (l, c) { l.push(c); return l; }, [null]) : TC, dark);
 					[-0.7175, 0.7175].forEach(function (x) { sweep(f, a, e, 5, bar(x, 0.036, -0.17, 0, d), [[RAIL, 4], [RAIL, 4], [RAIL, 4]], dark); }); sweep(f, a, e, 5, bar(0, 0.14, -0.2, 0.015, d), [[ALU, 4], [ALU, 4], [ALU, 4]], dark); if (k !== 0) sweep(f, a, e, 5, bar(d ? 1.45 : -1.45, 0.035, 0.05, 0.3, d), [[POW, 0], [POW, 0], [POW, 0]], dark);
 				});
-				if (k === 2) { var arch = function (o) { var l = o.opp - 2.35, r = 2.35, m = (l + r) / 2, w = (r - l) / 2, P = [[l, -0.35]]; for (var j = 0; j <= 8; j++) { var t = Math.PI * (1 - j / 8); P.push([m + Math.cos(t) * w, 3.3 + Math.sin(t) * 1.75]); } P.push([r, -0.35]); return P; }; sweep(b, a, e, 5, function (o) { return [[o.opp - 9, -0.40], [9, -0.40]]; }, [[CON3, 0]], 1); if (!hallAt(a, e)) sweep(b, a, e, 5, arch, Array.apply(null, Array(10)).map(function () { return [CON3, 0]; }), 1); else { var h = hallAt(a, e); if (a < h.a) sweep(b, a, h.a, 5, arch, Array.apply(null, Array(10)).map(function () { return [CON3, 0]; }), 1); if (e > h.b) sweep(b, h.b, e, 5, arch, Array.apply(null, Array(10)).map(function () { return [CON3, 0]; }), 1); }
+				if (k === 2) { sweep(b, a, e, 5, function (o) { return [[o.opp - 9, -0.40], [9, -0.40]]; }, [[CON3, 0]], 1); if (!hallAt(a, e)) sweep(b, a, e, 5, arch, ARCH, 1); else { var h = hallAt(a, e); if (a < h.a) sweep(b, a, h.a, 5, arch, ARCH, 1); if (e > h.b) sweep(b, h.b, e, 5, arch, ARCH, 1); }
 					for (var s = Math.ceil(a / 12) * 12; s < e; s += 12) { if (hallAt(s, s)) continue; var o = frameAt(s), o2 = frameAt(s + 1.6), x = 2.28; [x, o.opp - x].forEach(function (d) { var g = d > 0 ? -0.07 : 0.07; b.quad(pt(o, d + g, 2.9), pt(o2, d + g, 2.9), pt(o2, d + g, 3.08), pt(o, d + g, 3.08), WHITE, 1, 2); }); } }
 			});
 			var A = mesh(b), B = mesh(f); world.add(A); world.add(B); return { a: A, b: B };
@@ -200,9 +207,17 @@
 			var L = [], H2 = [], s, o; for (s = 15; s < W.len; s += 30) { if (W.kind(s) !== 1 || s > W.sky.a - 8 && s < W.sky.b + 8) continue; o = frameAt(s); var one2 = o.opp > -8.5, D = one2 ? [o.opp / 2] : [0, o.opp]; D.forEach(function (d) { var x = o.x + o.rx * d, z = o.z + o.rz * d, h = Math.max(-5, W.H(x, z)) - 1, len = o.y - 2.6 - h; if (len < 1) return; L.push(new T.Matrix4().compose(new T.Vector3(x, h, z), new T.Quaternion().setFromAxisAngle(upv, o.psi), new T.Vector3(1, len, 1))); H2.push(new T.Matrix4().compose(new T.Vector3(x, o.y - 2.65, z), new T.Quaternion().setFromAxisAngle(upv, o.psi), new T.Vector3(one2 ? -o.opp + 2.4 : 2.4, 1, 1))); occupy(x, z); }); }
 			function inst(g, a) { var m = new T.InstancedMesh(g, block, a.length); a.forEach(function (q, i) { m.setMatrixAt(i, q); }); m.frustumCulled = false; world.add(m); } inst(new Bag().geo(new T.CylinderGeometry(0.72, 0.8, 1, 10, 1, true), M(0, 0.5, 0, 1), CON2).done(), L); var c = new Bag(); c.quad([-0.5, 0.9, -0.75], [0.5, 0.9, -0.75], [0.3, 0, -0.65], [-0.3, 0, -0.65], CON2); c.quad([-0.5, 0.9, 0.75], [0.5, 0.9, 0.75], [0.3, 0, 0.65], [-0.3, 0, 0.65], CON2); c.quad([-0.3, 0, -0.65], [0.3, 0, -0.65], [0.3, 0, 0.65], [-0.3, 0, 0.65], CON3); c.quad([-0.5, 0.9, -0.75], [-0.5, 0.9, 0.75], [-0.3, 0, 0.65], [-0.3, 0, -0.65], CON2); c.quad([0.5, 0.9, -0.75], [0.5, 0.9, 0.75], [0.3, 0, 0.65], [0.3, 0, -0.65], CON2); inst(c.done(), H2);
 		}
-		/* tunnel mouths: a wall with a hole */
+		/* tunnel mouths: a wall with an arch, and low walls along the cut before it; the far end of the last tunnel is closed */
 		function portals() {
-			var b = new Bag(), k = W.kind(0); for (var s = 10; s < W.len - 10; s += 10) { var q = W.kind(s); if ((q === 2) !== (k === 2)) { var o = frameAt(s), l = o.opp - 2.35, r = 2.35; [-0.3, 0.3].forEach(function (z) { var e = frameAt(s + z); b.quad(pt(e, l - 11, -3), pt(e, l, -3), pt(e, l, 8.4), pt(e, l - 11, 6), CON); b.quad(pt(e, r, -3), pt(e, r + 11, -3), pt(e, r + 11, 6), pt(e, r, 8.4), CON); b.quad(pt(e, l, 4.6), pt(e, r, 4.6), pt(e, r, 8.4), pt(e, l, 8.4), CON); }); var f = frameAt(s - 0.3), g = frameAt(s + 0.3); b.quad(pt(f, l - 11, 6), pt(g, l - 11, 6), pt(g, l, 8.4), pt(f, l, 8.4), CON2); b.quad(pt(f, l, 8.4), pt(g, l, 8.4), pt(g, r, 8.4), pt(f, r, 8.4), CON2); b.quad(pt(f, r, 8.4), pt(g, r, 8.4), pt(g, r + 11, 6), pt(f, r + 11, 6), CON2); } k = q; } if (b.p.length) world.add(mesh(b));
+			var b = new Bag(); tunnels = R.tunnels(W); tunnels.forEach(function (t) {
+				t.mouths.forEach(function (q) {
+					var s = q.s, B = R.BORE, n = 8, j; [-0.3, 0.3].forEach(function (z) { var e = frameAt(s + z), l = e.opp - B; b.quad(pt(e, l - 11, -3), pt(e, l, -3), pt(e, l, 8.4), pt(e, l - 11, 6), CON); b.quad(pt(e, B, -3), pt(e, B + 11, -3), pt(e, B + 11, 6), pt(e, B, 8.4), CON); over(b, e, 8.4); });
+					var f = frameAt(s - 0.3), g = frameAt(s + 0.3), l = f.opp - B, r = B, F = arch(f), G = arch(g); b.quad(pt(f, l - 11, 6), pt(g, l - 11, 6), pt(g, l, 8.4), pt(f, l, 8.4), CON2); b.quad(pt(f, l, 8.4), pt(g, l, 8.4), pt(g, r, 8.4), pt(f, r, 8.4), CON2); b.quad(pt(f, r, 8.4), pt(g, r, 8.4), pt(g, r + 11, 6), pt(f, r + 11, 6), CON2); for (j = 0; j < 10; j++) b.quad(pt(f, F[j][0], F[j][1]), pt(g, G[j][0], G[j][1]), pt(g, G[j + 1][0], G[j + 1][1]), pt(f, F[j + 1][0], F[j + 1][1]), CON2);
+					b.quad(pt(f, l - 0.3, -0.8), pt(f, r + 0.3, -0.8), pt(g, r + 0.3, -0.39), pt(g, l - 0.3, -0.39), BALL); for (j = 0; j < n; j++) { var u = frameAt(s + q.out * 24 * j / n), v = frameAt(s + q.out * 24 * (j + 1) / n), h0 = 0.5 + 5.7 * Math.pow(1 - j / n, 1.3), h1 = 0.5 + 5.7 * Math.pow(1 - (j + 1) / n, 1.3); b.quad(pt(u, u.opp - B, -0.74), pt(u, B, -0.74), pt(v, B, -0.74), pt(v, v.opp - B, -0.74), BALL);
+						[[u.opp - B, v.opp - B, -0.45], [B, B, 0.45]].forEach(function (w) { b.quad(pt(u, w[0], -1.5), pt(v, w[1], -1.5), pt(v, w[1], h1), pt(u, w[0], h0), CON); b.quad(pt(u, w[0] + w[2], -1.5), pt(v, w[1] + w[2], -1.5), pt(v, w[1] + w[2], h1), pt(u, w[0] + w[2], h0), CON); b.quad(pt(u, w[0], h0), pt(v, w[1], h1), pt(v, w[1] + w[2], h1), pt(u, w[0] + w[2], h0), CON2); if (j === n - 1) b.quad(pt(v, w[1], -1.5), pt(v, w[1] + w[2], -1.5), pt(v, w[1] + w[2], h1), pt(v, w[1], h1), CON2); }); }
+				});
+				if (t.b > W.len - 30) { var e = frameAt(W.len - 4); b.quad(pt(e, e.opp - 3, -1), pt(e, 3, -1), pt(e, 3, 6), pt(e, e.opp - 3, 6), DARK, 1); }
+			}); if (b.p.length) world.add(mesh(b));
 		}
 
 		/* ---- the bridge over the Fraser: two towers of 123 m, a main span of 340 m, the cables in two planes ---- */
@@ -239,7 +254,7 @@
 				for (var s = p.a + 7; s < p.b - 5; s += 11) { var f = frameAt(s), c = island ? mid(f) : out, top = q.under ? 5.2 : 4.9; b.box(-0.17, F, -0.17, 0.17, top, 0.17, STEEL, sh || 0.3, 4, new T.Matrix4().compose(new T.Vector3().fromArray(pt(f, c, 0)), new T.Quaternion().setFromAxisAngle(upv, f.psi), one)); if (((s - p.a - 7) / 11 | 0) % 2 === 0) { var bm = new T.Matrix4().compose(new T.Vector3().fromArray(pt(frameAt(s + 3.2), c, F)), new T.Quaternion().setFromAxisAngle(upv, f.psi), one); b.box(-0.25, 0.4, -1, 0.25, 0.47, 1, WOOD, sh || 0.3, 0, bm); b.box(-0.2, 0, -0.8, 0.2, 0.4, -0.7, STEEL, sh, 0, bm); b.box(-0.2, 0, 0.7, 0.2, 0.4, 0.8, STEEL, sh, 0, bm); } }
 				p.mid = mid; p.w = w;
 			});
-			if (q.under) { sweep(b, q.a - 4, q.b + 4, step, function () { return [[lo - 0.4, -1.5], [lo - 0.4, 5.6], [hi + 0.4, 5.6], [hi + 0.4, -1.5]]; }, [[lin("#b9b3a4"), 3], [CON, 0], [lin("#b9b3a4"), 3]], 1); [-1, 1].forEach(function (e) { var f = frameAt(e < 0 ? q.a - 4 : q.b + 4), x0 = f.opp - 2.35, x1 = 2.35; b.quad(pt(f, lo - 0.4, -1.5), pt(f, x0, -1.5), pt(f, x0, 5.6), pt(f, lo - 0.4, 5.6), CON, 1); b.quad(pt(f, x1, -1.5), pt(f, hi + 0.4, -1.5), pt(f, hi + 0.4, 5.6), pt(f, x1, 5.6), CON, 1); b.quad(pt(f, x0, 3.3), pt(f, x1, 3.3), pt(f, x1, 5.6), pt(f, x0, 5.6), CON, 1); }); q.plat.forEach(function (p) { sweep(b, q.a, q.b, step, function (o) { var c = (p.l + p.r) / 2; return [[c - 0.12, 5.3], [c + 0.12, 5.3]]; }, [[WHITE, 2]], 1); }); }
+			if (q.under) { sweep(b, q.a - 4, q.b + 4, step, function () { return [[lo - 0.4, -1.5], [lo - 0.4, 5.6], [hi + 0.4, 5.6], [hi + 0.4, -1.5]]; }, [[lin("#b9b3a4"), 3], [CON, 0], [lin("#b9b3a4"), 3]], 1); [-1, 1].forEach(function (e) { var f = frameAt(e < 0 ? q.a - 4 : q.b + 4), x0 = f.opp - 2.35, x1 = 2.35; b.quad(pt(f, lo - 0.4, -1.5), pt(f, x0, -1.5), pt(f, x0, 5.6), pt(f, lo - 0.4, 5.6), CON, 1); b.quad(pt(f, x1, -1.5), pt(f, hi + 0.4, -1.5), pt(f, hi + 0.4, 5.6), pt(f, x1, 5.6), CON, 1); over(b, f, 5.6, 1); }); q.plat.forEach(function (p) { sweep(b, q.a, q.b, step, function (o) { var c = (p.l + p.r) / 2; return [[c - 0.12, 5.3], [c + 0.12, 5.3]]; }, [[WHITE, 2]], 1); }); }
 			else {
 				// a light curved roof over tracks and platforms, and lamps under it
 				var n = 10, A = q.a + 4, B = q.b - 4, RF = lin("#d8dcdc"); sweep(b, A, B, step, function () { var P = []; for (var j = 0; j <= n; j++) { var t = j / n; P.push([lo + (hi - lo) * t, 4.9 + Math.sin(Math.PI * t) * Math.min(2.6, (hi - lo) * 0.13)]); } return P; }, Array.apply(null, Array(n)).map(function (z, j) { return j === 4 || j === 5 ? [GLASS, 4] : [RF, 0]; }), 0.28);
@@ -295,7 +310,9 @@
 		/* where the eye is. cam: front, left, right (inside), follow, air (outside) */
 		V.frame = function (dt, trip, o) {
 			if (!W || !plants) return; V.size(); t0 += dt; U.uTime.value = t0; U.uWindS.value = 0.8; var s = trip.s, c = o.cam, ec = c === 'front' ? s - 1.75 : s - 24.6, inTun = W.kind(ec) === 2, yaw = o.yaw || 0, pit = o.pitch || 0; if (c === "follow" || c === "air") { if (W.kind(s) === 2 || W.kind(s - 34) === 2 || W.kind(s - 66) === 2) { c = "front"; inTun = W.kind(s - 1.75) === 2; } else inTun = false; } V.shown = c;
-			var inside = c === "front" || c === "left" || c === "right", fov, a = V.w / V.h, sh = o.steady ? 0 : Math.min(1, trip.v / 18), jit = sh * (0.004 * R.noise(t0 * 7, 1) + 0.0035 * R.noise(t0 * 13, 5)); roll += (R.clamp(-(trip.v * trip.v) * W.at(s - 8, o1).curv / 9.81 * 0.12, -0.03, 0.03) - roll) * (1 - Math.exp(-dt * 1.5));
+			/* the city is drawn in a tunnel too when a mouth is near: you see it through the opening (bored() keeps it out of the tunnel) */
+				setTunnel(s); var city = !inTun || !tunNow || tunNow.mouths.some(function (q) { var d = q.s - ec; return c === "front" ? d > -70 && d < 300 : Math.abs(d) < 90; }); V.city = city;
+				var inside = c === "front" || c === "left" || c === "right", fov, a = V.w / V.h, sh = o.steady ? 0 : Math.min(1, trip.v / 18), jit = sh * (0.004 * R.noise(t0 * 7, 1) + 0.0035 * R.noise(t0 * 13, 5)); roll += (R.clamp(-(trip.v * trip.v) * W.at(s - 8, o1).curv / 9.81 * 0.12, -0.03, 0.03) - roll) * (1 - Math.exp(-dt * 1.5));
 			if (inside) {
 				var es = c === "front" ? s - 1.75 : s - 24.6; W.at(es, o1); W.at(es + 4, o2); var side = c === "left" ? -1 : c === "right" ? 1 : 0, x = c === "front" ? 0 : side * 0.52, head2 = o1.psi + (c === "front" ? 0 : side < 0 ? Math.PI / 2 : -Math.PI / 2), gp = Math.atan2(o2.y - o1.y, 4), y = c === "front" ? 2.42 : 2.28; if (c === "front") { var ah = W.at(s + 14 + trip.v * 1.1, o2).psi - o1.psi; yaw += R.clamp(ah, -0.6, 0.6) * 0.32 * (o.still ? 0 : 1); }
 				E.set(o1.x - Math.cos(o1.psi) * x, o1.y + y + jit, o1.z + Math.sin(o1.psi) * x); e1.set((c === "front" ? gp - 0.075 : -0.075) + pit, head2 + Math.PI + yaw, (c === "front" ? roll : 0) + jit * 0.4); fov = c === "front" ? 58 : 56;
@@ -303,15 +320,17 @@
 			else { W.at(s - 34, o1); var ang = o1.psi + 0.95 * Math.PI + yaw * 1.4 + Math.sin(t0 * 0.03) * 0.5, el2 = R.clamp(0.42 - pit * 1.2, 0.14, 1.3), rad = 118; E.set(o1.x + Math.sin(ang) * Math.cos(el2) * rad, o1.y + Math.sin(el2) * rad, o1.z + Math.cos(ang) * Math.cos(el2) * rad); E.y = Math.max(E.y, W.H(E.x, E.z) + 12); var hx = o1.x - E.x, hz = o1.z - E.z; e1.set(Math.atan2(o1.y + 3 - E.y, Math.hypot(hx, hz)), Math.atan2(hx, hz) + Math.PI, 0); fov = 48; }
 			if (V.last && !inside && V.lastC === c && !o.cut) { E.lerp(V.last, Math.exp(-dt * 9)); } V.last = E.clone(); V.lastC = c;
 			Q.setFromEuler(e1); if (a < 1.2) fov = Math.min(92, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1.6, 1.25 / a)) * 180 / Math.PI); cam.position.copy(E); cam.quaternion.copy(Q); cam.fov = cam2.fov = fov; cam.updateProjectionMatrix(); cam2.updateProjectionMatrix(); cam.updateMatrixWorld();
-			U.uEye.value.copy(E); sea.position.set(E.x, 0, E.z); dk += ((inTun ? 1 : 0) - dk) * (1 - Math.exp(-dt * 3)); uDark.value = dk; if (V.baker) { var bx = 85200 - E.x, bz = 51500 - E.z, bl = Math.hypot(bx, bz); V.baker.position.set(E.x + bx / bl * 40000, E.y - 260, E.z + bz / bl * 40000); V.baker.scale.set(5600, 1130, 5600); V.baker.updateMatrix(); V.baker.visible = !inTun; }
+			U.uEye.value.copy(E); sea.position.set(E.x, 0, E.z); dk += ((inTun ? 1 : 0) - dk) * (1 - Math.exp(-dt * 3)); uDark.value = dk; if (V.baker) { var bx = 85200 - E.x, bz = 51500 - E.z, bl = Math.hypot(bx, bz); V.baker.position.set(E.x + bx / bl * 40000, E.y - 260, E.z + bz / bl * 40000); V.baker.scale.set(5600, 1130, 5600); V.baker.updateMatrix(); V.baker.visible = city; }
 			var ms = V.ready ? (o.budget || 3) : 70, look = Math.min(500, trip.v * 14), q = LEVELS[V.level]; V.left = tracks(s, E.x, E.z, ms) + ground.update(E.x, E.y, E.z, ms); W.at(Math.min(W.len - 2, s + look * 0.5), o2); V.left += plants.update(o2.x, o2.z, ms * 0.8); if (V.left < 3) V.ready = true;
-			for (var i = 0; i < chunks.length; i++) { var m = chunks[i], bs = m.geometry.boundingSphere; m.visible = !inTun && (m.userData.tall || Math.hypot(bs.center.x - E.x, bs.center.z - E.z) - bs.radius < q.bf); }
-			stations.forEach(function (g) { g.visible = Math.abs(g.userData.s - s) < 1500; g.children[g.children.length - 1].visible = Math.abs(g.userData.s - s) < 260; }); plants.group.visible = !inTun; rain.visible = uRainy.value > 0 && !inTun;
-			if (dt > 0) { traffic(dt, s); drive(dt, E.x, E.z); } placeTrains(trip, c === "front" ? 0 : inside ? 1 : -1);
+			for (var i = 0; i < chunks.length; i++) { var m = chunks[i], bs = m.geometry.boundingSphere; m.visible = city && (m.userData.tall || Math.hypot(bs.center.x - E.x, bs.center.z - E.z) - bs.radius < q.bf); }
+			stations.forEach(function (g) { g.visible = Math.abs(g.userData.s - s) < 1500; g.children[g.children.length - 1].visible = Math.abs(g.userData.s - s) < 260; }); plants.group.visible = ground.group.visible = city; rain.visible = uRainy.value > 0 && !inTun;
+			if (dt > 0) { traffic(dt, s); life.update(dt, E, s, lifeN(o, city, trip)); } placeTrains(trip, c === "front" ? 0 : inside ? 1 : -1);
 			ren.info.reset(); ren.clear(); ren.render(scene, cam);
 			if (inside && o.frame !== false) { ren.clearDepth(); cam2.position.set(0, 0, 0); e1.set(pit - 0.075, yaw, 0); if (c === "front" && !o.still) e1.y -= yaw - (o.yaw || 0); cam2.quaternion.setFromEuler(e1); cam2.updateMatrixWorld(); cabin.pose(c, trip, dk, a, uRainy.value * (1 - dk), t0, o.screen); ren.render(close, cam2); }
 			V.calls = ren.info.render.calls; V.tris = ren.info.render.triangles;
 		};
+		var mid = {}; function lifeN(o, city, trip) { var q = LEVELS[V.level], k = o.life === undefined ? 1 : o.life; return { cars: Math.round(q.cars * k), folk: Math.round(q.folk * k), hover: o.hover ? q.hov : 0, show: city, mid: V.shown === "front" ? W.at(Math.min(W.len - 2, trip.s + 150), mid) : V.shown === "air" ? W.at(trip.s - 34, mid) : null }; }
+		V.life = function () { return life; };
 		V.photo = function (trip, o) { V.frame(0, trip, o); return ren.domElement.toDataURL("image/jpeg", 0.93); };
 		return V;
 	};
