@@ -11,7 +11,7 @@
  "newLabel": "New Document", "openLabel": "Open…", "openName": "Word documents",
  "menu": {
   "edit": [{"label": "Find Next", "cmd": "find-next", "key": "CmdOrCtrl+G"}, {"label": "Find Previous", "cmd": "find-prev", "key": "CmdOrCtrl+Shift+G"}, "-", {"label": "Edit the Document / Back to Pages", "cmd": "edit", "key": "CmdOrCtrl+E"}, {"label": "Copy All Text", "cmd": "copy-all", "key": "CmdOrCtrl+Shift+C"}],
-  "view": [{"label": "Fit the Page Width", "cmd": "fit", "key": "CmdOrCtrl+9"}, {"label": "Side Panel", "cmd": "panel", "key": "CmdOrCtrl+Alt+S"}, {"label": "Dark Paper", "cmd": "paper"}],
+  "view": [{"label": "Fit the Page Width", "cmd": "fit", "key": "CmdOrCtrl+9"}, {"label": "Side Panel", "cmd": "panel", "key": "CmdOrCtrl+Alt+P"}, {"label": "Dark Paper", "cmd": "paper"}],
   "file": [{"label": "Save as PDF…", "cmd": "pdf"}, {"label": "Export", "menu": [{"label": "Web Page (.html)…", "cmd": "html"}, {"label": "Markdown (.md)…", "cmd": "md"}, {"label": "Plain Text (.txt)…", "cmd": "txt"}, {"label": "A Copy of the Original…", "cmd": "orig"}]}],
   "more": [
    {"label": "Format", "items": [{"label": "Bold", "cmd": "bold", "key": "CmdOrCtrl+B"}, {"label": "Italic", "cmd": "italic", "key": "CmdOrCtrl+I"}, {"label": "Underline", "cmd": "underline", "key": "CmdOrCtrl+U"}, {"label": "Strikethrough", "cmd": "strike"}, "-", {"label": "Bullet List", "cmd": "bullets"}, {"label": "Numbered List", "cmd": "numbers"}, "-", {"label": "Link…", "cmd": "link", "key": "CmdOrCtrl+K"}, {"label": "Picture…", "cmd": "image"}, {"label": "Table…", "cmd": "table"}, {"label": "Equation…", "cmd": "equation"}]},

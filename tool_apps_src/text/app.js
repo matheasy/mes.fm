@@ -407,7 +407,7 @@
 	document.addEventListener("keydown", function (e) {
 		var t = e.target, typing = t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
 		if (mod && k === "o") { e.preventDefault(); $("tx-file").click(); return; }
-		if (mod && k === "s" && D) { e.preventDefault(); if (!(cloud && cloud.save(D))) download(false); return; }
+		if (mod && !e.shiftKey && !e.altKey && k === "s" && D) { e.preventDefault(); if (!(cloud && cloud.save(D))) download(false); return; }
 		if (e.altKey && e.shiftKey && e.code === "KeyR" && D) { e.preventDefault(); readAloud(); return; }
 		if (typing || mod || e.altKey) return;
 		if (e.key === "Escape" && root.classList.contains("tx-fill")) { setFill(false); return; }

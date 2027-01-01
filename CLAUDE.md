@@ -53,6 +53,7 @@ both built from the web pages by their own `build-www.py`. There is no bundler, 
   `stage-ctl.js`), a layout that works on a 375px phone and on a phone held sideways, a search box on any list of 10+
   choices, a visual and interactive way in, plain-language text. Overlays and toasts must sit inside the element that fills
   the window.
+- **Keys:** never use MES Screenshot's (Cmd+Shift+S, Cmd/Ctrl+Alt + A S W R M). Save = Cmd/Ctrl+S, Save as = Cmd/Ctrl+Alt+Shift+S (`shared-page-scripts.md`).
 - Pages that put private input in the address must be in `main_js/track.js`'s query-dropping list.
 
 ## Hub and article pages

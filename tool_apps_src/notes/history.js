@@ -233,7 +233,8 @@
 			var z = N.bounds(p, hs), W = Math.max(900, z.w + 30), H = Math.max(300, z.h + 40), k = Math.min(1, w / W), q = Math.min(k * Math.min(2, window.devicePixelRatio || 1), Math.sqrt(16e6 / (W * H)), 16000 / H);
 			pg.style.width = W + "px"; pg.style.height = H + "px"; pg.style.transform = "scale(" + k + ")"; sh.style.width = W * k + "px"; sh.style.height = H * k + "px";
 			var c = document.createElement("canvas"); c.width = Math.round(W * q); c.height = Math.round(H * q); c.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;width:" + W + "px;height:" + H + "px"; pg.appendChild(c);
-			var x = c.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); p.ink.forEach(function (i) { if (i.k === "hl") api.strokeOn(x, i); }); p.ink.forEach(function (i) { if (i.k !== "hl") api.strokeOn(x, i); });
+			var x = c.getContext("2d"); x.setTransform(q, 0, 0, q, 0, 0); var ink = function () { var on = api.picsUnder(pg); x.clearRect(0, 0, W, H); p.ink.forEach(function (i) { if (i.k === "hl") api.strokeOn(x, i, null, null, on); }); p.ink.forEach(function (i) { if (i.k !== "hl") api.strokeOn(x, i, null, null, on); }); };
+			ink(); pg.addEventListener("load", ink, true);
 		}
 
 		var tb = $("nt-trashbtn"); if (tb) tb.onclick = function () { open("trash"); };

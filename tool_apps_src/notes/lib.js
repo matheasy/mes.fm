@@ -103,6 +103,25 @@
 		return { x: b.x + (b.w - w) / 2, y: b.y + (h - t) / 2, w: w, h: t };
 	};
 	/* points [x, y, pressure, ...] turned about (cx, cy); clockwise, as the page's y goes down. Quarter turns are exact */
+	/* ---------- writing on pictures in dark mode ---------- */
+	/* most of a small copy of a picture (RGBA bytes) is light: black is easier to read on it than white */
+	N.isLight = function (d) { var n = 0, l = 0; for (var i = 0; i + 3 < d.length; i += 4) { n++; if (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] > 118) l++; } return !n || l * 2 >= n; };
+	/* a box turned by a (radians) about cx, cy: its corners q and the upright space it takes */
+	N.turnedBox = function (x, y, w, h, a, cx, cy, light) {
+		var q = [], c = Math.cos(a), s = Math.sin(a), r = function (v) { return Math.round(v * 100) / 100; };
+		[[x, y], [x + w, y], [x + w, y + h], [x, y + h]].forEach(function (p) { var dx = p[0] - cx, dy = p[1] - cy; q.push(r(cx + dx * c - dy * s), r(cy + dx * s + dy * c)); });
+		var xs = [q[0], q[2], q[4], q[6]], ys = [q[1], q[3], q[5], q[7]], x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+		return { q: q, x: x0, y: y0, w: r(Math.max.apply(null, xs) - x0), h: r(Math.max.apply(null, ys) - y0), light: !!light };
+	};
+	/* is the point on a light picture (the last of the list lies on top) */
+	N.lightAt = function (pics, x, y) {
+		for (var i = pics.length - 1; i >= 0; i--) {
+			var p = pics[i], q = p.q, side = 0, inside = true; if (x < p.x || y < p.y || x > p.x + p.w || y > p.y + p.h) continue;
+			for (var k = 0; k < 8 && inside; k += 2) { var n = (k + 2) % 8, v = (q[n] - q[k]) * (y - q[k + 1]) - (q[n + 1] - q[k + 1]) * (x - q[k]); if (v && side && v > 0 !== side > 0) inside = false; else if (v) side = v; }
+			if (inside) return p.light;
+		}
+		return false;
+	};
 	N.turnPts = function (p, cx, cy, deg) {
 		var q = ((deg % 360) + 360) % 360, a = q * Math.PI / 180, c = q % 90 ? Math.cos(a) : [1, 0, -1, 0][q / 90], s = q % 90 ? Math.sin(a) : [0, 1, 0, -1][q / 90], out = p.slice();
 		for (var i = 0; i < p.length; i += 3) { var x = p[i] - cx, y = p[i + 1] - cy; out[i] = cx + x * c - y * s; out[i + 1] = cy + x * s + y * c; }

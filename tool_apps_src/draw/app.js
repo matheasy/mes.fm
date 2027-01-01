@@ -1009,7 +1009,7 @@
 		else if (mod && (k === "d" || k === "D")) duplicate();
 		else if (mod && (k === "g" || k === "G")) group(e.shiftKey);
 		else if (mod && (k === "e" || k === "E")) pop("dr-exppop", "dr-expbtn", true);
-		else if (mod && (k === "s" || k === "S")) { saveNow(); if (!(cloud && cloud.save(doc))) toast("Saved in this browser. To keep it in OneDrive, Dropbox, Google Drive or a folder, press ☁ Cloud."); }
+		else if (mod && !e.shiftKey && !e.altKey && (k === "s" || k === "S")) { saveNow(); if (!(cloud && cloud.save(doc))) toast("Saved in this browser. To keep it in OneDrive, Dropbox, Google Drive or a folder, press ☁ Cloud."); }
 		else if (mod && k === "]") order(true); else if (mod && k === "[") order(false);
 		else if (mod) done = false;
 		else if (k === "Delete" || k === "Backspace") delSel();

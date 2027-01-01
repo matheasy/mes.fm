@@ -320,6 +320,71 @@
 			return redo;
 		}
 
+		/* ---------- times and dates ---------- */
+		function bare(z) { return String(z || "").replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/\[(?![hms]+\])[^\]]*\]/gi, ""); }
+		function isClock(z) { return X.isDateFmt(z) || X.isTimeFmt(z); }
+		function hasHours(z) { return /[hs]/i.test(bare(z)); }
+		function isSpan(z) { return /\[[hms]+\]/i.test(bare(z)); }          // [h]:mm = a length of time, may be over 24 hours
+		// a date format that shows the time as well
+		function withClock(z) { return !z || hasHours(z) ? z : String(z).split(";")[0] + " h:mm AM/PM"; }
+		// what a cell holds: {v, z, date, hours} when it is a time or a date (also one kept as text), else null
+		function clockOf(cell) {
+			if (!cell || cell.v == null) return null;
+			var z = cell.z || cell.xz, v = cell.v;
+			if (cell.t === "s" || cell.t === "str") { var p = X.parseInput(String(v)); if (!p.date && !p.time) return null; z = p.z; v = p.v; }
+			else if (cell.t !== "n" || typeof v !== "number" || !isClock(z)) return null;
+			return { v: v, z: z, date: X.isDateFmt(z), hours: hasHours(z) || v % 1 !== 0, span: isSpan(z) };
+		}
+		// a = {sign, mo, d, h, mi}. A time of day goes round at midnight, a length of time and a date do not
+		function addSpan(v, k, a) {
+			var s = a.sign < 0 ? -1 : 1, part = (a.h * 60 + a.mi) / 1440;
+			if (k.date && a.mo) { var day = Math.floor(v), D = new Date(Date.UTC(1899, 11, 30) + day * 864e5), y = D.getUTCFullYear(), m = D.getUTCMonth() + s * a.mo, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); v = (Date.UTC(y, m, Math.min(D.getUTCDate(), last)) - Date.UTC(1899, 11, 30)) / 864e5 + (v - day); }
+			v += s * ((k.date ? a.d : 0) + part);
+			if (!k.date && !k.span) v -= Math.floor(v);
+			return Math.round(v * 864e5) / 864e5;
+		}
+		function spanFmt(k, a) { return k.date && (a.h || a.mi) ? withClock(k.z) : k.z; }
+		function spanFormula(ref, k, a) {
+			var op = a.sign < 0 ? "-" : "+", out = ref, min = a.h * 60 + a.mi, days = (k.date ? a.d : 0) + Math.floor(min / 1440); min %= 1440;
+			if (k.date && a.mo) out = "EDATE(" + ref + "," + (a.sign < 0 ? "-" : "") + a.mo + ")" + (k.hours ? "+MOD(" + ref + ",1)" : "");
+			if (days) out += op + days;
+			if (min) out += op + "TIME(" + Math.floor(min / 60) + "," + min % 60 + ",0)";
+			return k.date || k.span ? out : "MOD(" + out + ",1)";
+		}
+		function spanText(v) { var m = Math.round(v * 1440), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), q = []; if (d) q.push(d + (d > 1 ? " days" : " day")); if (h) q.push(h + " h"); if (m % 60 || !q.length) q.push(m % 60 + " min"); return q.join(" "); }
+		/* the number format a new formula's answer gets, as Excel does it: 4:20 PM minus 1 hour is a time, a date plus 30 a date, a date minus
+		   a date a plain number. fmtAt(sheet, r, c) = the format of a cell. null = General */
+		var DATE_FN = { TODAY: 1, DATE: 1, EDATE: 1, EOMONTH: 1, WORKDAY: 1, "WORKDAY.INTL": 1 }, PASS_FN = { MIN: 0, MAX: 0, SUM: 0, AVERAGE: 0, MEDIAN: 0, LARGE: 0, SMALL: 0, MOD: 0, ROUND: 0, MROUND: 0, FLOOR: 0, CEILING: 0, ABS: 0, INT: 0, IFERROR: 0, IFNA: 0, IF: 1 };
+		function resultFmt(ast, fmtAt) {
+			function len(z) { return /s/i.test(bare(z)) ? "[h]:mm:ss" : "[h]:mm"; }
+			function see(n) {   // {z, d: a date, len: a length of time}
+				if (!n) return null;
+				if (n.k === "ref") { if (!n.g || n.g.s.r == null || n.g.s.c == null) return null; var z = fmtAt(n.sheet, n.g.s.r, n.g.s.c); return !z ? null : X.isDateFmt(z) ? { z: z, d: true } : X.isTimeFmt(z) ? { z: z, len: isSpan(z) } : null; }
+				if (n.k === "call") {
+					if (n.name === "NOW") return { z: "m/d/yyyy h:mm", d: true };
+					if (DATE_FN[n.name]) { var w = n.name === "DATE" || n.name === "TODAY" ? null : see(n.args[0]); return w && w.d && !hasHours(w.z) ? w : { z: "m/d/yyyy", d: true }; }
+					if (n.name === "TIME" || n.name === "TIMEVALUE") return { z: "h:mm AM/PM", fn: true };
+					if (!(n.name in PASS_FN)) return null;
+					var i = PASS_FN[n.name], q = see(n.args[i]) || (n.name === "IF" ? see(n.args[2]) : null);
+					if (q && n.name === "INT") return q.d ? { z: hasHours(q.z) ? "m/d/yyyy" : q.z, d: true } : null;
+					return q && n.name === "SUM" ? (q.d ? null : { z: len(q.z), len: true }) : q;
+				}
+				if (n.k !== "bin" || n.op !== "+" && n.op !== "-") return null;
+				var a = see(n.a), b = see(n.b);
+				if (!a && !b) return null;
+				if (n.op === "-") {
+					if (!a) return null;
+					if (a.d && b && b.d) return hasHours(a.z) || hasHours(b.z) ? { z: len(a.z + b.z), len: true } : null;
+					if (!a.d && b && b.d) return null;
+					if (!a.d && !a.len && !a.fn && b && !b.len && !b.fn && /a\/p|am\/pm/i.test(a.z) === /a\/p|am\/pm/i.test(b.z)) return { z: len(a.z), len: true };   // from 9:00 AM to 5:30 PM
+				}
+				if (a && b && a.d !== b.d) { var D = a.d ? a : b; return { z: withClock(D.z), d: true }; }   // a date and a time
+				if (!a) return b; if (!b) return a;
+				return a.fn || a.len && !b.len && !b.fn ? b : a;
+			}
+			var r = see(ast); return r ? r.z : null;
+		}
+		X.isClock = isClock; X.withClock = withClock; X.clockOf = clockOf; X.addSpan = addSpan; X.spanFmt = spanFmt; X.spanFormula = spanFormula; X.spanText = spanText; X.resultFmt = resultFmt;
 		X.shiftFormula = shiftFormula; X.moveRefs = moveRefs; X.refSpans = refSpans; X.canPoint = canPoint; X.cycleAbs = cycleAbs; X.f4At = f4At;
 		X.refText = refText; X.sheetPrefix = sheetPrefix; X.fillSeries = fillSeries; X.htmlTable = htmlTable; X.parseHtmlTable = parseHtmlTable;
 		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.withFileFormulas = withFileFormulas; X.cleanFormulas = cleanFormulas; X.hexOf = hexOf;

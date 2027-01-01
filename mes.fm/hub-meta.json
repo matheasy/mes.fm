@@ -18,7 +18,7 @@
 },
 "/3d-studio":{
 "added":"2026-10-31",
-"updated":"2026-12-26",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/age-calculator":{
@@ -183,7 +183,7 @@
 },
 "/brick-builder":{
 "added":"2026-11-10",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Simulation"
 },
 "/bridge-builder":{
@@ -383,7 +383,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -398,7 +398,7 @@
 },
 "/draw":{
 "added":"2026-11-10",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/droplet":{
@@ -448,7 +448,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -943,7 +943,7 @@
 },
 "/notes":{
 "added":"2026-12-07",
-"updated":"2026-12-30",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/one-rep-max-calculator":{
@@ -1023,7 +1023,7 @@
 },
 "/photo":{
 "added":"2026-10-16",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/photoelectric-effect-simulator":{
@@ -1383,7 +1383,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/text-size":{
@@ -1483,7 +1483,7 @@
 },
 "/video":{
 "added":"2026-10-28",
-"updated":"2026-12-29",
+"updated":"2026-12-31",
 "type":"Tool"
 },
 "/videospeed":{

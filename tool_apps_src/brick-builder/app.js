@@ -884,7 +884,7 @@
 			var k = e.key, ctrl = e.ctrlKey || e.metaKey;
 			if (ctrl && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
 			if (ctrl && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
-			if (ctrl && (k === 's' || k === 'S')) { e.preventDefault(); act('mine'); return; }
+			if (ctrl && !e.shiftKey && !e.altKey && (k === 's' || k === 'S')) { e.preventDefault(); act('mine'); return; }
 			if (ctrl || e.altKey) return;
 			if (k === 'Escape' && held) { e.preventDefault(); dropHeld(); return; }
 			if (G && !root.classList.contains('bb-smash') && (k === 'Enter' || k === ' ') && !(tg && tg.tagName === 'BUTTON')) { e.preventDefault(); guidePlace(1); return; }

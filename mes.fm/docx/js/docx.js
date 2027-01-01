@@ -1623,7 +1623,7 @@ var MESDocx = (function () {
 		if (mod && e.key.toLowerCase() === "o") { e.preventDefault(); pick(); return; }
 		if (!cur) return;
 		
-		if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (!(cloud && cloud.save(cur))) menu.querySelector('[data-dl="docx"]').click(); return; }
+		if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") { e.preventDefault(); if (!(cloud && cloud.save(cur))) menu.querySelector('[data-dl="docx"]').click(); return; }
 		if (mod && e.key.toLowerCase() === "p") { e.preventDefault(); printDoc(); return; }
 		if (mod && (e.key === "=" || e.key === "+")) { e.preventDefault(); stepZoom(1); return; }
 		if (mod && e.key === "-") { e.preventDefault(); stepZoom(-1); return; }

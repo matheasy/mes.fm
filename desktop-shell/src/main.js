@@ -510,7 +510,7 @@ function buildMenu() {
 	if (!lib) file.push({ label: CFG.newLabel || "New", accelerator: "CmdOrCtrl+N", click: () => { if (CFG.docs === "windows") { const r = wins.find(x => x.state.empty && x.ready); if (r) { r.win.webContents.send("desk:cmd", "new"); if (!HIDDEN) r.win.focus(); } else newWindow().fresh = true; } else { showMain(); send("new"); } } });
 	else file.push(...(extra.fileNew || []).map(item));
 	file.push({ label: CFG.openLabel || "Open…", accelerator: "CmdOrCtrl+O", click: () => openDialog() }, { label: "Open Recent", submenu: recent.length ? recent.concat([SEP, { label: "Clear This List", click: () => { S.recent = []; app.clearRecentDocuments(); saveSettings(); rebuildMenu(); } }]) : [{ label: "No recent files", enabled: false }] }, SEP);
-	file.push({ id: "doc:save", label: CFG.saveLabel || "Save", accelerator: "CmdOrCtrl+S", click: () => send("save") }, { id: "doc:save-as", label: CFG.saveAsLabel || "Save As…", accelerator: "CmdOrCtrl+Shift+S", click: () => send("save-as") });
+	file.push({ id: "doc:save", label: CFG.saveLabel || "Save", accelerator: "CmdOrCtrl+S", click: () => send("save") }, { id: "doc:save-as", label: CFG.saveAsLabel || "Save As…", accelerator: "CmdOrCtrl+Alt+Shift+S" /* not Shift+S: MES Screenshot's key */, click: () => send("save-as") });
 	if (extra.file) file.push(...extra.file.map(item));
 	file.push(SEP, ...(CFG.print === false ? [] : [{ id: "doc:print", label: "Print…", accelerator: "CmdOrCtrl+P", click: () => send("print") }]), { id: "reveal", label: IS_MAC ? "Show in Finder" : "Show in Folder", click: () => { const r = front(); if (r && r.state.path) shell.showItemInFolder(r.state.path); } }, SEP);
 	}

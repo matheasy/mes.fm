@@ -1466,7 +1466,7 @@
 		else if (ctrl && k === 'm' && !e.shiftKey) merge();
 		else if (ctrl && k === 'd') dup();
 		else if (ctrl && k === 'a') select(S.objs.filter(function (o) { return !o.hidden; }).map(function (o) { return o.id; }));
-		else if (ctrl && k === 's') saveProject();
+		else if (ctrl && !e.shiftKey && !e.altKey && k === 's') saveProject();
 		else if (ctrl && k === 'o') $('#td-file').click();
 		else if (ctrl && k === 'e') exportDlg();
 		else if (ctrl) handled = false;
