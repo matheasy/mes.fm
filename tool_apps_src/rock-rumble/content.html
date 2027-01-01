@@ -9,7 +9,7 @@
 				<div class="rk-stage" id="rk-stage" tabindex="0" aria-label="Rock Rumble. Drag or use the arrow keys to move the cannon; it fires by itself." data-mes-grip="mes-rockrumble:h" data-mes-grip-min="420">
 					<canvas id="rk-cv" class="rk-cv"></canvas>
 					<div class="rk-hud" id="rk-hud" hidden>
-						<div class="rk-hl"><canvas id="rk-hearts" width="10" height="10"></canvas><div class="rk-pows" id="rk-pows"></div></div>
+						<div class="rk-hl"><canvas id="rk-hearts" width="10" height="10"></canvas><div class="rk-pows" id="rk-pows"></div><div class="rk-mates" id="rk-mates" hidden></div></div>
 						<div class="rk-hm"><b id="rk-sc">0</b><small id="rk-what"></small><i class="rk-bar"><i id="rk-pg"></i></i></div>
 						<div class="rk-hr"><span class="rk-coin" id="rk-c">0</span><button type="button" class="rk-q" id="rk-pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500"/></svg></button></div>
 					</div>
@@ -20,36 +20,43 @@
 		</section>
 		<section id="rk-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
 			<div class="tu-card">
-				<div class="rk-lbtop"><div class="tu-seg" id="rk-lbk" role="group" aria-label="Which game"><button type="button" data-v="d" aria-pressed="true">Today</button><button type="button" data-v="e" aria-pressed="false">Endless</button></div><div class="tu-seg" id="rk-lbs" role="group" aria-label="Which arena"><button type="button" data-v="0" aria-pressed="true">Tall</button><button type="button" data-v="1" aria-pressed="false">Wide</button></div><button type="button" class="tu-btn" id="rk-lbref">↻ Refresh</button></div>
+				<div class="rk-lbtop"><div class="tu-seg" id="rk-lbb" role="group" aria-label="Which leaderboard"><button type="button" data-v="n" aria-pressed="true">Everybody</button><button type="button" data-v="h" aria-pressed="false">Hive</button></div><button type="button" class="tu-btn" id="rk-lbref">↻ Refresh</button></div>
+				<div class="rk-lbtop"><div class="tu-seg" id="rk-lbk" role="group" aria-label="Which game"><button type="button" data-v="d" aria-pressed="true">Today</button><button type="button" data-v="e" aria-pressed="false">Endless</button><button type="button" data-v="t" aria-pressed="false">Team</button></div><div class="tu-seg" id="rk-lbs" role="group" aria-label="Which arena"><button type="button" data-v="0" aria-pressed="true">Tall</button><button type="button" data-v="1" aria-pressed="false">Wide</button></div><div class="tu-seg" id="rk-lbm" role="group" aria-label="Which way of moving"><button type="button" data-v="0" aria-pressed="true">Slide</button><button type="button" data-v="1" aria-pressed="false">Teleport</button></div><div class="tu-seg" id="rk-lbp" role="group" aria-label="How many players" hidden><button type="button" data-v="2" aria-pressed="true">2 players</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button></div></div>
 				<p class="rk-sub" id="rk-lbnote"></p>
 				<div id="rk-lb"></div>
 			</div>
-			<div class="tu-card" style="margin-top:0.9em"><h2 class="rk-h">Your Hive account</h2><div id="rk-login"></div><p class="tu-note">Only games saved to Hive appear here, and only after mes.fm has played the whole game again from your moves and got exactly the same score. Levels are not ranked, because the workshop makes everyone's cannon different.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="rk-namecard"><h2 class="rk-h">Your name</h2><div id="rk-namebox"></div><p class="tu-note">After a game, press "Put it on the leaderboard". mes.fm plays the whole game again from your moves and only accepts exactly the same score. Levels are not ranked, because the workshop makes everyone's cannon different.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="rk-hivecard" hidden><h2 class="rk-h">Your Hive account</h2><div id="rk-login"></div><p class="tu-note">Only games saved to Hive appear here, and only after mes.fm has played the whole game again from your moves and got exactly the same score. Levels are not ranked, because the workshop makes everyone's cannon different.</p></div>
 		</section>
 		<div class="tu-toast" id="rk-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
 			<h2>Bouncing rocks, a mine cart and a cannon that never stops</h2>
-			<p>Rocks with numbers bounce through the valley. Your cannon fires by itself: you only move the cart left and right. Every shot takes something off the number, and at 0 the rock breaks into two smaller ones. Break them all, collect the coins, and do not let anything land on you.</p>
+			<p>Rocks with numbers bounce through the valley. Your cannon fires by itself: you only move the cart left and right. Every shot takes something off the number, and at 0 the rock breaks into smaller ones. The rocks bounce off the ground and off each other. Break them all, collect the coins, and do not let anything land on you. There are 120 levels in 12 places, each a little harder than the one before, with a boss at the end of every place.</p>
 			<h3>How to play</h3>
 			<dl>
 				<dt>On a phone</dt><dd>Put a finger anywhere and slide. The cart moves as much as your finger does, so your hand never has to cover it.</dd>
+				<dt>Teleport</dt><dd>Choose <b>Teleport</b> on the start screen and the cart jumps at once to wherever you press. If you hide that choice, it is still in Settings. Sliding and teleporting have their own leaderboards.</dd>
 				<dt>On a computer</dt><dd>The cart follows the mouse. The arrow keys or <kbd>A</kbd> and <kbd>D</kbd> work too. <kbd>P</kbd> or <kbd>Esc</kbd> pauses, <kbd>M</kbd> is the sound, <kbd>F</kbd> Fill window.</dd>
 				<dt>Stars</dt><dd>Three stars for a level without losing a heart, two if you lose one, one for getting through. Stars open new cart colours.</dd>
 				<dt>Workshop</dt><dd>Coins buy more power, speed, barrels, hearts, a magnet and luckier coins. You keep the coins even when a level goes wrong.</dd>
 			</dl>
+			<h3>Play as a team online</h3>
+			<p>Two to four players can blast the same rocks together, each on their own phone or computer. Press <b>Play as a team</b>, make a team and send your friends the code or the link. You drive through each other, a squashed player comes back after ten seconds while somebody is still going, and the game counts who breaks the most rocks. Play a level together, or Team Rumble: three minutes for the team leaderboard. There is no chat and no list of teams, so only people with your code can come in.</p>
 			<h3>The rocks</h3>
 			<dl id="rk-kinds"></dl>
 			<h3>Put yourself in the cart</h3>
 			<p>If you made a person with the <a href="/avatar">MES Avatar maker</a> on this device, they can ride in the cart: open <b>Rider</b>. You can also paste a friend's avatar code, or pick one of ours.</p>
 			<h3>Today's Rumble and Endless</h3>
 			<p>In both, everybody starts with the same small cannon, and it grows with the coins you catch during the game, so the workshop does not matter. Today's Rumble has the same rocks for everyone in the world and changes at midnight UTC. A game lasts eight minutes at most. A phone held upright plays in a tall arena, a computer or a phone on its side in a wide one. They do not play the same, so each has its own leaderboard.</p>
+			<h3>Your name and the leaderboard</h3>
+			<p>You get a made-up name to start with, and you can change it at any time under <b>Name</b>. Use a nickname, not your real name. You need no account to be on the leaderboard. If you have a Hive account, you can save the game there too, for a leaderboard of its own.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is there anything to buy with real money?</dt><dd>No. Coins only come from playing.</dd>
 				<dt>What does saving a game to Hive do?</dt><dd>It sends one small public message (a custom_json operation with the id mes_rockrumble) signed with your posting key through Hive Keychain. It holds your moves, so the score can be checked. It costs no HIVE and stays public for good.</dd>
 				<dt>Where is my progress kept?</dt><dd>In this browser. The menu's <b>Save</b> button also keeps it in a file, in your own cloud or on Hive.</dd>
-				<dt>Does it work without internet?</dt><dd>Yes, once you have opened the page. Only the leaderboard and the cloud need a connection.</dd>
+				<dt>Does it work without internet?</dt><dd>Yes, once you have opened the page. Only the leaderboard, team play and the cloud need a connection.</dd>
 			</dl>
 			<p>Related: <a href="/dyeburst">Bubble Burst</a> &middot; <a href="/clicker">Clicker</a> &middot; <a href="/jet-ski-racing">Jet Ski Racing</a> &middot; <a href="/avatar">Avatar maker</a> &middot; <a href="/games">All MES games</a></p>
 		</div>

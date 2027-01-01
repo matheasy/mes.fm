@@ -22,11 +22,14 @@
 		</section>
 		<section id="js-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
 			<div class="tu-card">
-				<div class="js-lbtop"><div class="tu-seg" id="js-lbk" role="group" aria-label="Which course"></div><button type="button" class="tu-btn" id="js-lbref">↻ Refresh</button></div>
+				<div class="js-lbtop"><div class="tu-seg" id="js-lbb" role="group" aria-label="Which leaderboard"><button type="button" data-v="n" aria-pressed="true">Everybody</button><button type="button" data-v="h" aria-pressed="false">Hive</button></div><button type="button" class="tu-btn" id="js-lbref">↻ Refresh</button></div>
+				<div id="js-lbfind"></div>
+				<div class="tu-seg js-lbk" id="js-lbk" role="group" aria-label="Which course"></div>
 				<p class="js-sub" id="js-lbnote"></p>
 				<div id="js-lb"></div>
 			</div>
-			<div class="tu-card" style="margin-top:0.9em"><h2 class="js-h">Your Hive account</h2><div id="js-login"></div><p class="tu-note">Only time trials saved to Hive appear here, and only after mes.fm has driven the whole ride again from your moves and got exactly the same time. Races are not ranked, because the rivals change them.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="js-namecard"><h2 class="js-h">Your name</h2><div id="js-namebox"></div><p class="tu-note">After a time trial, press "Put it on the leaderboard". mes.fm drives the whole ride again from your moves and only accepts exactly the same time. Races are not ranked, because the rivals change them.</p></div>
+			<div class="tu-card" style="margin-top:0.9em" id="js-hivecard" hidden><h2 class="js-h">Your Hive account</h2><div id="js-login"></div><p class="tu-note">Only time trials saved to Hive appear here, and only after mes.fm has driven the whole ride again from your moves and got exactly the same time. Races are not ranked, because the rivals change them.</p></div>
 		</section>
 		<div class="tu-toast" id="js-toast" role="status" aria-live="polite"></div>
 
@@ -43,13 +46,16 @@
 				<dt>Slipstream</dt><dd>Close behind another rider you go a little faster.</dd>
 				<dt>Other keys</dt><dd><kbd>C</kbd> camera, <kbd>B</kbd> look back, <kbd>P</kbd> pause, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window. A gamepad works too.</dd>
 			</dl>
-			<h3>The five courses</h3>
+			<h3>The ten courses</h3>
 			<dl id="js-courses"></dl>
 			<h3>Race, Cup and Time trial</h3>
-			<p><b>Race</b> is against five rivals at three levels. The <b>Cup</b> is all five courses in a row with points for every place. In a <b>Time trial</b> you are alone with the ghost of your own best ride, and you can put your time on the Hive leaderboard.</p>
+			<p><b>Race</b> is against five rivals at four levels, from Easy to Expert. A <b>Cup</b> is five courses in a row with points for every place: the Sun Cup, or the harder Star Cup. In a <b>Time trial</b> you are alone with the ghost of your own best ride, and you can put your time on the online leaderboard with a player name of your choice, or save it to Hive.</p>
+			<h3>Be yourself</h3>
+			<p>Press your name on the start screen to change it. Press <b>Rider</b> to choose who drives: a person you made in the <a href="/avatar">Avatar maker</a> sits on the craft with the same hair, hat and colours.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>It is slow on my device</dt><dd>The picture gets a little coarser by itself when a device cannot keep up. A smaller window also helps.</dd>
+				<dt>Do I need an account for the leaderboard?</dt><dd>No. Use a nickname, not your real name. On the leaderboard page you can take your times off again.</dd>
 				<dt>What does saving a time to Hive do?</dt><dd>It sends one small public message (a custom_json operation with the id mes_jetski) signed with your posting key through Hive Keychain. It holds your moves, so the time can be checked. It costs no HIVE and stays public for good.</dd>
 				<dt>Does it need the internet?</dt><dd>Yes, to start: the 3D part (three.js) is loaded from a public library server. After that only the leaderboard and the cloud need it.</dd>
 				<dt>Is there anything to buy?</dt><dd>No. All craft and courses are open from the start.</dd>

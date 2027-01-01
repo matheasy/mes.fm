@@ -32,7 +32,25 @@
 			tun: [[0.4, 0.53]], ramps: [[0.1, 0.15], [0.7, 0]], rocks: [[0.05, -0.5, 3.2], [0.22, 0.4, 3.6], [0.62, -0.4, 3.6], [0.8, 0.45, 3.2], [0.92, -0.1, 2.6]], sea: [[520, -160, 150], [-150, 120, 130]] },
 		{ id: "storm", name: "Storm Cape", text: "Waves as high as a house front. Hold on.", laps: 2, theme: "storm", w: [[1.0, 52, 0.7], [0.46, 27, 1.7], [0.16, 11, 5.6]],
 			pts: [[0, 0, 28], [20, 150, 28], [120, 250, 28], [260, 240, 26], [330, 130, 24], [440, 90, 26], [500, -30, 28], [430, -150, 28], [290, -160, 24], [200, -250, 26], [70, -220, 28], [10, -120, 26]],
-			ramps: [[0.35, 0]], rocks: [[0.12, -0.45, 3], [0.42, 0.45, 3.4], [0.58, -0.4, 3], [0.77, 0.4, 3.2]], sea: [[540, -100, 190], [-130, 60, 160], [100, 380, 150]] }];
+			ramps: [[0.35, 0]], rocks: [[0.12, -0.45, 3], [0.42, 0.45, 3.4], [0.58, -0.4, 3], [0.77, 0.4, 3.2]], sea: [[540, -100, 190], [-130, 60, 160], [100, 380, 150]] },
+		/* the Star Cup */
+		{ id: "blossom", name: "Blossom Lake", text: "Pink trees, red bridges and smooth water. Full speed all the way.", laps: 2, theme: "blossom", w: [[0.16, 24, 1.1], [0.1, 11, 2.4], [0.05, 5.5, 0.3]],
+			pts: [[0, 0, 24], [15, 130, 24], [-40, 240, 24], [30, 340, 25], [160, 330, 26], [215, 220, 24], [320, 190, 24], [410, 110, 24], [380, -20, 25], [260, -30, 22], [190, -130, 22], [80, -180, 24], [0, -110, 24]],
+			ramps: [[0.09, 0.2], [0.5, -0.2], [0.79, 0.15]], rocks: [[0.25, -0.45, 2.2], [0.6, 0.5, 2.2], [0.88, -0.4, 2.2]], sea: [[170, 120, 90]] },
+		{ id: "canyon", name: "Canyon Rapids", text: "A fast river deep between red walls. Left, right, left.", laps: 2, theme: "canyon", w: [[0.3, 22, 0.2], [0.2, 12, 1.9], [0.1, 6, 3.3]],
+			pts: [[0, 0, 20], [0, 140, 20], [-60, 250, 19], [-180, 280, 18], [-260, 200, 18], [-230, 90, 18], [-320, 10, 19], [-420, 40, 20], [-500, -50, 21], [-450, -170, 21], [-330, -190, 19], [-230, -120, 18], [-130, -190, 19], [-30, -140, 20]],
+			tun: [[0.4, 0.49]], ramps: [[0.06, 0], [0.63, 0.1]], rocks: [[0.2, 0.5, 1.9], [0.36, -0.5, 1.8], [0.72, 0.5, 2], [0.9, -0.45, 1.9]], sea: [] },
+		{ id: "jungle", name: "Jungle River", text: "Past waterfalls and old temples. Mind the tree trunks.", laps: 2, theme: "jungle", w: [[0.24, 21, 2.8], [0.17, 11, 0.9], [0.08, 6, 4.4]],
+			pts: [[0, 0, 19], [-40, 120, 18], [30, 225, 17], [-10, 335, 18], [100, 410, 19], [215, 345, 17], [195, 225, 16], [290, 155, 17], [400, 195, 19], [475, 95, 19], [400, -10, 17], [290, -25, 16], [250, -130, 17], [130, -190, 19], [20, -120, 20]],
+			tun: [[0.7, 0.79]], ramps: [[0.3, 0], [0.55, 0.15]], rocks: [[0.06, 0.45, 2], [0.16, -0.5, 2], [0.42, 0.5, 2], [0.62, -0.5, 2.1], [0.9, 0.4, 2.2]], sea: [] },
+		{ id: "aurora", name: "Northern Lights", text: "Ice and green light in the sky, and big rolling waves.", laps: 2, theme: "aurora", w: [[0.55, 44, 0.3], [0.28, 20, 1.4], [0.1, 8, 5.2]],
+			pts: [[0, 0, 25], [10, 200, 25], [90, 330, 24], [230, 345, 22], [305, 245, 18], [290, 125, 17], [370, 35, 21], [500, 65, 25], [595, -30, 26], [545, -165, 25], [400, -195, 22], [290, -110, 20], [170, -170, 22], [50, -140, 25]],
+			tun: [[0.34, 0.43]], ramps: [[0.08, -0.1], [0.56, 0.2]], rocks: [[0.14, 0.45, 3.2], [0.25, -0.45, 3], [0.64, 0.4, 3.4], [0.78, -0.45, 2.8], [0.93, 0.3, 3]], sea: [[640, -60, 160], [-140, 120, 130]] },
+		{ id: "volcano", name: "Volcano Bay", text: "Round the smoking mountain, through a tunnel of lava. The hardest one.", laps: 2, theme: "volcano", w: [[0.85, 46, 1.2], [0.44, 24, 2.6], [0.17, 10, 0.2]],
+			pts: [[0, 0, 26], [-10, 140, 26], [60, 270, 25], [200, 330, 24], [320, 275, 20], [440, 305, 22], [545, 200, 25], [525, 60, 23], [420, -15, 17], [450, -135, 21], [350, -230, 25], [215, -195, 24], [90, -225, 25], [5, -120, 25]],
+			tun: [[0.535, 0.615]], ramps: [[0.1, 0.1], [0.44, 0], [0.9, -0.1]], rocks: [[0.19, 0.45, 3], [0.33, -0.5, 2.6], [0.68, 0.45, 2.8], [0.77, -0.4, 3.2], [0.84, 0.5, 2.8]], sea: [[-140, 60, 140], [620, 180, 140]] }];
+	/* five races in a row; the order of the list above */
+	var CUPS = [{ id: "sun", name: "Sun Cup", c: ["palm", "cave", "harbour", "glacier", "storm"] }, { id: "star", name: "Star Cup", c: ["blossom", "canyon", "jungle", "aurora", "volcano"] }];
 
 	/* ---------- the vehicles: power, top speed, turning, grip (how fast sideways sliding stops), weight, length ---------- */
 	var CRAFT = [
@@ -148,11 +166,11 @@
 	}
 
 	/* ---------- a race ----------
-	   o: {course, craft (index), mode: "race" | "time", level: 0 easy, 1 medium, 2 hard, seed} */
+	   o: {course, craft (index), mode: "race" | "time", level: 0 easy, 1 medium, 2 hard, 3 expert, seed} */
 	function race(o) {
 		var T = course(o.course), R = rng(hash((o.seed || "x") + o.course)), g = { T: T, mode: o.mode, level: o.level || 0, t: 0, wt: 0, go: 210, ks: [], ev: [], over: 0, laps: o.laps || T.laps, rank: [], fin: 0 }, i, me;
 		me = rider(T, CRAFT[o.craft], o.mode === "time" ? 0 : 5, "You"); me.me = 1; g.me = me; g.craft = o.craft;
-		if (o.mode === "race") { var nm = NAMES.slice(), base = [0.865, 0.94, 0.995][g.level]; for (i = 0; i < 5; i++) { var k = rider(T, CRAFT[Math.floor(R() * CRAFT.length)], i, nm.splice(Math.floor(R() * nm.length), 1)[0]); k.ai = { f: 1, base: base + (R() - 0.35) * 0.05 - i * 0.004, line: 0.4 + R() * 0.7, off: R() * 2 - 1, sk: [0.2, 0.6, 0.95][g.level], save: [0.95, 0.6, 0.35][g.level] + R() * 0.2, use: 0, trick: g.level > 0 && R() < 0.35 * g.level }; k.ai.f = k.ai.base; g.ks.push(k); } }
+		if (o.mode === "race") { var nm = NAMES.slice(), base = [0.865, 0.94, 0.995, 1.035][g.level]; for (i = 0; i < 5; i++) { var k = rider(T, CRAFT[Math.floor(R() * CRAFT.length)], i, nm.splice(Math.floor(R() * nm.length), 1)[0]); k.ai = { f: 1, base: base + (R() - 0.35) * 0.05 - i * 0.004, line: 0.4 + R() * 0.7, off: R() * 2 - 1, sk: [0.2, 0.6, 0.95, 1][g.level], save: [0.95, 0.6, 0.35, 0.2][g.level] + R() * 0.2, use: 0, trick: g.level > 0 && R() < 0.35 * g.level }; k.ai.f = k.ai.base; g.ks.push(k); } }
 		g.ks.push(me); g.ks.forEach(function (k) { k.y = wave(T, k.x, k.z, 0, k.q) + 0.1; k.gate = 0; }); return g;
 	}
 	/* one step. inp = the player's buttons; the sea moves during the countdown too */
@@ -189,5 +207,5 @@
 	}
 	function boardOk(k) { return COURSES.some(function (c) { return c.id === k; }); }
 	function parseHistory(rows, acct) { var out = []; (rows || []).forEach(function (r) { var x = r && r[1], op = x && x.op, d; if (!op || op[0] !== "custom_json" || op[1].id !== ID || (op[1].required_posting_auths || [])[0] !== acct) return; try { d = JSON.parse(op[1].json); } catch (e) { return; } out.push({ trx: x.trx_id, ts: Date.parse(x.timestamp + "Z"), rec: d }); }); return out; }
-	return { ID: ID, V: V, LOW: LOW, HZ: HZ, EVERY: EVERY, MAXIN: MAXIN, COURSES: COURSES, CRAFT: CRAFT, sin: sin, cos: cos, wrap: wrap, hash: hash, rng: rng, course: course, wave: wave, race: race, tick: tick, drive: drive, order: order, place: place, ms: ms, clock: clock, code: code, uncode: uncode, squeeze: squeeze, unsqueeze: unsqueeze, record: record, replay: replay, verify: verify, boardOk: boardOk, parseHistory: parseHistory, head: head };
+	return { ID: ID, V: V, LOW: LOW, HZ: HZ, EVERY: EVERY, MAXIN: MAXIN, COURSES: COURSES, CUPS: CUPS, CRAFT: CRAFT, sin: sin, cos: cos, wrap: wrap, hash: hash, rng: rng, course: course, wave: wave, race: race, tick: tick, drive: drive, order: order, place: place, ms: ms, clock: clock, code: code, uncode: uncode, squeeze: squeeze, unsqueeze: unsqueeze, record: record, replay: replay, verify: verify, boardOk: boardOk, parseHistory: parseHistory, head: head };
 });
