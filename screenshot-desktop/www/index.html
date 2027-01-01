@@ -352,6 +352,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-undo {display:inline-flex;gap:0.25em;}
 	#ss .ss-ib {width:2.3em;height:2.3em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font-size:1.1em;}
 	#ss .ss-ib:disabled {opacity:0.4;cursor:default;}
+	#ss .ss-zoomb {display:inline-flex;align-items:center;gap:0.25em;}
+	#ss .ss-zv {min-width:4em;height:2.53em;padding:0 0.4em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font:inherit;font-variant-numeric:tabular-nums;}
 	#ss .ss-optrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em 0.8em;min-height:2.4em;margin-bottom:0.5em;}
 	#ss .ss-szh {display:inline-flex;max-width:100%;color:var(--ss-chipt);}
 	#ss .ss-optrow .tu-label {margin:0;}
@@ -421,7 +423,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-dlrow a.tu-btn--primary, #ss .ss-dlrow a.tu-btn--primary:visited {background:#2563eb;border-color:#2563eb;color:#fff !important;text-decoration:none;}
 	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary, html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:visited {background:#1d4ed8;border-color:#3b6fe8;color:#fff !important;}
 	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:hover {background:#2563eb;}
-	#ss .ss-minetag {background:#f5b301;color:#1d1d1d;border-radius:0.6em;padding:0.05em 0.45em;font-size:0.75em;font-weight:700;margin-left:0.3em;}
+	#ss .ss-minetag, html body.dark-mode #ss.ss .ss-minetag {background:#f5b301;color:#1d1d1d;border-radius:0.6em;padding:0.05em 0.45em;font-size:0.75em;font-weight:700;margin-left:0.3em;}
 	#ss .ss-macnote {margin:0.3em 0;}
 	#ss .ss-machelp {margin:0.4em 0 0.6em;border:1px solid #cfd6de;border-radius:0.5em;padding:0.4em 0.8em;}
 	#ss .ss-machelp summary {cursor:pointer;font-weight:600;color:#1d5fa8;}
@@ -625,6 +627,7 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
 				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
 				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
 				<label class="ss-ck"><input type="checkbox" id="ss-snd" checked> Camera sound</label>
+				<label class="ss-ck" id="ss-hidew" hidden title="Off: this window stays where it is, so it can be in the picture. The keyboard shortcuts never hide it."><input type="checkbox" id="ss-hide" checked> Hide this window first</label>
 			</div>
 			<p class="tu-note" id="ss-delaynote">Your browser asks which screen, window or tab to share; the picture is taken from it and the sharing stops at once.</p>
 			<div class="ss-live" id="ss-live" hidden>
@@ -652,6 +655,7 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
 			<div class="ss-edtop" id="ss-edtop">
 				<div class="ss-tools" id="ss-tools" role="toolbar" aria-label="Tools"></div>
 				<span class="ss-undo"><button type="button" class="ss-ib" id="ss-u" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ss-ib" id="ss-r" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>
+				<span class="ss-zoomb" role="group" aria-label="Zoom"><button type="button" class="ss-ib" id="ss-zo" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" class="ss-zv" id="ss-zv" title="Whole picture (0), press again for real size (1). The mouse wheel zooms too">100%</button><button type="button" class="ss-ib" id="ss-zi" title="Zoom in (+)" aria-label="Zoom in">+</button></span>
 			</div>
 			<div class="ss-optrow" id="ss-optrow"></div>
 			<div class="ss-stage" id="ss-stage" >
@@ -679,7 +683,7 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
 	<div class="ss-cd" id="ss-cd" hidden aria-live="assertive"><span id="ss-cdn"></span><small id="ss-cdt"></small><button type="button" class="tu-btn" id="ss-cdx">Cancel</button></div>
 	
 </main>
-<div id="foot">MES Screenshot <span id="ver">1.1.1</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
+<div id="foot">MES Screenshot <span id="ver">1.2.0</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
 <script src="js/panel-view.js"></script>
 <script src="js/screenshot.js"></script>
 <script>

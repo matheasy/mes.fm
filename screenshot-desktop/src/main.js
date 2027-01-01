@@ -63,12 +63,15 @@ async function grabDisplays() {
 	}).filter(x => !x.image.isEmpty());
 }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-async function capture(kind, delay) {
+/* fromPage = one of the buttons in our own window: then that window steps aside first (unless the person wants it in the picture). A shortcut, the menu bar
+   and the picker take what is on the screen, this program included: that is how a picture of MES Screenshot itself is made.
+   The dark layer to drag over is never in a picture: it is opened after the picture is taken. */
+async function capture(kind, delay, fromPage) {
 	if (capturing) return; if (screenAccessProblem()) { askScreenAccess(); return; }
 	capturing = true;
 	try {
 		const wasVisible = win && win.isVisible() && win.isFocused();
-		if (wasVisible) { win.hide(); await wait(250); }   /* our own window is not in the picture */
+		if (wasVisible && fromPage && S.hideSelf && kind !== "window") { win.hide(); await wait(250); }
 		if (delay > 0) await countdown(delay);
 		if (kind === "window") { await pickWindow(wasVisible); return; }
 		const shots = await grabDisplays();
@@ -138,10 +141,10 @@ ipcMain.on("ov:pointer", (e) => { /* the pointer moved to another display: focus
 async function pickWindow(wasVisible) {
 	const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
 	const big = { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) };
+	if (pickWin && !pickWin.isDestroyed()) { pickWin.destroy(); await wait(120); }   /* a picker still open is not one of the windows; our own main window is */
 	let srcs = await desktopCapturer.getSources({ types: ["window"], thumbnailSize: big, fetchWindowIcons: true });
-	srcs = srcs.filter(s => !s.thumbnail.isEmpty() && s.name && !/^MES Screenshot/.test(s.name));
+	srcs = srcs.filter(s => !s.thumbnail.isEmpty() && s.name);
 	if (!srcs.length) { if (IS_MAC) askScreenAccess(); else note("No windows found", "Try Whole screen or drag over an area."); if (wasVisible) showMain(); return; }
-	if (pickWin && !pickWin.isDestroyed()) pickWin.destroy();
 	pickWin = new BrowserWindow({ width: Math.min(1100, d.workArea.width - 80), height: Math.min(760, d.workArea.height - 80), title: "Pick a window", alwaysOnTop: true, show: false,
 		webPreferences: { preload: path.join(__dirname, "picker-preload.js"), contextIsolation: true } });
 	pickWin.__srcs = srcs; pickWin.__wasVisible = wasVisible;
@@ -228,7 +231,8 @@ ipcMain.on("pin:edit", (e, png, name) => { showMain(); sendMain("shot", Buffer.f
 ipcMain.on("pin:through", (e, on) => { const p = pinOf(e); if (p) p.setIgnoreMouseEvents(!!on, { forward: true }); });
 
 /* ---------- from the editor page ---------- */
-ipcMain.handle("ed:capture", (e, kind, delay) => { capture(kind, delay || 0); return true; });
+ipcMain.handle("ed:capture", (e, kind, delay) => { capture(kind, delay || 0, true); return true; });
+ipcMain.handle("ed:setHide", (e, v) => { S.hideSelf = !!v; saveSettings(); if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.reload(); return S.hideSelf; });
 ipcMain.handle("ed:save", async (e, file, bytes, opts) => {
 	const buf = Buffer.from(bytes); if (/\.webp$/i.test(file)) buf.__webp = true;
 	return (opts && opts.ask) || S.askSave ? saveAsk(file, buf) : writeImage(file, buf);
@@ -240,7 +244,7 @@ ipcMain.handle("ed:setSave", async (e, v) => {
 ipcMain.handle("ed:copy", async (e, bytes) => { await copyPng(bytes); return true; });
 ipcMain.handle("ed:reveal", (e, p) => { if (p && fs.existsSync(p)) shell.showItemInFolder(p); return true; });
 ipcMain.handle("ed:pin", (e, bytes, name) => { const img = nativeImage.createFromBuffer(Buffer.from(bytes)); openPin(img.toPNG(), name || "Screenshot", img.getSize()); return true; });
-ipcMain.handle("ed:info", () => ({ mac: IS_MAC, version: app.getVersion(), hotkeys: S.hotkeys, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), saveDir: S.saveDir, askSave: S.askSave, autoSave: S.autoSave, autoCopy: S.autoCopy }));
+ipcMain.handle("ed:info", () => ({ mac: IS_MAC, version: app.getVersion(), hotkeys: S.hotkeys, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), saveDir: S.saveDir, askSave: S.askSave, hideSelf: S.hideSelf, autoSave: S.autoSave, autoCopy: S.autoCopy }));
 ipcMain.handle("ed:openFolder", () => { if (S.saveDir) { fs.mkdirSync(S.saveDir, { recursive: true }); shell.openPath(S.saveDir); } return true; });
 ipcMain.handle("ed:settings", () => { openSettings(); return true; });
 
@@ -261,7 +265,7 @@ ipcMain.handle("set:put", (e, patch) => {
 	if ("loginStart" in (patch || {})) try { app.setLoginItemSettings({ openAtLogin: !!S.loginStart, args: ["--hidden"] }); } catch (er) {}
 	registerHotkeys(); updateTray(); try { Menu.setApplicationMenu(appMenu()); } catch (er) {} if (tray) tray.setToolTip("MES Screenshot (" + C.accelLabel(S.hotkeys.area) + ")");
 	sendMain("hotkeys", Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])));
-	sendMain("savecfg", saveCfg());
+	sendMain("savecfg", saveCfg()); sendMain("hidecfg", S.hideSelf);
 	return { S, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), failed: hotkeyFailed };
 });
 ipcMain.handle("set:pause", (e, on) => { if (on) globalShortcut.unregisterAll(); else registerHotkeys(); return true; });
@@ -321,16 +325,18 @@ function appMenu() {
 	tpl.push({ label: "File", submenu: [
 		{ label: "Drag over an area", click: () => capture("area", 0) }, { label: "Whole screen", click: () => capture("screen", 0) }, { label: "Pick a window", click: () => capture("window", 0) },
 		{ type: "separator" },
-		{ label: "Save", accelerator: "CmdOrCtrl+S", click: send("save") }, { label: "Save as…", accelerator: Object.values(S.hotkeys).includes("CommandOrControl+Shift+S") ? "CmdOrCtrl+Alt+Shift+S" : "CmdOrCtrl+Shift+S", click: send("save-as") },
+		{ label: "Save", accelerator: "CmdOrCtrl+S", click: send("save") }, { label: "Save as…", accelerator: "CmdOrCtrl+Alt+Shift+S", click: send("save-as") },
 		{ label: "Copy picture", accelerator: "CmdOrCtrl+Shift+C", click: send("copy") }, { label: "Pin on screen", accelerator: "CmdOrCtrl+P", click: send("pin") },
 		{ type: "separator" }, { label: "Open the screenshots folder", click: () => { fs.mkdirSync(S.saveDir, { recursive: true }); shell.openPath(S.saveDir); } },
 		{ label: "Close tab", accelerator: "CmdOrCtrl+W", click: send("close-tab") }
 	].concat(IS_MAC ? [] : [{ type: "separator" }, { label: "Settings…", accelerator: "Ctrl+,", click: openSettings }, { label: "Quit", accelerator: "Ctrl+Q", click: () => { quitting = true; app.quit(); } }]) });
 	tpl.push({ label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
-	tpl.push({ label: "View", submenu: [{ label: "Next tab", accelerator: "Ctrl+Tab", click: send("next-tab") }, { label: "Previous tab", accelerator: "Ctrl+Shift+Tab", click: send("prev-tab") }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
+	tpl.push({ label: "View", submenu: [{ label: "Next tab", accelerator: "Ctrl+Tab", click: send("next-tab") }, { label: "Previous tab", accelerator: "Ctrl+Shift+Tab", click: send("prev-tab") }, { type: "separator" }, { label: "Zoom in on the picture", accelerator: "CmdOrCtrl+=", click: send("zoom-in") }, { label: "Zoom out", accelerator: "CmdOrCtrl+-", click: send("zoom-out") }, { label: "Whole picture", accelerator: "CmdOrCtrl+0", click: send("zoom-fit") }, { label: "Real size", accelerator: "CmdOrCtrl+1", click: send("zoom-100") },
+		{ type: "separator" }, { label: "Bigger buttons and text", click: () => uiZoom(0.5) }, { label: "Smaller buttons and text", click: () => uiZoom(-0.5) }, { label: "Normal buttons and text", click: () => uiZoom(0) }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
 	tpl.push({ label: "Help", submenu: [...(upd ? upd.menu() : []), { label: "MES Screenshot website", click: () => shell.openExternal("https://mes.fm/screenshot") }, { label: "Report a problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES Screenshot desktop app")) }] });
 	return Menu.buildFromTemplate(tpl);
 }
+function uiZoom(d) { if (win && !win.isDestroyed()) win.webContents.setZoomLevel(d ? Math.max(-3, Math.min(5, win.webContents.getZoomLevel() + d)) : 0); }
 function note(title, body) { try { if (Notification.isSupported()) new Notification({ title, body: body || "", silent: true }).show(); } catch (e) {} }
 
 app.whenReady().then(() => {

@@ -29,6 +29,7 @@ function defaults(pictures, mac) {
 		openEditor: true,     /* show the editor after a capture (else only a notice) */
 		fmt: "png",           /* png | jpg | webp for auto-save */
 		sound: true,
+		hideSelf: true,       /* the buttons in the window hide it first; the shortcuts and the menu bar take the screen as it is, this window included */
 		loginStart: false,
 		lastArea: null,       /* {display, x, y, w, h} in display points, for "same area again" */
 		dirBookmark: ""       /* Mac App Store build: security-scoped bookmark of a saveDir outside ~/Pictures */

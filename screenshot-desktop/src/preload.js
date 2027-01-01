@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld("MESDesktop", {
 	openFolder: () => ipcRenderer.invoke("ed:openFolder"),
 	setSave: v => ipcRenderer.invoke("ed:setSave", v),   /* "ask" | "folder" | "pick" -> { ask, dir } */
 	onSave: cb => ipcRenderer.on("savecfg", (e, r) => cb(r)),
+	setHide: v => ipcRenderer.invoke("ed:setHide", !!v),   /* hide this window before the buttons take a picture */
+	onHide: cb => ipcRenderer.on("hidecfg", (e, v) => cb(v)),
 	settings: () => ipcRenderer.invoke("ed:settings"),
 	onShot: cb => ipcRenderer.on("shot", (e, png, name, opts) => cb(png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength), name, opts || {})),
 	onHotkeys: cb => ipcRenderer.on("hotkeys", (e, labels) => cb(labels || {})),

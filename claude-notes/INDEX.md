@@ -191,7 +191,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
 - `school-physics.md`: School Physics hub + simulators; Shared kit
-- `screenshot.md`: Save asks where, or always a folder; MES Screenshot: tabs + desktop app for Mac / Windows
+- `screenshot.md`: Handles, zoom, huge sizes, a picture of the app itself; Save asks where, or always a folder; MES Screenshot: tabs + desktop app for Mac / Windows
 - `script-add-browser-extensions-infobar.md`: `add_browser_extensions_infobar.py`
 - `script-add-browser-extensions-nav.md`: `add_browser_extensions_nav.py`
 - `script-add-cross-links.md`: `add_cross_links.py`

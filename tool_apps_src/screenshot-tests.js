@@ -62,4 +62,20 @@ ok(S.annSize({ t: "blur", amt: "l" }, 1600, 900) === S.blurFor("l", 1600, 900) &
 ok(S.setAnnSize({ t: "step", r: 1 }, 50).r === 25 && S.setAnnSize({ t: "text", s: 1 }, 50).s === 50 && S.setAnnSize({ t: "pix", amt: "m" }, 50).amt === 50 && S.setAnnSize({ t: "pen", w: 1 }, 0.5).w === 0.5, "setAnnSize");
 g = S.arrowGeom(0, 0, 200, 0, 300); ok(Math.abs(g.head[3]) * 2 > g.w * 2 && g.w < 300, "a huge arrow keeps a head wider than its shaft"); g = S.arrowGeom(0, 0, 300, 0, 5); ok(g.w === 5, "normal arrow shaft untouched"); g = S.arrowGeom(0, 0, 300, 0, 0.5); ok(Math.abs(g.head[3]) < 5, "hairline arrow has a small head");
 ok(S.freeName("a.b.png", ["A.B.PNG", "a.b (2).png"]) === "a.b (3).png" && S.freeName("x.png", []) === "x.png", "free file name");
+/* handles: what they take hold of, and resizing */
+var bx = { t: "rect", x: 100, y: 100, ww: 200, hh: 100, w: 4 }, ln = { t: "arrow", x0: 0, y0: 0, x1: 100, y1: 0, w: 4 }, tx = { t: "text", x: 50, y: 50, s: 20, text: "Hello" }, pn = { t: "pen", pts: [10, 10, 60, 60, 110, 10], w: 10 }, q, w0;
+ok(S.annHandles(bx).length === 8 && S.annHandles(ln).length === 2 && S.annHandles(tx).length === 4 && S.annHandles({ t: "step", x: 9, y: 9, r: 5, n: 1 }).length === 4, "handles per kind");
+q = S.annBox(bx); ok(S.hitHandle(bx, q.x + q.w, q.y + q.h, 8) === "se" && S.hitHandle(bx, q.x + q.w / 2, q.y, 8) === "n" && S.hitHandle(bx, 200, 150, 8) === null, "which handle");
+ok(S.hitHandle({ t: "rect", x: 0, y: 0, ww: 12, hh: 12, w: 1 }, 6, 6, 10) === null, "a tiny mark can still be moved by its middle");
+q = S.resizeAnn(bx, "se", 50, 20); ok(q.x === 100 && q.y === 100 && near(q.ww, 250, 3) && near(q.hh, 120, 3) && bx.ww === 200, "corner"); q = S.resizeAnn(bx, "w", -30, 99); ok(near(q.x, 70, 2) && near(q.x + q.ww, 300, 2) && q.hh === 100, "left side: the right one stays");
+q = S.resizeAnn(bx, "e", -260, 0); ok(q.ww > 0 && near(q.x + q.ww, 100, 3), "pulled past the other side: turned over"); q = S.resizeAnn(bx, "se", 200, 0, true); ok(near(q.ww / q.hh, 2, 0.05) && q.ww > 380, "Shift keeps the shape");
+q = S.resizeAnn(ln, "p1", 5, 7); ok(q.x1 === 105 && q.y1 === 7 && q.x0 === 0, "the end of an arrow"); q = S.resizeAnn(tx, "se", 1000, 1000); w0 = S.resizeAnn(tx, "nw", -40, -40); ok(q.s > 100 && q.x === 50 && q.y === 50 && w0.s > 20 && w0.x < 50, "text grows from the far corner"); ok(S.resizeAnn(tx, "se", -9999, -9999).s >= S.LIM.text[0] && S.resizeAnn(tx, "se", 1e7, 1e7).s <= S.LIM.text[1] + 1e-6, "text within its limits");
+q = S.resizeAnn(pn, "e", 100, 0); ok(near(q.pts[4], 210, 1e-6) && q.pts[0] === 10 && q.pts[3] === 60 && q.w === 10, "a stroke stretched"); q = S.resizeAnn({ t: "pen", pts: [5, 5], w: 4 }, "se", 50, 50); ok(q.pts.every(isFinite), "a dot does not break");
+ok(S.edgeTop([bx], 200, 150, 3) === -1 && S.edgeTop([bx], 200, 100, 3) === 0 && S.edgeTop([{ t: "blur", x: 0, y: 0, ww: 50, hh: 50, amt: 9 }], 25, 25, 3) === -1, "the inside is free to draw in");
+/* zoom */
+var ar = { x: 0, y: 0, w: 1600, h: 1000 }, vw = S.viewOf(ar, 800, 600, 8, null), z, v2; ok(vw.z === null && near(vw.s, 784 / 1600, 1e-9) && near(vw.ox, 8, 1e-6), "fitted");
+z = S.zoomAt(vw, ar, 3, 200, 300, 800, 600); v2 = S.viewOf(ar, 800, 600, 8, z); ok(near((200 - vw.ox) / vw.s, (200 - v2.ox) / v2.s, 1e-6) && near((300 - vw.oy) / vw.s, (300 - v2.oy) / v2.s, 1e-6), "the point under the pointer stays");
+v2 = S.viewOf(ar, 800, 600, 8, { s: 3, cx: -5000, cy: 99999 }); ok(v2.ox > 0 && v2.ox < 100 && v2.oy + 1000 * 3 > 500, "the picture cannot be lost"); ok(S.zoomAt(vw, ar, 1e9, 0, 0, 800, 600).s === S.ZMAX, "zoom has an end");
+v2 = S.viewOf({ x: 500, y: 300, w: 200, h: 100 }, 800, 600, 8, { s: 8, cx: 600, cy: 350 }); ok(near(v2.ox + 100 * 8, 400, 1e-6), "a cropped picture zooms about its own part"); ok(S.zoomStep(1, 1) === 1.25 && S.zoomStep(1, -1) === 0.75 && S.zoomStep(0.49, 1) === 0.5, "steps");
+ok(S.wheelZoom(-100, 0, false, 120) > 1.1 && S.wheelZoom(100, 0, false, -120) < 0.9 && S.wheelZoom(-3, 0, false, 9) < 1.03 && near(S.wheelZoom(-50, 0, true) * S.wheelZoom(50, 0, true), 1, 1e-9), "wheel, trackpad and pinch");
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

@@ -5,7 +5,8 @@ const { spawn } = require("child_process"), fs = require("fs"), os = require("os
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "messhot-app-")), sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0, bad = 0;
 function ok(c, m, x) { n++; if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m + (c ? "" : "  " + JSON.stringify(x))); }
 (async () => {
-	const p = spawn(require("electron"), [path.join(__dirname, "app-main.js"), "--remote-debugging-port=" + PORT, "--hidden"], { env: Object.assign({}, process.env, { MES_TEST_DIR: dir }), stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", d => { err += d; });
+	const srv = require("http").createServer((q, r) => r.end(JSON.stringify({ screenshot: { v: "99.0.0", what: "Test", sha: {} } }))); await new Promise(r => srv.listen(0, "127.0.0.1", r));
+	const p = spawn(require("electron"), [path.join(__dirname, "app-main.js"), "--remote-debugging-port=" + PORT, "--hidden"], { env: Object.assign({}, process.env, { MES_TEST_DIR: dir, MES_DESK_UPDATE: "http://127.0.0.1:" + srv.address().port + "/" }), stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", d => { err += d; });
 	try {
 		let t; for (let i = 0; i < 80 && !t; i++) { await sleep(250); try { t = (await (await fetch("http://127.0.0.1:" + PORT + "/json")).json()).find(x => x.type === "page" && /index\.html/.test(x.url)); } catch (e) {} }
 		if (!t) throw new Error("the app did not start: " + err.slice(-600));
@@ -18,8 +19,9 @@ function ok(c, m, x) { n++; if (!c) bad++; console.log((c ? "ok   " : "FAIL ") +
 		await ev("MESScreenshot.save();await w(700)"); ok(asked().length === 2 && asked()[1].startsWith("save " + path.join(dir, "asked")), "so does Ctrl+S, in the folder used last", asked());
 		await ev("$('ss-saveto').value='folder';$('ss-saveto').dispatchEvent(new Event('change'));await w(300);$('ss-save').click();await w(500);$('ss-save').click();await w(500)"); ok(asked().length === 2 && ls("pictures/MES Screenshots").join() === "My shot (2).png,My shot.png", "always to the folder: no window, a free name", [asked(), ls("pictures/MES Screenshots")]);
 		await ev("$('ss-saveto').value='pick';$('ss-saveto').dispatchEvent(new Event('change'));await w(500);$('ss-save').click();await w(500)"); ok(ls("picked").join() === "My shot.png" && /picked/.test(await ev("return $('ss-saveto').selectedOptions[0].textContent")), "another folder", ls("picked"));
-		await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'S',ctrlKey:true,shiftKey:true,bubbles:true}));await w(600)"); ok(asked().filter(x => /^save/.test(x)).length === 3, "Save as still asks", asked());
+		await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'S',code:'KeyS',ctrlKey:true,altKey:true,shiftKey:true,bubbles:true}));await w(600)"); ok(asked().filter(x => /^save/.test(x)).length === 3, "Save as still asks", asked());
 		const st = JSON.parse(fs.readFileSync(path.join(dir, "data", "settings.json"), "utf8")); ok(st.askSave === false && /picked$/.test(st.saveDir), "the choice is kept", st);
+		let up = null; for (let i = 0; i < 40 && !up; i++) { await sleep(250); up = await ev("const c=document.querySelector('.desk-upd');return c&&c.textContent"); } ok(/99\.0\.0/.test(up), "a newer version is told on a card", up);
 	} catch (e) { bad++; console.log("FAIL", e.message); }
 	p.kill("SIGKILL"); await sleep(400); fs.rmSync(dir, { recursive: true, force: true }); console.log(n - bad + "/" + n + " passed"); process.exit(bad ? 1 : 0);
 })();
