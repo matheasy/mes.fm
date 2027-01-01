@@ -31,6 +31,10 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 <div class="card" id="keys"></div>
 <p id="warn"></p>
 <small>Click a shortcut, then press the new keys. Backspace clears it. A shortcut needs Ctrl / Cmd or Alt / Option (or an F key).</small>
+<h2>Taking a screenshot</h2>
+<div class="card">
+	<label class="ck"><input type="checkbox" id="hideSelf"><span>Hide the MES Screenshot window when I press one of its buttons<small>Off: it stays and can be in the picture. The keyboard shortcuts never hide it, so they also take a picture of MES Screenshot itself.</small></span></label>
+</div>
 <h2>After a screenshot</h2>
 <div class="card">
 	<label class="ck"><input type="checkbox" id="openEditor"><span>Open it in the editor<small>Off: it only goes to the clipboard / folder and into your screenshots list.</small></span></label>
@@ -62,7 +66,7 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 			row.appendChild(l);row.appendChild(b);row.appendChild(r);k.appendChild(row);
 		});
 		$("warn").textContent=failed&&failed.length?"A shortcut in red is used by another app: pick another one.":"";
-		["openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).checked=!!st[n];});
+		["hideSelf","openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).checked=!!st[n];});
 		$("dir").textContent=st.saveDir;$("fmt").value=st.fmt==="jpg"?"jpg":"png";
 	}
 	addEventListener("keydown",function(e){
@@ -72,7 +76,7 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 		if(e.key==="Backspace"||e.key==="Delete"){rec=null;var p={};p[h]="";put({hotkeys:p});return;}
 		SET.accel({key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,shiftKey:e.shiftKey}).then(function(a){if(!a){b.textContent="Add Ctrl / Cmd or Alt…";return;}rec=null;var p={};p[h]=a;put({hotkeys:p});});
 	},true);
-	["openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).onchange=function(){var p={};p[n]=this.checked;put(p);};});
+	["hideSelf","openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).onchange=function(){var p={};p[n]=this.checked;put(p);};});
 	$("fmt").onchange=function(){put({fmt:this.value});};
 	$("choose").onclick=function(){SET.chooseDir().then(function(d){if(d)put({saveDir:d});});};
 	SET.get().then(function(r){st=r.S;names=r.names;defs=r.defaults;show(r.labels,r.failed);});

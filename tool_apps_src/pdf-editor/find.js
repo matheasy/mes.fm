@@ -7,7 +7,7 @@
 	"use strict";
 	var F = window.MESFind, PD = window.PD, M = window.PDM, $ = function (id) { return document.getElementById(id); };
 	if (!F || !PD || !M) return;
-	var root = $("pd"), view = $("pd-view"), wrap = $("pd-findwrap");
+	var root = $("pd"), wrap = $("pd-findwrap");
 	if (!root || !wrap) return;
 	async function linesOf(p) {
 		if (p.blank || !p.proxy) return [];
@@ -50,14 +50,14 @@
 		hits.forEach(function (h) { var rs = rangesFor(h); all = all.concat(rs); if (h === curHit) cur = rs; });
 		F.paint(all, null);
 		if (window.Highlight && CSS.highlights) { var hc = new Highlight(); cur.forEach(function (r) { hc.add(r); }); CSS.highlights.set("mes-find-cur", hc); }
-		if (scroll && cur[0]) F.reveal(view, cur[0].getBoundingClientRect());
-		else if (scroll && curHit) { var el = PD.pageEl(curHit.p); if (el) F.reveal(view, el.getBoundingClientRect()); }
+		if (scroll && cur[0]) F.reveal(PD.view(), cur[0].getBoundingClientRect());
+		else if (scroll && curHit) { var el = PD.pageEl(curHit.p); if (el) F.reveal(PD.view(), el.getBoundingClientRect()); }
 	}
 	var paintT = 0;
 	function go(h) {
 		curHit = h;
-		var i = PD.doc.pages.indexOf(h.p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.emit("cur"); }
-		var el = PD.pageEl(h.p); if (el && !el.querySelector(".pd-tl")) F.reveal(view, el.getBoundingClientRect());
+		var i = PD.doc.pages.indexOf(h.p); if (i >= 0 && i !== PD.cur) { PD.cur = i; PD.curMoved(); }
+		var el = PD.pageEl(h.p); if (el && !el.querySelector(".pd-tl")) F.reveal(PD.view(), el.getBoundingClientRect());
 		clearTimeout(paintT); paintT = setTimeout(function () { paintAll(true); }, 0);
 	}
 	function clear() { curHit = null; F.unpaint(); if (PD.tlKeep) { PD.tlKeep.find = []; PD.tlSweep(); } }
@@ -69,6 +69,7 @@
 	F.keys(root, { open: openFind, next: function () { if (bar.isOpen()) bar.next(); else openFind(); }, prev: function () { if (bar.isOpen()) bar.prev(); else openFind(); }, when: function () { return !!PD.doc; } });
 	PD.on("open", function () { if (bar.isOpen()) bar.refresh(false); else clear(); });
 	PD.on("layout", function () { if (bar.isOpen() && bar.hits().length) { clearTimeout(paintT); paintT = setTimeout(function () { paintAll(false); }, 60); } });
+	PD.on("active", function () { if (bar.isOpen() && bar.hits().length) { clearTimeout(paintT); paintT = setTimeout(function () { paintAll(false); }, 60); } });   // the pane you use shows the matches
 	/* page box */
 	var pb = F.pageBox({ label: "Page", theme: "dark", aria: "Page number: type one and press Enter", onGo: function (n) { PD.goPage(n - 1); } });
 	$("pd-pagebox").appendChild(pb.el);

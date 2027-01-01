@@ -48,14 +48,14 @@
 		if (LO.fromQuery()) { var q0 = LO.fromQuery(); $("pd-link").value = q0; openLink(q0); }
 	}, function (e) { linkNote(e.message, true); PD.toast(e.message, 7000); });
 	/* drag and drop: a PDF opens, a picture is placed on the page under the pointer */
-	var view = $("pd-view"), depth = 0;
+	var view = $("pd-split"), depth = 0;
 	function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
 	view.addEventListener("dragenter", function (e) { if (hasFiles(e)) { depth++; view.classList.add("is-over"); } }); view.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) view.classList.remove("is-over"); });
 	view.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
 	view.addEventListener("drop", async function (e) {
 		depth = 0; view.classList.remove("is-over"); if (!hasFiles(e)) return; e.preventDefault(); var f = e.dataTransfer.files[0]; if (!f) return;
 		var pdfs = [].filter.call(e.dataTransfer.files, function (x) { return /pdf/i.test(x.type) || /\.pdf$/i.test(x.name); }); if (pdfs.length) return openFiles(pdfs);   // several PDFs dropped: one tab each
-		if (/^image\//.test(f.type) && PD.doc) { var pe = e.target.closest && e.target.closest(".pd-page"), p = (pe && PD.page(pe.dataset.id)) || PD.doc.pages[PD.cur], x = p.x0 + p.W / 2, y = p.y0 + p.H / 2; if (pe) { var r = pe.getBoundingClientRect(), pt = PD.vp(p).toPdf(e.clientX - r.left, e.clientY - r.top); x = pt[0]; y = pt[1]; } var im = await PD.loadImageFile(f); if (im) PD.placeImage(p, x, y, im.id, im.w, im.h, "img"); }
+		if (/^image\//.test(f.type) && PD.doc) { PD.activate(PD.paneOf(e.target)); var pe = e.target.closest && e.target.closest(".pd-page"), p = (pe && PD.page(pe.dataset.id)) || PD.doc.pages[PD.cur], x = p.x0 + p.W / 2, y = p.y0 + p.H / 2; if (pe) { var r = pe.getBoundingClientRect(), pt = PD.vp(p).toPdf(e.clientX - r.left, e.clientY - r.top); x = pt[0]; y = pt[1]; } var im = await PD.loadImageFile(f); if (im) PD.placeImage(p, x, y, im.id, im.w, im.h, "img"); }
 	});
 	document.addEventListener("paste", async function (e) {
 		if (!PD.doc || PD.isEditing() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; var cd = e.clipboardData, f = null; if (cd && cd.files) for (var i = 0; i < cd.files.length; i++) if (/^image\//.test(cd.files[i].type)) { f = cd.files[i]; break; }
@@ -68,8 +68,8 @@
 	PD.on("sel", function () { var a = PD.selAnnot(); $("pd-st-sel").textContent = a ? "Selected: " + a.t : ""; });
 	/* zoom */
 	$("pd-zin").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, 1)); }; $("pd-zout").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, -1)); }; $("pd-zoom").onclick = function () { var z = PD.fitWidth(); if (!z) return; if (Math.abs(PD.zoom - z) < 0.01) PD.setZoom(1); else { PD.setZoom(z); PD.fitMode = true; } };
-	view.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || !PD.doc) return; e.preventDefault(); PD.setZoom(PD.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX, y: e.clientY }); }, { passive: false });
-	var scrollT; view.addEventListener("scroll", function () { clearTimeout(scrollT); scrollT = setTimeout(PD.trackCurrent, 80); PD.detailSoon(); });
+	view.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || !PD.doc) return; e.preventDefault(); PD.activate(PD.paneOf(e.target)); PD.setZoom(PD.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX, y: e.clientY }); }, { passive: false });
+	PD.on("scroll", function (v) { clearTimeout(v.scrollT); v.scrollT = setTimeout(function () { if (!v.dead) PD.inPane(v, PD.trackCurrent); }, 80); PD.detailSoon(); });
 	var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(refit, 200); });
 	/* page list and window mode */
 	function showThumbs() { var on = PD.thumbsOn(); $("pd-thumbbtn").setAttribute("aria-pressed", String(on)); $("pd-thumbs").classList.toggle("is-off", !on || !PD.doc); }
@@ -114,21 +114,21 @@
 	$("pd-print").onclick = function () { PD.printPdf(); }; $("pd-export").onclick = function () { PD.exportDialog(); };
 	PD.fitMode = true; var oz = PD.setZoom; PD.setZoom = function (z) { PD.fitMode = false; oz.apply(PD, arguments); };
 	// a refit (window mode, width mode, sidebar, resize) keeps the zoom in 'fit width' mode; only the person's own zoom choice turns it off
-	function refit() { if (!PD.doc || !PD.fitMode) return; var z = PD.fitWidth(); if (z && Math.abs(z - PD.zoom) > 0.01) { oz.call(PD, z); PD.fitMode = true; } }
+	function refit() { if (PD.doc) PD.eachPane(function () { if (!PD.fitMode) return; var z = PD.fitWidth(); if (z && Math.abs(z - PD.zoom) > 0.01) { oz.call(PD, z); PD.fitMode = true; } }); }
 	/* keyboard */
 	document.addEventListener("keydown", function (e) {
 		if (!PD.doc && !(e.ctrlKey || e.metaKey)) return; var t = e.target, typing = t && /INPUT|TEXTAREA|SELECT/.test(t.tagName); if (typing || PD.isEditing() || !$("pd-modal").hidden) { if (e.key === "Escape" && !$("pd-modal").hidden) PD.closeDialog(); return; }
 		var k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
 		if (mod && k === "z") { e.preventDefault(); e.shiftKey ? PD.redo() : PD.undo(); return; } if (mod && k === "y") { e.preventDefault(); PD.redo(); return; }
-		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (cloud && cloud.save(PD.doc)) return; if (PD.doc && (PD.doc.home || PD.pickHome)) { PD.saveHome(); return; } PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
+		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && e.code === "KeyS" && e.altKey === e.shiftKey) { /* Save = Ctrl / Cmd + S, Save as = Ctrl / Cmd + Alt + Shift + S; Cmd + Shift + S belongs to MES Screenshot */ e.preventDefault(); PD.endEdit(); if (!PD.doc) return; if (PD.saveOther && PD.saveOther(e.shiftKey)) return; if (!e.shiftKey && cloud && cloud.save(PD.doc)) return; if (PD.pickHome || (PD.doc.home && !e.shiftKey)) { PD.saveHome(e.shiftKey); return; } PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
-		if (k === "+" || k === "=") { PD.setZoom(M.zoomStep(PD.zoom, 1)); return; } if (k === "-") { PD.setZoom(M.zoomStep(PD.zoom, -1)); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
+		if (k === "+" || k === "=") { PD.setZoom(M.zoomStep(PD.zoom, 1)); return; } if (k === "-") { PD.setZoom(M.zoomStep(PD.zoom, -1)); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (/^[1-4]$/.test(k) && !e.altKey) { PD.setSplit(["1", "2h", "2v", "4"][k - 1]); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
 		if (!PD.isReading()) PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
 	});
 	/* the width mode (Standard / Wide / Theatre), the sidebar and Full window all change the room: keep a fit-to-width zoom fitted */
-	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); }
+	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); PD.on("panes", function () { if (ra && ra.v && ra.v.dead && window.MESReadAloud) window.MESReadAloud.stop(); }); }
 	/* ---- read aloud: the MES Read Aloud engine (main_js/site-read-aloud.js, the browser extension's reader) reads the PDF's own text.
 	   Each page gets an invisible text layer (one span per line, from pdf.js getTextContent grouped by PDM.groupText), laid out at zoom 1
 	   and scaled with the page, so the word being read is highlighted on the page itself. Reading starts at the page you are on. Text you
@@ -140,12 +140,15 @@
 		return p._lines;
 	}
 	async function textLayer(p) {
-		var el = PD.pageEl(p); if (!el || p.blank || !p.proxy) return 0;
+		var pn = PD.pane(); if (!PD.pageEl(p) || p.blank || !p.proxy) return 0;
+		if (!p._lines) await pageLines(p);
+		return pn.dead ? 0 : PD.inPane(pn, function () { return layerOf(p); });
+	}
+	function layerOf(p) {
+		var el = PD.pageEl(p); if (!el) return 0;
 		var tl = el.querySelector(".pd-tl");
 		if (!tl || tl._key !== (p.rot0 + p.rot)) {
 			if (tl) tl.remove();
-			await pageLines(p);
-			el = PD.pageEl(p); if (!el) return 0; tl = el.querySelector(".pd-tl"); if (tl && tl._key === (p.rot0 + p.rot)) { tl.style.transform = "scale(" + PD.zoom + ")"; return tl.childNodes.length; } if (tl) tl.remove();
 			var vp = PD.vp(p, 1); tl = document.createElement("div"); tl.className = "pd-tl"; tl._key = p.rot0 + p.rot;
 			tl.style.width = vp.width + "px"; tl.style.height = vp.height + "px"; tl.setAttribute("aria-hidden", "false");
 			var q = (p.rot0 + p.rot) % 180 === 90;
@@ -169,16 +172,15 @@
 	PD.tlKeep = { read: [], find: [] };
 	function tlSweep() {
 		if (!PD.doc) return; var keep = PD.tlKeep.read.concat(PD.tlKeep.find);
-		document.querySelectorAll("#pd-pages .pd-tl").forEach(function (tl) {
-			var el = tl.parentNode, p = null; for (var i = 0; i < PD.doc.pages.length; i++) if (PD.pageEl(PD.doc.pages[i]) === el) { p = PD.doc.pages[i]; break; }
-			if (!p || (!p._rendered && keep.indexOf(p) < 0)) tl.remove();
-		});
+		PD.eachPane(function (v) { v.pages.querySelectorAll(".pd-tl").forEach(function (tl) {
+			var p = PD.page(tl.parentNode.dataset.id); if (!p || (!PD.isDrawn(p) && keep.indexOf(p) < 0)) tl.remove();
+		}); });
 	}
 	var sweepT = 0; PD.tlSweep = function () { clearTimeout(sweepT); sweepT = setTimeout(tlSweep, 400); };
 	PD.on("rendered", PD.tlSweep);
-	PD.on("layout", function () { if (PD.doc) PD.doc.pages.forEach(function (p) { var el = PD.pageEl(p), tl = el && el.querySelector(".pd-tl"); if (tl) { if (tl._key !== (p.rot0 + p.rot)) tl.remove(); else tl.style.transform = "scale(" + PD.zoom + ")"; } }); });
+	PD.on("layout", function () { if (PD.doc) PD.eachPane(function (v) { v.pages.querySelectorAll(".pd-tl").forEach(function (tl) { var p = PD.page(tl.parentNode.dataset.id); if (!p || tl._key !== (p.rot0 + p.rot)) tl.remove(); else tl.style.transform = "scale(" + PD.zoom + ")"; }); }); });
 	function startPage() {
-		var p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)], v = $("pd-view").getBoundingClientRect();
+		var p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)], v = PD.view().getBoundingClientRect();
 		if (PD.doc) for (var i = 0; i < PD.doc.pages.length; i++) { var el = PD.pageEl(PD.doc.pages[i]); if (el && el.getBoundingClientRect().bottom > v.top + 40) { p = PD.doc.pages[i]; break; } }
 		return Math.max(0, PD.doc.pages.indexOf(p));
 	}
@@ -195,9 +197,10 @@
 		}
 		return { pages: got, next: i };
 	}
+	function raIn(fn) { return PD.inPane(ra && ra.v && !ra.v.dead ? ra.v : PD.active(), fn); }   // it stays in the view where it was started
 	async function raUse(w) {
 		var old = PD.tlKeep.read; PD.tlKeep.read = w.pages; ra.next = w.next; var n = 0;
-		for (var j = 0; j < w.pages.length; j++) n += await textLayer(w.pages[j]);
+		for (var j = 0; j < w.pages.length; j++) n += await raIn(function () { return textLayer(w.pages[j]); });
 		if (old.length) tlSweep();
 		for (var k = w.next; k < Math.min(PD.doc.pages.length, w.next + RA_MAXP); k++) { var p = PD.doc.pages[k]; if (!p.blank && p.proxy && !p._lines) pageLines(p); }   // read ahead, no DOM
 		return n;
@@ -208,9 +211,9 @@
 			if (!ra) {   // the header's speaker button: start from the drawn pages from the one in view on (they already have their layer); more follows
 				var from = startPage(), got = [];
 				for (var i = from; i < PD.doc.pages.length && got.length < RA_MAXP; i++) { var pg = PD.doc.pages[i], e = PD.pageEl(pg); if (e && e.querySelector(".pd-tl")) got.push(pg); else if (got.length) break; }
-				ra = { next: got.length ? PD.doc.pages.indexOf(got[got.length - 1]) + 1 : from }; PD.tlKeep.read = got;
+				ra = { v: PD.pane(), next: got.length ? PD.doc.pages.indexOf(got[got.length - 1]) + 1 : from }; PD.tlKeep.read = got;
 			}
-			return PD.tlKeep.read.map(function (p) { var el = PD.pageEl(p); return el && el.querySelector(".pd-tl"); }).filter(Boolean);
+			return raIn(function () { return PD.tlKeep.read.map(function (p) { var el = PD.pageEl(p); return el && el.querySelector(".pd-tl"); }).filter(Boolean); });
 		},
 		start: function () { return null; },
 		more: async function () {
@@ -225,7 +228,7 @@
 		if (!PD.doc) { PD.toast("Open a PDF first"); return; }
 		if (window.MESReadAloud && window.MESReadAloud.isActive && window.MESReadAloud.isActive()) { window.MESReadAloud.toggle(); return; }
 		if (raLoading) return; raLoading = true; raBtn.setAttribute("aria-busy", "true");
-		ra = { next: 0 }; var n = 0, from = startPage();
+		ra = { next: 0, v: PD.active() }; var n = 0, from = startPage();
 		while (from < PD.doc.pages.length && !n) { var w = await raWindow(from); if (!w.pages.length) { from = w.next; if (w.next >= PD.doc.pages.length) break; continue; } n = await raUse(w); from = w.next; }
 		if (!n) { ra = null; PD.tlKeep.read = []; raLoading = false; raBtn.removeAttribute("aria-busy"); PD.toast(startPage() > 0 ? "No text to read from this page on. Scroll up to read earlier pages." : "This PDF has no text to read: it is probably a scan (pictures of pages). mes.fm/image-to-text can read text from a picture.", 6000); return; }
 		var go = function () { raLoading = false; raBtn.removeAttribute("aria-busy"); if (window.MESReadAloud) window.MESReadAloud.read(); };
@@ -280,8 +283,8 @@
 	function measure() {
 		var w = root.clientWidth || window.innerWidth, wh = window.innerHeight, c = w < 700 || wh < 560, n = c && w < 620 && wh > w * 0.9;
 		root.classList.toggle("pd-narrow", n);
-		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
-		showThumbs(); applyH(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
+		if (c === compact) { if (PD.splitFit) PD.splitFit(); return; } compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
+		showThumbs(); applyH(); if (PD.splitFit) PD.splitFit(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
 	}
 	// on a phone, bring the whole editor into view right under the site's floating bar when a PDF opens
 	PD.on("open", function () { if (PD.switching || !root.classList.contains("pd-compact") || root.classList.contains("pd-win")) return; var nav = document.getElementById("compact-nav"), off = nav ? Math.max(nav.offsetHeight, 52) : 0; window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - off - 4), behavior: "smooth" }); });
@@ -299,6 +302,6 @@
 	grip.addEventListener("dblclick", function () { PD.S[root.classList.contains("pd-compact") ? "hM" : "h"] = 0; PD.saveS(); applyH(); refit(); });
 	grip.addEventListener("keydown", function (e) { var d = e.key === "ArrowDown" ? 40 : e.key === "ArrowUp" ? -40 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); var key = root.classList.contains("pd-compact") ? "hM" : "h", h = Math.max(320, root.offsetHeight + d); PD.S[key] = h; PD.saveS(); applyH(); });
 	PD.tabsInit({ refit: refit, isWin: function () { return root.classList.contains("pd-win"); }, toggleWin: function (auto) { toggleWin(auto); } });
-	PD.homeInit(); PD.openInInit();
+	PD.homeInit(); PD.openInInit(); if (PD.sameInit) PD.sameInit();
 	PD.status();
 })();

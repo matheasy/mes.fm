@@ -103,7 +103,7 @@
 	}
 	function render(scanned) {
 		var on = PD.bmOn() && !!PD.doc; panel.hidden = !on; btn.setAttribute("aria-pressed", String(on)); if (!on) return;
-		var list = bms(), html = '<div class="pd-bm-h"><b>Bookmarks</b><span class="pd-note">' + (list.length || "") + '</span><button type="button" class="pd-ib pd-bm-x" data-a="close" aria-label="Close bookmarks">&#10005;</button></div>';
+		var list = bms(), html = '<div class="pd-bm-h"><b>Bookmarks</b><span class="pd-note">' + (list.length || "") + '</span>' + PD.sideBtn() + '<button type="button" class="pd-ib pd-bm-x" data-a="close" aria-label="Close bookmarks">&#10005;</button></div>';
 		html += '<div class="pd-bm-act">' + (busy ? '<button type="button" class="pd-btn" data-a="stop">Stop</button>' : '<button type="button" class="pd-btn pd-btn--primary" data-a="make" title="Find the table of contents or the headings and make bookmarks">&#10024; Make bookmarks</button><button type="button" class="pd-btn" data-a="add" title="Add a bookmark for the page you are on">+ Add</button>' + (list.length ? '<button type="button" class="pd-btn pd-bm-del" data-a="clear" title="Delete every bookmark in this PDF (asks first; Undo brings them back)">&#128465; Delete all</button>' : "")) + '</div>';
 		if (scanned === true && !busy) html += '<div class="pd-bm-act"><button type="button" class="pd-btn pd-btn--primary" data-a="ocr">Read the pages (OCR)</button></div>';
 		html += busy ? '<div class="pd-bm-prog"><i></i></div><div class="pd-bm-note">Working...</div>' : '<div class="pd-bm-note">' + esc(made || "") + '</div>';
@@ -162,9 +162,9 @@
 	});
 	function goTo(b) {
 		var pi = pageIndex(b.pg); if (pi < 0) return PD.toast("The page of this bookmark was deleted");
-		var p = PD.doc.pages[pi], el = PD.pageEl(p), v = $("pd-view"); if (!el) return PD.goPage(pi);
+		var p = PD.doc.pages[pi], el = PD.pageEl(p), v = PD.view(); if (!el) return PD.goPage(pi);
 		var dy = 0; if (b.y != null) { var pt = PD.vp(p).toView(p.x0, b.y); dy = Math.max(0, pt[1] - 12); }
-		v.scrollTo({ top: el.offsetTop + dy - 8, behavior: "smooth" }); PD.cur = pi; PD.emit("cur");
+		v.scrollTo({ top: el.offsetTop + dy - 8, behavior: "smooth" }); PD.cur = pi; PD.curMoved();
 		if (compact()) show(false);
 	}
 	function rename(b) {
@@ -176,7 +176,7 @@
 	}
 	panel.addEventListener("click", function (e) {
 		var b0 = e.target.closest("button"); if (!b0) return; var a = b0.dataset.a, row = b0.closest(".pd-bmr"), list = bms(), i = row ? list.findIndex(function (x) { return x.id === row.dataset.id; }) : -1, b = list[i];
-		if (a === "close") return show(false); if (a === "make") return make(false); if (a === "ocr") return make(true); if (a === "stop") { if (busy) busy.stop = true; return; }
+		if (a === "side") return PD.flipSide(); if (a === "close") return show(false); if (a === "make") return make(false); if (a === "ocr") return make(true); if (a === "stop") { if (busy) busy.stop = true; return; }
 		if (a === "qclear") { query = ""; var qi = panel.querySelector(".pd-bm-q"); if (qi) { qi.value = ""; qi.focus(); } filter(); reveal(true); return; }
 		if (a === "clear") { if (window.confirm("Delete ALL " + list.length + " bookmarks in this PDF?\n(To clear the search instead, press the \u2715 in the search box.)")) { PD.doc.bms = []; selId = null; changed(""); } return; }
 		if (a === "add") { var p = PD.doc.pages[PD.cur], nb = { id: M.newId("b"), t: "Page " + (PD.cur + 1), pg: p.id, y: null, lv: 0 }, at = list.length; for (var k = 0; k < list.length; k++) if (pageIndex(list[k].pg) > PD.cur) { at = k; break; } if (at > 0) nb.lv = Math.min(list[at - 1].lv, 5); list.splice(at, 0, nb); selId = nb.id; editId = nb.id; revealNext = true; changed(); rename(nb); return; }

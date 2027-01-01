@@ -4,6 +4,9 @@ const { contextBridge, ipcRenderer, webUtils } = require("electron");
 const call = (ch, ...a) => ipcRenderer.invoke(ch, ...a).then(r => { if (r && r.error) throw new Error(r.error); return r ? r.value : undefined; });
 contextBridge.exposeInMainWorld("MESPdfDesk", {
 	mac: process.platform === "darwin",
+	second: process.argv.includes("--mes-same"),   /* a second window on a PDF of the main window (www/js/pdf.js, same.js) */
+	openSame: (share, name) => call("pdf:openSame", share, name),
+	toMain: async file => { let p = ""; try { p = webUtils.getPathForFile(file); } catch (e) {} return !!p && await call("pdf:toMain", p); },
 	ready: () => call("pdf:ready"),
 	/* the path of a file the person dropped or picked (only real files have one); the app then lets the page read and save that file */
 	pathFor: async file => { let p = ""; try { p = webUtils.getPathForFile(file); } catch (e) {} return p && (await call("pdf:grant", p)) ? p : ""; },

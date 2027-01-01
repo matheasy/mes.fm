@@ -23,8 +23,14 @@
 	}
 	var pending = null; function commitSoon() { clearTimeout(pending); pending = setTimeout(function () { PD.commit(); }, 250); }
 	async function build(p) {
-		var el = PD.pageEl(p); if (!el) return; var old = el.querySelector(".pd-ff"); if (old) old.remove(); if (PD.tool !== "form") return;
-		var fl = await PD.fields(p); if (!fl.length) return; var vp = PD.vp(p), box = document.createElement("div"); box.className = "pd-ff"; box.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
+		var pn = PD.pane(), el = PD.pageEl(p); if (!el) return; if (PD.tool !== "form") { var o0 = el.querySelector(".pd-ff"); if (o0) o0.remove(); return; }
+		var fl = await PD.fields(p); if (!pn.dead && PD.tool === "form") PD.inPane(pn, function () { boxes(p, fl); });
+	}
+	function boxes(p, fl) {
+		var el = PD.pageEl(p); if (!el) return; var old = el.querySelector(".pd-ff"), zk = PD.zoom + "|" + p.rot, ae = document.activeElement;
+		// the field you are typing in stays as it is (making it anew took the cursor out of it), unless Undo or another view changed it
+		if (old && old._zk === zk && old.contains(ae) && ae._now && ae._now()) return;
+		if (old) old.remove(); if (!fl.length) return; var vp = PD.vp(p), box = document.createElement("div"); box.className = "pd-ff"; box._zk = zk; box.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
 		if (vp.rot !== 0) { var n = document.createElement("div"); n.className = "pd-note"; n.style.cssText = "position:absolute;left:6px;top:6px;background:#fff8d6;color:#333;padding:4px 8px;border-radius:4px;pointer-events:auto"; n.textContent = "Rotated page: form fields cannot be filled here. Rotate it back or use the Text tool."; box.appendChild(n); el.appendChild(box); return; }
 		var s = PD.zoom;
 		fl.forEach(function (f) {
@@ -46,18 +52,19 @@
 				var vis = document.createElement("div"); vis.style.cssText = wrapStyle + "display:flex;align-items:center;justify-content:center;color:#000;font:bold " + (Math.min(r.w, r.h) * s * 0.85) + "px sans-serif;line-height:1;"; var on = !!cur || (!cur && !annotFor(p, key(f)) && (f.fieldValue && f.fieldValue !== "Off" && f.fieldValue === (f.buttonValue || f.exportValue || "Yes") || f.fieldValue === true)); inp.checked = !!cur; vis.textContent = cur ? "✓" : ""; box.appendChild(vis);
 				inp.setAttribute("aria-label", f.alternativeText || f.fieldName || "Form option"); inp.addEventListener("change", function () { if (f.radioButton) { var grp = (p._ff || []).filter(function (x) { return x.radioButton && x.fieldName === f.fieldName; }); drop(p, key(f)); if (inp.checked) setCheck(p, f, true); box.querySelectorAll('input[type=radio]').forEach(function (rr) { if (rr !== inp && rr.dataset.g === f.fieldName) { rr.checked = false; rr._vis.textContent = ""; } }); } else setCheck(p, f, inp.checked); vis.textContent = inp.checked ? "✓" : ""; PD.repaint(p); commitSoon(); }); inp.dataset.g = f.fieldName || ""; inp._vis = vis;
 			}
+			if (f.fieldType === "Tx") inp._now = function () { var c = annotFor(p, k); return inp.value === (c ? c.text : (f.fieldValue || "")) || (!c && !inp.value.trim()); };
 			box.appendChild(inp);
 		});
 		el.appendChild(box);
 	}
 	// place a signature image fitted into a signature box (the newest saved signature, or the one just made)
 	PD.signInto = function (p, r, k) {
-		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); build(p); PD.toast("Signed. Click the box again to use another signature.", 3000); };
+		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); PD.eachPane(function () { build(p); }); PD.toast("Signed. Click the box again to use another signature.", 3000); };
 		var list = PD.savedSigs(); if (PD.armed && PD.armed.kind === "sig" && PD.armed.sig) return put(PD.armed.sig);
 		if (list.length === 1) return put(list[0]);
 		PD.chooseSig(put);
 	};
-	PD.formRefresh = function () { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { build(p); PD.repaint(p); }); };
+	PD.formRefresh = function () { if (!PD.doc) return; PD.eachPane(function () { PD.doc.pages.forEach(function (p) { build(p); }); }); PD.repaint(); };
 	PD.on("layout", function () { if (PD.tool === "form") PD.formRefresh(); }); PD.on("history", function () { if (PD.tool === "form") PD.formRefresh(); });
 	PD.on("rendered", function (p) { if (PD.tool === "form") build(p); });
 	// tell the person when a PDF has fillable fields

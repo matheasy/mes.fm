@@ -1,0 +1,71 @@
+/* node test/split-test.js : the real app with real mouse and key events (over CDP): split view with two and four views, each with its own page and zoom, edits in all of
+   them, dividers, the side columns' width and side, the same PDF in a second tab and a second window (edits and saving both ways), the save keys. MES_SHOTS=<folder> keeps pictures. ~30 s. */
+"use strict";
+const { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), L = require("../www/vendor/pdf-lib.min.js");
+const PORT = 9850 + (process.pid % 90), dir = fs.mkdtempSync(path.join(os.tmpdir(), "mespdf-split-")), sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0, bad = 0;
+function ok(c, m, x) { n++; if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || x === undefined ? "" : "  " + JSON.stringify(x))); }
+const near = (a, b, t) => Math.abs(a - b) <= (t || 2);
+(async () => {
+	const d = await L.PDFDocument.create(), f = await d.embedFont(L.StandardFonts.Helvetica); for (let i = 0; i < 12; i++) d.addPage([612, 792]).drawText("Page " + (i + 1), { x: 60, y: 700, size: 60, font: f });
+	d.getForm().createTextField("full.name").addToPage(d.getPage(0), { x: 60, y: 600, width: 250, height: 24 }); const file = path.join(dir, "Book.pdf"); fs.writeFileSync(file, await d.save());
+	const env = Object.assign({}, process.env, { MES_PDF_DATA: path.join(dir, "data"), MES_PDF_HIDDEN: "1" }), p = spawn(require("electron"), [path.resolve(__dirname, ".."), "--remote-debugging-port=" + PORT, file], { env, stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", x => { err += x; });
+	const logs = [];
+	async function page(want) {
+		let t; for (let i = 0; i < 100 && !t; i++) { await sleep(200); try { t = (await (await fetch("http://127.0.0.1:" + PORT + "/json")).json()).find(x => x.type === "page" && want(x.url)); } catch (e) {} } if (!t) throw new Error("no window: " + err.slice(-500));
+		const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; }); let id = 0; const wait = {}; ws.onmessage = m => { m = JSON.parse(m.data); if (wait[m.id]) wait[m.id](m); else if (m.method === "Runtime.exceptionThrown") logs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") logs.push(JSON.stringify(m.params.args.map(a => a.description || a.value))); };
+		const cmd = (method, params) => new Promise(q => { wait[++id] = q; ws.send(JSON.stringify({ id, method, params: params || {} })); }); await cmd("Runtime.enable"); await cmd("Emulation.setFocusEmulationEnabled", { enabled: true });
+		const ev = async x => { const r = (await cmd("Runtime.evaluate", { expression: "(async()=>{const $=i=>document.getElementById(i);" + x + "})()", awaitPromise: true, returnByValue: true, userGesture: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception.description + " in " + x.slice(0, 90)); return r.result.value; };
+		const until = async (x, m) => { for (let i = 0; i < 60; i++) { if (await ev("try{return !!(" + x + ")}catch(e){return false}")) return true; await sleep(100); } ok(false, "waited for " + m); return false; };
+		const mouse = (type, q, o) => cmd("Input.dispatchMouseEvent", Object.assign({ type, x: q[0], y: q[1], button: "left", clickCount: 1 }, o)), drag = async (a, b) => { await mouse("mouseMoved", a, { button: "none" }); await mouse("mousePressed", a); for (let i = 1; i <= 4; i++) await mouse("mouseMoved", [a[0] + (b[0] - a[0]) * i / 4, a[1] + (b[1] - a[1]) * i / 4], { buttons: 1 }); await mouse("mouseReleased", b); await sleep(150); };
+		const mid = s => ev("const r=document.querySelector(" + JSON.stringify(s) + ").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]");
+		const shot = async nm => { if (!process.env.MES_SHOTS) return; await sleep(900); const r = await Promise.race([cmd("Page.captureScreenshot", { format: "png" }), sleep(4000)]); if (r && r.result) fs.writeFileSync(path.join(process.env.MES_SHOTS, "pdf-" + nm + ".png"), Buffer.from(r.result.data, "base64")); };
+		return { cmd, ev, until, mouse, drag, mid, shot, url: t.url };
+	}
+	try {
+		const a = await page(u => /index\.html/.test(u) && !/same=/.test(u)), { ev, until, drag, mid, shot } = a; await a.cmd("Emulation.setDeviceMetricsOverride", { width: 1400, height: 950, deviceScaleFactor: 1, mobile: false });
+		await until("PD.doc&&PD.doc.home", "the PDF"); await sleep(600); const panes = () => ev("return PD.panes.map(v=>[v.cur,Math.round(v.zoom*100)/100,Math.round(v.el.clientWidth),Math.round(v.el.clientHeight),v===PD.active()])");
+		const z1 = (await panes())[0][1]; await ev("PD.goPage(4)"); await sleep(300);
+		/* two views */
+		await ev("$('pd-splitbtn').click()"); ok(await ev("return !$('pd-splitmenu').hidden&&$('pd-splitmenu').querySelectorAll('[data-m]').length") === 6, "the Split menu: four ways, a tab, a window"); await shot("menu"); await ev("$('pd-splitmenu').querySelector('[data-m=\"2h\"]').click()"); await sleep(400);
+		let q = await panes(); ok(q.length === 2 && q[0][0] === 4 && q[1][0] === 4 && q[0][1] < z1 && near(q[0][2], q[1][2], 12), "side by side, both on page 5, fitted to half the width", [z1, q]);
+		await a.mouse("mousePressed", await mid(".pd-n1 .pd-view")); await a.mouse("mouseReleased", await mid(".pd-n1 .pd-view")); ok((await panes())[1][4], "a press makes the right one the active view");
+		await ev("PD.goPage(9);PD.setZoom(1.5)"); await sleep(500); q = await panes(); ok(q[0][0] === 4 && q[1][0] === 9 && q[1][1] === 1.5 && q[0][1] < 1.5, "each its own page and zoom", q); ok(await ev("return $('pd-zoom').textContent") === "150%", "the top bar shows the active view's zoom");
+		await ev("const v=PD.panes[0].el;v.scrollTop=v.querySelectorAll('.pd-page')[1].offsetTop"); await sleep(400); q = await panes(); ok(q[0][0] === 1 && q[1][0] === 9 && q[1][4], "scrolling one leaves the other where it is", q);
+		await until("PD.panes.every(v=>{const c=v.pages.children[v.cur].querySelector('.pd-c');return c.width>50})", "both drawn");
+		/* an edit shows in both, live */
+		await ev("PD.inPane(PD.panes[0],()=>PD.goPage(9))"); await sleep(500); await ev("PD.setTool('draw')");
+		const ink = "PD.panes.map(v=>PD.inPane(v,()=>{const e=PD.pageEl(PD.doc.pages[9]),c=e.querySelector('.pd-o');if(!c.width)return -1;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n}))";
+		let m0 = await ev("const r=PD.inPane(PD.panes[1],()=>PD.pageEl(PD.doc.pages[9])).getBoundingClientRect();const v=PD.panes[1].el.getBoundingClientRect();return [Math.max(r.left,v.left)+120,Math.max(r.top,v.top)+120]");
+		await a.mouse("mousePressed", m0); for (let i = 1; i < 6; i++) await a.mouse("mouseMoved", [m0[0] + i * 20, m0[1] + i * 12], { buttons: 1 }); const live = await ev("return " + ink); ok(live[0] > 20 && live[1] > 20, "a pen line being drawn shows in both views", live); await a.mouse("mouseReleased", [m0[0] + 100, m0[1] + 60]); await sleep(200);
+		const an = await ev("const p=PD.doc.pages[9],r=PD.inPane(PD.panes[1],()=>{const e=PD.pageEl(p).getBoundingClientRect(),v=PD.vp(p).toView(p.annots[0].pts[0][0],p.annots[0].pts[0][1]);return [e.left+v[0],e.top+v[1]]});return r"); ok(near(an[0], m0[0], 2) && near(an[1], m0[1], 2), "it lies where the mouse was, at that view's zoom", [an, m0]);
+		await ev("PD.undo()"); ok((await ev("return " + ink)).every(x => x === 0), "Undo takes it out of both"); await ev("PD.redo();PD.setTool('select')"); await shot("2h");
+		/* dividers */
+		const c0 = await mid("#pd-cutx"); await drag(c0, [c0[0] - 250, c0[1]]); await sleep(300); q = await panes(); ok(q[1][2] - q[0][2] > 400 && await ev("return JSON.parse(localStorage.getItem('mes-pdf-editor:v1')).cut.x") < 0.4, "the divider moves and is remembered", q);
+		ok(near(await ev("return PD.panes[0].zoom"), (q[0][2] - 40) / 612, 0.03), "a fitted view stays fitted", q); await a.mouse("mousePressed", await mid("#pd-cutx"), { clickCount: 1 }); await a.mouse("mouseReleased", await mid("#pd-cutx"), { clickCount: 1 }); await a.mouse("mousePressed", await mid("#pd-cutx"), { clickCount: 2 }); await a.mouse("mouseReleased", await mid("#pd-cutx"), { clickCount: 2 }); await sleep(200); q = await panes(); ok(near(q[0][2], q[1][2], 14), "a double-click: halves", q);
+		/* stacked, four, one */
+		await ev("PD.setSplit('2v')"); await sleep(300); q = await panes(); ok(q.length === 2 && q[0][2] > 800 && near(q[0][3], q[1][3], 14) && q[1][0] === 9, "stacked", q);
+		await ev("PD.setSplit('4')"); await sleep(500); q = await panes(); ok(q.length === 4 && q.every(x => x[2] > 200 && x[3] > 200), "four views", q); await ev("PD.panes.forEach((v,i)=>PD.inPane(v,()=>PD.goPage(i*3)))"); await sleep(500); ok((await panes()).map(x => x[0]).join() === "0,3,6,9", "on four pages", await panes());
+		const cc = await mid("#pd-cutc"); await drag(cc, [cc[0] + 100, cc[1] - 80]); q = await panes(); ok(q[0][2] - q[1][2] > 150 && q[2][3] - q[0][3] > 100, "the middle moves both dividers", q); await shot("4");
+		await ev("document.querySelector('.pd-n2 [data-a=only]').click()"); await sleep(300); q = await panes(); ok(q.length === 1 && q[0][0] === 6, "Only this: that view is left, on its page", q);
+		await ev("PD.activate(PD.panes[0])"); await a.cmd("Input.dispatchKeyEvent", { type: "keyDown", key: "2", code: "Digit2", text: "2" }); await a.cmd("Input.dispatchKeyEvent", { type: "keyUp", key: "2", code: "Digit2" }); await sleep(300); ok((await panes()).length === 2, "key 2 = side by side");
+		/* Find and typing in a form, with two views */
+		await ev("PD.panes.forEach(v=>PD.inPane(v,()=>PD.goPage(0)));PD.setTool('form')"); await until("PD.panes.every(v=>v.pages.querySelector('.pd-ff input'))", "the field in both views"); await ev("PD.panes[0].pages.querySelector('.pd-ff input').focus()");
+		await a.cmd("Input.insertText", { text: "Ada" }); await sleep(700); await a.cmd("Input.insertText", { text: " L" }); await sleep(700); ok((await ev("return PD.panes.map(v=>v.pages.querySelector('.pd-ff input').value)")).join("|") === "Ada L|Ada L", "typing in a field goes on, the other view follows", await ev("return PD.panes.map(v=>v.pages.querySelector('.pd-ff input').value)")); await ev("document.activeElement.blur();PD.setTool('select')");
+		/* columns */
+		const th = () => ev("const r=$('pd-thumbs').getBoundingClientRect(),s=$('pd-split').getBoundingClientRect();return [Math.round(r.width),r.left>s.left]"), g0 = await mid("#pd-thgrip"), w0 = (await th())[0]; await drag(g0, [g0[0] + 120, g0[1]]); let w1 = await th(); ok(near(w1[0] - w0, 120, 4), "the page list made wider", [w0, w1]);
+		await ev("document.querySelector('#pd-thumbs .pd-side').click()"); w1 = await th(); ok(w1[1] && await ev("const s=JSON.parse(localStorage.getItem('mes-pdf-editor:v1'));return s.side==='right'&&s.thW>200"), "on the right, both remembered", w1); await ev("PD.toggleBookmarks()"); await sleep(300); const g1 = await mid("#pd-thgrip"); await drag(g1, [g1[0] + 60, g1[1]]); ok(near(w1[0] - (await th())[0], 60, 4), "there the grip works the other way", await th()); await shot("right");
+		const b0 = await ev("return $('pd-bm').offsetWidth"), g2 = await mid("#pd-bmgrip"); await drag(g2, [g2[0] - 50, g2[1]]); ok(near(await ev("return $('pd-bm').offsetWidth") - b0, 50, 4), "the bookmarks too"); await ev("PD.toggleBookmarks();PD.flipSide()");
+		/* the same PDF in a second tab */
+		await ev("PD.dupTab()"); await sleep(400); ok(await ev("return PD.tabCount()===2&&PD.openDocs().length===1&&document.querySelectorAll('.pd-dt').length===2"), "a second tab, one PDF"); await ev("PD.setSplit('1');PD.goPage(5);PD.addAnnot(PD.doc.pages[5],{t:'rect',x:50,y:50,w:90,h:90,fill:'#00ff00'});PD.commit();PD.stepTab(1)"); await sleep(500);
+		ok(await ev("return PD.doc.pages[5].annots.length===1&&PD.dirtyDocs().length===1&&PD.panes.length===2"), "its edit is in the first tab, which kept its two views"); ok(await ev("return PD.closeTab().then(x=>PD.tabCount())") === 1, "closing one of the two asks nothing"); ok(await ev("return PD.dirty&&PD.doc.pages[5].annots.length===1"), "the edits are still there");
+		/* the same PDF in a second window */
+		await ev("PD.sameWindow()"); const b = await page(u => /same=/.test(u)); await b.until("PD.doc", "the PDF in the second window"); ok(await b.ev("return PD.doc.name==='Book.pdf'&&PD.doc.pages.length===12&&PD.doc.pages[5].annots.length===1&&PD.dirty&&!PD.doc.home"), "the second window has the PDF with the edits");
+		await b.ev("PD.addAnnot(PD.doc.pages[2],{t:'rect',x:9,y:9,w:90,h:90,fill:'#ff00ff'});PD.commit()"); await until("PD.doc.pages[2].annots.length===1", "the edit from the second window"); ok(true, "an edit there shows here");
+		await ev("PD.undo()"); await b.until("PD.doc.pages[2].annots.length===0", "the undo"); ok(true, "an Undo here shows there"); await ev("PD.redo()"); await b.until("PD.doc.pages[2].annots.length===1", "the redo"); await b.shot("window2");
+		ok(/not allowed/.test(await b.ev("return MESPdfDesk.read(" + JSON.stringify(file) + ").catch(e=>e.message)")), "the second window can't read files"); const s0 = fs.readFileSync(file); await b.ev("$('pd-export').click()"); await until("!PD.dirty", "the save"); ok(!s0.equals(fs.readFileSync(file)), "Save there writes the file, through the first window"); await b.until("!PD.dirty", "saved there too"); ok((await L.PDFDocument.load(fs.readFileSync(file))).getPageCount() === 12, "the file is a good PDF");
+		const src = fs.readFileSync(path.join(__dirname, "..", "src", "main.js"), "utf8"); ok(!/accelerator: "CmdOrCtrl\+Shift\+S"/.test(src) && /CmdOrCtrl\+Alt\+Shift\+S/.test(src), "no key here is MES Screenshot's Cmd+Shift+S");
+		await ev("PD.closeTab()"); let gone = false; for (let i = 0; i < 30 && !gone; i++) { await sleep(100); gone = !(await (await fetch("http://127.0.0.1:" + PORT + "/json")).json()).some(x => /same=/.test(x.url)); } ok(gone, "closing the PDF closes its second window");
+		ok(!logs.length, "no errors", logs);
+	} catch (e) { bad++; console.log("FAIL", e.stack, logs); }
+	p.kill("SIGKILL"); await sleep(400); fs.rmSync(dir, { recursive: true, force: true }); console.log(n - bad + "/" + n + " passed"); process.exit(bad ? 1 : 0);
+})();

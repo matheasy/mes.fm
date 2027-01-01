@@ -40,6 +40,8 @@
 	#ss .ss-undo {display:inline-flex;gap:0.25em;}
 	#ss .ss-ib {width:2.3em;height:2.3em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font-size:1.1em;}
 	#ss .ss-ib:disabled {opacity:0.4;cursor:default;}
+	#ss .ss-zoomb {display:inline-flex;align-items:center;gap:0.25em;}
+	#ss .ss-zv {min-width:4em;height:2.53em;padding:0 0.4em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font:inherit;font-variant-numeric:tabular-nums;}
 	#ss .ss-optrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em 0.8em;min-height:2.4em;margin-bottom:0.5em;}
 	#ss .ss-szh {display:inline-flex;max-width:100%;color:var(--ss-chipt);}
 	#ss .ss-optrow .tu-label {margin:0;}

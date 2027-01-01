@@ -23,6 +23,7 @@
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-nativebtn" title="Open this PDF in your browser's own PDF viewer, in a new tab. Often the fastest way to read a very big PDF (no editing there)"><span aria-hidden="true">&#9889;</span><span class="pd-lbl"> Browser viewer</span></button>
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-thumbbtn" aria-pressed="true" title="Show or hide the page list">Pages</button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-bmbtn" aria-pressed="false" title="Bookmarks: jump to a chapter, read the PDF's own bookmarks or make them automatically (B)"><span aria-hidden="true">&#128278;</span><span class="pd-lbl"> Bookmarks</span></button>
+				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-splitbtn" aria-pressed="false" aria-haspopup="true" aria-expanded="false" title="Split view: see different pages of this PDF at the same time, or open it again in a new tab or window"><svg viewBox="0 0 24 20" width="18" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M12 3v14"/></svg> Split &#9662;</button>
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-darkbtn" aria-pressed="false" title="Dark pages: show the PDF pages light-on-dark, easier on the eyes at night. Your downloads and prints are not changed (D)">&#9680; Dark pages</button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-winbtn" aria-pressed="false" title="Fill the browser window (F)">&#10530; Full window</button>
 				<button type="button" class="pd-btn pd-x" id="pd-read" title="Read the PDF aloud, with each word highlighted on the page. Starts at the page you are on (Alt+Shift+R)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Read aloud</button>
@@ -34,15 +35,21 @@
 			</div>
 		</div>
 		<div class="pd-morebar" id="pd-morebar" hidden></div>
+		<div class="pd-splitmenu" id="pd-splitmenu" role="dialog" aria-label="Split view" hidden></div>
 		<div class="pd-recmenu" id="pd-recmenu" role="dialog" aria-label="Recent PDFs" hidden></div>
 		<div class="pd-findwrap" id="pd-findwrap" hidden></div>
 		<div class="pd-opts" id="pd-opts" aria-label="Tool options"></div>
 		<div class="pd-main">
 			<div class="pd-tools" id="pd-tools" role="toolbar" aria-label="Tools" aria-orientation="vertical"></div>
 			<div class="pd-thumbs" id="pd-thumbs" aria-label="Pages"></div>
+			<div class="pd-colgrip" id="pd-thgrip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Width of the page list" title="Drag to make the page list wider or narrower (double-click: back to normal)"></div>
 			<div class="pd-bm" id="pd-bm" aria-label="Bookmarks" hidden></div>
-			<div class="pd-view" id="pd-view">
-				<div class="pd-pages" id="pd-pages"></div>
+			<div class="pd-colgrip" id="pd-bmgrip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Width of the bookmarks" title="Drag to make the bookmarks wider or narrower (double-click: back to normal)"></div>
+			<div class="pd-split" id="pd-split">
+				<div class="pd-pane is-act"><div class="pd-pbar"></div><div class="pd-view" id="pd-view"><div class="pd-pages" id="pd-pages"></div></div></div>
+				<div class="pd-cut pd-cutx" id="pd-cutx" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Divider between the left and right view" title="Drag to change the sizes (double-click: halves)"></div>
+				<div class="pd-cut pd-cuty" id="pd-cuty" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Divider between the top and bottom view" title="Drag to change the sizes (double-click: halves)"></div>
+				<div class="pd-cut pd-cutc" id="pd-cutc" aria-hidden="true" title="Drag to change all four sizes"></div>
 				<div class="pd-empty" id="pd-empty">
 					<div class="pd-empty-in">
 						<div class="pd-empty-t">Free PDF editor and signer</div>
@@ -111,6 +118,8 @@
 			<dt>Does it work with a password-protected PDF?</dt><dd>Yes: you are asked for the password. The edited copy is saved as flattened pages when the file cannot be re-written directly.</dd>
 			<dt>Can it make bookmarks (a table of contents) for a PDF?</dt><dd>Yes. Tap <b>&#128278; Bookmarks</b>: the PDF's own bookmarks show up, and <b>Make bookmarks</b> builds them from the book's table of contents (matching the printed page numbers to the real pages) or, if it has none, from its headings. Scanned books are read with OCR first. Rename, indent, reorder or delete them, and they are saved into the PDF when you download it, so other PDF readers show them too. It all runs in your browser.</dd>
 			<dt>Can I move a PDF between this page and the MES PDF app?</dt><dd>Yes. <b>&#8599; Open in app</b> opens the PDF you are looking at in the MES PDF app on your computer or phone, with what you added. In the app, <b>Open on mes.fm</b> brings you back here. The PDF goes straight from one to the other on your device; it is never uploaded.</dd>
+			<dt>Can I see two pages of the same PDF at the same time?</dt><dd>Yes. <b>Split</b> shows the PDF side by side, stacked or in four views (keys 1 to 4), and you can drag the lines between them. Each view has its own page and zoom, and what you change in one shows in the others. The same menu opens the PDF again in a new tab or a new window. On a phone there are two views at most.</dd>
+			<dt>Can I change the size and the side of the page list?</dt><dd>Yes. Drag the edge of the page list or the bookmarks to make them wider or narrower (double-click the edge for the normal size), and press the arrow button at the top of the column to move it to the other side. Both are remembered.</dd>
 			<dt>How far can I zoom in?</dt><dd>Up to 6400% (very long PDFs a little less). Text and drawings are redrawn at every step, so they stay sharp for screenshots. Pictures and scans inside a PDF can only be as sharp as they were saved.</dd>
 			<dt>Where are my recent PDFs kept?</dt><dd>On your device, in this browser's own storage; nothing is uploaded. The page keeps a copy of each PDF as you opened it (the 20 newest; over 150 MB only the name), so edits you did not download are not in it. The Mac and Windows program keeps only where the file is, and opens the file itself.</dd>
 			<dt>Does it work on a phone or tablet?</dt><dd>Yes, with touch and pen support. On a phone the buttons fit in one short row (the rest are behind &#8943;), the page list is off until you want it, and you can drag the bar under the editor to make it taller, or use Full window. A larger screen is more comfortable for detailed work.</dd>

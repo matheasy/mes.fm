@@ -163,7 +163,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `password-check.md`: MES Password Breach Check
 - `password-strength.md`: MES Password Strength Checker; Build / test; Privacy is enforced, not only promised; Estimator; Speeds; Art
 - `paste.md`: MES Paste; My pastes as tiles; Speed first; Permanent links
-- `pdf.md`: Opens where you were; Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app; Desktop app first; Merge PDF has its o...
+- `pdf.md`: Split view, same PDF in a second tab / window, movable columns; Opens where you were; Phone app 1.3: the recent list; Recent PDFs + "Make MES PDF the Default"; Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf a...
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; Add 13% page, both directi...
 - `photo-draw-apps.md`: Draw 1.0.1 for phones, 1.0.2 for computers; Photo 1.0.1 for computers; MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Wider search results; Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor ro...
@@ -192,7 +192,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
 - `school-physics.md`: School Physics hub + simulators; Shared kit
-- `screenshot.md`: Save asks where, or always a folder; MES Screenshot: tabs + desktop app for Mac / Windows
+- `screenshot.md`: Handles, zoom, huge sizes, a picture of the app itself; Save asks where, or always a folder; MES Screenshot: tabs + desktop app for Mac / Windows
 - `script-add-browser-extensions-infobar.md`: `add_browser_extensions_infobar.py`
 - `script-add-browser-extensions-nav.md`: `add_browser_extensions_nav.py`
 - `script-add-cross-links.md`: `add_cross_links.py`
