@@ -73,7 +73,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Cursor beside a sign, times and dates in formulas; + opens the start screen as a tab; A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, a...
+- `excel.md`: Locking a password file's tab made everything blank; Cursor beside a sign, times and dates in formulas; + opens the start screen as a tab; A file opens the way it was left: filters, place, chart sheets; Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, r...
 - `expense-splitter.md`: MES Expense Splitter
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
