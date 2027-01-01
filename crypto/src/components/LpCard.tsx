@@ -1,6 +1,7 @@
 'use client';
 
 import FreshNote from '@/components/FreshNote';
+import { LpEarnedLine } from '@/components/LpEarned';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
 import type { LpSnapshot } from '@/lib/types';
 
@@ -25,6 +26,11 @@ export default function LpCard() {
           <p className="mt-1 text-sm text-gray-400">
             {data.positions.length ? data.positions.map((p) => p.label).join(' · ') : 'No open positions'}
           </p>
+          {data.earnings && (
+            <p className="mt-1 text-sm text-gray-300">
+              <LpEarnedLine e={data.earnings} />
+            </p>
+          )}
         </>
       )}
     </a>

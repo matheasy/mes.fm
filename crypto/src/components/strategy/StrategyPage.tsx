@@ -6,6 +6,7 @@ import FreshNote from '@/components/FreshNote';
 import ChoresPanel, { choreMonth } from '@/components/strategy/Chores';
 import BotsPanel from '@/components/strategy/Bots';
 import SkyPanel from '@/components/strategy/Sky';
+import { LpEarnedLine } from '@/components/LpEarned';
 import PaperPanel from '@/components/strategy/Paper';
 import WeekStrip from '@/components/strategy/Week';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
@@ -452,6 +453,15 @@ export default function StrategyPage() {
           <p className="text-xs text-gray-500">
             Moves under {usd0(s.minTradeUsd)} are left out{plan.skippedSmall ? ` (${plan.skippedSmall} this time)` : ''}. Liquidity: put in {usd0(plan.lp.basis)}
             {plan.lp.profit != null && <>, {plan.lp.profit >= 0 ? 'profit' : 'down'} {usd0(Math.abs(plan.lp.profit))}</>}.
+          </p>
+        </div>
+      )}
+
+      {lpq.data?.earnings && (
+        <div className="panel">
+          <p className="stat-label">Liquidity · fees and rewards</p>
+          <p className="mt-1 text-sm text-gray-300">
+            <LpEarnedLine e={lpq.data.earnings} />. <a href="https://mes.fm/lp" className="text-accent hover:underline">Every month &rarr;</a>
           </p>
         </div>
       )}

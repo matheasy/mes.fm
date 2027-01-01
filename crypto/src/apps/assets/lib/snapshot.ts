@@ -37,7 +37,7 @@ async function runUnit(group: GroupConfig, source: SourceId): Promise<SourceResu
     case 'xrpl':
       return fetchXrpl(addr);
     case 'bitcoin':
-      return fetchBitcoin(addr);
+      return fetchBitcoin(); // every address of the account, not just the group's
   }
 }
 

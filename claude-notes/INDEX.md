@@ -130,6 +130,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `latex.md`: Editor rework; Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator
+- `lp.md`: Earned per month / quarter; Bitcoin addresses
 - `machine-learning-tools.md`: Machine-learning teaching tools
 - `mandelbrot.md`: Julia Set Explorer + Julia inset controls; Mandelbrot Explorer
 - `maps.md`: MES Maps; MES Maps: Engraved paper look + Stories; 3D city tab

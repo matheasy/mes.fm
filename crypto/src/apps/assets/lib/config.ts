@@ -26,6 +26,8 @@ export const EVM_ADDRESSES = {
 export const XRP_ADDRESS = 'rDqSZAsxSEBoTgPGDbSqKEtrEe4JxKkDNh';
 
 export const BTC_ADDRESS = 'bc1q3tet9kazk8v59ptfqr6f0945fvj7g4xwnlyzy8';
+/** Every address of the owner's Ledger Bitcoin account used so far: Ledger shows a new one after each receipt, so add it here and in lib/tax/accounts.ts */
+export const BTC_ADDRESSES = [BTC_ADDRESS, 'bc1qyh26m8tdnes4yu7m4hr5e07y9xwyc2s9yg9mdd'];
 
 export const EVM_SOURCES: SourceId[] = ['ethereum', 'arbitrum', 'polygon', 'base', 'optimism', 'bsc', 'hyperliquid'];
 

@@ -125,12 +125,12 @@ export async function detectV3Positions(chain: EvmChain, owner: string, priceOf:
 
     const [poolRes, collectRes, meta] = await Promise.all([
       rpcBatch(urls, positions.map((p) => ethCall(factory, SEL.getPool + encAddr(p.token0) + encAddr(p.token1) + encUint(p.fee)))),
-      // dry-run `collect` from the owner: the fees actually claimable right now (reverts for staked NFTs - then tokensOwed is used)
+      // dry-run `collect` as the NFT's holder (the farm while staked): the fees actually claimable right now (if it reverts, tokensOwed is used)
       rpcBatch(
         urls,
         positions.map((p) => ({
           method: 'eth_call',
-          params: [{ from: owner, to: manager.address, data: '0xfc6f7865' + encUint(p.id) + encAddr(owner) + encUint(MAX_UINT128) + encUint(MAX_UINT128) }, 'latest'],
+          params: [{ from: p.farm?.address ?? owner, to: manager.address, data: '0xfc6f7865' + encUint(p.id) + encAddr(owner) + encUint(MAX_UINT128) + encUint(MAX_UINT128) }, 'latest'],
         })),
       ),
       tokenMeta(chain, positions.flatMap((p) => [p.token0, p.token1])),
@@ -180,11 +180,20 @@ export async function detectV3Positions(chain: EvmChain, owner: string, priceOf:
           `position #${p.id}`,
           inRange ? 'in range' : 'OUT OF RANGE',
           p.stakedIn ? `staked in ${p.stakedIn}` : null,
-          !p.stakedIn && unclaimed0 + unclaimed1 > 0 ? 'includes unclaimed fees' : null,
+          unclaimed0 + unclaimed1 > 0 ? 'includes unclaimed fees' : null,
         ]
           .filter(Boolean)
           .join(' · '),
-        lp: { pool: `${manager.name} ${poolName}`, share: null, legs },
+        lp: {
+          pool: `${manager.name} ${poolName}`,
+          share: null,
+          legs,
+          positionId: p.id.toString(),
+          fees: [
+            { symbol: m0.symbol, amount: unclaimed0, valueUsd: q0 ? unclaimed0 * q0.usd : null },
+            { symbol: m1.symbol, amount: unclaimed1, valueUsd: q1 ? unclaimed1 * q1.usd : null },
+          ],
+        },
       });
     }
 
@@ -205,6 +214,11 @@ export async function detectV3Positions(chain: EvmChain, owner: string, priceOf:
       const spot = amount > 0 ? await getSpot() : null;
       const spotQuote = spot && farm.rewardCoingeckoId ? (spot as Record<string, { usd: number; change24h: number | null }>)[farm.rewardCoingeckoId] : undefined;
       const q = amount > 0 ? (spotQuote?.usd ? spotQuote : await priceOf(token)) : null;
+      ids.forEach((id, i) => {
+        const row = rows.find((x) => x.lp?.positionId === id.toString() && x.contract === managers.find((m) => m.farms?.includes(farm))?.address);
+        const own = scale(word(res[i] ?? null, 0) ?? 0n, 18);
+        if (row?.lp && own > 0) row.lp.reward = { symbol: farm.rewardSymbol ?? 'REWARD', amount: own, valueUsd: q ? own * q.usd : null };
+      });
       if (q && amount * q.usd > 0) {
         rows.push({
           symbol: farm.rewardSymbol ?? 'REWARD',

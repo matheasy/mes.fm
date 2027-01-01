@@ -1,3 +1,5 @@
+import { BTC_ADDRESSES } from './accounts';
+
 /**
  * Every address / account the owner holds, across every chain mes.fm tracks (the same list as
  * mes.fm/assets' GROUPS in assets/src/lib/config.ts - keep the two in step). A transfer whose other
@@ -17,7 +19,7 @@ const OWN = [
   // XRP Ledger
   'rDqSZAsxSEBoTgPGDbSqKEtrEe4JxKkDNh',
   // Bitcoin
-  'bc1q3tet9kazk8v59ptfqr6f0945fvj7g4xwnlyzy8',
+  ...BTC_ADDRESSES,
   // Hive accounts (Hive Engine TGLD transfers name the account)
   'mes',
   'mestruth',

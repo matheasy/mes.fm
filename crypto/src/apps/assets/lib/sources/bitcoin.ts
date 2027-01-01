@@ -1,4 +1,4 @@
-import { BTC_ADDRESS, ESPLORA_APIS, FETCH_FLOOR_USD } from '../config';
+import { BTC_ADDRESSES, ESPLORA_APIS, FETCH_FLOOR_USD } from '../config';
 import { fetchJson } from '../http';
 import { getSpot } from '../prices';
 import type { SourceResult } from '../types';
@@ -21,11 +21,11 @@ async function esplora(address: string): Promise<EsploraAddress> {
   throw lastErr instanceof Error ? lastErr : new Error('all Esplora APIs failed');
 }
 
-/** Bitcoin L1: the confirmed native balance of one address (keyless Esplora-compatible public API). */
-export async function fetchBitcoin(address = BTC_ADDRESS): Promise<SourceResult> {
-  const [stats, spot] = await Promise.all([esplora(address), getSpot()]);
+/** Bitcoin L1: the confirmed native balance of the owner's addresses together (keyless Esplora-compatible public API). */
+export async function fetchBitcoin(addresses: readonly string[] = BTC_ADDRESSES): Promise<SourceResult> {
+  const [stats, spot] = await Promise.all([Promise.all(addresses.map(esplora)), getSpot()]);
 
-  const sats = stats.chain_stats.funded_txo_sum - stats.chain_stats.spent_txo_sum;
+  const sats = stats.reduce((s, a) => s + a.chain_stats.funded_txo_sum - a.chain_stats.spent_txo_sum, 0);
   const amount = sats / 1e8;
   const priceUsd = spot.bitcoin.usd;
   const valueUsd = amount * priceUsd;
@@ -41,7 +41,7 @@ export async function fetchBitcoin(address = BTC_ADDRESS): Promise<SourceResult>
         priceUsd,
         valueUsd,
         change24hPct: spot.bitcoin.change24h,
-        detail: 'confirmed on-chain balance',
+        detail: `confirmed on-chain balance of ${addresses.length} addresses`,
       },
     ],
   };

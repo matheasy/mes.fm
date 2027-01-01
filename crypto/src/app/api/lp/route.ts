@@ -4,6 +4,7 @@ import { getSnapshot } from '@/apps/assets/lib/snapshot';
 import { getCadRates } from '@/lib/cadRate';
 import { readStoredLedger } from '@/lib/store/read';
 import { apiErrorResponse } from '@/lib/errors';
+import { lpEarnings } from '@/lib/lpEarningsLive';
 import { isFarmReward, isLpContract } from '@/lib/lp';
 import type { ApiResult, LpEvent, LpSnapshot } from '@/lib/types';
 
@@ -92,6 +93,13 @@ export async function GET(request: Request) {
       else totals.removedUsd += v;
     }
 
+    const earned = history.error
+      ? { earnings: null, earningsError: history.error }
+      : await lpEarnings(snap.holdings, history.events, snap.fetchedAt).then(
+          (earnings) => ({ earnings, earningsError: null }),
+          (err: unknown) => ({ earnings: null, earningsError: err instanceof Error ? err.message : 'could not read the chain' }),
+        );
+
     const today = new Date().toISOString().slice(0, 10);
     const rate = (await getCadRates([today])).get(today) ?? null;
     const data = {
@@ -103,6 +111,7 @@ export async function GET(request: Request) {
       history: history.events,
       totals,
       historyError: history.error,
+      ...earned,
     } satisfies LpSnapshot;
     await remember('lp', data);
     return NextResponse.json({ data } satisfies ApiResult<LpSnapshot>);

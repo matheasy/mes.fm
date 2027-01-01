@@ -43,6 +43,10 @@ export interface LpInfo {
   /** Fraction of the pool this position owns (0-1), when known */
   share: number | null;
   legs: LpLeg[];
+  /** V3 positions: the NFT's number, the trading fees not collected yet (already inside `legs`) and the farm reward waiting */
+  positionId?: string;
+  fees?: LpLeg[];
+  reward?: LpLeg;
 }
 
 export interface Holding {

@@ -1,5 +1,6 @@
 'use client';
 
+import LpEarned from '@/components/LpEarned';
 import FreshNote from '@/components/FreshNote';
 import StateView from '@/components/StateView';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
@@ -24,7 +25,7 @@ export default function LiquidityPage() {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-gray-400">
-        Your liquidity providing: the Main wallet&apos;s PancakeSwap position on BNB Chain, its unharvested CAKE, and every time you added or
+        Your liquidity providing: the Main wallet&apos;s PancakeSwap position on BNB Chain, what it earned each month, and every time you added or
         removed liquidity. How it&apos;s taxed (adding counts as disposing of the two coins, removing as acquiring them again, CAKE rewards as
         income) is on{' '}
         <a href="https://mes.fm/taxes" className="text-accent hover:underline">
@@ -45,6 +46,12 @@ export default function LiquidityPage() {
               {rate && <p className="mt-1 text-sm text-gray-400">{money(data.totalUsd * rate, 'CAD')} at today&apos;s Bank of Canada rate</p>}
               <p className="mt-2 text-xs text-gray-500">Balances as of {new Date(data.fetchedAt).toLocaleString()}</p>
             </div>
+
+            {data.earnings ? (
+              <LpEarned e={data.earnings} />
+            ) : (
+              data.earningsError && <p className="panel text-sm text-yellow-300">Earnings unavailable right now ({data.earningsError}) - try again in a minute.</p>
+            )}
 
             {data.positions.length === 0 ? (
               <div className="panel py-10 text-center text-gray-400">No open liquidity positions right now.</div>
@@ -86,8 +93,9 @@ export default function LiquidityPage() {
               </div>
             )}
 
-            <div className="panel flex flex-col gap-3">
-              <p className="stat-label">History</p>
+            <details className="panel">
+              <summary className="stat-label cursor-pointer">All-time history, including old pools</summary>
+              <div className="mt-3 flex flex-col gap-3">
               {data.historyError ? (
                 <p className="text-sm text-yellow-300">History unavailable right now ({data.historyError}) - try again in a minute.</p>
               ) : data.history.length === 0 ? (
@@ -146,7 +154,8 @@ export default function LiquidityPage() {
                   </div>
                 </>
               )}
-            </div>
+              </div>
+            </details>
           </div>
         )}
       </StateView>

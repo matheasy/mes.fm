@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isCron, isOwner } from '@/lib/auth';
 import { apiErrorResponse } from '@/lib/errors';
+import { recordLpSample } from '@/lib/lpEarningsLive';
 import { STORE_SOURCES } from '@/lib/store/storeSources';
 import { runSync, syncStatus, type SyncStatus } from '@/lib/store/sync';
 import type { ApiResult } from '@/lib/types';
@@ -25,6 +26,8 @@ export async function GET(request: Request) {
   try {
     if (new URL(request.url).searchParams.get('run') === '1' && isCron(request)) {
       const r = await runSync({ trigger: 'daily' });
+      // today's uncollected pool fees, for the earnings per month on mes.fm/lp; never worth failing the sync for
+      await recordLpSample().catch((err) => console.warn('lp sample not saved:', err instanceof Error ? err.message : err));
       return NextResponse.json({ data: { started: r.started, reason: r.reason, status: await syncStatus() } } satisfies ApiResult<SyncAnswer>);
     }
     return NextResponse.json({ data: { started: false, status: await syncStatus() } } satisfies ApiResult<SyncAnswer>);

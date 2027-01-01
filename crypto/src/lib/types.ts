@@ -1,3 +1,4 @@
+import type { LpEarnings } from './lpEarnings';
 import type { WalletKey } from './wallets';
 import type { AcbCustody, AcbDisposal, AcbHolding, AcbStats } from './tax/acb';
 
@@ -308,6 +309,9 @@ export interface LpSnapshot {
   /** value when it went in / came out, from the history (USD at each day's price) */
   totals: { addedUsd: number; removedUsd: number; rewardsUsd: number };
   historyError: string | null;
+  /** fees + rewards per period; null (with the reason) when the chain couldn't be read, missing in copies saved before 2027-01-01 */
+  earnings?: LpEarnings | null;
+  earningsError?: string | null;
 }
 
 export type ApiResult<T> =
